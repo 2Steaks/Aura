@@ -1,6 +1,6 @@
 # Spec: AURA Foundation (Handoff 1)
 
-Status: ready-for-agent
+Status: resolved
 
 Source: `plan/handoff-1.md`, governed by `instruction.md`.
 

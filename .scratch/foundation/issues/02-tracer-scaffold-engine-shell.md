@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] Repo initialised with git; React + strict TypeScript (no implicit any) + Vite project scaffolded
 - [ ] Lint and format checks configured

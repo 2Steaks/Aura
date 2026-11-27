@@ -4,7 +4,7 @@
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] Typed parameter definitions with safe ranges and defaults; values outside the range are clamped
 - [ ] Facade exposes smoothed set layer level and set parameter

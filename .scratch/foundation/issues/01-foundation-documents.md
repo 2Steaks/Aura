@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] Technical architecture document covering: module boundaries (audio engine with no React/DOM dependency, sound design, personalisation, storage, UI), the engine facade's interface (start, stop, set mode, set layer level, set parameter, state snapshot, dispose), the master output stage (headroom → safety limiter), the layer contract, the injected audio context and seeded random source, and where IndexedDB and personalisation will plug in
 - [ ] Architecture document explains significant decisions and their trade-offs, and states browser limitations honestly (autoplay, background playback, AudioWorklet support, iOS Safari)

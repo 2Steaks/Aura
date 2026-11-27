@@ -4,7 +4,7 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] Assertions available: peak ceiling, RMS within a window range, discontinuity (click) detection above a threshold, NaN/Inf/denormal detection, unintended-silence detection, coarse spectral-balance summary (low / mid / high energy)
 - [ ] Each assertion has tests against synthetic signals with known defects (an injected click, a clipped sine, a silence gap, a NaN sample, a harsh high-frequency signal) proving it fails when it should

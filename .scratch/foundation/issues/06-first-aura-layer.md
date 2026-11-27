@@ -4,7 +4,7 @@
 
 **Blocked by:** 04, 05
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] Layer implements the layer contract and replaces the test tone in the engine
 - [ ] Gentle harmonic content with gentle filtering and slow drift driven by the seeded random source

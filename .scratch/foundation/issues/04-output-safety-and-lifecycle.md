@@ -4,7 +4,7 @@
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] Master bus: master gain with headroom → safety limiter → destination
 - [ ] Start fades in over a documented attack time; stop fades out to silence over a documented release time
