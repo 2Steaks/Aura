@@ -75,6 +75,48 @@ export function assertRmsWithin(
   return rms;
 }
 
+/** RMS and sample peak (over all channels) of one window of a buffer. */
+export interface WindowLevel {
+  /** Window start, seconds. */
+  readonly from: number;
+  /** Window end, seconds. */
+  readonly to: number;
+  readonly rms: number;
+  readonly peak: number;
+}
+
+/**
+ * Level over time: RMS and peak in consecutive windows of `windowSeconds` across `span`
+ * (default: the whole buffer). A trailing window shorter than `windowSeconds` is dropped, so
+ * every value covers the same length and the series compares like with like.
+ */
+export function levelOverTime(
+  buffer: AudioBuffer,
+  windowSeconds: number,
+  span: TimeWindow = {},
+): WindowLevel[] {
+  const start = span.from ?? 0;
+  const end = Math.min(span.to ?? buffer.duration, buffer.duration);
+  const data = channels(buffer);
+  const series: WindowLevel[] = [];
+  for (let i = 0; start + (i + 1) * windowSeconds <= end + 1e-9; i++) {
+    const window = { from: start + i * windowSeconds, to: start + (i + 1) * windowSeconds };
+    const [from, to] = sampleRange(buffer, window);
+    let sumOfSquares = 0;
+    let peak = 0;
+    for (const channel of data) {
+      for (let n = from; n < to; n++) {
+        const sample = channel[n] ?? 0;
+        sumOfSquares += sample * sample;
+        peak = Math.max(peak, Math.abs(sample));
+      }
+    }
+    const rms = Math.sqrt(sumOfSquares / Math.max(1, (to - from) * data.length));
+    series.push({ ...window, rms, peak });
+  }
+  return series;
+}
+
 /**
  * Smallest discontinuity counted as a click, as a jump in sample slope (second difference).
  * A step of 0.02 (about -34 dBFS) is audible as a tick on quiet ambient material, while a

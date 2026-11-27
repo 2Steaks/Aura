@@ -7,6 +7,7 @@ import {
   assertRmsWithin,
   assertSpectralBalance,
   bandShare,
+  levelOverTime,
   MAX_HIGH_BAND_SHARE,
   spectralCentroid,
 } from './audio-assertions.ts';
@@ -220,5 +221,37 @@ describe('bandShare', () => {
     const pair = signal(2, (t) => sine(40, 0.1)(t) + sine(400, 0.1)(t));
     expect(bandShare(pair, { toHz: 100 })).toBeCloseTo(0.5, 2);
     expect(bandShare(pair, { fromHz: 100 })).toBeCloseTo(0.5, 2);
+  });
+});
+
+describe('levelOverTime', () => {
+  it('reports RMS and peak per consecutive window', () => {
+    // 0.1 amplitude for the first second, 0.4 for the second: RMS of a sine is amplitude/√2.
+    const step = signal(2, (t) => (t < 1 ? sine(250, 0.1)(t) : sine(250, 0.4)(t)));
+    const series = levelOverTime(step, 0.5);
+
+    expect(series.map(({ from, to }) => [from, to])).toEqual([
+      [0, 0.5],
+      [0.5, 1],
+      [1, 1.5],
+      [1.5, 2],
+    ]);
+    const rms = series.map((w) => w.rms);
+    const peak = series.map((w) => w.peak);
+    [0.1, 0.1, 0.4, 0.4].forEach((amplitude, i) => {
+      expect(rms[i]).toBeCloseTo(amplitude / Math.SQRT2, 4);
+      expect(peak[i]).toBeCloseTo(amplitude, 3);
+    });
+  });
+
+  it('covers only the given span and drops a trailing partial window', () => {
+    const series = levelOverTime(clean(), 0.3, { from: 0.5, to: 1.5 });
+    expect(series.map(({ from }) => from)).toEqual([0.5, 0.8, 1.1]);
+    expect(series.at(-1)?.to).toBeCloseTo(1.4, 9);
+  });
+
+  it('reports exact zeros for silence', () => {
+    const silent = signal(1, () => 0);
+    expect(levelOverTime(silent, 0.25).every((w) => w.rms === 0 && w.peak === 0)).toBe(true);
   });
 });

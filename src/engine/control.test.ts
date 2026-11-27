@@ -4,6 +4,7 @@ import {
   assertNumericallyClean,
   assertPeakBelow,
   assertRmsWithin,
+  levelOverTime,
   SILENCE_FLOOR,
   spectralCentroid,
 } from '../testing/audio-assertions.ts';
@@ -123,9 +124,7 @@ describe('parameters', () => {
 
   it('movement 0 holds the sound still; more movement makes it drift', async () => {
     const levelSpread = (rendered: AudioBuffer) => {
-      const levels = [0, 1, 2, 3].map((i) =>
-        assertRmsWithin(rendered, {}, { from: SETTLED + 2 * i, to: SETTLED + 2 * i + 2 }),
-      );
+      const levels = levelOverTime(rendered, 2, { from: SETTLED }).map(({ rms }) => rms);
       return Math.max(...levels) / Math.min(...levels);
     };
     const movement = (value: number) =>

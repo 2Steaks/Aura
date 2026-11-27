@@ -9,9 +9,9 @@ import {
   assertNoSilence,
   assertNumericallyClean,
   assertPeakBelow,
-  assertRmsWithin,
   assertSpectralBalance,
   bandShare,
+  levelOverTime,
   MAX_HIGH_BAND_SHARE,
   spectralCentroid,
 } from '../testing/audio-assertions.ts';
@@ -44,15 +44,9 @@ async function renderPad(seed: number, seconds = LONG_RENDER_SECONDS): Promise<A
   return context.startRendering();
 }
 
-/** Consecutive analysis windows over the steady part of the render. */
-function windows(rendered: AudioBuffer): { from: number; to: number }[] {
-  const result = [];
-  for (let from = STEADY_FROM; from + ANALYSIS_WINDOW_SECONDS <= rendered.duration;) {
-    result.push({ from, to: from + ANALYSIS_WINDOW_SECONDS });
-    from += ANALYSIS_WINDOW_SECONDS;
-  }
-  return result;
-}
+/** Level over consecutive analysis windows of the steady part of the render. */
+const steadyLevels = (rendered: AudioBuffer) =>
+  levelOverTime(rendered, ANALYSIS_WINDOW_SECONDS, { from: STEADY_FROM });
 
 const db = (ratio: number) => 20 * Math.log10(ratio);
 
@@ -81,7 +75,7 @@ describe('harmonic pad, long render', () => {
   });
 
   it('drifts in level slowly and within a bounded range', () => {
-    const levels = windows(rendered).map((w) => assertRmsWithin(rendered, {}, w));
+    const levels = steadyLevels(rendered).map(({ rms }) => rms);
     const spread = db(Math.max(...levels) / Math.min(...levels));
     const steps = levels.slice(1).map((level, i) => Math.abs(db(level / (levels[i] ?? level))));
 
@@ -94,7 +88,7 @@ describe('harmonic pad, long render', () => {
   });
 
   it('drifts in brightness slowly and within a bounded range', () => {
-    const centroids = windows(rendered).map((w) => spectralCentroid(rendered, w));
+    const centroids = steadyLevels(rendered).map((w) => spectralCentroid(rendered, w));
     const mean = centroids.reduce((sum, c) => sum + c, 0) / centroids.length;
     const spread = (Math.max(...centroids) - Math.min(...centroids)) / mean;
 

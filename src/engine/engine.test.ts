@@ -5,6 +5,7 @@ import {
   assertNumericallyClean,
   assertPeakBelow,
   assertRmsWithin,
+  levelOverTime,
 } from '../testing/audio-assertions.ts';
 import { at, offlineContext, onQuantum } from '../testing/render-harness.ts';
 import { saveRender } from '../testing/wav.ts';
@@ -87,15 +88,11 @@ describe('engine', () => {
 
     assertHealthy(rendered);
     // Level climbs in every successive slice of the fade-in: no dips, steps or plateaus.
-    const slice = FADE_IN_SECONDS / 10;
-    let previous = 0;
-    for (let i = 0; i < 10; i++) {
-      previous = assertRmsWithin(
-        rendered,
-        { min: previous * 1.001 + 1e-6 },
-        { from: i * slice, to: (i + 1) * slice },
-      );
-    }
+    const rising = levelOverTime(rendered, FADE_IN_SECONDS / 10, { to: FADE_IN_SECONDS });
+    expect(rising).toHaveLength(10);
+    rising.forEach(({ rms }, i) => {
+      expect(rms).toBeGreaterThan((rising[i - 1]?.rms ?? 0) * 1.001 + 1e-6);
+    });
     // And it has arrived: the second after the fade-in is at full, steady level.
     const steady = assertRmsWithin(
       rendered,
