@@ -245,6 +245,8 @@ A layer:
 
 **As implemented (ticket 05).** The contract is `Layer` / `LayerDefinition` in `src/engine/layers/layer.ts`, and the registry is `src/engine/layers/registry.ts`: adding an entry there derives the new `LayerId` and `ParameterId` (`<layer>.<parameter>`) types without touching the facade. The engine clamps every value before a Layer sees it; the Layer applies it through `smoothTo` (`src/engine/params/parameter.ts`, a `setTargetAtTime` ramp with the definition's own smoothing time). Start/stop fades live inside each Layer (a Bloom with its own fade envelope from `src/engine/fade-envelope.ts`; a start during its fade-out reverses that fade), so there is no second fade at master level; the facade passes the fade-out time to `stop(fadeSeconds)`, a short one on dispose. Differences from the list above, for now: `start`/`stop` act at the current context time rather than taking one; parameter definitions carry no mapping curve yet (layer level uses a fixed cubic taper, 0.5 ≈ −18 dB, rather than a pure dB curve because it reaches exact silence at 0 without a special case and tracks a dB fader closely over the useful top half of its travel; see `levelToGain`); unknown ids arriving at runtime are silently ignored, with no snapshot diagnostics yet; and there is no control clock (section 8) yet.
 
+**Additions in audio-engine ticket 03.** `LayerContext` also carries the engine's **harmonic centre** (the shared tonal root, chosen from the Soundscape by the Seed, so Layers never disagree about the key; the director moves it in ticket 06) and the **modulation bank** (section 8). `Layer.activity()` reports how much the Layer is sounding (0–1) from its own fade schedule. The engine multiplies it by the Layer level for the snapshot. The Bloom lifecycle (start, reverse-the-fade, release) is shared code in `src/engine/layers/bloom.ts`, which every Bloom-based Layer builds on. A Layer level or send of 0 now ends in exact silence (`smoothGainTo`: a glide, then exactly 0 at seven time constants).
+
 Layers own their internal graph completely. A layer may use native oscillators, `AudioBufferSourceNode`s with generated buffers, or an AudioWorklet processor. The contract doesn't care, and tests can't tell, because tests only observe the output.
 
 The foundation ships exactly one genuine layer (ticket 06): a soft, slowly drifting harmonic tone with gentle filtering. Its job is to prove the contract and the harness. It is not final sound design, but it must already meet the bar in `instruction.md`: a bare oscillator isn't acceptable.
@@ -277,6 +279,17 @@ The control clock has two drivers behind one interface:
 
 - **Live:** a timer with look-ahead. It tolerates main-thread jank and the timer throttling browsers apply to background tabs.
 - **Offline:** an `OfflineAudioContext` renders as fast as it can and ignores wall-clock timers, so the offline driver uses `context.suspend(t)` at regular render times, runs the clock's tick, then calls `resume()`. This is what lets tests exercise minutes of generative behaviour in seconds and get exactly the decisions the live app would make for the same seed.
+
+**As implemented (audio-engine ticket 03, [ADR 0007](./adr/0007-audio-clock-lookahead-scheduling.md)).** `src/engine/clock/control-clock.ts`. Live, the driver is a silent `ConstantSourceNode` per tick, whose `ended` event follows the audio clock (not throttled like timers in background tabs), rather than a timer. Generative values sit on a fixed 4 s grid from engine creation, are drawn in grid order and are scheduled 12 s ahead, so output doesn't depend on tick timing. The first user is the **modulation bank** (`src/engine/modulation/modulation-bank.ts`), the shared sources of slow movement:
+
+| Source | Kind | Value |
+| --- | --- | --- |
+| `lfo-slow`, `lfo-medium` | Native sine oscillators, 125–250 s and 40–80 s periods (÷ the Soundscape's rate scale) | ±1 |
+| `drift-a`, `drift-b` | Smoothed value noise (23 s and 37 s points) on `ConstantSourceNode`s | ±1 |
+| `brightness` | Bounded random walk within `variation.brightness` | Offset from the range's centre, in brightness units |
+| `swell` | Bounded random walk within `variation.swellDb` | Gain factor − 1 |
+
+A Layer turns its routing table into a modulation signal with `modulation.signal(routes, scale)`: one depth gain per route (`depth × depthScale × scale`), summed in a fixed order, fanned out to every AudioParam that shares the movement. Every target receives one connection, which keeps renders sample-identical (section 6). Shared sources make Layers breathe together, and per-Layer depths and signs keep any two from moving in lockstep.
 
 ---
 
@@ -338,10 +351,12 @@ Richness costs CPU, and CPU costs battery. AURA plays for hours, often on a phon
 
 | | Playing, and at every instant through any restarts |
 | --- | --- |
-| Live AudioNodes | 103 (68 for the Bloom + 10 for the master bus, sub-sonic high-pass, meter tap, layer gain + 25 for the space stage, sends and dry/wet sum) |
-| Sounding oscillators | 12 |
-| LFO oscillators | 10 (9 for the pad, 1 for the delay's wander) |
+| Live AudioNodes | **150, at the budget** (pad 68, foundation 33, space stage, sends and dry/wet sum 25, master bus and meter 9, Layer gains and mix sums 11, modulation bank 4 constant sources) |
+| Sounding oscillators | 18 (pad 12, foundation 6) |
+| LFO oscillators | 12 (pad 9, delay wander 1, modulation bank 2) |
 | Convolvers | 1 (the space stage's reverb, IR ≤ 5 s) |
+
+**The node budget is used up as of audio-engine ticket 03.** The next Layer (the drone, ticket 04) must come with a consolidation. The obvious candidate is the harmonic pad, with a panner per oscillator and a depth gain per partial per drift (about 38 of its 68 nodes); its rewrite as a voice pool is ticket 06 anyway.
 
 Before the foundation review the pad used 20 LFOs (one per modulated parameter, 32 oscillators in all) and about 80 nodes per Bloom, and rapid restarts could stack any number of Blooms. Sharing LFOs between partials brought it to 9 without changing the character of the drift (the long-render drift tests still pass unchanged). A restart then still ran two Blooms for up to 2.5 s (18 LFOs, over budget, and two different chords overlapping); a restart now reverses the fade instead. The performance test checks the counts every 5 ms through a sequence of restarts, including one in the last moments of a fade-out.
 

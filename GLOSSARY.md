@@ -65,8 +65,16 @@ _Avoid_: RNG (in prose), Math.random, noise (noise is a sound)
 **Seed**:
 The number that fully determines a Random source's sequence. The same seed and the same calls give a sample-identical render.
 
+**Harmonic centre**:
+The tonal root every Layer plays in at a given moment, chosen engine-wide from the Soundscape configuration's roots by the Seed, so no two Layers disagree about the key. The generative director moves it over time.
+_Avoid_: Key (in code), tonic, base note
+
+**Modulation bank**:
+The engine's shared sources of slow movement (slow LFOs, smoothed noise, and bounded random walks for brightness and swell within the Variation ranges). Each Layer routes them to its own parameters through a routing table of depths.
+_Avoid_: LFO bank (it's more than LFOs), mod matrix
+
 **Control clock**:
-The engine's scheduler for slow generative decisions. It wakes a few times a second and schedules parameter automation ahead of the audio clock: driven by a timer when live, and by render suspension when offline.
+The engine's scheduler for slow generative decisions. It wakes a few times a second on the audio clock and schedules parameter automation ahead of it, from values on a fixed time grid: driven by a silent source's `ended` event when live, and by render suspension when offline.
 _Avoid_: Ticker, game loop, transport
 
 **Soundscape configuration**:

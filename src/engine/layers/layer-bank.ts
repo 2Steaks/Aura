@@ -4,7 +4,9 @@
  */
 import { afterAudioTime } from '../audio-clock.ts';
 import { connectSummed } from '../mix.ts';
-import { clampToRange, LAYER_LEVEL, levelToGain, smoothTo } from '../params/parameter.ts';
+import type { HarmonicCentre } from '../harmony/harmonic-centre.ts';
+import type { ModulationBank } from '../modulation/modulation-bank.ts';
+import { clampToRange, LAYER_LEVEL, levelToGain, smoothGainTo } from '../params/parameter.ts';
 import type { RandomSource } from '../random/random-source.ts';
 import type { Range } from '../range.ts';
 import type { Soundscape } from '../soundscape/soundscape.ts';
@@ -35,6 +37,11 @@ export interface LayerBank {
    */
   load(soundscape: Soundscape): void;
   levels(): Record<LayerId, number>;
+  /**
+   * How much each Layer is sounding, 0–1: its level (through the taper, so a muted Layer is
+   * 0) times its own fade state. From schedules, not audio analysis.
+   */
+  activity(): Record<LayerId, number>;
   parameters(): Record<ParameterId, number>;
 }
 
@@ -71,6 +78,7 @@ export function createLayerBank(
   random: RandomSource,
   destinations: LayerBankDestinations,
   initial: Soundscape,
+  shared: { readonly harmony: HarmonicCentre; readonly modulation: ModulationBank },
 ): LayerBank {
   let soundscape = initial;
   const entries = recordOf(
@@ -80,6 +88,8 @@ export function createLayerBank(
         context,
         random: random.fork(id),
         soundscape: () => soundscape,
+        harmony: shared.harmony,
+        modulation: shared.modulation,
       });
       const levelGain = new GainNode(context, { gain: levelToGain(initial.layers.levels[id]) });
       layer.output.connect(levelGain);
@@ -136,7 +146,7 @@ export function createLayerBank(
     if (!layer || clamped === null) return;
     levels[layer] = clamped;
     const { gain } = entries[layer].levelGain;
-    smoothTo(gain, levelToGain(clamped), context, LAYER_LEVEL.smoothingSeconds);
+    smoothGainTo(gain, levelToGain(clamped), context, LAYER_LEVEL.smoothingSeconds);
   }
 
   function setParameter(id: ParameterId, value: number): void {
@@ -146,7 +156,7 @@ export function createLayerBank(
     values[target.id] = clamped;
     const entry = entries[target.layer];
     if (target.send) {
-      smoothTo(
+      smoothGainTo(
         entry.sends[target.send].gain,
         levelToGain(clamped),
         context,
@@ -189,6 +199,13 @@ export function createLayerBank(
     },
     levels() {
       return { ...levels };
+    },
+    activity() {
+      return recordOf(
+        LAYER_IDS.map(
+          (id) => [id, levelToGain(levels[id]) * entries[id].layer.activity()] as const,
+        ),
+      );
     },
   };
 }

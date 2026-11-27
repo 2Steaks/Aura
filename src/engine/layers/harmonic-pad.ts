@@ -18,8 +18,8 @@
  * moves smoothly (no steps, no clicks). A control clock with bounded random walks (handoff 2)
  * will later replace the fixed-rate LFOs for longer-scale variation.
  *
- * What it plays comes from the loaded Soundscape, read at each Bloom's start: a root from
- * `harmony.rootsHz`, a chord shape from `harmony.chordShapes` with every tone folded into
+ * What it plays comes from the loaded Soundscape, read at each Bloom's start: the engine's
+ * shared root (the harmonic centre, chosen from `harmony.rootsHz`), a chord shape from `harmony.chordShapes` with every tone folded into
  * `harmony.voicingHz`, drift rates, depths and stereo width scaled by `modulation`, and the
  * brightest cutoff capped by `frequency.highCutHz`. The neutral Soundscape holds this Layer's
  * original values, so it sounds exactly as it did before Soundscapes existed.
@@ -28,14 +28,15 @@
  * neutral Soundscape's six-tone chord (2 oscillators per tone), the same through any number of
  * restarts (see `start`).
  */
-import { createFadeEnvelope } from '../fade-envelope.ts';
 import { connectSummed } from '../mix.ts';
 import { smoothTo, type ParameterDefinition } from '../params/parameter.ts';
+import { sineLfo } from '../modulation/lfo.ts';
 import { weightedChoiceWithoutRepeat } from '../random/controlled.ts';
 import type { RandomSource } from '../random/random-source.ts';
 import type { Range } from '../range.ts';
 import type { ChordTone, Soundscape } from '../soundscape/soundscape.ts';
 import { foldIntoRange } from '../soundscape/validate.ts';
+import { createBloomLifecycle, type BloomGraph, type BloomShell } from './bloom.ts';
 import type { Layer, LayerContext, LayerDefinition } from './layer.ts';
 
 export type HarmonicPadParameter = 'brightness' | 'movement';
@@ -144,19 +145,6 @@ function lfoFor(index: number, count: number): { lfo: number; sign: 1 | -1 } {
 const OUTPUT_GAIN = 0.038;
 
 /**
- * A fade-out can be reversed until this close to its end. Closer than that, the sources'
- * scheduled stop may already be in the audio thread's hands, so the Bloom finishes and the
- * next one starts the moment it is silent: a wait of at most this long, and never an overlap.
- */
-const REVIVE_MARGIN_SECONDS = 0.05;
-
-/**
- * Stop time that un-schedules a stop: a later `stop()` call replaces an earlier one (Web Audio
- * spec, AudioScheduledSourceNode), and `stop()` takes no Infinity. Far beyond any session.
- */
-const NEVER = Number.MAX_VALUE;
-
-/**
  * Cutoff above `CUTOFF_RANGE_HZ.min`, in cents, for a brightness: the sweep's top is the
  * Soundscape's high cut where that is lower than `CUTOFF_RANGE_HZ.max`.
  */
@@ -169,32 +157,10 @@ interface BloomControls {
   movement: number;
 }
 
-interface Bloom {
-  /**
-   * Fade to silence within `fadeSeconds` and then stop. A Bloom already fading out keeps its
-   * fade if that ends sooner; otherwise the fade restarts, shorter, from the current level.
-   */
-  release(fadeSeconds: number): void;
-  /**
-   * Reverse a fade-out: fade back in from the current level and cancel the stop. False if the
-   * fade is too near its end to reverse safely (see `REVIVE_MARGIN_SECONDS`).
-   */
-  revive(): boolean;
-  /** Context time at which a released Bloom is silent and stopped; Infinity while sounding. */
-  readonly silentAt: number;
+/** How a live Bloom follows control changes. */
+interface PadBloomControls {
   setBrightness(brightness: number, smoothingSeconds: number): void;
   setMovement(movement: number, smoothingSeconds: number): void;
-}
-
-/** A sine LFO starting at a random phase: sin(2π·rate·t + phase). */
-function sineLfo(context: BaseAudioContext, random: RandomSource, rate: number): OscillatorNode {
-  const phase = random.range(0, 2 * Math.PI);
-  const wave = new PeriodicWave(context, {
-    real: [0, Math.sin(phase)],
-    imag: [0, Math.cos(phase)],
-    disableNormalization: true,
-  });
-  return new OscillatorNode(context, { frequency: rate, periodicWave: wave });
 }
 
 /** The soft oscillator wave at a given level (un-normalised, so levels are exact). */
@@ -229,14 +195,12 @@ function chooseChord(random: RandomSource, root: number, harmony: Soundscape['ha
   });
 }
 
-function startBloom(
-  { context, random }: LayerContext,
+function buildBloom(
+  { context, random, harmony }: LayerContext,
   soundscape: Soundscape,
   initial: BloomControls,
-  destination: AudioNode,
-  startAt: number,
-  onSilent: () => void,
-): Bloom {
+  { envelope }: BloomShell,
+): BloomGraph<PadBloomControls> {
   const sources: OscillatorNode[] = [];
   const nodes: AudioNode[] = [];
   /** Params whose value is `perUnitMovement × movement`, retargeted when movement changes. */
@@ -251,7 +215,7 @@ function startBloom(
   /** `count` sine LFOs, each at its own seeded rate within `rate` (scaled by the Soundscape). */
   function lfos(count: number, rate: Range): OscillatorNode[] {
     return Array.from({ length: count }, () => {
-      const lfo = sineLfo(context, random, random.range(rate.min, rate.max) * rateScale);
+      const lfo = sineLfo(context, random, random.range(rate.min, rate.max) * rateScale).node;
       sources.push(lfo);
       return lfo;
     });
@@ -278,7 +242,6 @@ function startBloom(
   }
 
   const { highCutHz } = soundscape.frequency;
-  const envelope = createFadeEnvelope(context);
   const filter = new BiquadFilterNode(context, {
     type: 'lowpass',
     frequency: CUTOFF_RANGE_HZ.min,
@@ -296,13 +259,12 @@ function startBloom(
   modulate(filterSlow, [filterDrift], DRIFT.filterSlowCents.depth);
   modulate(filterFast, [filterDrift], DRIFT.filterFastCents.depth);
   const output = new GainNode(context, { gain: OUTPUT_GAIN });
-  filter.connect(output).connect(envelope.node).connect(destination);
-  nodes.push(filter, output, envelope.node);
+  filter.connect(output).connect(envelope.node);
+  nodes.push(filter, output);
 
   const loudWave = softWave(context, 1);
   const quietWave = softWave(context, PAIR_SECOND_LEVEL);
-  const { rootsHz } = soundscape.harmony;
-  const root = rootsHz[Math.floor(random.next() * rootsHz.length)] ?? rootsHz[0] ?? 110;
+  const root = harmony.rootHz;
   const chord = chooseChord(random, root, soundscape.harmony);
 
   const amplitudeLfos = lfos(DRIFT.amplitude.lfos, DRIFT.amplitude.rate);
@@ -361,111 +323,47 @@ function startBloom(
   }
   nodes.push(...connectSummed(context, partials, filter));
 
-  for (const source of sources) source.start(startAt);
-  envelope.fadeIn(startAt);
-
-  const [first] = sources;
-  if (first) {
-    first.onended = () => {
-      for (const source of sources) source.disconnect();
-      for (const node of nodes) node.disconnect();
-      onSilent();
-    };
-  }
-
-  let silentAt = Infinity;
   return {
-    get silentAt() {
-      return silentAt;
-    },
-    release(fadeSeconds) {
-      if (context.currentTime + fadeSeconds >= silentAt) return;
-      silentAt = envelope.fadeOut(fadeSeconds);
-      // A later stop() call replaces an earlier one, so a shorter release stops sooner.
-      for (const source of sources) source.stop(silentAt);
-    },
-    revive() {
-      if (silentAt === Infinity) return true;
-      if (context.currentTime + REVIVE_MARGIN_SECONDS >= silentAt) return false;
-      silentAt = Infinity;
-      envelope.fadeIn();
-      for (const source of sources) source.stop(NEVER);
-      return true;
-    },
-    setBrightness(brightness, smoothingSeconds) {
-      smoothTo(filter.detune, cutoffCentsFor(brightness, highCutHz), context, smoothingSeconds);
-    },
-    setMovement(movement, smoothingSeconds) {
-      for (const { param, perUnitMovement } of movementScaled) {
-        smoothTo(param, perUnitMovement * movement, context, smoothingSeconds);
-      }
+    sources,
+    nodes,
+    controls: {
+      setBrightness(brightness, smoothingSeconds) {
+        smoothTo(filter.detune, cutoffCentsFor(brightness, highCutHz), context, smoothingSeconds);
+      },
+      setMovement(movement, smoothingSeconds) {
+        for (const { param, perUnitMovement } of movementScaled) {
+          smoothTo(param, perUnitMovement * movement, context, smoothingSeconds);
+        }
+      },
     },
   };
 }
 
 function createHarmonicPad(layerContext: LayerContext): Layer<HarmonicPadParameter> {
-  const { context } = layerContext;
-  const output = new GainNode(context);
+  const output = new GainNode(layerContext.context);
   const controls: BloomControls = {
     brightness: PARAMETERS.brightness.default,
     movement: PARAMETERS.movement.default,
   };
-  /**
-   * Every Bloom whose sources haven't ended. At most one is audible: a second exists only
-   * for the moments between a Bloom's silence and its sources' `ended` event.
-   */
-  const live = new Set<Bloom>();
-  /** The latest Bloom, sounding or fading out, until it has gone silent. */
-  let bloom: Bloom | null = null;
-  let playing = false;
-  let disposed = false;
+  const blooms = createBloomLifecycle(layerContext.context, output, (shell) =>
+    buildBloom(layerContext, layerContext.soundscape(), controls, shell),
+  );
 
   return {
     output,
-    start() {
-      if (playing || disposed) return;
-      playing = true;
-      // A start during a fade-out turns that fade around rather than starting a second Bloom
-      // alongside it: no doubled cost, and no second chord over the first.
-      if (bloom?.revive()) return;
-      // Otherwise a new Bloom, starting once any previous one is silent (at most
-      // REVIVE_MARGIN_SECONDS from now), so two never sound together.
-      const startAt = Math.max(context.currentTime, bloom?.silentAt ?? 0);
-      const next = startBloom(
-        layerContext,
-        layerContext.soundscape(),
-        controls,
-        output,
-        startAt,
-        () => {
-          live.delete(next);
-          if (bloom === next) bloom = null;
-          if (disposed && live.size === 0) output.disconnect();
-        },
-      );
-      live.add(next);
-      bloom = next;
-    },
-    stop(fadeSeconds) {
-      if (!playing) return;
-      playing = false;
-      bloom?.release(fadeSeconds);
-    },
+    start: blooms.start,
+    stop: blooms.stop,
+    dispose: blooms.dispose,
+    activity: blooms.activity,
     setParameter(name, value) {
       const { smoothingSeconds } = PARAMETERS[name];
       if (name === 'brightness') {
         controls.brightness = value;
-        for (const each of live) each.setBrightness(value, smoothingSeconds);
+        for (const { controls: bloom } of blooms.live) bloom.setBrightness(value, smoothingSeconds);
       } else {
         controls.movement = value;
-        for (const each of live) each.setMovement(value, smoothingSeconds);
+        for (const { controls: bloom } of blooms.live) bloom.setMovement(value, smoothingSeconds);
       }
-    },
-    dispose() {
-      if (disposed) return;
-      disposed = true;
-      // Blooms release themselves once their fade (scheduled by `stop`) has finished.
-      if (live.size === 0) output.disconnect();
     },
   };
 }

@@ -11,7 +11,7 @@
 export function connectSummed(
   context: BaseAudioContext,
   sources: readonly AudioNode[],
-  destination: AudioNode,
+  destination: AudioNode | AudioParam,
 ): AudioNode[] {
   const [first, ...rest] = sources;
   if (!first) return [];
@@ -24,6 +24,7 @@ export function connectSummed(
     created.push(next);
     sum = next;
   }
-  sum.connect(destination);
+  if (destination instanceof AudioParam) sum.connect(destination);
+  else sum.connect(destination);
   return created;
 }

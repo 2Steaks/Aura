@@ -10,6 +10,7 @@ import {
   spectralCentroid,
 } from '../testing/audio-assertions.ts';
 import { at, offlineContext } from '../testing/render-harness.ts';
+import { dry, solo } from '../testing/engine-helpers.ts';
 import { saveRender } from '../testing/wav.ts';
 import {
   createEngine,
@@ -21,14 +22,17 @@ import {
   type ModeId,
 } from './index.ts';
 
-/** Render `seconds` of a started engine with a fixed seed, after `setup` has run. */
+/**
+ * Render `seconds` of a started engine with a fixed seed, after `setup` has run. The pad is
+ * soloed: these tests use it as the example Layer for the parameter system.
+ */
 async function render(
   seconds: number,
   setup: (engine: Engine, context: OfflineAudioContext) => void = () => {},
   seed = 1,
 ): Promise<AudioBuffer> {
   const context = offlineContext(seconds);
-  const engine = createEngine({ context, random: createRandomSource(seed) });
+  const engine = solo(createEngine({ context, random: createRandomSource(seed) }), 'harmonic-pad');
   setup(engine, context);
   engine.start();
   return context.startRendering();
@@ -38,9 +42,8 @@ async function render(
  * Sends to the space stage off: tests of the pad's own Parameters listen to the pad, not to
  * the room's build-up (the reverb keeps rising for its decay time after the fade-in).
  */
-function dry(engine: Engine): void {
-  engine.setParameter('harmonic-pad.reverb-send', 0);
-  engine.setParameter('harmonic-pad.delay-send', 0);
+function dryPad(engine: Engine): void {
+  dry(engine, 'harmonic-pad');
 }
 
 /** By now the start fade-in has finished and any smoothing has settled. */
@@ -146,13 +149,13 @@ describe('parameters', () => {
     const upperShare = (rendered: AudioBuffer) => bandShare(rendered, { fromHz: 700 }, probe);
     const upperShareAt = (brightness: number) =>
       render(STEADY_RENDER, (engine) => {
-        dry(engine);
+        dryPad(engine);
         engine.setParameter('harmonic-pad.movement', 0);
         engine.setParameter('harmonic-pad.brightness', brightness);
       }).then(upperShare);
 
     const sweeping = await render(jumpAt + 1, (engine, context) => {
-      dry(engine);
+      dryPad(engine);
       engine.setParameter('harmonic-pad.movement', 0);
       engine.setParameter('harmonic-pad.brightness', 0);
       at(context, jumpAt, () => engine.setParameter('harmonic-pad.brightness', 1));
@@ -170,7 +173,7 @@ describe('parameters', () => {
     };
     const movement = (value: number) =>
       render(SETTLED + 8, (engine) => {
-        dry(engine);
+        dryPad(engine);
         engine.setParameter('harmonic-pad.movement', value);
       });
 

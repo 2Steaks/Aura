@@ -16,6 +16,7 @@ import {
   spectralCentroid,
 } from '../testing/audio-assertions.ts';
 import { offlineContext } from '../testing/render-harness.ts';
+import { solo } from '../testing/engine-helpers.ts';
 import { saveRender } from '../testing/wav.ts';
 import { createEngine, createRandomSource, FADE_IN_SECONDS } from './index.ts';
 
@@ -40,7 +41,7 @@ const MAX_PAD_HIGH_BAND_SHARE = 0.02;
 
 async function renderPad(seed: number, seconds = LONG_RENDER_SECONDS): Promise<AudioBuffer> {
   const context = offlineContext(seconds);
-  createEngine({ context, random: createRandomSource(seed) }).start();
+  solo(createEngine({ context, random: createRandomSource(seed) }), 'harmonic-pad').start();
   return context.startRendering();
 }
 

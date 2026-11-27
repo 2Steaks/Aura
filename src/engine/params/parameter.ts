@@ -46,6 +46,36 @@ export function smoothTo(
   param.setTargetAtTime(target, context.currentTime, smoothingSeconds / 3);
 }
 
+/**
+ * After a glide to 0, the gain is set to exactly 0 this many time constants in (−61 dB by
+ * then, so the final step is far below audibility): a muted Layer or send is true silence,
+ * not an exponential that never arrives.
+ */
+const SILENCE_AFTER_TIME_CONSTANTS = 7;
+
+/**
+ * `smoothTo` for a gain that may go to 0: a glide to 0 ends in exact silence, and any pending
+ * silence is cancelled by a newer change. Silent `smoothingSeconds × 7/3` after the call.
+ */
+export function smoothGainTo(
+  param: AudioParam,
+  target: number,
+  context: BaseAudioContext,
+  smoothingSeconds: number,
+): void {
+  const now = context.currentTime;
+  const timeConstant = smoothingSeconds / 3;
+  // Drops a pending exact-zero step from an earlier glide to 0; the glide in progress (an
+  // event that started before now) carries on until the new one takes over.
+  param.cancelScheduledValues(now);
+  param.setTargetAtTime(target, now, timeConstant);
+  if (target === 0) param.setValueAtTime(0, now + SILENCE_AFTER_TIME_CONSTANTS * timeConstant);
+}
+
+/** Seconds after a glide to 0 starts that `smoothGainTo` reaches exact silence. */
+export const silentAfter = (smoothingSeconds: number) =>
+  (SILENCE_AFTER_TIME_CONSTANTS * smoothingSeconds) / 3;
+
 /** Layer level: a 0–1 control, mapped through a perceptual taper before it becomes gain. */
 export const LAYER_LEVEL: ParameterDefinition = {
   unit: 'level',

@@ -34,6 +34,7 @@ const SEED = 1;
  */
 function still(engine: Engine): Engine {
   engine.setParameter('harmonic-pad.movement', 0);
+  engine.setParameter('atmospheric-foundation.movement', 0);
   return engine;
 }
 

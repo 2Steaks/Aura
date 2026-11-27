@@ -3,6 +3,8 @@
  * this contract and the registry, never a concrete Layer.
  */
 import type { ParameterDefinition } from '../params/parameter.ts';
+import type { HarmonicCentre } from '../harmony/harmonic-centre.ts';
+import type { ModulationBank } from '../modulation/modulation-bank.ts';
 import type { RandomSource } from '../random/random-source.ts';
 import type { Soundscape } from '../soundscape/soundscape.ts';
 
@@ -16,6 +18,10 @@ export interface LayerContext {
    * Bloom, so a newly loaded Soundscape is heard from the next Bloom on.
    */
   soundscape(): Soundscape;
+  /** The engine's shared tonal root: every Layer plays in this key. Read at each Bloom. */
+  readonly harmony: HarmonicCentre;
+  /** Shared slow-movement sources a Layer routes to its AudioParams (routing table). */
+  readonly modulation: ModulationBank;
 }
 
 /** A running Layer instance. `P` is the union of its local parameter names. */
@@ -38,6 +44,11 @@ export interface Layer<P extends string = string> {
    * must reach the graph through `smoothTo` with the definition's smoothing time.
    */
   setParameter(name: P, value: number): void;
+  /**
+   * How much the Layer is sounding right now, 0–1, from its own fade schedule (not from
+   * analysing audio): 0 when silent, 1 when fully faded in. Cheap: read for the snapshot.
+   */
+  activity(): number;
   /**
    * Release every node once any fade already scheduled by `stop` has finished; later
    * calls are no-ops. The engine calls `stop` (with a short fade) first.

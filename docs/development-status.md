@@ -22,6 +22,7 @@ Last updated: 2026-11-27 (milestone M1, ticket 06 plus the foundation code-revie
 
 | Ticket | Scope | State | Evidence |
 | --- | --- | --- | --- |
+| 03 | Atmospheric foundation and modulation system | Implemented; numeric inspection done; **listening pass PENDING** | `src/engine/atmospheric-foundation.test.ts` (3 min soloed: healthy, dark, filter evolves within bounds and keeps evolving past the 12 s horizon, level breathes within a narrow band, stereo movement and mono-compatible; mute reaches silence; movement 0 still; brightness and width audible; snapshot activity and movement; same Seed identical); see the foundation findings below |
 | 02 | Space stage: reverb, delay, per-layer sends | Implemented; numeric inspection done; **listening pass PENDING** | `src/engine/space.test.ts` (40 s render healthy, highs soft, mono loss ≤ 1.5 dB, stereo movement, no rhythmic pattern, sends audible and clamped, delay alone at full send not rhythmic, send jumps click-free, same Seed same room); new checks proven in `src/testing/audio-assertions.test.ts`; see the space stage findings below |
 | 01 | Soundscape configuration tracer | Implemented | `src/engine/soundscape.test.ts` (neutral default, clamping visible in the snapshot, hostile soundscape still safe and gentle, a different soundscape sounds different, setMode loads, same-seed identical, other seed different); `src/engine/random/controlled.test.ts`; `src/app/liveEngine.test.ts` (demo controls). The neutral soundscape renders the pad byte-identically to before (45 s WAV compared with `cmp`). **Demo view not yet used by a person in a browser: PENDING** |
 
@@ -101,6 +102,30 @@ Expected character from the numbers, not from listening: dark and warm, and quie
 
 **Determinism finding.** Chromium sums three or more connections into one node input in a run-dependent order. Float addition isn't associative, so same-Seed renders differed by about 2e-7 (−134 dB). With two inputs the sum is exact. `src/engine/mix.ts` (`connectSummed`) sums through a chain of two-input unity gains. The pad uses it for its partials, and the layer bank uses it for Layers, so handoff 2's extra Layers stay sample-identical. Rule for new graph code: never connect three or more sources directly into one input or AudioParam.
 
+## Atmospheric foundation findings (audio-engine ticket 03)
+
+`src/engine/layers/atmospheric-foundation.ts`, moved by the modulation bank (`src/engine/modulation/`) on the control clock (`src/engine/clock/`, [ADR 0007](./adr/0007-audio-clock-lookahead-scheduling.md)). Root, fifth and octave of the shared root, each a pair of oscillators 0.08–0.3 Hz apart (× movement), on a 24-harmonic wave falling as 1/n^1.1 with seeded phases. Two Butterworth low-passes in series (24 dB/oct, no resonance) at 180–2400 Hz (brightness 0.4 ≈ 510 Hz). Routing at movement 1: filter ← brightness walk (one brightness unit = the knob's full sweep), `lfo-slow` ±500 cents, `drift-b` ±250 cents; each tone's level ← its own source (±25–35%); alternate oscillators' pan ← `drift-a` / `drift-b` (±0.25 × width); the whole bed ← the swell walk.
+
+**Numeric inspection, 2026-11-27** (seed 1, 120 s, from 9 s on; peaks over seeds 1–5):
+
+| | Foundation, dry | Foundation with its room | Full mix (pad, foundation, room) |
+| --- | --- | --- | --- |
+| Peak (seeds 1–5) | −22.4 to −25.8 dBFS | −20.1 to −25.9 dBFS | −14.9 to −17.8 dBFS |
+| RMS | −34.8 dBFS | −34.2 dBFS | −27.7 dBFS |
+| Below 250 Hz | 86.6% | 83.0% | 74.1% |
+| Below 60 Hz | 0.003% | 0.002% | 0.001% |
+| Above 4 kHz | 0.0000% | 0.0000% | 0.0000% |
+| Centroid, mean (range over 6 s windows) | 164 Hz (151–178) | 172 Hz (160–185) | 197 Hz (162–217) |
+| Level spread, 6 s windows | 2.4 dB | 3.0 dB | 2.4 dB |
+| Stereo balance spread, 6 s windows | 1.5 dB | 1.6 dB | 4.3 dB |
+| Mono fold-down loss | 0.57 dB | 1.09 dB | 0.91 dB |
+
+- The foundation sits about 4 dB under the pad in RMS: a bed, not a lead. The full mix peaks around −15 dBFS, with plenty of headroom before the limiter.
+- **Known weakness, from the numbers:** the foundation is very dark (86% of its energy below 250 Hz, centroid around 165 Hz). Expected by ear: warm and enveloping, but it may thicken the low-mids, especially once the drone (ticket 04) adds its own low end. Likely remedy, for ticket 04 or 08: a gentle high-pass on the foundation, or a brighter default, so the drone owns the bass and the foundation the air above it. To be decided by ear.
+- The evolution is unhurried: over two minutes the foundation's centroid moves within ±8% and its level within 2.4 dB. The test requires change of at least 10% over three minutes, with no 6 s step over 12%.
+
+**Listening: PENDING.** Renders `foundation-seed-1-180s`, `foundation-mute`. What to judge: whether the bed reads as atmosphere or as a second, muddier pad; whether its breathing is felt but never noticed; and how it sits under the pad in the full mix.
+
 ## Space stage findings (audio-engine ticket 02)
 
 `src/engine/space/space-stage.ts` and `impulse-response.ts` ([ADR 0006](./adr/0006-procedural-reverb-impulse-response.md)). The neutral soundscape's room: 4.5 s decay, 30 ms pre-delay, damping at 4.5 kHz; delay 0.83 s left, 1.06 s right, feedback 0.3. The pad sends at 0.85 (reverb) and 0.45 (delay), through the cubic level taper.
@@ -127,7 +152,7 @@ Expected character from the numbers, not from listening: dark and warm, and quie
 
 ## Performance measurements
 
-Node and oscillator counts, by construction (`src/engine/performance.test.ts`, which fails if the [budget](./architecture.md#11-performance-budget) is exceeded): 103 live nodes while playing (68 for the pad's Bloom; 10 for the master bus, sub-sonic high-pass, meter tap and layer gain; 25 for the space stage, the pad's two sends and the dry/wet summing), 1 convolver, 2 delay lines, 12 sounding oscillators and 10 LFOs (9 for the pad, 1 for the delay's wander), and the same at every instant through restarts: a start during a fade-out reverses the fade instead of starting a second Bloom. Before the review: 32 oscillators and about 80 nodes per Bloom, with no cap on overlapping Blooms; after it, until restarts reversed the fade, a restart briefly ran two Blooms (18 LFOs, over budget).
+Node and oscillator counts, by construction (`src/engine/performance.test.ts`, which fails if the [budget](./architecture.md#11-performance-budget) is exceeded): **150 live nodes while playing, exactly the budget** (pad 68, foundation 33, space stage, sends and dry/wet sum 25, master bus and meter 9, Layer gains and mix sums 11, modulation bank 4), 1 convolver, 2 delay lines, 18 sounding oscillators (pad 12, foundation 6) and 12 LFOs (pad 9, delay wander 1, modulation bank 2). The drone (ticket 04) has to come with a consolidation, most likely in the pad (see architecture §11). Before the foundation: 103 nodes, 12 oscillators and 10 LFOs, and the same at every instant through restarts: a start during a fade-out reverses the fade instead of starting a second Bloom. Before the review: 32 oscillators and about 80 nodes per Bloom, with no cap on overlapping Blooms; after it, until restarts reversed the fade, a restart briefly ran two Blooms (18 LFOs, over budget).
 
 **Audio-thread load: not measured. PENDING.** Render capacity in the Chrome DevTools WebAudio panel, on desktop and on a real phone, is still to be recorded (handoff 2 requires it).
 
@@ -139,5 +164,6 @@ Each audio change gets an entry (see the [development checklist](./development-c
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-11-27 | Ticket 06 harmonic pad | 1 | None (numeric inspection only) | — | **PENDING**: no human listening pass yet. Numeric inspection recorded in the harmonic pad findings above | A human listens for ≥ 30 min (headphones, phone speaker in mono, low level) before this layer counts as verified |
 | 2026-11-27 | Foundation review: pad filter resonance removed, shared LFOs, log-domain brightness, restart overlap cap | 1 | None (numeric re-measurement only) | — | **PENDING**: no human listening pass yet. Re-measurement recorded in the harmonic pad findings above | Folded into the ticket 06 listening pass: listen to the current pad, including brightness sweeps and rapid start/stop |
+| 2026-11-27 | Atmospheric foundation; modulation bank; shared root (pad's root per Seed may change); exact-silence mute; stop output gate | 1 | None (numeric inspection only) | — | **PENDING**. Renders `foundation-seed-1-180s`, `foundation-mute`. Numbers in the foundation findings | Listen for low-mid buildup between the foundation and the pad, and whether the foundation's evolution is felt but never noticed |
 | 2026-11-27 | Space stage: procedural reverb, cross-fed delay, per-layer sends | 1 | None (numeric inspection only) | — | **PENDING**. Renders `space-default-seed-1-40s`, `space-delay-only`. Numbers in the space stage findings | Listen for room size and wetness, delay audibility and mono fold-down on a phone speaker |
 | 2026-11-27 | Restart reverses the fade (same chord returns, no overlap); 25 Hz sub-sonic high-pass on the master bus | 1 | None (automated tests only) | — | **PENDING**. Renders `engine-restart-reverses-fade`, `engine-restart-at-end-of-fade`, `engine-rapid-restarts` | Folded into the ticket 06 listening pass: tap stop/start repeatedly; the chord should swell back, never double |

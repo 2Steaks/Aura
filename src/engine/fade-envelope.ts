@@ -28,6 +28,8 @@ export interface FadeEnvelope {
   fadeIn(when?: number): void;
   /** Fade from the current level to exactly 0. Returns the context time at which it is 0. */
   fadeOut(seconds?: number): number;
+  /** The envelope's level (0–1) at `time` (default now), computed from its own schedule. */
+  level(time?: number): number;
 }
 
 export function createFadeEnvelope(context: BaseAudioContext): FadeEnvelope {
@@ -67,6 +69,9 @@ export function createFadeEnvelope(context: BaseAudioContext): FadeEnvelope {
         return start * Math.exp(-(Math.max(0, time - from) / timeConstant));
       };
       return endsAt;
+    },
+    level(time = context.currentTime) {
+      return levelAt(time);
     },
   };
 }

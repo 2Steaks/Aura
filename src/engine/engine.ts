@@ -1,4 +1,7 @@
 import { afterAudioTime } from './audio-clock.ts';
+import { createControlClock } from './clock/control-clock.ts';
+import { createHarmonicCentre } from './harmony/harmonic-centre.ts';
+import { createModulationBank, type MovementState } from './modulation/modulation-bank.ts';
 import { FADE_OUT_SECONDS } from './fade-envelope.ts';
 import { createLayerBank } from './layers/layer-bank.ts';
 import type { LayerId, ParameterId } from './layers/registry.ts';
@@ -46,6 +49,15 @@ export interface EngineSnapshot {
   readonly layerLevels: Readonly<Record<LayerId, number>>;
   /** Value per Parameter, as clamped to its safe range (the target, not mid-ramp). */
   readonly parameters: Readonly<Record<ParameterId, number>>;
+  /** The shared tonal root every Layer plays in, Hz. */
+  readonly harmony: { readonly rootHz: number };
+  /** Slow movement now: the slowest cycle's phase, the brightness walk and the swell. */
+  readonly movement: MovementState;
+  /**
+   * How much each Layer is sounding, 0–1: its level (after the taper) times its fade state.
+   * Computed from schedules, so it is cheap and slow-moving, for the visualisation.
+   */
+  readonly activity: Readonly<Record<LayerId, number>>;
 }
 
 export interface Engine {
@@ -108,6 +120,9 @@ export function createEngineWithDrive(
   let soundscape = soundscapeFor.get(mode) ?? neutral;
   const bus = createMasterBus(context, drive);
   probe?.connect(bus.input);
+  const clock = createControlClock(context);
+  const harmony = createHarmonicCentre(random.fork('harmony'), soundscape);
+  const modulation = createModulationBank(context, random.fork('modulation'), clock, soundscape);
   const space = createSpaceStage(context, random.fork('space-stage'), soundscape.space);
   const dry = new GainNode(context);
   // Dry mix and wet return meet in a fixed order (see mix.ts).
@@ -117,6 +132,7 @@ export function createEngineWithDrive(
     random,
     { dry, reverb: space.reverbInput, delay: space.delayInput },
     soundscape,
+    { harmony, modulation },
   );
   let playing = false;
   let disposed = false;
@@ -125,6 +141,7 @@ export function createEngineWithDrive(
     start() {
       if (disposed || playing) return;
       playing = true;
+      bus.open();
       layers.start();
       space.start();
     },
@@ -134,6 +151,7 @@ export function createEngineWithDrive(
       // Silent at the output, not just at the layers, within the documented fade-out time.
       layers.stop(FADE_OUT_SECONDS - MASTER_BUS_LATENCY_SECONDS);
       space.stop(FADE_OUT_SECONDS - MASTER_BUS_LATENCY_SECONDS);
+      bus.silenceBy(context.currentTime + FADE_OUT_SECONDS);
     },
     setMode(next) {
       if (disposed || !isModeId(next) || next === mode) return;
@@ -141,6 +159,8 @@ export function createEngineWithDrive(
       const nextSoundscape = soundscapeFor.get(next) ?? neutral;
       if (nextSoundscape === soundscape) return;
       soundscape = nextSoundscape;
+      harmony.load(soundscape);
+      modulation.load(soundscape);
       layers.load(soundscape);
       space.load(soundscape.space);
     },
@@ -158,6 +178,9 @@ export function createEngineWithDrive(
         soundscape,
         layerLevels: layers.levels(),
         parameters: layers.parameters(),
+        harmony: { rootHz: harmony.rootHz },
+        movement: modulation.movement(),
+        activity: layers.activity(),
       };
     },
     getOutputLevel() {
@@ -170,6 +193,8 @@ export function createEngineWithDrive(
       layers.dispose(DISPOSE_FADE_SECONDS);
       space.stop(DISPOSE_FADE_SECONDS);
       space.dispose(DISPOSE_FADE_SECONDS);
+      modulation.dispose(DISPOSE_FADE_SECONDS);
+      clock.dispose();
       bus.dispose();
       afterAudioTime(context, DISPOSE_FADE_SECONDS, () => {
         for (const node of [dry, ...returnNodes]) node.disconnect();

@@ -5,9 +5,11 @@
  */
 import type { ParameterDefinition } from '../params/parameter.ts';
 import type { LayerDefinition } from './layer.ts';
+import { atmosphericFoundationLayer } from './atmospheric-foundation.ts';
 import { harmonicPadLayer } from './harmonic-pad.ts';
 
 export const LAYERS = {
+  'atmospheric-foundation': atmosphericFoundationLayer,
   'harmonic-pad': harmonicPadLayer,
 } satisfies Record<string, LayerDefinition>;
 

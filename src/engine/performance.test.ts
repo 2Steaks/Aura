@@ -113,7 +113,8 @@ describe('performance budget', () => {
       MAX_CONVOLVERS,
     );
     const steady = oscillatorsAt(FADE_IN_SECONDS);
-    expect(steady.sounding).toBe(12);
+    // The pad's 12 and the foundation's 6.
+    expect(steady.sounding).toBe(18);
     expect(steady.sounding).toBeLessThanOrEqual(MAX_SOUNDING_OSCILLATORS);
     expect(steady.lfos).toBeLessThanOrEqual(MAX_LFO_OSCILLATORS);
   });

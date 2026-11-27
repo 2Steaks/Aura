@@ -73,6 +73,16 @@ function backstopCurve(): Float32Array<ArrayBuffer> {
  */
 export const MASTER_BUS_LATENCY_SECONDS = 0.03;
 
+/**
+ * After a stop, the output gate closes over this long, ending exactly at the stop's deadline.
+ * Everything audible has long faded by then (the Layers finish `MASTER_BUS_LATENCY_SECONDS`
+ * before the deadline); the gate only cuts the bus filters' ring-down, below −130 dBFS, so
+ * the output is exactly zero at the deadline whatever was playing.
+ */
+const STOP_GATE_SECONDS = 0.01;
+/** A start reopens a closing or closed gate over this long (the Layers fade in from 0 anyway). */
+const OPEN_GATE_SECONDS = 0.02;
+
 /** Dispose mutes the bus over this long: immediate to the ear, but a ramp, not a click. */
 export const DISPOSE_FADE_SECONDS = 0.03;
 
@@ -95,6 +105,10 @@ export interface MasterBus {
   readonly input: AudioNode;
   /** Sample peak and RMS of what is leaving the bus now (after the limiter and backstop). */
   level(): OutputLevel;
+  /** Close the output gate so the output is exactly zero from `deadline` on (see stop). */
+  silenceBy(deadline: number): void;
+  /** Reopen the output gate (a start, possibly during a stop's fade-out). */
+  open(): void;
   /** Mute the output click-free, then disconnect every bus node. Idempotent. */
   dispose(): void;
 }
@@ -114,8 +128,23 @@ export function createMasterBus(context: BaseAudioContext, drive = 1): MasterBus
     release: 0.15,
   });
   const backstop = new WaveShaperNode(context, { curve: backstopCurve(), oversample: '4x' });
-  // Unity until dispose, so its level is always known without reading it mid-automation.
+  // Output gate: unity while playing, closed after a stop and on dispose. Its level is always
+  // computed from its own schedule, never read mid-automation.
   const gate = new GainNode(context, { gain: 1 });
+  /** The gate's level at `time`, from the schedule set below. */
+  let gateAt: (time: number) => number = () => 1;
+  function rampGate(from: number, to: number, target: number): void {
+    const start = gateAt(from);
+    gate.gain.cancelScheduledValues(from);
+    gate.gain.setValueAtTime(start, from);
+    gate.gain.linearRampToValueAtTime(target, to);
+    gateAt = (time) =>
+      time <= from
+        ? start
+        : time >= to
+          ? target
+          : start + ((target - start) * (time - from)) / (to - from);
+  }
   master
     .connect(subsonic)
     .connect(limiter)
@@ -154,13 +183,20 @@ export function createMasterBus(context: BaseAudioContext, drive = 1): MasterBus
       const toDbfs = (level: number) => 20 * Math.log10(level);
       return { peakDbfs: toDbfs(peak), rmsDbfs: toDbfs(rms) };
     },
+    silenceBy(deadline) {
+      if (disposed) return;
+      rampGate(Math.max(context.currentTime, deadline - STOP_GATE_SECONDS), deadline, 0);
+    },
+    open() {
+      if (disposed) return;
+      const now = context.currentTime;
+      rampGate(now, now + (gateAt(now) < 1 ? OPEN_GATE_SECONDS : 0), 1);
+    },
     dispose() {
       if (disposed) return;
       disposed = true;
       const now = context.currentTime;
-      const silentAt = now + DISPOSE_FADE_SECONDS;
-      gate.gain.setValueAtTime(1, now);
-      gate.gain.linearRampToValueAtTime(0, silentAt);
+      rampGate(now, now + DISPOSE_FADE_SECONDS, 0);
       afterAudioTime(context, DISPOSE_FADE_SECONDS, () => {
         for (const node of [master, subsonic, limiter, backstop, gate, splitter, ...meters])
           node.disconnect();
