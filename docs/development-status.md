@@ -2,7 +2,7 @@
 
 The honest state of the project. An area moves to **Verified** only with recorded evidence: named tests, a measurement, or a listening-log entry. "Implemented" means the code exists but hasn't been fully verified yet. The UI existing is never evidence.
 
-Last updated: 2026-11-27 (milestone M1, ticket 06 plus the foundation code-review fixes).
+Last updated: 2026-11-27 (sound-design ticket 01 documents; engine work in M2 is in progress in a parallel session).
 
 ## Current milestone
 
@@ -28,6 +28,18 @@ Last updated: 2026-11-27 (milestone M1, ticket 06 plus the foundation code-revie
 | 03 | Atmospheric foundation and modulation system | Implemented; numeric inspection done; **listening pass PENDING** | `src/engine/atmospheric-foundation.test.ts` (3 min soloed: healthy, dark, filter evolves within bounds and keeps evolving past the 12 s horizon, level breathes within a narrow band, stereo movement and mono-compatible; mute reaches silence; movement 0 still; brightness and width audible; snapshot activity and movement; same Seed identical); see the foundation findings below |
 | 02 | Space stage: reverb, delay, per-layer sends | Implemented; numeric inspection done; **listening pass PENDING** | `src/engine/space.test.ts` (40 s render healthy, highs soft, mono loss ≤ 1.5 dB, stereo movement, no rhythmic pattern, sends audible and clamped, delay alone at full send not rhythmic, send jumps click-free, same Seed same room); new checks proven in `src/testing/audio-assertions.test.ts`; see the space stage findings below |
 | 01 | Soundscape configuration tracer | Implemented | `src/engine/soundscape.test.ts` (neutral default, clamping visible in the snapshot, hostile soundscape still safe and gentle, a different soundscape sounds different, setMode loads, same-seed identical, other seed different); `src/engine/random/controlled.test.ts`; `src/app/liveEngine.test.ts` (demo controls). The neutral soundscape renders the pad byte-identically to before (45 s WAV compared with `cmp`). **Demo view not yet used by a person in a browser: PENDING** |
+
+## Milestone M3: Sound design (handoff 3)
+
+M2 remains the active milestone until audio-engine tickets 07–11 and the listening sign-off are
+complete. Tickets 01 and 02 are engine-independent and were started early; their checks and
+documents will be tuned by the M2 listening passes and by M3's own listening (ticket 12).
+
+| Ticket | Scope | State | Evidence |
+| --- | --- | --- | --- |
+| 01 | Sound design language, mode design sheets, ADRs, glossary | Done (documents; no audio change) | `docs/sound-design-language.md`; `docs/modes/deep-focus.md`, `creative.md`, `relax.md`, `sleep.md`; ADRs 0009–0011; glossary terms Conductor, Scene, Macro, Transition, Sleep timer, Wind-down, Mode definition. Numeric targets are starting points, refined by listening in ticket 12 |
+| 02 | Extend the audio-checks library | Not started | Ticket 02 |
+| 03–12 | Mode Soundscapes, conductor, transitions, macros, sleep timer, sign-off | Not started | Tickets 03–12 |
 
 ## Areas
 

@@ -1,0 +1,141 @@
+# Deep Focus: mode design sheet
+
+Character: **stable, deep, restrained, atmospheric, non-distracting**, with subtle harmonic
+movement. This is AURA's anchor environment: the one that has to survive three hours of work
+without asking for attention.
+
+This sheet is a starting design, refined by listening (ticket 12). Numbers are design targets;
+tests use looser bounds. See the shared language in
+[`../sound-design-language.md`](../sound-design-language.md).
+
+## Why this mode exists
+
+Deep Focus is the default listening context and the hardest to design well. Anything that
+announces itself — a bright chord, a fast texture, a filter opening suddenly — breaks the
+promise. Its restraint is structural: a narrow harmonic set, a drone-led balance, the slowest
+harmonic change after Sleep, and no texture events at all. The interest comes from slow,
+low-level movement inside a narrow frame, not from new material.
+
+## Harmonic vocabulary
+
+- **Roots**: A1 55 Hz, B♭1 58.27 Hz, C2 65.41 Hz, D2 73.42 Hz. Chosen per Session by the Seed.
+  Deep enough to feel grounded, high enough that the drone is pitch, not pressure.
+- **Pitch set** (within one octave): 1/1, 9/8, 4/3, 3/2. Four tones. The major second is a rare
+  colour, never a resting place. No third, no sixth: the harmony is open and unresolved without
+  being sad.
+- **Chord shapes**:
+  - *Open fifth* (weight 0.6): 1/1 (0.80), 3/2 (0.70), 2/1 (0.55), 3/1 (0.30).
+  - *Fourth stack* (weight 0.3): 1/1 (0.70), 4/3 (0.60), 2/1 (0.60), 8/3 (0.25).
+  - *Suspended second* (weight 0.1): 1/1 (0.75), 9/8 (0.30), 3/2 (0.60), 2/1 (0.50).
+- **Voicing register**: 65–520 Hz. Wide low intervals; nothing crowded under 120 Hz.
+- **Chord changes**: 60–150 s, jittered. The upper voices move by one step at most; common
+  tones stay.
+
+## Frequency profile
+
+Drone-led and dark, with a clear but soft low-mid presence.
+
+| Measure                         | Design target          |
+| ------------------------------- | ---------------------- |
+| Low band (30–250 Hz) share      | 55–68%                 |
+| Low-mid (250–800 Hz) share      | 25–35%                 |
+| Mid (800 Hz–4 kHz) share        | 5–10%                  |
+| High band (>4 kHz) share        | ≤ 2.5%                 |
+| Spectral centroid               | 180–320 Hz             |
+| High-cut filter                 | 3.5–4.5 kHz            |
+| Low-cut filter                  | 28–35 Hz               |
+| Spectral tilt                   | about −2.5 dB/octave   |
+| Integrated loudness             | −20 LUFS ±1.5 (test)   |
+
+The band shares overlap deliberately; they are not simultaneous constraints on every window.
+The test uses a windowed average with tolerance.
+
+## Modulation
+
+Slow and shallow, but not still. The sound should breathe; a frozen pad reads as synthetic.
+
+- Modulation rate scale: 0.55–0.70 (the engine's designed rates, slowed).
+- Modulation depth scale: 0.50–0.65.
+- Stereo width: 0.70–0.80. Movement is felt more than heard; the image never swims.
+- Pad `movement` Parameter: 0.25–0.35.
+- Filter movement: one slow arc per 60–120 s, within the brightness range.
+- No pan movement faster than one full cycle per 45 s.
+
+## Textures
+
+A single steady bed, no events. This is the defining texture decision for the mode.
+
+- Noise colours: brown 0.60, pink 0.40, air 0.00. Low, soft, like the room's own air.
+- Texture events: all weights 0; events per minute {0, 0}.
+- The environmental texture layer is effectively silent; the organic noise layer supplies the
+  bed. If the engine adds events at zero density, that is a bug, not a design choice.
+
+## Movement and scene evolution
+
+Four scenes, close neighbours:
+
+1. **Deep pedal** — drone at full, pad root + fifth, darkest filter, widest low end.
+2. **Open fifth** — pad fifth and octave rise slightly; brightness opens by ~0.05.
+3. **Slow swell** — noise bed and swell rise by ~1 dB; filter stays put.
+4. **Far horizon** — reverb send up, pad level down slightly, density at its minimum.
+
+- Dwell time: 150–360 s, jittered, never the same order twice.
+- Scene ramps: 30–60 s.
+- Maximum change rate: brightness 0.04/min; density 0.04/min; swell 0.8 dB/min.
+- Variation ranges: brightness 0.18–0.40; density 0.30–0.55; swell −2.5 to +1.0 dB.
+
+## Layer emphasis
+
+Drone and foundation lead; pads are present but soft; noise is a bed; texture events are off.
+
+| Layer                | Nominal level (0–1) | Role                              |
+| -------------------- | ------------------- | --------------------------------- |
+| Deep drone/sub-bass  | 1.00                | The floor and the root pedal      |
+| Atmospheric foundation | 0.85              | Sustained body under the pads     |
+| Harmonic pad         | 0.60                | Slow harmonic colour              |
+| Organic noise        | 0.50                | Air and room tone                 |
+| Environmental texture| 0.30 (no events)    | Reserved; effectively silent      |
+
+## Space
+
+The shortest, most open room of the four modes: enough space to breathe, not so much that the
+sound becomes distant.
+
+- Reverb RT60: 5.5 s; damping 3.5 kHz; pre-delay 40 ms.
+- Delay: 1.1 s, feedback 0.18, filtered; used only on the pad, subtly.
+- Pad reverb send 0.85, delay send 0.35; foundation reverb send 0.75.
+
+## Controls (design intent)
+
+- **Intensity**: low settings thin the pad and lower the noise; high settings fill the low-mid
+  and raise density to the top of 0.55. Never raises the high band above target.
+- **Movement**: scales rate/depth ×0.5–×1.3 and stereo width ×0.7–×1.2, within the maximum
+  change rate. At 0 the mode still breathes very slowly, but the filter stops wandering.
+- **Texture**: shifts balance towards the noise bed; at 1 the pad drops ~2 dB and the bed rises
+  ~2 dB. Events stay off.
+
+## Transition behaviour
+
+- Transition into Deep Focus: 16 s.
+- From Creative: the brighter pads crossfade down and the fifth-based voicing takes over by
+  voice-leading; the room shortens.
+- From Sleep: the dark low pedal opens gradually; avoid a momentary bass build-up when the two
+  drones overlap.
+
+## What to listen for
+
+- Does the low end stay round, or turn into pressure after 20 minutes?
+- Is there any audible beat between the drone and the foundation when they share the root?
+- Does a chord change ever sound like an event rather than a shift?
+- Is the pad audible enough to give the mode colour without becoming the subject?
+- On a phone speaker, does the mode still have body, or does it thin out?
+
+## Open questions for the listening pass
+
+- The 9/8 colour may be too rare to justify; if it never appears, remove it from the pitch set.
+- The pad level (0.60) is conservative. It may need to rise if the mode feels hollow in the
+  midrange on headphones.
+- The noise bed's brown/pink mix may read as "hiss" at very low volumes; check at the quietest
+  comfortable level.
+- Scene dwell may be too long for the first ten minutes; consider a slightly shorter first
+  dwell.

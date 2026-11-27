@@ -8,6 +8,14 @@ AURA is a personal, local-first generative ambient audio instrument. It generate
 One of AURA's four designed sound environments: Deep Focus, Creative, Relax or Sleep. Each has its own harmonic vocabulary, frequency profile, modulation character, textures and variation ranges.
 _Avoid_: Program, scene, channel, "focus music"
 
+**Mode definition**:
+The designed character a Mode declares as data: its harmonic vocabulary, frequency profile, modulation character, texture selection, layer emphasis, variation ranges, scene set and macro mappings. A Preset references a Mode definition and fixes or narrows its ranges and weights.
+_Avoid_: Mode config, patch, template, genre
+
+**Transition**:
+The designed change between two Modes: a 10–20 s crossfade that moves the harmony by voice-leading while layers, spectral balance and space crossfade. The engine runs it internally; it is never a cut or a UI-coordinated fade.
+_Avoid_: Crossfade (the technique, not the product behaviour), switch, morph
+
 **Soundscape**:
 The sound the listener actually hears at a given moment: a Mode, shaped by Parameter values and the Profile, as it unfolds from a particular seed.
 _Avoid_: Track, song, playlist, mix
@@ -19,6 +27,14 @@ _Avoid_: Patch, favourite (a favourite is a Preset the listener has marked), sna
 **Session**:
 One continuous period of listening, from start to stop (or the sleep timer ending), recorded with its Mode, duration, seed and any feedback.
 _Avoid_: Play, listen, track history
+
+**Sleep timer**:
+An optional timer, set through the facade and scheduled on the audio clock, that ends a Session by starting a Wind-down. It can be cancelled or extended at any time without a jump.
+_Avoid_: Countdown, alarm, auto-off
+
+**Wind-down**:
+The final phase of a Sleep timer: several minutes, scaled to the timer's length, in which level falls to silence while the top end lowers and modulation slows. It ends in true silence and stops the engine.
+_Avoid_: Fade-out (a Wind-down changes the sound, not just its level), shutdown
 
 **Profile**:
 The listener's locally stored, inspectable record of learned preferences (texture, tonal character, movement, intensity, Mode choices) that biases how Soundscapes are generated.
@@ -50,6 +66,10 @@ _Avoid_: Degraded mode, legacy path
 A named, typed control of the engine with a unit, a safe range, a default and a smoothing time. Values outside the range are clamped and every change is ramped.
 _Avoid_: Setting, knob, option, property
 
+**Macro**:
+A high-level, mode-relative control (Intensity, Movement, Texture) mapped by the Mode definition onto many internal values, always inside the Mode's designed ranges. Macros are exposed through the Parameter facade; a Macro is the product concept, a Parameter is its engine representation.
+_Avoid_: Amount, knob, slider (the UI control, not the concept)
+
 **Master bus**:
 The final stage of the signal path: master gain with deliberate headroom, then the safety limiter, then the output, with a meter tap.
 _Avoid_: Output chain, main mix, master channel
@@ -71,7 +91,15 @@ The number that fully determines a Random source's sequence. The same seed and t
 
 **Generative director**:
 The engine component that makes the slow musical decisions: which chord comes next (a weighted choice over the Soundscape configuration's pitch set and chord shapes, favouring shared tones and fourth/fifth moves, never one of the last two chords), when (jittered intervals within the chord-change range) and how dense (a bounded walk). It announces each change ahead of time on the control clock so the pads can cross-fade into it.
-_Avoid_: Sequencer, composer, AI, conductor (in code)
+_Avoid_: Sequencer, composer, AI
+
+**Conductor**:
+The engine component that moves a Soundscape between designed Scenes over long sessions. It chooses the next Scene by weight, excludes the last two or three, varies the dwell time inside the Mode's range, and ramps every change over tens of seconds. It owns scene-level evolution; the Generative director owns harmony.
+_Avoid_: Sequencer, arranger, song structure
+
+**Scene**:
+A designed state of a Soundscape — voicing, texture mix, filter targets, modulation depth and layer balance — that the Conductor holds for a dwell time before ramping to another. Scenes are close neighbours within a Mode, not sections.
+_Avoid_: Section, movement, part, preset
 
 **Voice**:
 One sounding chord tone in the harmonic pads: a slowly beating pair of oscillators with its own pan, level drift and envelope, taken from a pool with a fixed maximum. A tone common to two chords keeps its voice through the change; others fade out while new ones fade in.
