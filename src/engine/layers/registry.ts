@@ -15,9 +15,21 @@ export type LayerId = keyof typeof LAYERS;
 
 type ParameterNameOf<D> = D extends LayerDefinition<infer P> ? P : never;
 
+/**
+ * Parameters every Layer has, owned by the engine rather than the Layer: how much of the
+ * Layer (after its level) goes to the space stage's reverb and delay. A 0–1 control through
+ * the same cubic taper as Layer level.
+ */
+export const SEND_PARAMETERS = {
+  'reverb-send': { unit: 'level', min: 0, max: 1, default: 0.85, smoothingSeconds: 0.5 },
+  'delay-send': { unit: 'level', min: 0, max: 1, default: 0.45, smoothingSeconds: 0.5 },
+} as const satisfies Record<string, ParameterDefinition>;
+
+export type SendParameter = keyof typeof SEND_PARAMETERS;
+
 /** Engine-wide Parameter id: `<layer>.<parameter>`, e.g. `harmonic-pad.brightness`. */
 export type ParameterId = {
-  [Id in LayerId]: `${Id}.${ParameterNameOf<(typeof LAYERS)[Id]>}`;
+  [Id in LayerId]: `${Id}.${ParameterNameOf<(typeof LAYERS)[Id]> | SendParameter}`;
 }[LayerId];
 
 /** Runtime check for Layer ids arriving from outside (stored presets, untyped callers). */
@@ -33,6 +45,8 @@ export interface ParameterTarget {
   readonly layer: LayerId;
   readonly name: string;
   readonly definition: ParameterDefinition;
+  /** Set for the engine-owned sends; absent for the Layer's own Parameters. */
+  readonly send?: SendParameter;
 }
 
 /**
@@ -42,11 +56,18 @@ export interface ParameterTarget {
 const PARAMETER_TARGETS: ReadonlyMap<string, ParameterTarget> = new Map(
   LAYER_IDS.flatMap((layer) => {
     const parameters: LayerDefinition['parameters'] = LAYERS[layer].parameters;
-    return Object.entries(parameters).map(([name, definition]): [string, ParameterTarget] => {
+    const own = Object.entries(parameters).map(([name, definition]): [string, ParameterTarget] => {
       // Sound by construction: `layer` is a registered Layer and `name` one of its parameters.
       const id = `${layer}.${name}` as ParameterId;
       return [id, { id, layer, name, definition }];
     });
+    const sends = (Object.keys(SEND_PARAMETERS) as SendParameter[]).map(
+      (send): [string, ParameterTarget] => {
+        const id = `${layer}.${send}` as ParameterId;
+        return [id, { id, layer, name: send, definition: SEND_PARAMETERS[send], send }];
+      },
+    );
+    return [...own, ...sends];
   }),
 );
 

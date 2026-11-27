@@ -22,6 +22,7 @@ import {
   FADE_IN_SECONDS,
   NEUTRAL_SOUNDSCAPE,
   SOUNDSCAPE_BOUNDS,
+  type Engine,
   type EngineOptions,
   type SoundscapeInput,
 } from './index.ts';
@@ -82,7 +83,7 @@ const ALTERNATIVE: SoundscapeInput = {
 async function render(
   options: Omit<EngineOptions, 'context'>,
   seconds = RENDER_SECONDS,
-  setup: (engine: ReturnType<typeof createEngine>, context: OfflineAudioContext) => void = () => {},
+  setup: (engine: Engine, context: OfflineAudioContext) => void = () => {},
 ): Promise<AudioBuffer> {
   const context = offlineContext(seconds);
   const engine = createEngine({ context, random: createRandomSource(1), ...options });
@@ -173,8 +174,17 @@ describe('soundscape configuration', () => {
   });
 
   it('decides what the Layers play: a different Soundscape sounds measurably different', async () => {
-    const neutral = await render({});
-    const alternative = await render({ soundscapes: { 'deep-focus': ALTERNATIVE } });
+    // Without the room, so the comparison is of what the Layer plays.
+    const dry = (engine: Engine) => {
+      engine.setParameter('harmonic-pad.reverb-send', 0);
+      engine.setParameter('harmonic-pad.delay-send', 0);
+    };
+    const neutral = await render({}, RENDER_SECONDS, dry);
+    const alternative = await render(
+      { soundscapes: { 'deep-focus': ALTERNATIVE } },
+      RENDER_SECONDS,
+      dry,
+    );
     await saveRender(alternative, 'soundscape-alternative');
 
     assertNumericallyClean(alternative);

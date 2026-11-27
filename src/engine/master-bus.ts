@@ -63,11 +63,15 @@ function backstopCurve(): Float32Array<ArrayBuffer> {
 }
 
 /**
- * Upper bound on how far the bus delays audio: the compressor's look-ahead (about 6 ms in
- * Chromium) plus the oversampling filters of the backstop. Measured at ~14.6 ms in Chromium.
- * Fades that must reach silence *at the output* by a deadline finish this much earlier.
+ * Upper bound on how long after its input goes silent the bus output is exactly zero: the
+ * compressor's look-ahead (about 6 ms in Chromium) plus the oversampling filters of the
+ * backstop (together ~14.6 ms of delay), plus the ring-down of the bus's filters below
+ * −130 dBFS to exact zero. Chromium stops processing a node once its inputs are silent and
+ * its tail is over; the space stage's reverb and delay have long tails, so the bus keeps
+ * processing and its ring-down plays out in full: measured at ~24 ms in all. Fades that must
+ * reach silence *at the output* by a deadline finish this much earlier.
  */
-export const MASTER_BUS_LATENCY_SECONDS = 0.02;
+export const MASTER_BUS_LATENCY_SECONDS = 0.03;
 
 /** Dispose mutes the bus over this long: immediate to the ear, but a ramp, not a click. */
 export const DISPOSE_FADE_SECONDS = 0.03;

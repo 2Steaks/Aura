@@ -410,3 +410,184 @@ export function assertSpectralBalance(
   }
   return balance;
 }
+
+/**
+ * Largest energy a mono fold-down may lose relative to the stereo signal, in dB. Identical
+ * channels lose 0 dB; fully uncorrelated (independent) channels lose 3 dB; anything beyond
+ * means parts of the image cancel (anti-phase content), which vanishes on a phone speaker.
+ */
+export const MAX_MONO_LOSS_DB = 3;
+
+/**
+ * Energy lost when the window is folded to mono, in dB (positive = quieter): the mean power
+ * of (L + R) / 2 against the mean power of L and R. Needs a stereo buffer.
+ */
+export function monoLossDb(buffer: AudioBuffer, window?: TimeWindow): number {
+  const [from, to] = sampleRange(buffer, window);
+  const [left, right] = channels(buffer);
+  if (!left || !right) return 0;
+  let mono = 0;
+  let stereo = 0;
+  for (let i = from; i < to; i++) {
+    const l = left[i] ?? 0;
+    const r = right[i] ?? 0;
+    mono += ((l + r) / 2) ** 2;
+    stereo += (l * l + r * r) / 2;
+  }
+  return stereo === 0 ? 0 : -10 * Math.log10(Math.max(mono, Number.MIN_VALUE) / stereo);
+}
+
+/** Fail if folding to mono loses more than `maxLossDb`. Returns the loss in dB. */
+export function assertMonoCompatible(
+  buffer: AudioBuffer,
+  maxLossDb = MAX_MONO_LOSS_DB,
+  window?: TimeWindow,
+): number {
+  const loss = monoLossDb(buffer, window);
+  if (!(loss <= maxLossDb)) {
+    throw new Error(
+      `Mono fold-down loses ${loss.toFixed(2)} dB, more than ${maxLossDb} dB: part of the image cancels in mono.`,
+    );
+  }
+  return loss;
+}
+
+/** Stereo image of one window. */
+export interface WindowStereo {
+  readonly from: number;
+  readonly to: number;
+  /** Left level over right level, dB: positive leans left. */
+  readonly balanceDb: number;
+}
+
+/** Stereo balance in consecutive windows of `windowSeconds` across `span`. */
+export function stereoOverTime(
+  buffer: AudioBuffer,
+  windowSeconds: number,
+  span: TimeWindow = {},
+): WindowStereo[] {
+  const [left, right] = channels(buffer);
+  if (!left || !right) return [];
+  const start = span.from ?? 0;
+  const end = Math.min(span.to ?? buffer.duration, buffer.duration);
+  const series: WindowStereo[] = [];
+  for (let i = 0; start + (i + 1) * windowSeconds <= end + 1e-9; i++) {
+    const window = { from: start + i * windowSeconds, to: start + (i + 1) * windowSeconds };
+    const [from, to] = sampleRange(buffer, window);
+    let l = 0;
+    let r = 0;
+    for (let n = from; n < to; n++) {
+      l += (left[n] ?? 0) ** 2;
+      r += (right[n] ?? 0) ** 2;
+    }
+    const balanceDb = l === 0 || r === 0 ? 0 : 10 * Math.log10(l / r);
+    series.push({ ...window, balanceDb });
+  }
+  return series;
+}
+
+/**
+ * Fail unless the stereo balance moves by at least `minSpreadDb` (largest minus smallest
+ * balance over windows of `windowSeconds`): the image is alive, not frozen. Returns the spread.
+ */
+export function assertStereoMovement(
+  buffer: AudioBuffer,
+  minSpreadDb: number,
+  windowSeconds: number,
+  span?: TimeWindow,
+): number {
+  const balances = stereoOverTime(buffer, windowSeconds, span).map(({ balanceDb }) => balanceDb);
+  const spread = balances.length > 0 ? Math.max(...balances) - Math.min(...balances) : 0;
+  if (!(spread >= minSpreadDb)) {
+    throw new Error(
+      `Stereo balance moves by only ${spread.toFixed(2)} dB over ${balances.length} windows of ${windowSeconds}s (at least ${minSpreadDb} dB expected).`,
+    );
+  }
+  return spread;
+}
+
+/** Level envelope frame for periodicity analysis: long enough to average out waveform cycles. */
+const PERIODICITY_FRAME_SECONDS = 0.05;
+/** Slow level drift (longer than this) is removed before looking for a repeating pattern. */
+const PERIODICITY_DETREND_SECONDS = 1;
+
+/**
+ * Normalised autocorrelation above which a repeating level pattern counts as rhythmic. 1 is a
+ * perfect repeat, 0 none; irregular material sits well under 0.3.
+ */
+export const MAX_PERIODICITY = 0.5;
+
+/**
+ * Patterns shallower than this (RMS of the level ripple relative to the mean level, ~0.4 dB)
+ * are inaudible however regular they are; a sustained chord always has some ripple from its
+ * own waveform, which is not a rhythm.
+ */
+export const MIN_AUDIBLE_PATTERN_DEPTH = 0.05;
+
+export interface Periodicity {
+  /** Strongest normalised autocorrelation of the level pattern within the lag range. */
+  readonly correlation: number;
+  /** Lag at which it occurs, seconds. */
+  readonly lagSeconds: number;
+  /** Depth of the level pattern: ripple RMS over mean level. */
+  readonly depth: number;
+}
+
+/**
+ * How strongly the level envelope repeats itself at some lag in `lags` (seconds): the
+ * signature of a rhythmic echo or a loop. The envelope is RMS per 50 ms frame, with drift
+ * slower than a second removed.
+ */
+export function periodicity(buffer: AudioBuffer, lags: Range, window?: TimeWindow): Periodicity {
+  const span = { from: window?.from ?? 0, to: window?.to ?? buffer.duration };
+  const envelope = levelOverTime(buffer, PERIODICITY_FRAME_SECONDS, span).map(({ rms }) => rms);
+  const mean = envelope.reduce((sum, value) => sum + value, 0) / Math.max(1, envelope.length);
+  const half = Math.round(PERIODICITY_DETREND_SECONDS / PERIODICITY_FRAME_SECONDS / 2);
+  const ripple = envelope.map((value, i) => {
+    const near = envelope.slice(Math.max(0, i - half), i + half + 1);
+    return value - near.reduce((sum, each) => sum + each, 0) / near.length;
+  });
+  const depth =
+    mean === 0
+      ? 0
+      : Math.sqrt(ripple.reduce((sum, value) => sum + value * value, 0) / ripple.length) / mean;
+  let best = { correlation: 0, lagSeconds: 0 };
+  const minLag = Math.max(1, Math.round(lags.min / PERIODICITY_FRAME_SECONDS));
+  const maxLag = Math.min(ripple.length - 2, Math.round(lags.max / PERIODICITY_FRAME_SECONDS));
+  for (let lag = minLag; lag <= maxLag; lag++) {
+    let cross = 0;
+    let a = 0;
+    let b = 0;
+    for (let i = 0; i + lag < ripple.length; i++) {
+      const x = ripple[i] ?? 0;
+      const y = ripple[i + lag] ?? 0;
+      cross += x * y;
+      a += x * x;
+      b += y * y;
+    }
+    const correlation = a > 0 && b > 0 ? cross / Math.sqrt(a * b) : 0;
+    if (correlation > best.correlation) {
+      best = { correlation, lagSeconds: lag * PERIODICITY_FRAME_SECONDS };
+    }
+  }
+  return { ...best, depth };
+}
+
+/**
+ * Fail if the level envelope repeats at a lag in `lags` with correlation above
+ * `maxCorrelation` and a depth that could be heard. Returns the measurement.
+ */
+export function assertNoPeriodicity(
+  buffer: AudioBuffer,
+  lags: Range,
+  maxCorrelation = MAX_PERIODICITY,
+  window?: TimeWindow,
+): Periodicity {
+  const result = periodicity(buffer, lags, window);
+  if (result.correlation > maxCorrelation && result.depth >= MIN_AUDIBLE_PATTERN_DEPTH) {
+    throw new Error(
+      `Level pattern repeats every ${result.lagSeconds.toFixed(2)}s (correlation ${result.correlation.toFixed(2)}, depth ${(result.depth * 100).toFixed(1)}%): a rhythmic pattern.`,
+    );
+  }
+  return result;
+}

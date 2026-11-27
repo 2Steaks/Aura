@@ -22,6 +22,7 @@ Last updated: 2026-11-27 (milestone M1, ticket 06 plus the foundation code-revie
 
 | Ticket | Scope | State | Evidence |
 | --- | --- | --- | --- |
+| 02 | Space stage: reverb, delay, per-layer sends | Implemented; numeric inspection done; **listening pass PENDING** | `src/engine/space.test.ts` (40 s render healthy, highs soft, mono loss ≤ 1.5 dB, stereo movement, no rhythmic pattern, sends audible and clamped, delay alone at full send not rhythmic, send jumps click-free, same Seed same room); new checks proven in `src/testing/audio-assertions.test.ts`; see the space stage findings below |
 | 01 | Soundscape configuration tracer | Implemented | `src/engine/soundscape.test.ts` (neutral default, clamping visible in the snapshot, hostile soundscape still safe and gentle, a different soundscape sounds different, setMode loads, same-seed identical, other seed different); `src/engine/random/controlled.test.ts`; `src/app/liveEngine.test.ts` (demo controls). The neutral soundscape renders the pad byte-identically to before (45 s WAV compared with `cmp`). **Demo view not yet used by a person in a browser: PENDING** |
 
 ## Areas
@@ -56,7 +57,7 @@ Signal path in `src/engine/master-bus.ts`: master gain (unity trim since the fou
 - **The compressor alone overshoots in Chromium.** A sustained sine driven into the bus peaked at −0.49 dBFS (limiter input 0 dBFS), +0.73 dBFS (+20 dBFS in) and +1.96 dBFS (+40 dBFS in). Chromium's compressor also applies a fixed makeup gain (about +0.9 dB at these settings). So, per architecture §5.2, the soft-clip backstop was added.
 - **With the backstop, the peak with the bus driven +60 dB beyond normal (+40 dBFS into the limiter) is −1.29 dBFS**, under the −1 dBFS ceiling. It stays at −1.29 to −1.37 dBFS from 0 dBFS to +60 dBFS input.
 - **At normal levels the limiter is idle:** the harmonic pad peaks around −20 dBFS at the output (see the gain-staging account in [architecture §5.1](./architecture.md#51-gain-staging)), and a test proves the output scales exactly linearly with input there (no gain reduction, no shaping).
-- **The bus delays audio by about 14.6 ms** (compressor look-ahead plus oversampling filters). Stop's fade ends 20 ms early (`MASTER_BUS_LATENCY_SECONDS`) so the *output* is exactly zero within the documented 2.5 s fade-out.
+- **The bus delays audio by about 14.6 ms** (compressor look-ahead plus oversampling filters). Stop's fade ends 30 ms early (`MASTER_BUS_LATENCY_SECONDS`) so the *output* is exactly zero within the documented 2.5 s fade-out. It was 20 ms until the space stage arrived. Its long-tailed reverb and delay keep Chromium processing the bus after the input goes silent, so the bus filters' ring-down (below −130 dBFS) now plays out in full: about 24 ms in all.
 - Fades: start ramps linearly over 3.5 s; stop decays exponentially to −43 dB, then a 0.3 s linear tail to exactly 0, all computed from the envelope's own schedule (never reading `AudioParam.value` mid-automation). Dispose mutes over 30 ms, then disconnects every node.
 - Driving the bus hard in tests uses the test-only `createEngineWithDrive` in `src/engine/engine.ts` (gain in front of the master bus). It is not re-exported from `index.ts`, so the app cannot reach it, and `createEngine` is the same code path with a drive of 1.
 
@@ -100,9 +101,33 @@ Expected character from the numbers, not from listening: dark and warm, and quie
 
 **Determinism finding.** Chromium sums three or more connections into one node input in a run-dependent order. Float addition isn't associative, so same-Seed renders differed by about 2e-7 (−134 dB). With two inputs the sum is exact. `src/engine/mix.ts` (`connectSummed`) sums through a chain of two-input unity gains. The pad uses it for its partials, and the layer bank uses it for Layers, so handoff 2's extra Layers stay sample-identical. Rule for new graph code: never connect three or more sources directly into one input or AudioParam.
 
+## Space stage findings (audio-engine ticket 02)
+
+`src/engine/space/space-stage.ts` and `impulse-response.ts` ([ADR 0006](./adr/0006-procedural-reverb-impulse-response.md)). The neutral soundscape's room: 4.5 s decay, 30 ms pre-delay, damping at 4.5 kHz; delay 0.83 s left, 1.06 s right, feedback 0.3. The pad sends at 0.85 (reverb) and 0.45 (delay), through the cubic level taper.
+
+**Numeric inspection, 2026-11-27** (seed 1, 40 s, from 8.5 s on, when the room has filled; dry means both sends at 0):
+
+| | With the space stage | Dry |
+| --- | --- | --- |
+| Peak | −17.6 dBFS | −19.9 dBFS |
+| RMS | −29.2 dBFS | −30.7 dBFS |
+| Below 250 Hz | 68.7% | 74.7% |
+| Above 4 kHz | 0.0000% | 0.0000% |
+| Mean centroid | 216 Hz | 207 Hz |
+| Mono fold-down loss | 0.97 dB | 0.26 dB |
+| Stereo balance spread (2 s windows) | 5.2 dB | 3.3 dB |
+| Level spread (4 s windows) | 2.7 dB | 2.3 dB |
+| Strongest level repeat, 0.25–3 s lags | 0.32 (depth 4.4%, below audibility) | 0.35 (depth 3.9%) |
+
+- From the numbers, the room adds about 1.5 dB of RMS. Assuming wet and dry are uncorrelated, the wet signal sits about 4 dB below the dry: lush, not washed out. It's slightly brighter in centroid, because the 140 Hz return high-pass keeps the room off the pad's low end.
+- The delay contributes almost nothing measurable on a sustained pad (with the reverb alone the RMS is within 0.02 dB). It's there for the texture events of ticket 07. Expected by ear: depth rather than audible echoes.
+- The room never repeats more than the dry pad does: the strongest level repeat is no stronger with the space stage than without it, and both stay far below the depth anyone could hear.
+
+**Listening: PENDING.** Renders `space-default-seed-1-40s` and `space-delay-only` (`npm run test:renders`). What to judge: whether the room is too wet (0.85 send) or too dark, whether the delay is audible at all, and whether the stereo image holds up on headphones and in mono on a phone speaker.
+
 ## Performance measurements
 
-Node and oscillator counts, by construction (`src/engine/performance.test.ts`, which fails if the [budget](./architecture.md#11-performance-budget) is exceeded): 78 live nodes while playing (68 for the pad's Bloom, 10 for the master bus, sub-sonic high-pass, meter tap and layer gains), 12 sounding oscillators and 9 LFOs, and the same at every instant through restarts: a start during a fade-out reverses the fade instead of starting a second Bloom. Before the review: 32 oscillators and about 80 nodes per Bloom, with no cap on overlapping Blooms; after it, until restarts reversed the fade, a restart briefly ran two Blooms (18 LFOs, over budget).
+Node and oscillator counts, by construction (`src/engine/performance.test.ts`, which fails if the [budget](./architecture.md#11-performance-budget) is exceeded): 103 live nodes while playing (68 for the pad's Bloom; 10 for the master bus, sub-sonic high-pass, meter tap and layer gain; 25 for the space stage, the pad's two sends and the dry/wet summing), 1 convolver, 2 delay lines, 12 sounding oscillators and 10 LFOs (9 for the pad, 1 for the delay's wander), and the same at every instant through restarts: a start during a fade-out reverses the fade instead of starting a second Bloom. Before the review: 32 oscillators and about 80 nodes per Bloom, with no cap on overlapping Blooms; after it, until restarts reversed the fade, a restart briefly ran two Blooms (18 LFOs, over budget).
 
 **Audio-thread load: not measured. PENDING.** Render capacity in the Chrome DevTools WebAudio panel, on desktop and on a real phone, is still to be recorded (handoff 2 requires it).
 
@@ -114,4 +139,5 @@ Each audio change gets an entry (see the [development checklist](./development-c
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-11-27 | Ticket 06 harmonic pad | 1 | None (numeric inspection only) | — | **PENDING**: no human listening pass yet. Numeric inspection recorded in the harmonic pad findings above | A human listens for ≥ 30 min (headphones, phone speaker in mono, low level) before this layer counts as verified |
 | 2026-11-27 | Foundation review: pad filter resonance removed, shared LFOs, log-domain brightness, restart overlap cap | 1 | None (numeric re-measurement only) | — | **PENDING**: no human listening pass yet. Re-measurement recorded in the harmonic pad findings above | Folded into the ticket 06 listening pass: listen to the current pad, including brightness sweeps and rapid start/stop |
+| 2026-11-27 | Space stage: procedural reverb, cross-fed delay, per-layer sends | 1 | None (numeric inspection only) | — | **PENDING**. Renders `space-default-seed-1-40s`, `space-delay-only`. Numbers in the space stage findings | Listen for room size and wetness, delay audibility and mono fold-down on a phone speaker |
 | 2026-11-27 | Restart reverses the fade (same chord returns, no overlap); 25 Hz sub-sonic high-pass on the master bus | 1 | None (automated tests only) | — | **PENDING**. Renders `engine-restart-reverses-fade`, `engine-restart-at-end-of-fade`, `engine-rapid-restarts` | Folded into the ticket 06 listening pass: tap stop/start repeatedly; the chord should swell back, never double |

@@ -34,6 +34,15 @@ async function render(
   return context.startRendering();
 }
 
+/**
+ * Sends to the space stage off: tests of the pad's own Parameters listen to the pad, not to
+ * the room's build-up (the reverb keeps rising for its decay time after the fade-in).
+ */
+function dry(engine: Engine): void {
+  engine.setParameter('harmonic-pad.reverb-send', 0);
+  engine.setParameter('harmonic-pad.delay-send', 0);
+}
+
 /** By now the start fade-in has finished and any smoothing has settled. */
 const SETTLED = FADE_IN_SECONDS + 0.5;
 const STEADY_RENDER = SETTLED + 0.5;
@@ -137,11 +146,13 @@ describe('parameters', () => {
     const upperShare = (rendered: AudioBuffer) => bandShare(rendered, { fromHz: 700 }, probe);
     const upperShareAt = (brightness: number) =>
       render(STEADY_RENDER, (engine) => {
+        dry(engine);
         engine.setParameter('harmonic-pad.movement', 0);
         engine.setParameter('harmonic-pad.brightness', brightness);
       }).then(upperShare);
 
     const sweeping = await render(jumpAt + 1, (engine, context) => {
+      dry(engine);
       engine.setParameter('harmonic-pad.movement', 0);
       engine.setParameter('harmonic-pad.brightness', 0);
       at(context, jumpAt, () => engine.setParameter('harmonic-pad.brightness', 1));
@@ -158,7 +169,10 @@ describe('parameters', () => {
       return Math.max(...levels) / Math.min(...levels);
     };
     const movement = (value: number) =>
-      render(SETTLED + 8, (engine) => engine.setParameter('harmonic-pad.movement', value));
+      render(SETTLED + 8, (engine) => {
+        dry(engine);
+        engine.setParameter('harmonic-pad.movement', value);
+      });
 
     const still = levelSpread(await movement(0));
     const moving = levelSpread(await movement(1));

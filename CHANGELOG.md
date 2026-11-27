@@ -7,6 +7,8 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 ## [Unreleased]
 
 ### Added
+- Space stage (audio-engine ticket 02): every Layer now sits in one shared room. The reverb uses a procedurally generated stereo impulse response, built from the Seed and the soundscape's space settings, with no audio files (ADR 0006). It decays to −60 dB at 4.5 s in the neutral soundscape and darkens as it decays. The return is high-passed at 140 Hz and low-passed at 4.5 kHz. A subtle cross-fed stereo delay at long, unrelated, slowly wandering times adds depth and feeds the reverb, so echoes blur rather than repeat. Each Layer has `reverb-send` and `delay-send` Parameters (0.85 and 0.45 in the neutral soundscape). The pad now sounds wider and softer-edged: about 1.5 dB louder in RMS, with the stereo image moving over 5.2 dB instead of 3.3 dB. Not yet assessed by ear.
+- Audio checks: mono fold-down loss, stereo movement and rhythmic-pattern (periodicity) assertions, each proven against synthetic defects.
 - Soundscape configuration (audio-engine ticket 01): a typed description of a soundscape (harmony, frequency profile, modulation, texture, variation ranges, starting Layer values, space). `createEngine({ soundscapes })` takes one per Mode, and `setMode` selects it (ADR 0005). Every value is clamped to engine-safe bounds (`SOUNDSCAPE_BOUNDS`), so a bad preset can't sound harsh. The snapshot reports the validated soundscape and the Seed. A neutral default ships, holding the harmonic pad's own values, so the pad renders sample-identically to before.
 - The harmonic pad reads its roots, chord shape, voicing register, drift rate and depth, stereo width and brightest cutoff from the loaded soundscape.
 - Controlled-randomness helpers: bounded random walk, weighted choice without immediate repeats, smoothed value noise, jittered intervals. Lint forbids `Math.random` in the engine.
@@ -23,6 +25,7 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 - Architecture decision records in `docs/adr/`: engine/UI separation, injected audio context, Vitest browser mode over a Node Web Audio polyfill, and the Tone.js policy.
 
 ### Changed
+- Stop's fades now end 30 ms (was 20 ms) before the documented 2.5 s fade-out. With the space stage's long tails, Chromium keeps processing the master bus, and its filters take about 24 ms to ring down to exact zero.
 - A restart during a fade-out now reverses the fade: the same chord swells back from wherever it had faded to, instead of a new chord fading in over the old one. A Layer never sounds two Blooms at once, so restarts no longer briefly double the pad's cost (18 LFOs against a budget of 16).
 - Harmonic pad brightness now sweeps evenly in pitch: the cutoff is ramped in the log domain (filter detune in cents) instead of in hertz, which rushed through the low octaves.
 - Harmonic pad drift uses 9 shared LFOs instead of 20 (partials sharing one move in opposite directions). Per Bloom: 12 sounding oscillators, 9 LFOs, 68 nodes.

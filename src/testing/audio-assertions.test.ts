@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  assertMonoCompatible,
   assertNoClicks,
+  assertNoPeriodicity,
+  assertStereoMovement,
+  MIN_AUDIBLE_PATTERN_DEPTH,
+  monoLossDb,
   assertNoSilence,
   assertNumericallyClean,
   assertPeakBelow,
@@ -253,5 +258,92 @@ describe('levelOverTime', () => {
   it('reports exact zeros for silence', () => {
     const silent = signal(1, () => 0);
     expect(levelOverTime(silent, 0.25).every((w) => w.rms === 0 && w.peak === 0)).toBe(true);
+  });
+});
+
+/** A stereo buffer with independent left and right signals. */
+function stereo(
+  seconds: number,
+  left: (t: number, i: number) => number,
+  right: (t: number, i: number) => number,
+): AudioBuffer {
+  const length = Math.round(seconds * SAMPLE_RATE);
+  const buffer = new AudioBuffer({ numberOfChannels: 2, length, sampleRate: SAMPLE_RATE });
+  buffer.copyToChannel(
+    Float32Array.from({ length }, (_, i) => left(i / SAMPLE_RATE, i)),
+    0,
+  );
+  buffer.copyToChannel(
+    Float32Array.from({ length }, (_, i) => right(i / SAMPLE_RATE, i)),
+    1,
+  );
+  return buffer;
+}
+
+describe('assertMonoCompatible', () => {
+  it('passes identical channels with no loss', () => {
+    expect(assertMonoCompatible(clean())).toBeCloseTo(0, 6);
+  });
+
+  it('measures independent channels at about 3 dB, the limit', () => {
+    const wide = stereo(2, noise(0.1, 1), noise(0.1, 2));
+    expect(monoLossDb(wide)).toBeGreaterThan(2.7);
+    expect(monoLossDb(wide)).toBeLessThan(3.3);
+  });
+
+  it('fails when part of the image is in anti-phase', () => {
+    const tone = sine(220, 0.1);
+    const phasey = stereo(
+      2,
+      (t) => tone(t),
+      (t) => -0.8 * tone(t),
+    );
+    expect(() => assertMonoCompatible(phasey)).toThrow(/mono/i);
+  });
+});
+
+describe('assertStereoMovement', () => {
+  it('passes a sound panning slowly from side to side', () => {
+    const tone = sine(220, 0.1);
+    const pan = (t: number) => 0.5 + 0.4 * Math.sin(2 * Math.PI * 0.1 * t);
+    const panning = stereo(
+      10,
+      (t) => tone(t) * pan(t),
+      (t) => tone(t) * (1 - pan(t)),
+    );
+    expect(assertStereoMovement(panning, 3, 1)).toBeGreaterThan(3);
+  });
+
+  it('fails a frozen image, even an off-centre one', () => {
+    const tone = sine(220, 0.1);
+    const frozen = stereo(
+      10,
+      (t) => tone(t),
+      (t) => 0.5 * tone(t),
+    );
+    expect(() => assertStereoMovement(frozen, 0.5, 1)).toThrow(/stereo/i);
+  });
+});
+
+describe('assertNoPeriodicity', () => {
+  const lags = { min: 0.25, max: 3 };
+
+  it('passes steady noise and a slowly swelling tone', () => {
+    expect(() => assertNoPeriodicity(signal(12, noise(0.1)), lags)).not.toThrow();
+    const tone = sine(220, 0.1);
+    const swelling = signal(12, (t) => tone(t) * (1 + 0.5 * Math.sin(2 * Math.PI * 0.05 * t)));
+    expect(() => assertNoPeriodicity(swelling, lags)).not.toThrow();
+  });
+
+  it('fails a decaying echo every 0.8 s', () => {
+    const source = noise(0.1);
+    const echoing = signal(12, (t) => source() * (0.2 + Math.exp(-((t % 0.8) / 0.08))));
+    expect(() => assertNoPeriodicity(echoing, lags)).toThrow(/repeats every 0\.80s/);
+  });
+
+  it('ignores a regular ripple too shallow to hear', () => {
+    const source = noise(0.1);
+    const ripple = signal(12, (t) => source() * (1 + 0.01 * Math.sin(2 * Math.PI * 1.25 * t)));
+    expect(assertNoPeriodicity(ripple, lags).depth).toBeLessThan(MIN_AUDIBLE_PATTERN_DEPTH);
   });
 });

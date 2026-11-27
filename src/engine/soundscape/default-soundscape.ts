@@ -51,7 +51,12 @@ export const NEUTRAL_SOUNDSCAPE = {
   },
   layers: {
     levels: { 'harmonic-pad': 1 },
-    parameters: { 'harmonic-pad.brightness': 0.5, 'harmonic-pad.movement': 0.6 },
+    parameters: {
+      'harmonic-pad.brightness': 0.5,
+      'harmonic-pad.movement': 0.6,
+      'harmonic-pad.reverb-send': 0.85,
+      'harmonic-pad.delay-send': 0.45,
+    },
   },
   space: {
     reverbSeconds: 4.5,

@@ -1,3 +1,4 @@
+import { afterAudioTime } from './audio-clock.ts';
 import { FADE_OUT_SECONDS } from './fade-envelope.ts';
 import { createLayerBank } from './layers/layer-bank.ts';
 import type { LayerId, ParameterId } from './layers/registry.ts';
@@ -7,10 +8,12 @@ import {
   MASTER_BUS_LATENCY_SECONDS,
   type OutputLevel,
 } from './master-bus.ts';
+import { connectSummed } from './mix.ts';
 import { DEFAULT_MODE, isModeId, MODE_IDS, type ModeId } from './modes/mode.ts';
 import { createRandomSource, randomSeed, type RandomSource } from './random/random-source.ts';
 import type { Soundscape, SoundscapeInput } from './soundscape/soundscape.ts';
 import { validateSoundscape } from './soundscape/validate.ts';
+import { createSpaceStage } from './space/space-stage.ts';
 
 /**
  * The Engine facade's implementation (architecture §4). Other modules import the public
@@ -105,7 +108,16 @@ export function createEngineWithDrive(
   let soundscape = soundscapeFor.get(mode) ?? neutral;
   const bus = createMasterBus(context, drive);
   probe?.connect(bus.input);
-  const layers = createLayerBank(context, random, bus.input, soundscape);
+  const space = createSpaceStage(context, random.fork('space-stage'), soundscape.space);
+  const dry = new GainNode(context);
+  // Dry mix and wet return meet in a fixed order (see mix.ts).
+  const returnNodes = connectSummed(context, [dry, space.output], bus.input);
+  const layers = createLayerBank(
+    context,
+    random,
+    { dry, reverb: space.reverbInput, delay: space.delayInput },
+    soundscape,
+  );
   let playing = false;
   let disposed = false;
 
@@ -114,12 +126,14 @@ export function createEngineWithDrive(
       if (disposed || playing) return;
       playing = true;
       layers.start();
+      space.start();
     },
     stop() {
       if (!playing) return;
       playing = false;
       // Silent at the output, not just at the layers, within the documented fade-out time.
       layers.stop(FADE_OUT_SECONDS - MASTER_BUS_LATENCY_SECONDS);
+      space.stop(FADE_OUT_SECONDS - MASTER_BUS_LATENCY_SECONDS);
     },
     setMode(next) {
       if (disposed || !isModeId(next) || next === mode) return;
@@ -128,6 +142,7 @@ export function createEngineWithDrive(
       if (nextSoundscape === soundscape) return;
       soundscape = nextSoundscape;
       layers.load(soundscape);
+      space.load(soundscape.space);
     },
     setLayerLevel(layer, level) {
       if (!disposed) layers.setLevel(layer, level);
@@ -153,7 +168,12 @@ export function createEngineWithDrive(
       disposed = true;
       playing = false;
       layers.dispose(DISPOSE_FADE_SECONDS);
+      space.stop(DISPOSE_FADE_SECONDS);
+      space.dispose(DISPOSE_FADE_SECONDS);
       bus.dispose();
+      afterAudioTime(context, DISPOSE_FADE_SECONDS, () => {
+        for (const node of [dry, ...returnNodes]) node.disconnect();
+      });
     },
   };
 }

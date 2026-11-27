@@ -12,6 +12,7 @@ import type { Layer, LayerDefinition } from './layer.ts';
 import {
   isLayerId,
   LAYER_IDS,
+  type SendParameter,
   LAYERS,
   PARAMETERS,
   parseParameterId,
@@ -40,6 +41,15 @@ export interface LayerBank {
 interface LayerEntry {
   readonly layer: Layer;
   readonly levelGain: GainNode;
+  /** Post-level sends to the space stage, by send Parameter. */
+  readonly sends: Readonly<Record<SendParameter, GainNode>>;
+}
+
+/** Where the bank's Layers go: the dry mix and the space stage's two send inputs. */
+export interface LayerBankDestinations {
+  readonly dry: AudioNode;
+  readonly reverb: AudioNode;
+  readonly delay: AudioNode;
 }
 
 /**
@@ -59,7 +69,7 @@ function lookUpLayer(id: string): LayerId | null {
 export function createLayerBank(
   context: BaseAudioContext,
   random: RandomSource,
-  destination: AudioNode,
+  destinations: LayerBankDestinations,
   initial: Soundscape,
 ): LayerBank {
   let soundscape = initial;
@@ -73,7 +83,21 @@ export function createLayerBank(
       });
       const levelGain = new GainNode(context, { gain: levelToGain(initial.layers.levels[id]) });
       layer.output.connect(levelGain);
-      return [id, { layer, levelGain }];
+      const send = (name: SendParameter) => {
+        const gain = new GainNode(context, {
+          gain: levelToGain(initial.layers.parameters[`${id}.${name}`]),
+        });
+        levelGain.connect(gain);
+        return gain;
+      };
+      return [
+        id,
+        {
+          layer,
+          levelGain,
+          sends: { 'reverb-send': send('reverb-send'), 'delay-send': send('delay-send') },
+        },
+      ];
     }),
   );
   /** The clamped targets the snapshot reports. */
@@ -81,15 +105,30 @@ export function createLayerBank(
   const values = { ...initial.layers.parameters };
   // Layers begin at their definitions' defaults; bring each to the Soundscape's starting
   // value before anything sounds (no Bloom is live yet, so nothing glides audibly).
-  for (const { id, layer, name } of PARAMETERS) entries[layer].layer.setParameter(name, values[id]);
+  // (The sends were built at their starting values above.)
+  for (const { id, layer, name, send } of PARAMETERS) {
+    if (!send) entries[layer].layer.setParameter(name, values[id]);
+  }
   const all = LAYER_IDS.map((id) => entries[id]);
-  // Summed in a fixed order: three or more direct connections into the bus would make
+  // Summed in a fixed order: three or more direct connections into one input would make
   // same-Seed renders differ by float rounding (see mix.ts).
-  const mixNodes = connectSummed(
-    context,
-    all.map(({ levelGain }) => levelGain),
-    destination,
-  );
+  const mixNodes = [
+    ...connectSummed(
+      context,
+      all.map(({ levelGain }) => levelGain),
+      destinations.dry,
+    ),
+    ...connectSummed(
+      context,
+      all.map(({ sends }) => sends['reverb-send']),
+      destinations.reverb,
+    ),
+    ...connectSummed(
+      context,
+      all.map(({ sends }) => sends['delay-send']),
+      destinations.delay,
+    ),
+  ];
 
   function setLevel(id: LayerId, level: number): void {
     const layer = lookUpLayer(id);
@@ -105,7 +144,17 @@ export function createLayerBank(
     const clamped = accept(target?.definition, value);
     if (!target || clamped === null) return;
     values[target.id] = clamped;
-    entries[target.layer].layer.setParameter(target.name, clamped);
+    const entry = entries[target.layer];
+    if (target.send) {
+      smoothTo(
+        entry.sends[target.send].gain,
+        levelToGain(clamped),
+        context,
+        target.definition.smoothingSeconds,
+      );
+    } else {
+      entry.layer.setParameter(target.name, clamped);
+    }
   }
 
   return {
@@ -121,7 +170,10 @@ export function createLayerBank(
         layer.dispose();
       }
       afterAudioTime(context, fadeSeconds, () => {
-        for (const { levelGain } of all) levelGain.disconnect();
+        for (const { levelGain, sends } of all) {
+          levelGain.disconnect();
+          for (const gain of Object.values(sends)) gain.disconnect();
+        }
         for (const node of mixNodes) node.disconnect();
       });
     },

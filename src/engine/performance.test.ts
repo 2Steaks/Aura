@@ -12,6 +12,7 @@ import { createEngine, createRandomSource, FADE_IN_SECONDS, FADE_OUT_SECONDS } f
 const MAX_LIVE_NODES = 150;
 const MAX_SOUNDING_OSCILLATORS = 32;
 const MAX_LFO_OSCILLATORS = 16;
+const MAX_CONVOLVERS = 1;
 
 /** Oscillators below this rate are LFOs (the slowest audible pad partial is ~98 Hz). */
 const LFO_MAX_HZ = 1;
@@ -19,8 +20,11 @@ const LFO_MAX_HZ = 1;
 const NODE_TYPES = [
   'AnalyserNode',
   'BiquadFilterNode',
+  'ChannelMergerNode',
   'ChannelSplitterNode',
   'ConstantSourceNode',
+  'ConvolverNode',
+  'DelayNode',
   'DynamicsCompressorNode',
   'GainNode',
   'OscillatorNode',
@@ -105,6 +109,9 @@ describe('performance budget', () => {
 
     // Nothing is released while playing, so everything created is live.
     expect(created.length).toBeLessThanOrEqual(MAX_LIVE_NODES);
+    expect(created.filter((type) => type === 'ConvolverNode').length).toBeLessThanOrEqual(
+      MAX_CONVOLVERS,
+    );
     const steady = oscillatorsAt(FADE_IN_SECONDS);
     expect(steady.sounding).toBe(12);
     expect(steady.sounding).toBeLessThanOrEqual(MAX_SOUNDING_OSCILLATORS);

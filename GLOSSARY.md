@@ -38,6 +38,10 @@ _Avoid_: Track, voice (a voice is one sounding oscillator inside a Layer), stem,
 One start's worth of a Layer's sound: the graph a Layer builds when it starts, which fades in, lives, and on stop fades out and releases itself. A start during a fade-out reverses that Bloom's fade from its current level, so a restart never cuts sound off and a Layer never sounds two Blooms at once.
 _Avoid_: Voice (one sounding oscillator), instance, note
 
+**Space stage**:
+The shared acoustic space after the Layers: one reverb (a convolver with a procedurally generated impulse response) and one subtle cross-fed stereo delay, both filtered on the return. Each Layer feeds it through its own `reverb-send` and `delay-send` Parameters, after its level. The return fades with the Layers, so a stop silences the tails too.
+_Avoid_: Effects chain, FX bus, reverb (the reverb is one part of it)
+
 **Parameter**:
 A named, typed control of the engine with a unit, a safe range, a default and a smoothing time. Values outside the range are clamped and every change is ramped.
 _Avoid_: Setting, knob, option, property
