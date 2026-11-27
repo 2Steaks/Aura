@@ -15,6 +15,7 @@ import {
   FADE_OUT_SECONDS,
   type Engine,
 } from './index.ts';
+import { createEngineWithDrive } from './engine.ts';
 
 /** -6 dBFS: the quiet harmonic pad must sit well below full scale. */
 const PEAK_CEILING = 0.5;
@@ -232,7 +233,7 @@ describe('engine', () => {
     it('never lets the output peak exceed the ceiling with every input driven to maximum', async () => {
       const context = offlineContext(5);
       // +60 dB into the master bus: far beyond anything a layer at maximum can produce.
-      const engine = createEngine({ context, testDrive: 1000, random: createRandomSource(SEED) });
+      const engine = createEngineWithDrive({ context, random: createRandomSource(SEED) }, 1000);
 
       engine.start();
       const rendered = await context.startRendering();
@@ -245,10 +246,10 @@ describe('engine', () => {
 
     it('leaves normal-level output untouched: the safety limiter is idle', async () => {
       // If neither the limiter nor the backstop is acting, halving the input exactly halves the output.
-      const render = async (testDrive: number) => {
+      const render = async (drive: number) => {
         const context = offlineContext(FADE_IN_SECONDS + 1);
         // Same seed for both, so the only difference between the renders is the drive.
-        createEngine({ context, testDrive, random: createRandomSource(1) }).start();
+        createEngineWithDrive({ context, random: createRandomSource(1) }, drive).start();
         return context.startRendering();
       };
       const steady = { from: FADE_IN_SECONDS, to: FADE_IN_SECONDS + 1 };

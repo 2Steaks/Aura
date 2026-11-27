@@ -6,7 +6,7 @@
  * measurement when it is not. Windows are in seconds. Bounds are the engine's shared `Range`
  * with either side optional.
  */
-import type { Range } from '../engine/range.ts';
+import type { Range } from '../engine/index.ts';
 
 /** A time range within a buffer, in seconds. `from` defaults to 0, `to` to the end. */
 export interface TimeWindow {

@@ -51,7 +51,7 @@ Signal path in `src/engine/master-bus.ts`: master gain (0.1, −20 dB headroom) 
 - **At normal levels the limiter is idle:** the tracer peaks around −20 dBFS, and a test proves the output scales exactly linearly with input there (no gain reduction, no shaping).
 - **The bus delays audio by about 14.6 ms** (compressor look-ahead plus oversampling filters). Stop's fade ends 20 ms early (`MASTER_BUS_LATENCY_SECONDS`) so the *output* is exactly zero within the documented 2.5 s fade-out.
 - Fades: start ramps linearly over 3.5 s; stop decays exponentially to −43 dB, then a 0.3 s linear tail to exactly 0, all computed from the envelope's own schedule (never reading `AudioParam.value` mid-automation). Dispose mutes over 30 ms, then disconnects every node.
-- Driving the bus hard in tests uses the test-only `testDrive` engine option (gain in front of the master bus); the app never sets it.
+- Driving the bus hard in tests uses the test-only `createEngineWithDrive` in `src/engine/engine.ts` (gain in front of the master bus). It is not re-exported from `index.ts`, so the app cannot reach it, and `createEngine` is the same code path with a drive of 1.
 
 ## Harmonic pad findings (ticket 06)
 

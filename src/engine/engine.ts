@@ -1,0 +1,103 @@
+import { FADE_OUT_SECONDS } from './fade-envelope.ts';
+import { createLayerBank } from './layers/layer-bank.ts';
+import type { LayerId, ParameterId } from './layers/registry.ts';
+import { createMasterBus, DISPOSE_FADE_SECONDS, MASTER_BUS_LATENCY_SECONDS } from './master-bus.ts';
+import { DEFAULT_MODE, isModeId, type ModeId } from './modes/mode.ts';
+import { createRandomSource, randomSeed, type RandomSource } from './random/random-source.ts';
+
+/**
+ * The Engine facade's implementation (architecture §4). Other modules import the public
+ * surface from `index.ts`, never this file; only engine tests reach in here, for
+ * `createEngineWithDrive`.
+ */
+
+export interface EngineOptions {
+  /** Live AudioContext in the app, OfflineAudioContext in tests. Always injected. */
+  context: BaseAudioContext;
+  /** Seeded Random source. Defaults to one seeded once from crypto.getRandomValues. */
+  random?: RandomSource;
+}
+
+/** Read-only, serialisable view of the engine's state. */
+export interface EngineSnapshot {
+  readonly playing: boolean;
+  readonly mode: ModeId;
+  /** Layer level per Layer, 0–1, as clamped (the target, not the mid-ramp value). */
+  readonly layerLevels: Readonly<Record<LayerId, number>>;
+  /** Value per Parameter, as clamped to its safe range (the target, not mid-ramp). */
+  readonly parameters: Readonly<Record<ParameterId, number>>;
+}
+
+export interface Engine {
+  /** Begin playback with a fade-in. No-op if already playing. */
+  start(): void;
+  /** Fade out to silence, then release the sound sources. No-op if not playing. */
+  stop(): void;
+  /** Select a Mode. Unknown values (e.g. from a stale preset) are ignored. */
+  setMode(mode: ModeId): void;
+  /** Set a Layer's level, 0–1. Out-of-range values are clamped; the change is smoothed. */
+  setLayerLevel(layer: LayerId, level: number): void;
+  /** Set a Parameter. Clamped to its safe range; the change is smoothed. */
+  setParameter(id: ParameterId, value: number): void;
+  getState(): EngineSnapshot;
+  /**
+   * Silence everything within a few tens of milliseconds (a ramp, never a hard cut) and
+   * release every node. Afterwards every call, including dispose, is a no-op. Does not
+   * close the context, which the engine did not create.
+   */
+  dispose(): void;
+}
+
+export function createEngine(options: EngineOptions): Engine {
+  return createEngineWithDrive(options, 1);
+}
+
+/**
+ * Test-only entry point, deliberately not re-exported from `index.ts`: the same engine with a
+ * linear gain `drive` in front of the master bus, so tests can push the bus far harder than
+ * any Layer setting can (proving the safety limiter holds the Ceiling). `createEngine` is
+ * this with a drive of 1, so tests exercise the one code path the app uses.
+ */
+export function createEngineWithDrive(
+  { context, random = createRandomSource(randomSeed()) }: EngineOptions,
+  drive: number,
+): Engine {
+  const bus = createMasterBus(context, drive);
+  const layers = createLayerBank(context, random, bus.input);
+  let playing = false;
+  let disposed = false;
+  let mode = DEFAULT_MODE;
+
+  return {
+    start() {
+      if (disposed || playing) return;
+      playing = true;
+      layers.start();
+    },
+    stop() {
+      if (!playing) return;
+      playing = false;
+      // Silent at the output, not just at the layers, within the documented fade-out time.
+      layers.stop(FADE_OUT_SECONDS - MASTER_BUS_LATENCY_SECONDS);
+    },
+    setMode(next) {
+      if (!disposed && isModeId(next)) mode = next;
+    },
+    setLayerLevel(layer, level) {
+      if (!disposed) layers.setLevel(layer, level);
+    },
+    setParameter(id, value) {
+      if (!disposed) layers.setParameter(id, value);
+    },
+    getState() {
+      return { playing, mode, layerLevels: layers.levels(), parameters: layers.parameters() };
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      playing = false;
+      layers.dispose(DISPOSE_FADE_SECONDS);
+      bus.dispose();
+    },
+  };
+}

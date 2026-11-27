@@ -19,10 +19,13 @@ export default tseslint.config(
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
     },
   },
-  {
-    // The audio engine must stay free of React and the DOM so it runs identically
-    // live and in offline renders. The audio context is always injected.
-    files: ['src/engine/**/*.ts'],
+  // The audio engine must stay free of React, the DOM and every other AURA module, so it runs
+  // identically live and in offline renders (architecture §2). The audio context is always
+  // injected. One block per directory depth, because a relative import leaves `src/engine/`
+  // with a different number of `../` segments at each depth (and blocks setting the same rule
+  // replace rather than merge).
+  ...[0, 1, 2, 3].map((depth) => ({
+    files: [`src/engine/${'*/'.repeat(depth)}*.ts`],
     ignores: ['src/engine/**/*.test.ts'],
     rules: {
       'no-restricted-imports': [
@@ -32,6 +35,10 @@ export default tseslint.config(
             {
               group: ['react', 'react-dom', 'react/*', 'react-dom/*'],
               message: 'The engine must not depend on React.',
+            },
+            {
+              group: [`${'../'.repeat(depth + 1)}**`],
+              message: 'The engine must not import anything outside src/engine/.',
             },
           ],
         },
@@ -44,6 +51,24 @@ export default tseslint.config(
             message: 'The engine must not reach for DOM globals; inject what it needs.',
           }),
         ),
+      ],
+    },
+  })),
+  {
+    // Outside the engine, only its public surface may be imported (architecture §2).
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/engine/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/engine/*', '!**/engine/index.ts'],
+              message: 'Import the engine only through src/engine/index.ts.',
+            },
+          ],
+        },
       ],
     },
   },

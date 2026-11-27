@@ -57,7 +57,7 @@ AURA has five modules plus a composition root. Dependencies point one way only.
 
 **Why the engine depends on nothing.** The engine is the part that must run unchanged in three places: live in the browser, in offline renders inside tests, and (possibly, later) offline to render a WAV export. Anything it imports comes along to all three. React in particular brings a scheduling model (renders, effects, strict-mode double invocation) that is the wrong clock for audio. Keeping the engine import-free is what makes the offline test harness possible at all. See [ADR 0001](./adr/0001-engine-ui-separation.md).
 
-**How the boundary is enforced.** TypeScript can't enforce it on its own, because Web Audio types live in the DOM lib, so the engine can't simply be compiled without `lib: ["dom"]`. The rule is enforced in `eslint.config.js` on `src/engine/**` (tests excluded). `no-restricted-imports` forbids `react` and `react-dom`, and `no-restricted-globals` forbids `window`, `document`, `navigator`, `AudioContext` and `OfflineAudioContext`. That last part means the engine physically can't construct its own context ([ADR 0002](./adr/0002-injected-audio-context.md)). When the engine grows sibling modules, the rule should also forbid relative imports that leave `src/engine/`. Other modules import only `src/engine/index.ts`, which exposes `createEngine` and the public types. Right now (ticket 02) it also holds the implementation. Once the engine is split into files, it becomes a pure re-export.
+**How the boundary is enforced.** TypeScript can't enforce it on its own, because Web Audio types live in the DOM lib, so the engine can't simply be compiled without `lib: ["dom"]`. The rule is enforced in `eslint.config.js` on `src/engine/**` (tests excluded). `no-restricted-imports` forbids `react` and `react-dom`, and `no-restricted-globals` forbids `window`, `document`, `navigator`, `AudioContext` and `OfflineAudioContext`. That last part means the engine physically can't construct its own context ([ADR 0002](./adr/0002-injected-audio-context.md)). The same rule forbids relative imports that leave `src/engine/` (one config block per directory depth, since the number of `../` segments differs). In the other direction, files outside the engine may import only `src/engine/index.ts`, a pure re-export of `createEngine` and the public types; the facade itself is implemented in `src/engine/engine.ts`. Engine tests are exempt from both rules: they import the shared test support in `src/testing/`, and the master-bus tests use the test-only `createEngineWithDrive` from `engine.ts`, which `index.ts` deliberately doesn't re-export.
 
 **Why sound design is data, not code.** Each mode needs its own harmonic vocabulary, frequency profile, modulation and variation ranges. If those are expressed as typed configuration that the engine interprets, three things follow. Personalisation can bias a mode by adjusting numbers rather than rewriting behaviour. Storage can persist a preset as plain JSON. And the engine's generative machinery is shared and tested once rather than four times. The cost is that the engine's configuration schema must be expressive enough for genuinely different modes. If handoff 3 finds a mode that can't be expressed as data (for example, Sleep wants a structurally different layer graph), the answer is to extend the schema with a declared layer selection, not to let sound design reach into the engine.
 
@@ -65,7 +65,7 @@ AURA has five modules plus a composition root. Dependencies point one way only.
 
 ## 3. Intended directory layout
 
-This is the **intended** layout. The scaffold (ticket 02) creates the project, and directories appear when their phase needs them, not before. Where the scaffold's actual paths differ, the scaffold is right and this section gets updated.
+This is the layout as it stands after the foundation, with the directories later phases add marked as planned. Directories appear when their phase needs them, not before. When the tree changes, this section is updated to match.
 
 ```
 /
@@ -75,7 +75,8 @@ This is the **intended** layout. The scaffold (ticket 02) creates the project, a
 ├── instruction.md               overarching instruction (takes priority)
 ├── index.html
 ├── package.json
-├── public/                      static files copied verbatim (icons, manifest in handoff 6)
+├── vite.config.ts               build + Vitest browser-mode config
+├── eslint.config.js             lint, including the engine-boundary rules (section 2)
 ├── docs/
 │   ├── architecture.md          this document
 │   ├── roadmap.md
@@ -87,25 +88,31 @@ This is the **intended** layout. The scaffold (ticket 02) creates the project, a
 ├── plan/                        handoff briefs 1–8
 └── src/
     ├── main.tsx                 React entry point
-    ├── engine/                  NO React, NO DOM
-    │   ├── index.ts             public surface: createEngine + public types
-    │   ├── engine.ts            facade implementation (split out of index.ts as it grows)
-    │   ├── master-bus.ts        headroom gain → safety limiter → destination, meter tap
-    │   ├── params/              parameter definitions, clamping, smoothing helpers
-    │   ├── layers/              layer contract + one file/folder per layer
+    ├── engine/                  NO React, NO DOM, no imports from outside src/engine/
+    │   ├── index.ts             public surface: a pure re-export of createEngine + public types
+    │   ├── engine.ts            facade implementation (+ test-only createEngineWithDrive)
+    │   ├── master-bus.ts        headroom gain → safety limiter → soft-clip backstop → output, meter tap
+    │   ├── fade-envelope.ts     start/stop fade gain whose level is always computable
+    │   ├── mix.ts               connectSummed: deterministic summing of many sources
+    │   ├── audio-clock.ts       afterAudioTime: clean-up timed on the audio clock
+    │   ├── range.ts             the shared Range ({ min, max }) type
+    │   ├── params/              parameter definitions, clamping, smoothing, level taper
+    │   ├── layers/              layer contract, registry, layer bank, one file per Layer
+    │   ├── modes/               the Mode id vocabulary
     │   ├── random/              seeded PRNG, labelled sub-streams
-    │   ├── clock/               control clock (live timer / offline suspend-driven)
-    │   └── worklets/            AudioWorklet processors (allocation-free)
-    ├── sound-design/            handoff 3: modes/, presets/ (typed data)
-    ├── personalisation/         handoff 4: preference model (pure functions)
-    ├── storage/                 handoff 6: IndexedDB repositories, export/import
+    │   ├── *.test.ts            offline-render tests through the facade
+    │   ├── clock/               planned: control clock (live timer / offline suspend-driven)
+    │   └── worklets/            planned: AudioWorklet processors (allocation-free)
     ├── app/                     React UI + composition root: App.tsx, liveEngine.ts (owns the live
-    │                            AudioContext, gesture unlock), later useEngine adapter, visualisation
-    ├── assets/fonts/            self-hosted woff2 (handoff 5)
-    └── test-support/            offline render harness, audio assertions, analysis, WAV writer
+    │                            AudioContext, gesture unlock, the UI's engine adapter)
+    ├── testing/                 render harness, audio assertions, level-over-time analysis, WAV writer
+    ├── sound-design/            planned, handoff 3: modes/, presets/ (typed data)
+    ├── personalisation/         planned, handoff 4: preference model (pure functions)
+    ├── storage/                 planned, handoff 6: IndexedDB repositories, export/import
+    └── assets/fonts/            planned, handoff 5: self-hosted woff2
 ```
 
-Tests sit next to the code they cover (`*.test.ts`). The render harness and audio assertions live in `test-support/` because every module's tests use them, and they must never end up in the production bundle (nothing outside tests imports them).
+Tests sit next to the code they cover (`*.test.ts`). The render harness and audio assertions live in `src/testing/` because every module's tests use them, and they must never end up in the production bundle (nothing outside tests imports them).
 
 ---
 
