@@ -188,6 +188,22 @@ describe('engine', () => {
     assertNoSilence(rendered, { from: 0.1 });
   });
 
+  it('restarts repeatedly within one fade-out without clicks (older fades are hurried)', async () => {
+    const context = offlineContext(7);
+    const engine = createEngine({ context, random: createRandomSource(SEED) });
+
+    engine.start();
+    at(context, 2.03, () => engine.stop());
+    at(context, 2.31, () => engine.start());
+    at(context, 2.67, () => engine.stop());
+    at(context, 2.89, () => engine.start());
+    const rendered = await context.startRendering();
+    await saveRender(rendered, 'engine-rapid-restarts');
+
+    assertHealthy(rendered);
+    assertNoSilence(rendered, { from: 0.1 });
+  });
+
   describe('dispose', () => {
     it('silences the engine quickly and click-free, then leaves it inert', async () => {
       const disposeAt = onQuantum(2.03);

@@ -306,13 +306,25 @@ Richness costs CPU, and CPU costs battery. AURA plays for hours, often on a phon
 | --- | --- | --- |
 | Audio-thread load, mid-range phone (A13-class iPhone / equivalent Android) | Average render time ≤ **30%** of the render-quantum duration; never above **60%** | A 128-frame quantum at 48 kHz is ~2.67 ms. Running near 100% means dropouts the moment the OS does anything else. |
 | Audio-thread load, desktop | Average ≤ **10%** | Headroom for other tabs and apps. |
-| Live AudioNodes at steady state | ≤ **150** | Node count drives per-quantum overhead and makes graph changes expensive. Over budget means consolidating voices, not shipping. |
-| Simultaneous oscillator voices | ≤ **32** | Pads get richness from detuning and filtering, not voice count. |
+| Live AudioNodes at steady state | ≤ **150**, including a restart overlap | Node count drives per-quantum overhead and makes graph changes expensive. Over budget means consolidating voices, not shipping. |
+| Simultaneous sounding oscillator voices | ≤ **32**, including a restart overlap | Pads get richness from detuning and filtering, not voice count. |
+| LFO oscillators (sub-audio `OscillatorNode`s) | ≤ **16** at steady state | A native oscillator costs about the same per quantum at 0.01 Hz as at 100 Hz, so modulation sources are budgeted too. Share LFOs between targets (separate depth gains, opposite directions) rather than giving every parameter its own. |
+| Restart overlap | At most **two Blooms per Layer** (the current one and one fading out), for at most the fade-out time | A start during a fade-out starts a fresh Bloom so nothing is cut off (section 4.1), which costs a second copy of the Layer's graph for up to 2.5 s. An older Bloom still fading when a newer one starts fading is finished within 0.4 s, so rapid restarts can't stack copies. Three Blooms exist only if a start lands inside that 0.4 s. |
 | `ConvolverNode`s | **1** shared reverb send, impulse response ≤ ~5 s | Convolution is the most expensive common node, and cost scales with IR length. Per-layer reverbs are rejected. |
 | AudioWorklet processors | ≤ **4** active | Each adds a JS processing callback on the audio thread. |
 | Control-clock ticks | ≤ **4 Hz**, ≤ **2 ms** of JS per tick | Generative decisions are slow by design. More frequent ticks buy nothing audible. |
 | Visualisation | Paused when hidden; frame rate capped (30 fps option on mobile); static under reduced motion | Visuals must never compete with audio for the battery. |
 | When stopped | Context **suspended** after the fade-out completes | A running AudioContext keeps the audio thread and the output device awake even when silent. |
+
+**Measured (foundation, harmonic pad only; `src/engine/performance.test.ts` counts every node the engine creates and every oscillator's start/stop time, and fails if the budget is exceeded):**
+
+| | Steady state | Restart overlap (≤ 2.5 s) |
+| --- | --- | --- |
+| Live AudioNodes | 77 (68 per Bloom + 9 for the master bus, meter tap, layer gains) | 145 |
+| Sounding oscillators | 12 | 24 |
+| LFO oscillators | 9 | 18 (over the steady-state LFO budget, briefly; accepted, see below) |
+
+Before the foundation review the pad used 20 LFOs (one per modulated parameter, 32 oscillators in all) and about 80 nodes per Bloom, and rapid restarts could stack any number of Blooms. Sharing LFOs between partials brought it to 9 without changing the character of the drift (the long-render drift tests still pass unchanged), and the cap bounds the overlap. The overlap briefly doubles the LFO count: that is the price of a restart that never cuts sound off, it lasts at most the fade-out time, and it is cheaper than making every fade reversible. **Handoff 2 must revisit this**: with five Layers the overlap applies to each, so either the overlap is budgeted per Layer or a restart reverses the current Bloom's fade instead of starting a new one (which also avoids two different chords overlapping).
 
 **How it's measured.** The Chrome DevTools WebAudio panel reports render capacity and callback timing for a live context. Handoff 2 records measurements per layer in the development-status document. As a coarse regression signal, the offline harness can report the real-time factor of a fixed render (for example, a 60 s render at a fixed seed). It's noisy across machines, so it's a trend indicator, not a pass/fail gate. Measurements on a real phone are required before handoff 2 is called done.
 
