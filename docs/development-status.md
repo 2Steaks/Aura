@@ -18,6 +18,12 @@ Last updated: 2026-11-27 (milestone M1, ticket 06 plus the foundation code-revie
 | 06 | First real AURA layer | Implemented; numeric inspection done (re-measured after the review changes); **listening pass PENDING** | `src/engine/harmonic-pad.test.ts` (45 s render: peak, clicks, NaN/denormal, silence, spectral balance, sub-bass share, level and centroid drift; three more seeds), `src/engine/control.test.ts` (brightness and movement), see the harmonic pad findings below |
 | Review | Foundation code-review fixes (18 findings) | Implemented | `npm run verify`; new tests: output meter, log-domain brightness sweep, adapter state, `levelOverTime`, performance budget, rapid restarts. Changes the pad's sound slightly (filter resonance removed, shared LFOs): covered by the pending listening pass |
 
+## Milestone M2: Audio engine (handoff 2)
+
+| Ticket | Scope | State | Evidence |
+| --- | --- | --- | --- |
+| 01 | Soundscape configuration tracer | Implemented | `src/engine/soundscape.test.ts` (neutral default, clamping visible in the snapshot, hostile soundscape still safe and gentle, a different soundscape sounds different, setMode loads, same-seed identical, other seed different); `src/engine/random/controlled.test.ts`; `src/app/liveEngine.test.ts` (demo controls). The neutral soundscape renders the pad byte-identically to before (45 s WAV compared with `cmp`). **Demo view not yet used by a person in a browser: PENDING** |
+
 ## Areas
 
 | Area | State | Evidence / notes |

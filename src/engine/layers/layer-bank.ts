@@ -7,6 +7,7 @@ import { connectSummed } from '../mix.ts';
 import { clampToRange, LAYER_LEVEL, levelToGain, smoothTo } from '../params/parameter.ts';
 import type { RandomSource } from '../random/random-source.ts';
 import type { Range } from '../range.ts';
+import type { Soundscape } from '../soundscape/soundscape.ts';
 import type { Layer, LayerDefinition } from './layer.ts';
 import {
   isLayerId,
@@ -27,6 +28,11 @@ export interface LayerBank {
   dispose(fadeSeconds: number): void;
   setLevel(id: LayerId, level: number): void;
   setParameter(id: ParameterId, value: number): void;
+  /**
+   * Make `soundscape` the one Layers read, and glide every Layer level and Parameter to its
+   * starting values. Its harmonic content is heard from each Layer's next Bloom.
+   */
+  load(soundscape: Soundscape): void;
   levels(): Record<LayerId, number>;
   parameters(): Record<ParameterId, number>;
 }
@@ -54,21 +60,28 @@ export function createLayerBank(
   context: BaseAudioContext,
   random: RandomSource,
   destination: AudioNode,
+  initial: Soundscape,
 ): LayerBank {
+  let soundscape = initial;
   const entries = recordOf(
     LAYER_IDS.map((id): [LayerId, LayerEntry] => {
       const definition: LayerDefinition = LAYERS[id];
-      const layer = definition.create({ context, random: random.fork(id) });
-      const levelGain = new GainNode(context, { gain: levelToGain(LAYER_LEVEL.default) });
+      const layer = definition.create({
+        context,
+        random: random.fork(id),
+        soundscape: () => soundscape,
+      });
+      const levelGain = new GainNode(context, { gain: levelToGain(initial.layers.levels[id]) });
       layer.output.connect(levelGain);
       return [id, { layer, levelGain }];
     }),
   );
   /** The clamped targets the snapshot reports. */
-  const levels = recordOf(LAYER_IDS.map((id) => [id, LAYER_LEVEL.default] as const));
-  const values = recordOf(
-    PARAMETERS.map(({ id, definition }) => [id, definition.default] as const),
-  );
+  const levels = { ...initial.layers.levels };
+  const values = { ...initial.layers.parameters };
+  // Layers begin at their definitions' defaults; bring each to the Soundscape's starting
+  // value before anything sounds (no Bloom is live yet, so nothing glides audibly).
+  for (const { id, layer, name } of PARAMETERS) entries[layer].layer.setParameter(name, values[id]);
   const all = LAYER_IDS.map((id) => entries[id]);
   // Summed in a fixed order: three or more direct connections into the bus would make
   // same-Seed renders differ by float rounding (see mix.ts).
@@ -77,6 +90,23 @@ export function createLayerBank(
     all.map(({ levelGain }) => levelGain),
     destination,
   );
+
+  function setLevel(id: LayerId, level: number): void {
+    const layer = lookUpLayer(id);
+    const clamped = accept(layer ? LAYER_LEVEL : undefined, level);
+    if (!layer || clamped === null) return;
+    levels[layer] = clamped;
+    const { gain } = entries[layer].levelGain;
+    smoothTo(gain, levelToGain(clamped), context, LAYER_LEVEL.smoothingSeconds);
+  }
+
+  function setParameter(id: ParameterId, value: number): void {
+    const target = parseParameterId(id);
+    const clamped = accept(target?.definition, value);
+    if (!target || clamped === null) return;
+    values[target.id] = clamped;
+    entries[target.layer].layer.setParameter(target.name, clamped);
+  }
 
   return {
     start() {
@@ -95,21 +125,13 @@ export function createLayerBank(
         for (const node of mixNodes) node.disconnect();
       });
     },
-    setLevel(id, level) {
-      const layer = lookUpLayer(id);
-      const clamped = accept(layer ? LAYER_LEVEL : undefined, level);
-      if (!layer || clamped === null) return;
-      levels[layer] = clamped;
-      const { gain } = entries[layer].levelGain;
-      smoothTo(gain, levelToGain(clamped), context, LAYER_LEVEL.smoothingSeconds);
+    load(next) {
+      soundscape = next;
+      for (const id of LAYER_IDS) setLevel(id, next.layers.levels[id]);
+      for (const { id } of PARAMETERS) setParameter(id, next.layers.parameters[id]);
     },
-    setParameter(id, value) {
-      const target = parseParameterId(id);
-      const clamped = accept(target?.definition, value);
-      if (!target || clamped === null) return;
-      values[target.id] = clamped;
-      entries[target.layer].layer.setParameter(target.name, clamped);
-    },
+    setLevel,
+    setParameter,
     parameters() {
       return { ...values };
     },

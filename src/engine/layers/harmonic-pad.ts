@@ -18,14 +18,24 @@
  * moves smoothly (no steps, no clicks). A control clock with bounded random walks (handoff 2)
  * will later replace the fixed-rate LFOs for longer-scale variation.
  *
- * Cost (measured by performance.test.ts): 12 sounding oscillators, 9 LFOs, 68 nodes, the same
- * through any number of restarts (see `start`).
+ * What it plays comes from the loaded Soundscape, read at each Bloom's start: a root from
+ * `harmony.rootsHz`, a chord shape from `harmony.chordShapes` with every tone folded into
+ * `harmony.voicingHz`, drift rates, depths and stereo width scaled by `modulation`, and the
+ * brightest cutoff capped by `frequency.highCutHz`. The neutral Soundscape holds this Layer's
+ * original values, so it sounds exactly as it did before Soundscapes existed.
+ *
+ * Cost (measured by performance.test.ts): 12 sounding oscillators, 9 LFOs, 68 nodes with the
+ * neutral Soundscape's six-tone chord (2 oscillators per tone), the same through any number of
+ * restarts (see `start`).
  */
 import { createFadeEnvelope } from '../fade-envelope.ts';
 import { connectSummed } from '../mix.ts';
 import { smoothTo, type ParameterDefinition } from '../params/parameter.ts';
+import { weightedChoiceWithoutRepeat } from '../random/controlled.ts';
 import type { RandomSource } from '../random/random-source.ts';
 import type { Range } from '../range.ts';
+import type { ChordTone, Soundscape } from '../soundscape/soundscape.ts';
+import { foldIntoRange } from '../soundscape/validate.ts';
 import type { Layer, LayerContext, LayerDefinition } from './layer.ts';
 
 export type HarmonicPadParameter = 'brightness' | 'movement';
@@ -38,10 +48,11 @@ const PARAMETERS: Record<HarmonicPadParameter, ParameterDefinition> = {
 };
 
 /**
- * Brightness 0 → 1 sweeps the cutoff exponentially between these. The filter's `frequency`
- * stays at `min`; brightness moves its `detune` in cents, so every smoothed change (and the
- * drifts, also in cents) is a ramp in the log domain: even in pitch across the whole sweep
- * rather than rushing through the low octaves (architecture §5.3).
+ * Brightness 0 → 1 sweeps the cutoff exponentially between these (`max` lowered to the
+ * Soundscape's `frequency.highCutHz` if that is lower). The filter's `frequency` stays at
+ * `min`; brightness moves its `detune` in cents, so every smoothed change (and the drifts,
+ * also in cents) is a ramp in the log domain: even in pitch across the whole sweep rather
+ * than rushing through the low octaves (architecture §5.3).
  */
 const CUTOFF_RANGE_HZ: Range = { min: 200, max: 4000 };
 
@@ -54,32 +65,11 @@ const CUTOFF_RANGE_HZ: Range = { min: 200, max: 4000 };
 const FILTER_Q = 20 * Math.log10(0.6);
 
 /**
- * Roots (Hz) a Seed can choose from: G2, A2, B♭2, C3. Low enough to feel grounded, high enough
- * that nothing reaches into sub-bass. Equal-tempered so later Layers can share the key.
+ * The chord comes from the Soundscape (`harmony`). The neutral one keeps this Layer's
+ * original voicing: roots G2–C3 and an open, just-intoned chord with no third (root, fifth,
+ * octave, ninth, twelfth, double octave). Pure ratios give beatless, glassy consonance; the
+ * slow life comes from the detuned pairs.
  */
-const ROOTS_HZ = [98, 110, 116.54, 130.81] as const;
-
-interface PartialSpec {
-  /** Just-intonation ratio to the root. */
-  readonly ratio: number;
-  /** Relative amplitude. */
-  readonly weight: number;
-}
-
-/**
- * An open, unresolved voicing (no third): root, fifth, octave, ninth, twelfth, double octave.
- * Pure ratios give beatless, glassy consonance; the slow life comes from the detuned pairs.
- * The root is held back a little against the octave and fifth so the low end stays round
- * rather than boomy, and the upper partials taper off so the chord stays soft.
- */
-const PARTIALS: readonly PartialSpec[] = [
-  { ratio: 1, weight: 0.65 },
-  { ratio: 3 / 2, weight: 0.6 },
-  { ratio: 2, weight: 0.7 },
-  { ratio: 9 / 4, weight: 0.22 },
-  { ratio: 3, weight: 0.42 },
-  { ratio: 4, weight: 0.24 },
-];
 
 /**
  * The oscillator's own harmonic spectrum: 8 harmonics falling as 1/n^1.6, between a triangle's
@@ -166,14 +156,16 @@ const REVIVE_MARGIN_SECONDS = 0.05;
  */
 const NEVER = Number.MAX_VALUE;
 
-/** Cutoff above `CUTOFF_RANGE_HZ.min`, in cents, for a brightness. */
-const cutoffCentsFor = (brightness: number) =>
-  brightness * 1200 * Math.log2(CUTOFF_RANGE_HZ.max / CUTOFF_RANGE_HZ.min);
+/**
+ * Cutoff above `CUTOFF_RANGE_HZ.min`, in cents, for a brightness: the sweep's top is the
+ * Soundscape's high cut where that is lower than `CUTOFF_RANGE_HZ.max`.
+ */
+const cutoffCentsFor = (brightness: number, highCutHz: number) =>
+  brightness * 1200 * Math.log2(Math.min(CUTOFF_RANGE_HZ.max, highCutHz) / CUTOFF_RANGE_HZ.min);
 
 /** The values every live Bloom follows; changes reach Blooms that are fading out too. */
 interface BloomControls {
-  /** Filter cutoff in cents above `CUTOFF_RANGE_HZ.min`. */
-  cutoffCents: number;
+  brightness: number;
   movement: number;
 }
 
@@ -190,7 +182,7 @@ interface Bloom {
   revive(): boolean;
   /** Context time at which a released Bloom is silent and stopped; Infinity while sounding. */
   readonly silentAt: number;
-  setCutoff(cents: number, smoothingSeconds: number): void;
+  setBrightness(brightness: number, smoothingSeconds: number): void;
   setMovement(movement: number, smoothingSeconds: number): void;
 }
 
@@ -216,8 +208,30 @@ function softWave(context: BaseAudioContext, level: number): PeriodicWave {
   });
 }
 
+/** The Soundscape's chord: one of its shapes (weighted), every tone folded into the register. */
+function chooseChord(random: RandomSource, root: number, harmony: Soundscape['harmony']) {
+  const shapes = harmony.chordShapes;
+  // A choice draws from the Random source only when there is one to make, so adding this
+  // left single-shape Soundscapes (the neutral one) sample-identical to before.
+  const index =
+    shapes.length > 1
+      ? weightedChoiceWithoutRepeat(
+          random,
+          shapes.map(({ weight }) => weight),
+        ).next()
+      : 0;
+  const tones: readonly ChordTone[] = shapes[index]?.tones ?? [];
+  return tones.map(({ ratio, weight }) => {
+    const unfolded = root * ratio;
+    const frequency = foldIntoRange(unfolded, harmony.voicingHz);
+    // Folding moves by whole octaves, so this factor is an exact power of two.
+    return { frequency, ratio: ratio * (frequency / unfolded), weight };
+  });
+}
+
 function startBloom(
   { context, random }: LayerContext,
+  soundscape: Soundscape,
   initial: BloomControls,
   destination: AudioNode,
   startAt: number,
@@ -232,16 +246,21 @@ function startBloom(
     movementScaled.push({ param, perUnitMovement });
   };
 
-  /** `count` sine LFOs, each at its own seeded rate within `rate`. */
+  const { rateScale, depthScale, stereoWidth } = soundscape.modulation;
+
+  /** `count` sine LFOs, each at its own seeded rate within `rate` (scaled by the Soundscape). */
   function lfos(count: number, rate: Range): OscillatorNode[] {
     return Array.from({ length: count }, () => {
-      const lfo = sineLfo(context, random, random.range(rate.min, rate.max));
+      const lfo = sineLfo(context, random, random.range(rate.min, rate.max) * rateScale);
       sources.push(lfo);
       return lfo;
     });
   }
 
-  /** Route `lfo` into every target through one depth gain: peak deviation `depth × movement`. */
+  /**
+   * Route `lfo` into every target through one depth gain: peak deviation
+   * `depth × movement × the Soundscape's depth scale`.
+   */
   function modulate(
     lfo: AudioNode | undefined,
     targets: readonly (AudioParam | AudioNode)[],
@@ -249,7 +268,7 @@ function startBloom(
   ): void {
     if (!lfo) return;
     const amount = new GainNode(context);
-    scaleWithMovement(amount.gain, depth);
+    scaleWithMovement(amount.gain, depth * depthScale);
     lfo.connect(amount);
     for (const target of targets) {
       if (target instanceof AudioParam) amount.connect(target);
@@ -258,11 +277,12 @@ function startBloom(
     nodes.push(amount);
   }
 
+  const { highCutHz } = soundscape.frequency;
   const envelope = createFadeEnvelope(context);
   const filter = new BiquadFilterNode(context, {
     type: 'lowpass',
     frequency: CUTOFF_RANGE_HZ.min,
-    detune: initial.cutoffCents,
+    detune: cutoffCentsFor(initial.brightness, highCutHz),
     Q: FILTER_Q,
   });
   // The two filter drifts meet in one node before the detune param: a param with a non-zero
@@ -281,7 +301,9 @@ function startBloom(
 
   const loudWave = softWave(context, 1);
   const quietWave = softWave(context, PAIR_SECOND_LEVEL);
-  const root = ROOTS_HZ[Math.floor(random.next() * ROOTS_HZ.length)] ?? ROOTS_HZ[1];
+  const { rootsHz } = soundscape.harmony;
+  const root = rootsHz[Math.floor(random.next() * rootsHz.length)] ?? rootsHz[0] ?? 110;
+  const chord = chooseChord(random, root, soundscape.harmony);
 
   const amplitudeLfos = lfos(DRIFT.amplitude.lfos, DRIFT.amplitude.rate);
   const pitchLfos = lfos(DRIFT.pitchCents.lfos, DRIFT.pitchCents.rate);
@@ -289,9 +311,8 @@ function startBloom(
 
   const partials: AudioNode[] = [];
   const firstSide = random.next() < 0.5 ? -1 : 1;
-  for (const [index, { ratio, weight }] of PARTIALS.entries()) {
-    const frequency = root * ratio;
-    const width = stereoWidthFor(ratio);
+  for (const [index, { frequency, ratio, weight }] of chord.entries()) {
+    const width = stereoWidthFor(ratio) * stereoWidth;
     const beat = random.range(BEAT_RATE_HZ.min, BEAT_RATE_HZ.max);
     const centreSide = index % 2 === 0 ? firstSide : -firstSide;
     const centre =
@@ -371,8 +392,8 @@ function startBloom(
       for (const source of sources) source.stop(NEVER);
       return true;
     },
-    setCutoff(cents, smoothingSeconds) {
-      smoothTo(filter.detune, cents, context, smoothingSeconds);
+    setBrightness(brightness, smoothingSeconds) {
+      smoothTo(filter.detune, cutoffCentsFor(brightness, highCutHz), context, smoothingSeconds);
     },
     setMovement(movement, smoothingSeconds) {
       for (const { param, perUnitMovement } of movementScaled) {
@@ -386,7 +407,7 @@ function createHarmonicPad(layerContext: LayerContext): Layer<HarmonicPadParamet
   const { context } = layerContext;
   const output = new GainNode(context);
   const controls: BloomControls = {
-    cutoffCents: cutoffCentsFor(PARAMETERS.brightness.default),
+    brightness: PARAMETERS.brightness.default,
     movement: PARAMETERS.movement.default,
   };
   /**
@@ -410,11 +431,18 @@ function createHarmonicPad(layerContext: LayerContext): Layer<HarmonicPadParamet
       // Otherwise a new Bloom, starting once any previous one is silent (at most
       // REVIVE_MARGIN_SECONDS from now), so two never sound together.
       const startAt = Math.max(context.currentTime, bloom?.silentAt ?? 0);
-      const next = startBloom(layerContext, controls, output, startAt, () => {
-        live.delete(next);
-        if (bloom === next) bloom = null;
-        if (disposed && live.size === 0) output.disconnect();
-      });
+      const next = startBloom(
+        layerContext,
+        layerContext.soundscape(),
+        controls,
+        output,
+        startAt,
+        () => {
+          live.delete(next);
+          if (bloom === next) bloom = null;
+          if (disposed && live.size === 0) output.disconnect();
+        },
+      );
       live.add(next);
       bloom = next;
     },
@@ -426,8 +454,8 @@ function createHarmonicPad(layerContext: LayerContext): Layer<HarmonicPadParamet
     setParameter(name, value) {
       const { smoothingSeconds } = PARAMETERS[name];
       if (name === 'brightness') {
-        controls.cutoffCents = cutoffCentsFor(value);
-        for (const each of live) each.setCutoff(controls.cutoffCents, smoothingSeconds);
+        controls.brightness = value;
+        for (const each of live) each.setBrightness(value, smoothingSeconds);
       } else {
         controls.movement = value;
         for (const each of live) each.setMovement(value, smoothingSeconds);

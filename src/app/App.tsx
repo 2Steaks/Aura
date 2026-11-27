@@ -1,20 +1,143 @@
-import { useState } from 'react';
-import { liveState, startLive, stopLive } from './liveEngine.ts';
+import { useEffect, useState } from 'react';
+import { LAYER_IDS, LAYER_LEVEL, PARAMETERS, type OutputLevel } from '../engine/index.ts';
+import {
+  liveOutputLevel,
+  liveState,
+  setLiveLayerLevel,
+  setLiveParameter,
+  setLiveSeed,
+  startLive,
+  stopLive,
+} from './liveEngine.ts';
 
+/** How often the readout re-reads the snapshot and meter. A developer view, not the visualisation. */
+const READOUT_INTERVAL_MS = 250;
+
+const formatDb = (db: number) => (Number.isFinite(db) ? `${db.toFixed(1)} dBFS` : 'silent');
+
+/**
+ * Developer demo view (audio-engine ticket 01): hear and inspect the engine before the real
+ * UI (handoff 5). Every control goes through the engine adapter; the readout is the engine's
+ * own snapshot.
+ */
 export function App() {
-  // The engine's own snapshot, re-read through the adapter after every call.
   const [engineState, setEngineState] = useState(liveState);
+  const [level, setLevel] = useState<OutputLevel | null>(liveOutputLevel);
+  const [seedText, setSeedText] = useState('');
   const playing = engineState?.playing ?? false;
+  const started = engineState !== null;
+
+  useEffect(() => {
+    if (!started) return;
+    const timer = setInterval(() => {
+      setEngineState(liveState());
+      setLevel(liveOutputLevel());
+    }, READOUT_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [started]);
 
   function toggle() {
     setEngineState(playing ? stopLive() : startLive());
   }
 
+  function applySeed() {
+    const seed = Number.parseInt(seedText, 10);
+    if (Number.isFinite(seed)) setEngineState(setLiveSeed(seed));
+  }
+
   return (
     <main>
+      <h1>AURA engine demo</h1>
+      <p>Developer view: not the final interface.</p>
+
       <button type="button" onClick={toggle} aria-pressed={playing}>
         {playing ? 'Stop' : 'Start'}
       </button>
+
+      <section aria-labelledby="seed-heading">
+        <h2 id="seed-heading">Seed</h2>
+        <label>
+          Seed{' '}
+          <input
+            inputMode="numeric"
+            value={seedText}
+            placeholder={engineState ? String(engineState.seed) : 'random'}
+            onChange={(event) => setSeedText(event.target.value)}
+          />
+        </label>{' '}
+        <button type="button" onClick={applySeed}>
+          Apply seed
+        </button>
+      </section>
+
+      <section aria-labelledby="layers-heading">
+        <h2 id="layers-heading">Layers</h2>
+        {LAYER_IDS.map((id) => (
+          <Slider
+            key={id}
+            label={`${id} level`}
+            min={LAYER_LEVEL.min}
+            max={LAYER_LEVEL.max}
+            value={engineState?.layerLevels[id] ?? LAYER_LEVEL.default}
+            disabled={!started}
+            onChange={(value) => setEngineState(setLiveLayerLevel(id, value))}
+          />
+        ))}
+      </section>
+
+      <section aria-labelledby="parameters-heading">
+        <h2 id="parameters-heading">Parameters</h2>
+        {PARAMETERS.map(({ id, definition }) => (
+          <Slider
+            key={id}
+            label={id}
+            min={definition.min}
+            max={definition.max}
+            value={engineState?.parameters[id] ?? definition.default}
+            disabled={!started}
+            onChange={(value) => setEngineState(setLiveParameter(id, value))}
+          />
+        ))}
+      </section>
+
+      <section aria-labelledby="state-heading">
+        <h2 id="state-heading">Engine state</h2>
+        {level && (
+          <p>
+            Output: peak {formatDb(level.peakDbfs)}, RMS {formatDb(level.rmsDbfs)}
+          </p>
+        )}
+        <pre>{engineState ? JSON.stringify(engineState, null, 2) : 'Not started.'}</pre>
+      </section>
     </main>
+  );
+}
+
+interface SliderProps {
+  label: string;
+  min: number;
+  max: number;
+  value: number;
+  disabled: boolean;
+  onChange(value: number): void;
+}
+
+function Slider({ label, min, max, value, disabled, onChange }: SliderProps) {
+  return (
+    <div>
+      <label>
+        {label}{' '}
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={(max - min) / 200}
+          value={value}
+          disabled={disabled}
+          onChange={(event) => onChange(Number(event.target.value))}
+        />{' '}
+        <output>{value.toFixed(2)}</output>
+      </label>
+    </div>
   );
 }

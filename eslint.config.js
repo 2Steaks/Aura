@@ -52,6 +52,15 @@ export default tseslint.config(
           }),
         ),
       ],
+      // Every generative choice comes from the injected, seeded Random source (architecture §7).
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'Math',
+          property: 'random',
+          message: 'Draw from the injected RandomSource so renders stay reproducible.',
+        },
+      ],
     },
   })),
   {

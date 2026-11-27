@@ -5,7 +5,23 @@
 export { createEngine, type Engine, type EngineOptions, type EngineSnapshot } from './engine.ts';
 export { OUTPUT_METER_FRAMES, type OutputLevel } from './master-bus.ts';
 export { FADE_IN_SECONDS, FADE_OUT_SECONDS } from './fade-envelope.ts';
-export type { LayerId, ParameterId } from './layers/registry.ts';
+export {
+  LAYER_IDS,
+  PARAMETERS,
+  type LayerId,
+  type ParameterId,
+  type ParameterTarget,
+} from './layers/registry.ts';
+export { LAYER_LEVEL, type ParameterDefinition, type ParameterUnit } from './params/parameter.ts';
 export { MODE_IDS, type ModeId } from './modes/mode.ts';
 export { createRandomSource, type RandomSource } from './random/random-source.ts';
+export type {
+  ChordShape,
+  ChordTone,
+  Soundscape,
+  SoundscapeInput,
+  VariationRange,
+} from './soundscape/soundscape.ts';
+export { NEUTRAL_SOUNDSCAPE } from './soundscape/default-soundscape.ts';
+export { SOUNDSCAPE_BOUNDS } from './soundscape/validate.ts';
 export type { Range } from './range.ts';

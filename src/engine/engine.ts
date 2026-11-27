@@ -7,8 +7,10 @@ import {
   MASTER_BUS_LATENCY_SECONDS,
   type OutputLevel,
 } from './master-bus.ts';
-import { DEFAULT_MODE, isModeId, type ModeId } from './modes/mode.ts';
+import { DEFAULT_MODE, isModeId, MODE_IDS, type ModeId } from './modes/mode.ts';
 import { createRandomSource, randomSeed, type RandomSource } from './random/random-source.ts';
+import type { Soundscape, SoundscapeInput } from './soundscape/soundscape.ts';
+import { validateSoundscape } from './soundscape/validate.ts';
 
 /**
  * The Engine facade's implementation (architecture §4). Other modules import the public
@@ -21,12 +23,22 @@ export interface EngineOptions {
   context: BaseAudioContext;
   /** Seeded Random source. Defaults to one seeded once from crypto.getRandomValues. */
   random?: RandomSource;
+  /**
+   * The Soundscape configuration each Mode plays (sound design, handoff 3). Each is
+   * validated (clamped to engine-safe bounds) when the engine is created; a Mode without
+   * one plays the neutral default. See ADR 0005.
+   */
+  soundscapes?: Partial<Record<ModeId, SoundscapeInput>>;
 }
 
 /** Read-only, serialisable view of the engine's state. */
 export interface EngineSnapshot {
   readonly playing: boolean;
+  /** The Seed of the engine's Random source: with the same calls, the same sound again. */
+  readonly seed: number;
   readonly mode: ModeId;
+  /** The loaded Soundscape, as validated: what the Layers actually read. */
+  readonly soundscape: Soundscape;
   /** Layer level per Layer, 0–1, as clamped (the target, not the mid-ramp value). */
   readonly layerLevels: Readonly<Record<LayerId, number>>;
   /** Value per Parameter, as clamped to its safe range (the target, not mid-ramp). */
@@ -38,7 +50,12 @@ export interface Engine {
   start(): void;
   /** Fade out to silence, then release the sound sources. No-op if not playing. */
   stop(): void;
-  /** Select a Mode. Unknown values (e.g. from a stale preset) are ignored. */
+  /**
+   * Select a Mode, loading its Soundscape: Layer levels and Parameters glide to its starting
+   * values, and its harmonic content is heard from the next start. (A crossfade between
+   * Soundscapes while playing comes with audio-engine ticket 09.) Unknown values (e.g. from a
+   * stale preset) are ignored.
+   */
   setMode(mode: ModeId): void;
   /** Set a Layer's level, 0–1. Out-of-range values are clamped; the change is smoothed. */
   setLayerLevel(layer: LayerId, level: number): void;
@@ -73,16 +90,24 @@ export function createEngine(options: EngineOptions): Engine {
  * drive of 1 and no probe, so tests exercise the one code path the app uses.
  */
 export function createEngineWithDrive(
-  { context, random = createRandomSource(randomSeed()) }: EngineOptions,
+  { context, random = createRandomSource(randomSeed()), soundscapes = {} }: EngineOptions,
   drive: number,
   probe?: AudioNode,
 ): Engine {
+  const neutral = validateSoundscape();
+  const soundscapeFor = new Map(
+    MODE_IDS.map((each) => {
+      const input = soundscapes[each];
+      return [each, input ? validateSoundscape(input) : neutral] as const;
+    }),
+  );
+  let mode = DEFAULT_MODE;
+  let soundscape = soundscapeFor.get(mode) ?? neutral;
   const bus = createMasterBus(context, drive);
   probe?.connect(bus.input);
-  const layers = createLayerBank(context, random, bus.input);
+  const layers = createLayerBank(context, random, bus.input, soundscape);
   let playing = false;
   let disposed = false;
-  let mode = DEFAULT_MODE;
 
   return {
     start() {
@@ -97,7 +122,12 @@ export function createEngineWithDrive(
       layers.stop(FADE_OUT_SECONDS - MASTER_BUS_LATENCY_SECONDS);
     },
     setMode(next) {
-      if (!disposed && isModeId(next)) mode = next;
+      if (disposed || !isModeId(next) || next === mode) return;
+      mode = next;
+      const nextSoundscape = soundscapeFor.get(next) ?? neutral;
+      if (nextSoundscape === soundscape) return;
+      soundscape = nextSoundscape;
+      layers.load(soundscape);
     },
     setLayerLevel(layer, level) {
       if (!disposed) layers.setLevel(layer, level);
@@ -106,7 +136,14 @@ export function createEngineWithDrive(
       if (!disposed) layers.setParameter(id, value);
     },
     getState() {
-      return { playing, mode, layerLevels: layers.levels(), parameters: layers.parameters() };
+      return {
+        playing,
+        seed: random.seed,
+        mode,
+        soundscape,
+        layerLevels: layers.levels(),
+        parameters: layers.parameters(),
+      };
     },
     getOutputLevel() {
       return bus.level();

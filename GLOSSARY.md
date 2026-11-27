@@ -65,8 +65,12 @@ The number that fully determines a Random source's sequence. The same seed and t
 The engine's scheduler for slow generative decisions. It wakes a few times a second and schedules parameter automation ahead of the audio clock: driven by a timer when live, and by render suspension when offline.
 _Avoid_: Ticker, game loop, transport
 
+**Soundscape configuration**:
+The typed data that describes a Soundscape's materials and movement: harmonic vocabulary (roots, pitch set, chord shapes, voicing register, chord-change timing), frequency profile, modulation character, texture selection, Variation ranges, starting Layer values and space. Sound design writes one per Mode as a partial input. The engine validates it into a complete, engine-safe configuration (every value clamped, never rejected), and the snapshot reports it. Called "Soundscape" in code.
+_Avoid_: Preset (a Preset is a listener's saved starting point), patch, scene, mode config
+
 **Variation range**:
-The designed bounds within which a Parameter may drift generatively for a given Mode or Preset.
+The designed bounds within which a generative value may wander, and how fast at most (a minimum, a maximum and a largest change per minute), set per Soundscape configuration. Every generative decision draws within one, through the controlled-randomness helpers (bounded random walk, weighted choice without immediate repeats, smoothed value noise, jittered intervals).
 _Avoid_: Randomness, jitter
 
 ## Verification

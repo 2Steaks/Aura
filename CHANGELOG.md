@@ -7,6 +7,10 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 ## [Unreleased]
 
 ### Added
+- Soundscape configuration (audio-engine ticket 01): a typed description of a soundscape (harmony, frequency profile, modulation, texture, variation ranges, starting Layer values, space). `createEngine({ soundscapes })` takes one per Mode, and `setMode` selects it (ADR 0005). Every value is clamped to engine-safe bounds (`SOUNDSCAPE_BOUNDS`), so a bad preset can't sound harsh. The snapshot reports the validated soundscape and the Seed. A neutral default ships, holding the harmonic pad's own values, so the pad renders sample-identically to before.
+- The harmonic pad reads its roots, chord shape, voicing register, drift rate and depth, stereo width and brightest cutoff from the loaded soundscape.
+- Controlled-randomness helpers: bounded random walk, weighted choice without immediate repeats, smoothed value noise, jittered intervals. Lint forbids `Math.random` in the engine.
+- Developer demo view in the app: start/stop, seed, layer level and parameter sliders, live output level and snapshot readout.
 - Sub-sonic high-pass on the master bus (25 Hz, 2nd-order Butterworth, before the limiter): rumble and DC no longer use up headroom or push the limiter. Inaudible on today's sound (−0.02 dB at the pad's lowest root).
 - First real AURA layer, the harmonic pad (ticket 06): a soft, warm chord of just-intoned partials (root, fifth, octave, ninth, twelfth, double octave) on a seeded root. Its detuned oscillator pairs beat slowly, and level, pitch, stereo position and a gentle low-pass filter all drift on slow, unrelated, seeded cycles. Two Parameters: `harmonic-pad.brightness` (filter cutoff) and `harmonic-pad.movement` (depth of all drift; 0 holds it still). The app's Start button plays it. Not yet assessed by ear: a listening pass is pending.
 - Output meter: `engine.getOutputLevel()` returns the peak and RMS (dBFS) of the most recent ~43 ms of actual output, from a per-channel meter tap on the master bus.

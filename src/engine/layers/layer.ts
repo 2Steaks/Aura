@@ -4,12 +4,18 @@
  */
 import type { ParameterDefinition } from '../params/parameter.ts';
 import type { RandomSource } from '../random/random-source.ts';
+import type { Soundscape } from '../soundscape/soundscape.ts';
 
 /** What the engine hands a Layer when it creates it. */
 export interface LayerContext {
   readonly context: BaseAudioContext;
   /** This Layer's own labelled sub-stream of the engine's Random source. */
   readonly random: RandomSource;
+  /**
+   * The Soundscape currently loaded, already validated. A Layer reads it when it starts a
+   * Bloom, so a newly loaded Soundscape is heard from the next Bloom on.
+   */
+  soundscape(): Soundscape;
 }
 
 /** A running Layer instance. `P` is the union of its local parameter names. */

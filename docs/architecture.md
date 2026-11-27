@@ -132,17 +132,17 @@ interface EngineOptions {
   context: BaseAudioContext;
   /** Seeded random source. Defaults to a seed drawn once from crypto.getRandomValues. */
   random?: RandomSource;
-  /** Mode library from sound design. Defaults to a neutral built-in. */
-  modes?: ModeLibrary;
+  /** Soundscape configuration per Mode from sound design (ADR 0005). Defaults to the neutral one. */
+  soundscapes?: Partial<Record<ModeId, SoundscapeInput>>;
 }
 
 interface Engine {
   start(): void;                           // fades in over the attack time
   stop(): void;                            // fades out to true silence over the release time
-  setMode(mode: ModeId): void;             // long crossfade between mode configurations
+  setMode(mode: ModeId): void;             // loads the Mode's Soundscape (crossfade while playing: audio-engine ticket 09)
   setLayerLevel(layer: LayerId, level: number): void;   // 0–1, clamped, smoothed
   setParameter(id: ParameterId, value: number): void;   // clamped to its safe range, smoothed
-  getState(): Readonly<EngineSnapshot>;    // playing state, mode, levels, parameter values
+  getState(): Readonly<EngineSnapshot>;    // playing state, seed, mode, validated soundscape, levels, parameter values
   getOutputLevel(): OutputLevel;           // { peakDbfs, rmsDbfs } of the actual output (meter tap)
   dispose(): void;                         // idempotent; leaves the engine inert
 }
@@ -164,6 +164,8 @@ Two additions are expected and are listed here so nobody is surprised:
 
 - **`subscribe(listener): unsubscribe`** (handoff 5 or 6). The engine's state can change without a facade call: a fade completes, or the browser suspends the context when the phone locks. The UI adapter needs a change notification for `useSyncExternalStore`. Until then the adapter re-reads `getState()` after its own calls.
 - **A generation-bias input for personalisation** (handoff 4). Personalisation nudges *how* sound is generated: the variation ranges and texture likelihoods, not just the current values. That may need a method that accepts a bias structure. It gets an ADR when it is designed.
+
+**Soundscape loading (audio-engine ticket 01, [ADR 0005](./adr/0005-soundscape-loading-through-create-engine.md)).** Soundscape configurations arrive through `createEngine({ soundscapes })`, one optional input per Mode, and `setMode` selects one. No method was added. Inputs are validated once, at creation (`src/engine/soundscape/validate.ts`). Layers read the active Soundscape through their `LayerContext` when a Bloom starts.
 
 Neither addition changes an existing method. Adding layers in handoff 2 must not change the facade at all: new layers just appear as new `LayerId` and `ParameterId` values.
 
@@ -257,6 +259,8 @@ All generative choices (which chord tone drifts next, how far a filter wanders, 
 - **Variety in use.** The live app seeds from `crypto.getRandomValues` once per session. A session seed may later be stored with session history, so a session the listener liked can be revisited approximately.
 - **Labelled sub-streams.** The engine derives an independent stream per layer from the root seed and a stable label (`random.fork('drone')`). Without this, adding a new layer in handoff 2 would shift every other layer's random sequence and silently change every existing render. With it, existing layers stay byte-for-byte stable as the engine grows.
 - **Controlled, not uniform.** Raw uniform randomness sounds like randomness. The random source provides shaped helpers (bounded random walks, weighted choice, values drawn within designed ranges) and sound design specifies the ranges. Controlled randomness within designed ranges is a sound-design decision expressed in data, not something left to chance.
+
+**As implemented (audio-engine ticket 01).** The helpers live in `src/engine/random/controlled.ts`: `boundedRandomWalk` (reflects off its bounds, with a maximum step), `weightedChoiceWithoutRepeat`, `smoothedValueNoise` (smoothstep-joined random points, so first-derivative continuous) and `jitteredIntervals` (no two near-equal gaps in a row, so events never fall into a pulse). Lint forbids `Math.random` anywhere in the engine. A helper draws only when there's a choice to make, so a single-option list leaves the stream, and every existing render, unchanged.
 
 ---
 
