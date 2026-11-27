@@ -21,14 +21,21 @@ export interface Layer<P extends string = string> {
   readonly output: AudioNode;
   /** Begin sounding, fading in on the audio clock. No-op if already sounding. */
   start(): void;
-  /** Fade to true silence, then release sources. Never cuts off at a non-zero level. */
-  stop(): void;
+  /**
+   * Fade to exactly 0 over `fadeSeconds`, from whatever level it has reached (even
+   * mid fade-in), then release sources. Never cuts off at a non-zero level. A `start`
+   * during the fade-out must not cut the fading sound off either.
+   */
+  stop(fadeSeconds: number): void;
   /**
    * Apply a value the engine has already clamped to the parameter's safe range. The Layer
    * must reach the graph through `smoothTo` with the definition's smoothing time.
    */
   setParameter(name: P, value: number): void;
-  /** Disconnect and stop everything. Idempotent. */
+  /**
+   * Release every node once any fade already scheduled by `stop` has finished; later
+   * calls are no-ops. The engine calls `stop` (with a short fade) first.
+   */
   dispose(): void;
 }
 

@@ -3,11 +3,9 @@
  * levels and parameters are audible in tests. Ticket 06 replaces it with the first real
  * AURA layer.
  */
+import { createFadeEnvelope } from '../fade-envelope.ts';
 import { smoothTo, type ParameterDefinition } from '../params/parameter.ts';
 import type { Layer, LayerContext, LayerDefinition } from './layer.ts';
-
-const FADE_IN_SECONDS = 1.5;
-const FADE_OUT_SECONDS = 1.5;
 
 export type ToneParameter = 'brightness';
 
@@ -22,56 +20,57 @@ const DETUNE_RANGE_CENTS = 12;
 /** Amplitude of the octave partial at brightness 1, relative to the fundamental. */
 const OCTAVE_PARTIAL_LEVEL = 0.5;
 
+/** A control signal shared by every voice; voices attach and detach their AudioParams. */
+interface SharedControl {
+  attach(param: AudioParam): void;
+  detach(param: AudioParam): void;
+}
+
 interface Voice {
-  release(): void;
+  /** Fade to silence and then stop. Returns the context time at which it is silent. */
+  release(fadeSeconds: number): number;
 }
 
 /**
- * One note (fundamental plus octave partial) with its own fade envelope. Each start gets a fresh voice, so a
- * voice still fading out finishes its own envelope while the next one fades in. Neither
- * is ever cut off at a non-zero level.
+ * One note (fundamental plus octave partial) with its own start/stop fade envelope. Each
+ * start gets a fresh voice, so a voice still fading out finishes its own envelope while
+ * the next one fades in. Neither is ever cut off at a non-zero level.
  */
 function startVoice(
   { context, random }: LayerContext,
-  brightness: AudioNode,
+  brightness: SharedControl,
   destination: AudioNode,
 ): Voice {
-  const envelope = new GainNode(context, { gain: 0 });
+  const envelope = createFadeEnvelope(context);
   const detune = random.range(-DETUNE_RANGE_CENTS, DETUNE_RANGE_CENTS);
   const tone = new OscillatorNode(context, { type: 'sine', frequency: 220, detune });
   const octave = new OscillatorNode(context, { type: 'sine', frequency: 440, detune });
   // The octave's gain is driven entirely by the shared brightness signal.
   const octaveGain = new GainNode(context, { gain: 0 });
-  brightness.connect(octaveGain.gain);
-  tone.connect(envelope);
-  octave.connect(octaveGain).connect(envelope);
-  envelope.connect(destination);
+  brightness.attach(octaveGain.gain);
+  tone.connect(envelope.node);
+  octave.connect(octaveGain).connect(envelope.node);
+  envelope.node.connect(destination);
 
   const now = context.currentTime;
   tone.start(now);
   octave.start(now);
-  envelope.gain.setValueAtTime(0, now);
-  envelope.gain.linearRampToValueAtTime(1, now + FADE_IN_SECONDS);
+  envelope.fadeIn();
 
   tone.onended = () => {
     tone.disconnect();
     octave.disconnect();
-    brightness.disconnect(octaveGain.gain);
+    brightness.detach(octaveGain.gain);
     octaveGain.disconnect();
-    envelope.disconnect();
+    envelope.node.disconnect();
   };
 
   return {
-    release() {
-      const releaseAt = context.currentTime;
-      const endsAt = releaseAt + FADE_OUT_SECONDS;
-      const gain = envelope.gain;
-      // Hold the level reached so far (even mid fade-in), then ramp to exactly zero.
-      gain.cancelScheduledValues(releaseAt);
-      gain.setValueAtTime(gain.value, releaseAt);
-      gain.linearRampToValueAtTime(0, endsAt);
-      tone.stop(endsAt);
-      octave.stop(endsAt);
+    release(fadeSeconds) {
+      const silentAt = envelope.fadeOut(fadeSeconds);
+      tone.stop(silentAt);
+      octave.stop(silentAt);
+      return silentAt;
     },
   };
 }
@@ -85,18 +84,28 @@ function createTone(layerContext: LayerContext): Layer<ToneParameter> {
     offset: PARAMETERS.brightness.default * OCTAVE_PARTIAL_LEVEL,
   });
   brightness.start();
+  let brightnessEnded = false;
+  const brightnessControl: SharedControl = {
+    attach: (param) => brightness.connect(param),
+    // After dispose the control may end (disconnecting everything) before a voice does.
+    detach: (param) => {
+      if (!brightnessEnded) brightness.disconnect(param);
+    },
+  };
   let voice: Voice | null = null;
+  /** When the most recently released voice reaches silence. */
+  let lastSilentAt = 0;
   let disposed = false;
 
   return {
     output,
     start() {
       if (voice || disposed) return;
-      voice = startVoice(layerContext, brightness, output);
+      voice = startVoice(layerContext, brightnessControl, output);
     },
-    stop() {
+    stop(fadeSeconds) {
       if (!voice) return;
-      voice.release();
+      lastSilentAt = Math.max(lastSilentAt, voice.release(fadeSeconds));
       voice = null;
     },
     setParameter(name, value) {
@@ -112,14 +121,13 @@ function createTone(layerContext: LayerContext): Layer<ToneParameter> {
     dispose() {
       if (disposed) return;
       disposed = true;
-      voice?.release();
-      voice = null;
       // Keep the shared control alive until the last voice has faded out.
       brightness.onended = () => {
+        brightnessEnded = true;
         brightness.disconnect();
         output.disconnect();
       };
-      brightness.stop(context.currentTime + FADE_OUT_SECONDS);
+      brightness.stop(Math.max(context.currentTime, lastSilentAt));
     },
   };
 }

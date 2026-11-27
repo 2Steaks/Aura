@@ -1,8 +1,11 @@
+import { FADE_OUT_SECONDS } from './fade-envelope.ts';
 import { createLayerBank } from './layers/layer-bank.ts';
 import type { LayerId, ParameterId } from './layers/registry.ts';
+import { createMasterBus, DISPOSE_FADE_SECONDS, MASTER_BUS_LATENCY_SECONDS } from './master-bus.ts';
 import { DEFAULT_MODE, isModeId, type ModeId } from './modes/mode.ts';
 import { createRandomSource, randomSeed, type RandomSource } from './random/random-source.ts';
 
+export { FADE_IN_SECONDS, FADE_OUT_SECONDS } from './fade-envelope.ts';
 export type { LayerId, ParameterId } from './layers/registry.ts';
 export { MODE_IDS, type ModeId } from './modes/mode.ts';
 export { createRandomSource, type RandomSource } from './random/random-source.ts';
@@ -12,6 +15,12 @@ export interface EngineOptions {
   context: BaseAudioContext;
   /** Seeded Random source. Defaults to one seeded once from crypto.getRandomValues. */
   random?: RandomSource;
+  /**
+   * Test-only: linear gain applied in front of the master bus, so tests can drive it far
+   * harder than any layer setting can (proving the safety limiter holds the ceiling).
+   * Never set by the app. Defaults to 1.
+   */
+  testDrive?: number;
 }
 
 /** Read-only, serialisable view of the engine's state. */
@@ -36,43 +45,55 @@ export interface Engine {
   /** Set a Parameter. Clamped to its safe range; the change is smoothed. */
   setParameter(id: ParameterId, value: number): void;
   getState(): EngineSnapshot;
+  /**
+   * Silence everything within a few tens of milliseconds (a ramp, never a hard cut) and
+   * release every node. Afterwards every call, including dispose, is a no-op. Does not
+   * close the context, which the engine did not create.
+   */
+  dispose(): void;
 }
-
-/** Deliberate headroom: the tracer tone peaks around -20 dBFS. */
-const MASTER_LEVEL = 0.1;
 
 export function createEngine({
   context,
   random = createRandomSource(randomSeed()),
+  testDrive = 1,
 }: EngineOptions): Engine {
-  const master = new GainNode(context, { gain: MASTER_LEVEL });
-  master.connect(context.destination);
-  const layers = createLayerBank(context, random, master);
+  const bus = createMasterBus(context, testDrive);
+  const layers = createLayerBank(context, random, bus.input);
   let playing = false;
+  let disposed = false;
   let mode = DEFAULT_MODE;
 
   return {
     start() {
-      if (playing) return;
+      if (disposed || playing) return;
       playing = true;
       layers.start();
     },
     stop() {
       if (!playing) return;
       playing = false;
-      layers.stop();
+      // Silent at the output, not just at the layers, within the documented fade-out time.
+      layers.stop(FADE_OUT_SECONDS - MASTER_BUS_LATENCY_SECONDS);
     },
     setMode(next) {
-      if (isModeId(next)) mode = next;
+      if (!disposed && isModeId(next)) mode = next;
     },
     setLayerLevel(layer, level) {
-      layers.setLevel(layer, level);
+      if (!disposed) layers.setLevel(layer, level);
     },
     setParameter(id, value) {
-      layers.setParameter(id, value);
+      if (!disposed) layers.setParameter(id, value);
     },
     getState() {
       return { playing, mode, layerLevels: layers.levels(), parameters: layers.parameters() };
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      playing = false;
+      layers.dispose(DISPOSE_FADE_SECONDS);
+      bus.dispose();
     },
   };
 }

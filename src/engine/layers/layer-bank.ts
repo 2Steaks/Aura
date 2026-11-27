@@ -9,7 +9,10 @@ import { LAYER_IDS, LAYERS, type LayerId, type ParameterId } from './registry.ts
 
 export interface LayerBank {
   start(): void;
-  stop(): void;
+  /** Fade every Layer to exact silence over `fadeSeconds`. */
+  stop(fadeSeconds: number): void;
+  /** Fade every Layer out over `fadeSeconds`, then release all Layer nodes. */
+  dispose(fadeSeconds: number): void;
   setLevel(id: LayerId, level: number): void;
   setParameter(id: ParameterId, value: number): void;
   levels(): Record<LayerId, number>;
@@ -37,8 +40,23 @@ export function createLayerBank(
     start() {
       for (const { layer } of entries) layer.start();
     },
-    stop() {
-      for (const { layer } of entries) layer.stop();
+    stop(fadeSeconds) {
+      for (const { layer } of entries) layer.stop(fadeSeconds);
+    },
+    dispose(fadeSeconds) {
+      for (const { layer } of entries) {
+        layer.stop(fadeSeconds);
+        layer.dispose();
+      }
+      // A silent source used as a timer on the audio clock: release the level gains once
+      // every Layer's fade has finished.
+      const now = context.currentTime;
+      const timer = new ConstantSourceNode(context, { offset: 0 });
+      timer.onended = () => {
+        for (const { levelGain } of entries) levelGain.disconnect();
+      };
+      timer.start(now);
+      timer.stop(now + fadeSeconds);
     },
     setLevel(id, level) {
       const target = entry(id);
