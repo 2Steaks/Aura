@@ -131,13 +131,19 @@ describe('performance budget', () => {
   }
 
   it(
-    'stays within the oscillator budget through several chord changes',
+    'stays within the oscillator budget through several chord changes and busy texture',
     { timeout: 120_000 },
     async () => {
-      // Long enough for several chord changes (45–120 s apart in the neutral Soundscape).
+      // Long enough for several chord changes (45–120 s apart in the neutral Soundscape), with
+      // texture events at the busiest rate the Soundscape allows, so tonal events overlap the
+      // pads' cross-fades.
       const seconds = 300;
       const context = offlineContext(seconds);
-      createEngine({ context, random: createRandomSource(1) }).start();
+      createEngine({
+        context,
+        random: createRandomSource(1),
+        soundscapes: { 'deep-focus': { texture: { eventsPerMinute: { min: 30, max: 30 } } } },
+      }).start();
       await context.startRendering();
 
       const peak = peakOscillators(0, seconds);

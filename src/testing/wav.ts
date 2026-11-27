@@ -9,6 +9,13 @@
 import { inject } from 'vitest';
 import { commands } from 'vitest/browser';
 
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    /** Append base64 data to a file under `renders/` (vite.config.ts). */
+    appendRenderChunk(path: string, base64: string): Promise<void>;
+  }
+}
+
 declare module 'vitest' {
   export interface ProvidedContext {
     /** True when the run should write rendered buffers to `renders/` as WAV files. */
@@ -61,6 +68,9 @@ export function encodeWav(buffer: AudioBuffer): Uint8Array {
   return bytes;
 }
 
+/** Bytes per message to Node: a 6-minute stereo float render is ~140 MB, far over the cap. */
+const WRITE_CHUNK_BYTES = 16 * 1024 * 1024;
+
 function toBase64(bytes: Uint8Array): string {
   const CHUNK = 0x8000;
   let binary = '';
@@ -87,6 +97,11 @@ export async function saveRender(
   if (!enabled) return null;
   const safeName = name.replace(/[^a-z0-9._-]+/gi, '-').toLowerCase();
   const path = `${RENDERS_DIR}/${safeName}.wav`;
-  await commands.writeFile(path, toBase64(encodeWav(buffer)), 'base64');
+  // In chunks: one message from the browser to Node is capped well below a long render's size.
+  const bytes = encodeWav(buffer);
+  await commands.writeFile(path, toBase64(bytes.subarray(0, WRITE_CHUNK_BYTES)), 'base64');
+  for (let at = WRITE_CHUNK_BYTES; at < bytes.length; at += WRITE_CHUNK_BYTES) {
+    await commands.appendRenderChunk(path, toBase64(bytes.subarray(at, at + WRITE_CHUNK_BYTES)));
+  }
   return path;
 }

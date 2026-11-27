@@ -11,7 +11,7 @@ import { clampToRange, LAYER_LEVEL, levelToGain, smoothGainTo } from '../params/
 import type { RandomSource } from '../random/random-source.ts';
 import type { Range } from '../range.ts';
 import type { Soundscape } from '../soundscape/soundscape.ts';
-import type { Layer, LayerDefinition } from './layer.ts';
+import type { EventStats, Layer, LayerDefinition } from './layer.ts';
 import {
   isLayerId,
   LAYER_IDS,
@@ -45,6 +45,8 @@ export interface LayerBank {
    */
   activity(): Record<LayerId, number>;
   parameters(): Record<ParameterId, number>;
+  /** Short-lived events sounding across the Layers, and the nodes they hold. */
+  events(): EventStats;
 }
 
 interface LayerEntry {
@@ -222,6 +224,16 @@ export function createLayerBank(
     },
     levels() {
       return { ...levels };
+    },
+    events() {
+      const total = { active: 0, scheduled: 0, nodes: 0 };
+      for (const { layer } of all) {
+        const stats = layer.events?.();
+        total.active += stats?.active ?? 0;
+        total.scheduled += stats?.scheduled ?? 0;
+        total.nodes += stats?.nodes ?? 0;
+      }
+      return total;
     },
     activity() {
       return recordOf(

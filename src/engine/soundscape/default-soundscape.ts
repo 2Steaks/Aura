@@ -56,6 +56,9 @@ export const NEUTRAL_SOUNDSCAPE = {
       'harmonic-pad.movement': 0.6,
       'harmonic-pad.reverb-send': 0.85,
       'harmonic-pad.delay-send': 0.45,
+      // Texture events sit far back in the room: mostly reverb, a little delay.
+      'environmental-texture.reverb-send': 0.95,
+      'environmental-texture.delay-send': 0.5,
     },
   },
   space: {

@@ -105,6 +105,10 @@ _Avoid_: Section, movement, part, preset
 One sounding chord tone in the harmonic pads: a slowly beating pair of oscillators with its own pan, level drift and envelope, taken from a pool with a fixed maximum. A tone common to two chords keeps its voice through the change; others fade out while new ones fade in.
 _Avoid_: Note, partial (a partial is a component of a spectrum), Layer
 
+**Texture event**:
+One short, soft sound in the environmental texture Layer: a tonal glint, a filtered grain of noise or a distant resonance. The generative director cues it (when, which kind, which tone of the chord sounding then); the Layer draws its octave, pan, level and envelope and plays it with a gentle attack and a natural decay, then releases its nodes. A small cap limits how many sound at once.
+_Avoid_: Note, hit, trigger, one-shot, sample
+
 **Harmonic centre**:
 The tonal root every Layer plays in, chosen engine-wide from the Soundscape configuration's roots by the Seed, so no two Layers disagree about the key. The foundation and drone hold it as a pedal while the generative director moves the pads' chords around it.
 _Avoid_: Key (in code), tonic, base note

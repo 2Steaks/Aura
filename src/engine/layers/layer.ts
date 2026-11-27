@@ -62,6 +62,21 @@ export interface Layer<P extends string = string> {
    * calls are no-ops. The engine calls `stop` (with a short fade) first.
    */
   dispose(): void;
+  /**
+   * For Layers made of short-lived events (the texture): how many are sounding and the nodes
+   * they hold right now, so a snapshot can show they are released as they end.
+   */
+  events?(): EventStats;
+}
+
+/** A Layer's live events and the nodes they hold beyond its fixed graph. */
+export interface EventStats {
+  /** Events sounding now. */
+  readonly active: number;
+  /** Events built and waiting for their start time (cued ahead on the audio clock). */
+  readonly scheduled: number;
+  /** AudioNodes the sounding and scheduled events hold, not yet released. */
+  readonly nodes: number;
 }
 
 /** A Layer type: its typed parameter set plus a factory. */

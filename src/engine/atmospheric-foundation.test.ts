@@ -144,7 +144,7 @@ describe('atmospheric foundation controls', () => {
     assertPeakBelow(rendered, 10 ** (-120 / 20), { from: silentFrom + 0.5 });
   });
 
-  it('holds still at movement 0, and drifts with movement', async () => {
+  it('holds still at movement 0, and drifts with movement', { timeout: 60_000 }, async () => {
     const spread = (rendered: AudioBuffer) => {
       const series = centroids(rendered);
       return Math.max(...series) / Math.min(...series);

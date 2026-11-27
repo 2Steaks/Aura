@@ -1,6 +1,26 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
+import type { BrowserCommand } from 'vitest/node';
+import { appendFile } from 'node:fs/promises';
+import { resolve, sep } from 'node:path';
+
+/**
+ * Appends base64 data to a file under `renders/` (src/testing/wav.ts). A long render's WAV is
+ * larger than one browser-to-Node message may be, so it is written in chunks; Vitest's own
+ * `writeFile` can only replace a file. Refuses any path outside `renders/`.
+ */
+const appendRenderChunk: BrowserCommand<[path: string, base64: string]> = async (
+  { project },
+  path,
+  base64,
+) => {
+  const root = resolve(project.config.root, 'renders');
+  const target = resolve(project.config.root, path);
+  if (!target.startsWith(root + sep))
+    throw new Error(`Refusing to write outside renders/: ${path}`);
+  await appendFile(target, Buffer.from(base64, 'base64'));
+};
 
 export default defineConfig({
   plugins: [react()],
@@ -13,6 +33,7 @@ export default defineConfig({
       headless: true,
       provider: playwright(),
       instances: [{ browser: 'chromium' }],
+      commands: { appendRenderChunk },
     },
   },
 });

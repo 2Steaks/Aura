@@ -81,6 +81,12 @@ export interface EngineSnapshot {
    * Computed from schedules, so it is cheap and slow-moving, for the visualisation.
    */
   readonly activity: Readonly<Record<LayerId, number>>;
+  /**
+   * Texture events: sounding now (at most 4), built and waiting for their start (cued up to
+   * 5 s ahead), and the AudioNodes both hold. Each event's nodes are released when it ends,
+   * so over a long session these stay small.
+   */
+  readonly events: { readonly active: number; readonly scheduled: number; readonly nodes: number };
 }
 
 export interface Engine {
@@ -219,6 +225,7 @@ export function createEngineWithDrive(
         },
         movement: modulation.movement(),
         activity: layers.activity(),
+        events: layers.events(),
       };
     },
     getOutputLevel() {

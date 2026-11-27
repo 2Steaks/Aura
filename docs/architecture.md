@@ -353,8 +353,8 @@ Richness costs CPU, and CPU costs battery. AURA plays for hours, often on a phon
 
 | | Playing, and at every instant through any restarts |
 | --- | --- |
-| Live AudioNodes | 196 (sanity cap 250): pad 66, foundation 33, organic noise 20 (worklet path), drone 15, space stage, sends and dry/wet sum 23, master bus and meter 9, Layer gains, sends and mix sums 24, modulation bank 4 constant sources, plus the worklet probe and stand-in |
-| Sounding oscillators | ≤ 32 at every instant through 300 s of chord changes (test); about 18–20 between changes (pads 2 per voice, foundation 6, drone 4) |
+| Live AudioNodes | 208 with no texture event sounding, at most 243 with the most events the texture holds (sanity cap 250): pad 66, foundation 33, organic noise 20 (worklet path), drone 15, texture 12 with its level, sends and mix sums (plus up to 35 in events), space stage, sends and dry/wet sum 23, master bus and meter 9, Layer gains, sends and mix sums 24, modulation bank 4 constant sources, plus the worklet probe and stand-in |
+| Sounding oscillators | ≤ 32 at every instant through 300 s of chord changes with texture at the busiest rate (test); about 18–22 between changes (pads 2 per voice, foundation 6, drone 4, texture at most 2 tonal events) |
 | LFO oscillators | 3 (modulation bank 2, delay wander 1): the pads' own 9 went in ticket 06 |
 | Convolvers | 1 (the space stage's reverb, IR ≤ 5 s) |
 | AudioWorklet processors | 1 (organic noise, all three streams in one processor) |

@@ -2,8 +2,9 @@
  * Generative director (audio-engine ticket 06): the slow musical decisions. It chooses a
  * progression of chords from the Soundscape's harmonic vocabulary and how dense each chord
  * is, and announces each change ahead of time so the pads can cross-fade into it on the
- * audio clock. (Filter evolution is the modulation bank's brightness walk; texture event
- * timing joins in ticket 07.)
+ * audio clock. It also cues the sparse texture events (ticket 07): when each happens, which
+ * kind, and which tone of the chord sounding then it takes. (Filter evolution is the
+ * modulation bank's brightness walk.)
  *
  * Every decision is controlled randomness within the Soundscape's ranges:
  * - **When**: jittered intervals within `harmony.chordChangeSeconds` (no two equal gaps in a
@@ -14,6 +15,11 @@
  *   and a gentle pull back to the home root, so the harmony wanders but stays rooted.
  * - **How dense**: a bounded walk within `variation.density` sets how many of the shape's
  *   tones sound (the quietest drop out first, never below three).
+ * - **Texture cues**: jittered gaps from `texture.eventsPerMinute` (never closer to a fixed
+ *   period than `MIN_CUE_GAP_SPREAD` allows), a kind by `texture.events` weight (never the
+ *   same kind twice running while another is enabled), and a tone of the chord in effect at
+ *   the cue, weighted by its level and never the previous cue's tone. Cues have their own
+ *   sub-stream, so they never shift a chord decision.
  *
  * Decisions lie on their own seeded timeline from the engine's creation and are made up to
  * `HORIZON_SECONDS` ahead on control-clock ticks (ADR 0007), so they never depend on when a
@@ -21,7 +27,14 @@
  */
 import type { ControlClock } from '../clock/control-clock.ts';
 import type { HarmonicCentre } from '../harmony/harmonic-centre.ts';
-import { boundedRandomWalk, jitteredIntervals, type RandomWalk } from '../random/controlled.ts';
+import type { Range } from '../range.ts';
+import {
+  boundedRandomWalk,
+  jitteredIntervals,
+  weightedChoiceWithoutRepeat,
+  type RandomWalk,
+  type WeightedChooser,
+} from '../random/controlled.ts';
 import type { RandomSource } from '../random/random-source.ts';
 import type { Soundscape } from '../soundscape/soundscape.ts';
 import { COMMON_TONE_CENTS, voiceChord, type VoicedTone } from './voicing.ts';
@@ -41,6 +54,20 @@ export interface Chord {
   readonly tones: readonly VoicedTone[];
 }
 
+export type TextureEventKind = 'glint' | 'grain' | 'resonance';
+export const TEXTURE_EVENT_KINDS: readonly TextureEventKind[] = ['glint', 'grain', 'resonance'];
+
+/** A texture event, decided ahead: the texture Layer shapes and plays it. */
+export interface TextureCue {
+  /** Sequence number, from 0 on each timeline. */
+  readonly index: number;
+  /** Context time the event begins (its attack starts here). */
+  readonly at: number;
+  readonly kind: TextureEventKind;
+  /** A tone of the chord in effect at `at`, Hz; the Layer moves it into the kind's register. */
+  readonly toneHz: number;
+}
+
 export interface Director {
   /** The chord in effect at `time` (its change has begun). */
   chordAt(time: number): Chord;
@@ -48,6 +75,10 @@ export interface Director {
   upcoming(time: number): readonly Chord[];
   /** Be told of each newly decided chord, ahead of its time. Returns an unsubscribe. */
   subscribe(listener: (chord: Chord) => void): () => void;
+  /** Texture cues already decided that begin after `time`, in order. */
+  upcomingCues(time: number): readonly TextureCue[];
+  /** Be told of each newly decided texture cue, ahead of its time. Returns an unsubscribe. */
+  subscribeCues(listener: (cue: TextureCue) => void): () => void;
   /** How long each chord change cross-fades, seconds (shorter than the shortest gap). */
   readonly crossfadeSeconds: number;
   /**
@@ -68,6 +99,31 @@ const MEMORY = 2;
 const MIN_TONES = 3;
 /** A thinned chord's levels rise by at most this factor (+4 dB) to keep the shape's energy. */
 const MAX_DENSITY_COMPENSATION = 10 ** (4 / 20);
+/** The sparsest cueing, whatever the Soundscape's minimum rate: one event per two minutes. */
+const MIN_CUES_PER_MINUTE = 0.5;
+/**
+ * Cue gaps span at least this share of their mean (±25%): a Soundscape giving one exact rate
+ * still gets irregular events, never a metronome.
+ */
+const MIN_CUE_GAP_SPREAD = 0.5;
+/**
+ * Cues are decided and announced this far ahead: more than two control ticks, so a late tick
+ * never makes one late, and short, because the texture Layer builds each event's nodes when
+ * it is announced (at the busiest rate, at most 3 wait beside the 4 sounding).
+ */
+export const CUE_HORIZON_SECONDS = 5;
+/** Cues kept for `upcomingCues`: far more than fit in the horizon at the fastest rate. */
+const MAX_KEPT_CUES = 16;
+
+/** Gaps between cues, seconds, for a rate range in events per minute; null for no events. */
+export function cueGaps({ min, max }: Range): Range | null {
+  if (!(max > 0)) return null;
+  const slowest = Math.min(max, Math.max(min, MIN_CUES_PER_MINUTE));
+  const gaps = { min: 60 / max, max: 60 / slowest };
+  const mean = (gaps.min + gaps.max) / 2;
+  const half = Math.max(gaps.max - gaps.min, mean * MIN_CUE_GAP_SPREAD) / 2;
+  return { min: mean - half, max: mean + half };
+}
 
 /** Root-motion preference by interval class (cents, folded to the nearer direction). */
 function motionWeight(fromRatio: number, toRatio: number): number {
@@ -104,6 +160,7 @@ export function createDirector(
   initial: Soundscape,
 ): Director {
   const listeners = new Set<(chord: Chord) => void>();
+  const cueListeners = new Set<(cue: TextureCue) => void>();
   let soundscape = initial;
   /** Timelines started so far: each live reload decides on a fresh sub-stream. */
   let timelines = 0;
@@ -113,6 +170,12 @@ export function createDirector(
   let chords: Chord[];
   let nextAt: number;
   let crossfadeSeconds = 0;
+  /** The texture cue timeline: its own sub-stream, gaps and kind chooser. */
+  let cueStream: RandomSource;
+  let cueIntervals: { next(): number } | null = null;
+  let cueKinds: WeightedChooser | null = null;
+  let cues: TextureCue[] = [];
+  let nextCueAt = Infinity;
 
   /** Adopt `next`'s timing and density range; the density walk continues from where it is. */
   function settings(next: Soundscape): void {
@@ -127,6 +190,11 @@ export function createDirector(
       (range.maxChangePerMinute * (gaps.min + gaps.max)) / 2 / 60,
       density?.value,
     );
+    const weights = TEXTURE_EVENT_KINDS.map((kind) => next.texture.events[kind]);
+    const cueGap = cueGaps(next.texture.eventsPerMinute);
+    const enabled = cueGap !== null && weights.some((weight) => weight > 0);
+    cueIntervals = enabled ? jitteredIntervals(cueStream, cueGap) : null;
+    cueKinds = enabled ? weightedChoiceWithoutRepeat(cueStream, weights) : null;
   }
 
   const densityNow = () => density?.value ?? 0.5;
@@ -208,9 +276,9 @@ export function createDirector(
     };
   }
 
-  function pick(weights: readonly number[]): number {
+  function pick(weights: readonly number[], from: RandomSource = stream): number {
     const total = weights.reduce((sum, weight) => sum + Math.max(0, weight), 0);
-    let target = stream.next() * total;
+    let target = from.next() * total;
     for (const [index, weight] of weights.entries()) {
       target -= Math.max(0, weight);
       if (target < 0) return index;
@@ -218,12 +286,46 @@ export function createDirector(
     return Math.max(0, weights.length - 1);
   }
 
+  /** The cue at `at`: a kind, and a tone of the chord then (not the previous cue's tone). */
+  function cue(at: number, kinds: WeightedChooser): TextureCue {
+    const kind = TEXTURE_EVENT_KINDS[kinds.next()] ?? 'glint';
+    const previous = cues[cues.length - 1];
+    const tones = chordAt(at).tones;
+    const choices = tones.filter(
+      ({ frequencyHz }) => tones.length < 2 || frequencyHz !== previous?.toneHz,
+    );
+    const tone =
+      choices[
+        pick(
+          choices.map(({ weight }) => weight),
+          cueStream,
+        )
+      ];
+    return {
+      index: (previous?.index ?? -1) + 1,
+      at,
+      kind,
+      toneHz: tone?.frequencyHz ?? harmony.rootHz,
+    };
+  }
+
   function begin(at: number): void {
-    stream = random.fork(`timeline-${timelines++}`);
+    const timeline = timelines++;
+    stream = random.fork(`timeline-${timeline}`);
+    cueStream = random.fork(`cues-${timeline}`);
     density = null;
     settings(soundscape);
     chords = [decide(at, undefined)];
     nextAt = at + intervals.next();
+    cues = [];
+    nextCueAt = cueIntervals ? at + cueIntervals.next() : Infinity;
+  }
+
+  function chordAt(time: number): Chord {
+    let current = chords[0];
+    for (const chord of chords) if (chord.at <= time) current = chord;
+    // There is always at least the first chord.
+    return current as Chord;
   }
 
   function extend(): void {
@@ -235,6 +337,14 @@ export function createDirector(
       nextAt += intervals.next();
       for (const listener of listeners) listener(chord);
     }
+    // Cues after chords: every chord up to the horizon is decided, so `chordAt` is final.
+    while (nextCueAt <= context.currentTime + CUE_HORIZON_SECONDS && cueIntervals && cueKinds) {
+      const next = cue(nextCueAt, cueKinds);
+      cues.push(next);
+      if (cues.length > MAX_KEPT_CUES) cues.splice(0, cues.length - MAX_KEPT_CUES);
+      nextCueAt += cueIntervals.next();
+      for (const listener of cueListeners) listener(next);
+    }
   }
 
   begin(context.currentTime);
@@ -244,18 +354,20 @@ export function createDirector(
     get crossfadeSeconds() {
       return crossfadeSeconds;
     },
-    chordAt(time) {
-      let current = chords[0];
-      for (const chord of chords) if (chord.at <= time) current = chord;
-      // There is always at least the first chord.
-      return current as Chord;
-    },
+    chordAt,
     upcoming(time) {
       return chords.filter((chord) => chord.at > time);
     },
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
+    },
+    upcomingCues(time) {
+      return cues.filter((each) => each.at > time);
+    },
+    subscribeCues(listener) {
+      cueListeners.add(listener);
+      return () => cueListeners.delete(listener);
     },
     load(next, fresh) {
       soundscape = next;
@@ -264,7 +376,11 @@ export function createDirector(
         begin(context.currentTime);
         extend();
       } else {
+        const wasCueing = cueIntervals !== null;
         settings(next);
+        // Cues newly enabled start from now; already-decided cues stand.
+        if (!cueIntervals) nextCueAt = Infinity;
+        else if (!wasCueing) nextCueAt = context.currentTime + cueIntervals.next();
       }
     },
   };
