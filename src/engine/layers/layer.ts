@@ -22,6 +22,11 @@ export interface LayerContext {
   readonly harmony: HarmonicCentre;
   /** Shared slow-movement sources a Layer routes to its AudioParams (routing table). */
   readonly modulation: ModulationBank;
+  /**
+   * True if the engine's AudioWorklet modules are loaded on this context and allowed; a Layer
+   * that uses one falls back to native sources when false (ADR 0008).
+   */
+  readonly worklets: boolean;
 }
 
 /** A running Layer instance. `P` is the union of its local parameter names. */

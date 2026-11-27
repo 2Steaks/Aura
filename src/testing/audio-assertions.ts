@@ -591,3 +591,64 @@ export function assertNoPeriodicity(
   }
   return result;
 }
+
+/**
+ * Prominence (dB above the local spectral median) at which a narrow peak in noise-like
+ * material counts as a resonance: a whistling filter, not colour. Broad colouring (a Q ≤ 1
+ * band-pass) stays far under it; a filter ringing at Q 10 or more stands well above.
+ * Only meaningful for noise-like material: a tonal Layer's partials are narrow peaks by design.
+ */
+export const MAX_RESONANCE_PROMINENCE_DB = 10;
+
+/** Half-width of the local reference around each bin, in octaves. */
+const RESONANCE_REFERENCE_OCTAVES = 1 / 3;
+
+export interface ResonancePeak {
+  readonly frequencyHz: number;
+  /** dB above the median of the surrounding third-octave either side. */
+  readonly prominenceDb: number;
+}
+
+/** The most prominent narrow spectral peak in `band` (default 100 Hz–10 kHz). */
+export function resonancePeak(
+  buffer: AudioBuffer,
+  window?: TimeWindow,
+  { fromHz = 100, toHz = 10_000 }: Band = {},
+): ResonancePeak {
+  const power = powerSpectrum(buffer, window);
+  const binHz = buffer.sampleRate / FFT_SIZE;
+  const factor = 2 ** RESONANCE_REFERENCE_OCTAVES;
+  let best: ResonancePeak = { frequencyHz: 0, prominenceDb: -Infinity };
+  const first = Math.max(1, Math.ceil(fromHz / binHz));
+  const last = Math.min(power.length - 1, Math.floor(toHz / binHz));
+  for (let k = first; k <= last; k++) {
+    const low = Math.max(1, Math.floor(k / factor));
+    const high = Math.min(power.length - 1, Math.ceil(k * factor));
+    const neighbours: number[] = [];
+    // Exclude the peak's own few bins (a Hann window spreads a tone over ±2 bins).
+    for (let j = low; j <= high; j++) if (Math.abs(j - k) > 2) neighbours.push(power[j] ?? 0);
+    if (neighbours.length === 0) continue;
+    neighbours.sort((a, b) => a - b);
+    const median = neighbours[Math.floor(neighbours.length / 2)] ?? 0;
+    const value = power[k] ?? 0;
+    if (median <= 0 || value <= 0) continue;
+    const prominenceDb = 10 * Math.log10(value / median);
+    if (prominenceDb > best.prominenceDb) best = { frequencyHz: k * binHz, prominenceDb };
+  }
+  return best;
+}
+
+/** Fail if noise-like material has a resonant peak more prominent than `maxDb`. */
+export function assertNoResonance(
+  buffer: AudioBuffer,
+  maxDb = MAX_RESONANCE_PROMINENCE_DB,
+  window?: TimeWindow,
+): ResonancePeak {
+  const peak = resonancePeak(buffer, window);
+  if (!(peak.prominenceDb <= maxDb)) {
+    throw new Error(
+      `Resonant peak at ${peak.frequencyHz.toFixed(0)} Hz stands ${peak.prominenceDb.toFixed(1)} dB above its surroundings (limit ${maxDb} dB).`,
+    );
+  }
+  return peak;
+}

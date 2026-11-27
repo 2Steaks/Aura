@@ -2,6 +2,7 @@ import {
   createEngine,
   createRandomSource,
   FADE_OUT_SECONDS,
+  loadEngineWorklets,
   type Engine,
   type EngineSnapshot,
   type LayerId,
@@ -14,7 +15,9 @@ import {
  *
  * Autoplay rules (iOS Safari especially) only let audio start inside a user gesture.
  * The context must be created and `resume()` called synchronously in the tap handler,
- * not after an `await`, so `startLive` must be called directly from the event.
+ * not after an `await`, so `startLive` must be called directly from the event. The engine's
+ * AudioWorklet module then loads (a few milliseconds, once per context) before the engine is
+ * created and started; once the context is running, starting a little later is allowed.
  *
  * The UI reads what the engine is doing from the engine's own snapshot, which every call
  * returns, never from a flag of its own. Until the facade has `subscribe` (architecture
@@ -22,6 +25,8 @@ import {
  */
 let context: AudioContext | null = null;
 let engine: Engine | null = null;
+/** The first engine, once the worklet module has loaded (or failed to: fallbacks are used). */
+let ready: Promise<Engine> | null = null;
 /** Seed for the next engine created; null draws a fresh one. */
 let nextSeed: number | null = null;
 
@@ -37,16 +42,21 @@ function makeEngine(audio: AudioContext): Engine {
   );
 }
 
-function unlock(): Engine {
-  if (!context || !engine) {
+function unlock(): Promise<Engine> {
+  if (!context) {
     // Safari 17+: play through the ringer/silent switch like a media app would.
     const session = (navigator as AudioSessionNavigator).audioSession;
     if (session) session.type = 'playback';
     context = new AudioContext({ latencyHint: 'playback' });
-    engine = makeEngine(context);
   }
+  // Synchronously, inside the gesture.
   if (context.state !== 'running') void context.resume();
-  return engine;
+  const audio = context;
+  ready ??= loadEngineWorklets(audio).then(() => {
+    engine = makeEngine(audio);
+    return engine;
+  });
+  return ready;
 }
 
 /** The engine's current snapshot, or null before the first start (no context exists yet). */
@@ -59,9 +69,12 @@ export function liveOutputLevel(): OutputLevel | null {
   return engine?.getOutputLevel() ?? null;
 }
 
-/** Unlock audio if needed and start. Returns the snapshot after the call. */
-export function startLive(): EngineSnapshot {
-  const live = unlock();
+/** Unlock audio if needed and start. Resolves with the snapshot after the call. */
+export async function startLive(): Promise<EngineSnapshot> {
+  await unlock();
+  // The engine current now: a Seed change while the module loaded may have replaced it.
+  const live = engine;
+  if (!live) throw new Error('The engine was not created.');
   live.start();
   return live.getState();
 }
@@ -80,6 +93,7 @@ export function stopLive(): EngineSnapshot | null {
 export function setLiveSeed(seed: number): EngineSnapshot | null {
   nextSeed = seed >>> 0;
   if (!context || !engine) return null;
+  // The worklet module is already loaded on this context: a new engine can be made at once.
   const old = engine;
   const wasPlaying = old.getState().playing;
   old.stop();

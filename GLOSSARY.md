@@ -42,6 +42,10 @@ _Avoid_: Voice (one sounding oscillator), instance, note
 The shared acoustic space after the Layers: one reverb (a convolver with a procedurally generated impulse response) and one subtle cross-fed stereo delay, both filtered on the return. Each Layer feeds it through its own `reverb-send` and `delay-send` Parameters, after its level. The return fades with the Layers, so a stop silences the tails too.
 _Avoid_: Effects chain, FX bus, reverb (the reverb is one part of it)
 
+**Worklet fallback**:
+The native source a Layer uses when its AudioWorklet module isn't loaded or is disabled, and which must sound the same: for organic noise, seamlessly looping buffers from the same generators. The snapshot says which path is active.
+_Avoid_: Degraded mode, legacy path
+
 **Parameter**:
 A named, typed control of the engine with a unit, a safe range, a default and a smoothing time. Values outside the range are clamped and every change is ramped.
 _Avoid_: Setting, knob, option, property

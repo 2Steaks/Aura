@@ -337,7 +337,7 @@ Richness costs CPU, and CPU costs battery. AURA plays for hours, often on a phon
 | --- | --- | --- |
 | Audio-thread load, mid-range phone (A13-class iPhone / equivalent Android) | Average render time ≤ **30%** of the render-quantum duration; never above **60%** | A 128-frame quantum at 48 kHz is ~2.67 ms. Running near 100% means dropouts the moment the OS does anything else. |
 | Audio-thread load, desktop | Average ≤ **10%** | Headroom for other tabs and apps. |
-| Live AudioNodes at steady state | ≤ **175**, including during restarts (150 until audio-engine ticket 04; see below) | Node count drives per-quantum overhead and makes graph changes expensive. Over budget means consolidating voices, not shipping. |
+| Live AudioNodes at steady state | ≤ **250**, including during restarts: a sanity cap against runaway graphs (leaks, unbounded voices), not the cost budget (150 until audio-engine ticket 04, 175 until 05; see below) | Measured in ticket 05: a constant-gain node costs about 0.03% of a desktop core, so node count is a weak proxy for cost. What costs is the convolver (IR length), oscillators and worklets, each capped separately, and the real target is audio-thread load on a phone (first row), measured in ticket 10. |
 | Simultaneous sounding oscillator voices | ≤ **32**, including during restarts | Pads get richness from detuning and filtering, not voice count. |
 | LFO oscillators (sub-audio `OscillatorNode`s) | ≤ **16**, including during restarts | A native oscillator costs about the same per quantum at 0.01 Hz as at 100 Hz, so modulation sources are budgeted too. Share LFOs between targets (separate depth gains, opposite directions) rather than giving every parameter its own. |
 | Restart overlap | **None**: one Bloom per Layer at any instant | A start during a fade-out reverses that Bloom's fade (section 4.1), so a restart costs nothing extra and two chords never overlap. In the last 50 ms of a fade the next Bloom waits for silence instead. |
@@ -351,12 +351,25 @@ Richness costs CPU, and CPU costs battery. AURA plays for hours, often on a phon
 
 | | Playing, and at every instant through any restarts |
 | --- | --- |
-| Live AudioNodes | 168 of 175 (pad 66, foundation 33, drone 15, space stage, sends and dry/wet sum 23, master bus and meter 9, Layer gains, sends and mix sums 18, modulation bank 4 constant sources) |
+| Live AudioNodes | 196 (sanity cap 250): pad 66, foundation 33, organic noise 20 (worklet path), drone 15, space stage, sends and dry/wet sum 23, master bus and meter 9, Layer gains, sends and mix sums 24, modulation bank 4 constant sources, plus the worklet probe and stand-in |
 | Sounding oscillators | 22 (pad 12, foundation 6, drone 4) |
 | LFO oscillators | 12 (pad 9, delay wander 1, modulation bank 2) |
 | Convolvers | 1 (the space stage's reverb, IR ≤ 5 s) |
+| AudioWorklet processors | 1 (organic noise, all three streams in one processor) |
 
-**The node budget went from 150 to 175 in audio-engine ticket 04, and this is why.** Ticket 03 used all 150. For the drone, the sound-neutral consolidations available came to 4 nodes: the pad's pitch-drift depth gains are now shared by LFO and sign, and the delay is high-passed once on the way in instead of once per feedback line. The drone costs 21 (15 for its Bloom, plus its level, its two sends and three summing nodes), which takes the total to 168. The only larger saving would be restructuring the pad's per-oscillator stereo (about 38 of its 66 nodes are panners and per-partial depth gains). That would change its sound, and ticket 06 rewrites the pad as a voice pool anyway, so the work would be thrown away. Node count is also a weak proxy: about half the graph is constant-gain `GainNode`s that cost almost nothing per quantum. The caps that track real cost don't move: 32 sounding oscillators (22 used), 16 LFOs (12), 1 convolver. Two conditions come with the raise:
+**Ticket 05 replaced the node budget with measurement.** The organic noise Layer would have taken the graph to 196 nodes, over the 175 set a ticket earlier. So instead of moving the proxy again, offline render speed was measured (headless Chromium, desktop, 60 s renders, best of three):
+
+| Engine | Render speed |
+| --- | --- |
+| Full engine, ticket 04 (pad, foundation, drone, space stage) | 15× real time |
+| The same plus 200 extra constant-gain nodes in a chain | 13× real time |
+| Pad alone (other Layers at level 0, still processing) | 15× real time |
+| Full engine with the reverb at 0.5 s instead of 4.5 s | 23× real time |
+| Full engine with organic noise (worklet), ticket 05 | 11× real time |
+
+So 200 gain nodes cost about as much as 4 s of reverb tail does, and much less than one more Layer. The cost levers are the convolver's IR length (the quality tier shortens it, ticket 10), the oscillator count and the worklets, which keep their caps. The node figure stays only as a sanity cap (250) that a leak or an unbounded voice pool would trip.
+
+**History: the node budget went from 150 to 175 in audio-engine ticket 04, and this is why.** Ticket 03 used all 150. For the drone, the sound-neutral consolidations available came to 4 nodes: the pad's pitch-drift depth gains are now shared by LFO and sign, and the delay is high-passed once on the way in instead of once per feedback line. The drone costs 21 (15 for its Bloom, plus its level, its two sends and three summing nodes), which takes the total to 168. The only larger saving would be restructuring the pad's per-oscillator stereo (about 38 of its 66 nodes are panners and per-partial depth gains). That would change its sound, and ticket 06 rewrites the pad as a voice pool anyway, so the work would be thrown away. Node count is also a weak proxy: about half the graph is constant-gain `GainNode`s that cost almost nothing per quantum. The caps that track real cost don't move: 32 sounding oscillators (22 used), 16 LFOs (12), 1 convolver. Two conditions come with the raise:
 - Ticket 06's voice-pool pad must be designed to a node figure that leaves room for noise (05) and texture (07) within 175.
 - Ticket 10 replaces this proxy with measured audio-thread load (desktop and phone), which is the budget that actually matters.
 

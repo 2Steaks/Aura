@@ -17,10 +17,12 @@ describe('live engine adapter', () => {
     expect(liveState()).toBeNull();
   });
 
-  it('reports the engine snapshot after each call', () => {
-    const started = startLive();
+  it('reports the engine snapshot after each call', async () => {
+    const started = await startLive();
     expect(started.playing).toBe(true);
     expect(liveState()).toEqual(started);
+    // The engine's AudioWorklet module loaded on the live context.
+    expect(started.worklets).toBe('active');
 
     const stopped = stopLive();
     expect(stopped?.playing).toBe(false);
@@ -29,8 +31,8 @@ describe('live engine adapter', () => {
 });
 
 describe('live engine adapter controls', () => {
-  it('sets layer levels and parameters, and swaps to a new Seed keeping playback going', () => {
-    startLive();
+  it('sets layer levels and parameters, and swaps to a new Seed keeping playback going', async () => {
+    await startLive();
     expect(setLiveLayerLevel('harmonic-pad', 0.4)?.layerLevels['harmonic-pad']).toBe(0.4);
     expect(
       setLiveParameter('harmonic-pad.brightness', 0.2)?.parameters['harmonic-pad.brightness'],

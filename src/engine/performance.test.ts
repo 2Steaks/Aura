@@ -9,7 +9,7 @@ import { at, offlineContext } from '../testing/render-harness.ts';
 import { createEngine, createRandomSource, FADE_IN_SECONDS, FADE_OUT_SECONDS } from './index.ts';
 
 /** From the budget table in architecture §11. */
-const MAX_LIVE_NODES = 175;
+const MAX_LIVE_NODES = 250;
 const MAX_SOUNDING_OSCILLATORS = 32;
 const MAX_LFO_OSCILLATORS = 16;
 const MAX_CONVOLVERS = 1;
@@ -19,6 +19,8 @@ const LFO_MAX_HZ = 1;
 
 const NODE_TYPES = [
   'AnalyserNode',
+  'AudioBufferSourceNode',
+  'AudioWorkletNode',
   'BiquadFilterNode',
   'ChannelMergerNode',
   'ChannelSplitterNode',

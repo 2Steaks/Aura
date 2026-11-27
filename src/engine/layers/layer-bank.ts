@@ -78,7 +78,11 @@ export function createLayerBank(
   random: RandomSource,
   destinations: LayerBankDestinations,
   initial: Soundscape,
-  shared: { readonly harmony: HarmonicCentre; readonly modulation: ModulationBank },
+  shared: {
+    readonly harmony: HarmonicCentre;
+    readonly modulation: ModulationBank;
+    readonly worklets: boolean;
+  },
 ): LayerBank {
   let soundscape = initial;
   const entries = recordOf(
@@ -90,6 +94,7 @@ export function createLayerBank(
         soundscape: () => soundscape,
         harmony: shared.harmony,
         modulation: shared.modulation,
+        worklets: shared.worklets,
       });
       const levelGain = new GainNode(context, { gain: levelToGain(initial.layers.levels[id]) });
       layer.output.connect(levelGain);

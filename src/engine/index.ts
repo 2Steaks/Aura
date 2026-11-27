@@ -24,4 +24,5 @@ export type {
 } from './soundscape/soundscape.ts';
 export { NEUTRAL_SOUNDSCAPE } from './soundscape/default-soundscape.ts';
 export { SOUNDSCAPE_BOUNDS } from './soundscape/validate.ts';
+export { loadEngineWorklets } from './noise/worklets.ts';
 export type { Range } from './range.ts';

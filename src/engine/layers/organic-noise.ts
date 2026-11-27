@@ -1,0 +1,233 @@
+/**
+ * Organic noise (audio-engine ticket 05): breath and weather. Up to three coloured noise
+ * streams, each shaped into its own band and moving on its own, so together they read as
+ * rain, wind and air rather than as hiss.
+ *
+ * | Band   | Source                 | Shape                          | Movement                            |
+ * | ------ | ---------------------- | ------------------------------ | ----------------------------------- |
+ * | `rain` | pink                   | wide band-pass around 900 Hz   | filter on the brightness walk, level on `drift-a` |
+ * | `wind` | brown                  | band-pass around 320 Hz        | gusts: filter and level together on `drift-b` (louder is brighter) |
+ * | `air`  | pink (its own stream)  | band-pass around 3.5 kHz, quiet | filter on `lfo-slow`, level on `lfo-medium` |
+ *
+ *   noise streams (AudioWorklet, or looping buffers as fallback) → band-pass per band
+ *   → band gain (the Soundscape's colour weight, moving) → summed → low-pass guard at the
+ *   Soundscape's high cut (5 kHz at most) → level (shared swell) → fade envelope → output
+ *
+ * Which bands exist comes from the Soundscape's `texture.noiseColours` (`pink` → rain, `brown`
+ * → wind, `air` → air); a colour with weight 0 isn't built at all. White noise is never
+ * output: it only feeds the colour filters (`noise/colours.ts`). Every band-pass is wide
+ * (Q ≤ 1, `filter-limits.ts`), so nothing whistles.
+ *
+ * Cost per Bloom with all three bands: one AudioWorklet node (or three buffer sources), no
+ * oscillators, no LFOs of its own, 20 nodes including its envelope.
+ */
+import type { ModulationRoute, RoutedDepth } from '../modulation/modulation-bank.ts';
+import { connectSummed } from '../mix.ts';
+import { createNoiseSource, type NoiseStreamSpec } from '../noise/noise-source.ts';
+import type { NoiseColour } from '../noise/colours.ts';
+import { bandpassQ, MAX_SHELVING_Q_DB } from '../params/filter-limits.ts';
+import { smoothTo, type ParameterDefinition } from '../params/parameter.ts';
+import type { Soundscape } from '../soundscape/soundscape.ts';
+import { createBloomLifecycle, type BloomGraph, type BloomShell } from './bloom.ts';
+import type { Layer, LayerContext, LayerDefinition } from './layer.ts';
+
+export type NoiseParameter = 'brightness' | 'movement';
+
+const PARAMETERS: Record<NoiseParameter, ParameterDefinition> = {
+  /** Moves every band up or down together: 0.5 is as designed, ±1 octave at the ends. */
+  brightness: { unit: 'ratio', min: 0, max: 1, default: 0.5, smoothingSeconds: 2 },
+  /** Depth of the weather: swells, gusts and filter motion. 0 holds the noise steady. */
+  movement: { unit: 'ratio', min: 0, max: 1, default: 0.6, smoothingSeconds: 2 },
+};
+
+type BandId = 'rain' | 'wind' | 'air';
+
+interface BandSpec {
+  readonly colour: NoiseColour;
+  /** Which Soundscape colour weight enables and scales this band. */
+  readonly weight: keyof Soundscape['texture']['noiseColours'];
+  readonly centreHz: number;
+  /** Linear band-pass Q, capped at `MAX_BANDPASS_Q`. */
+  readonly q: number;
+  /** Relative level, before the Soundscape's weight. */
+  readonly level: number;
+  /** At movement 1: filter detune in cents, level as a fraction. */
+  readonly filter: readonly ModulationRoute[];
+  readonly amplitude: readonly ModulationRoute[];
+}
+
+const BANDS: Record<BandId, BandSpec> = {
+  rain: {
+    colour: 'pink',
+    weight: 'pink',
+    centreHz: 900,
+    q: 0.5,
+    level: 1,
+    filter: [{ source: 'brightness', depth: 1600 }],
+    amplitude: [{ source: 'drift-a', depth: 0.75 }],
+  },
+  wind: {
+    colour: 'brown',
+    weight: 'brown',
+    centreHz: 320,
+    q: 0.6,
+    level: 1.4,
+    filter: [{ source: 'drift-b', depth: 800 }],
+    amplitude: [{ source: 'drift-b', depth: 0.95 }],
+  },
+  air: {
+    colour: 'pink',
+    weight: 'air',
+    centreHz: 3500,
+    q: 0.8,
+    level: 0.35,
+    filter: [{ source: 'lfo-slow', depth: 400 }],
+    amplitude: [{ source: 'lfo-medium', depth: 0.7 }],
+  },
+};
+const BAND_IDS = Object.keys(BANDS) as BandId[];
+
+/** Brightness 0 → 1 moves every band from −1 to +1 octave around its design centre. */
+const BRIGHTNESS_SPAN_CENTS = 2400;
+/** The guard low-pass never sits above this, whatever the Soundscape's high cut. */
+const GUARD_MAX_HZ = 5000;
+/** Shared swell, at movement 1. */
+const SWELL_ROUTE: readonly ModulationRoute[] = [{ source: 'swell', depth: 1 }];
+
+/**
+ * Sets the Layer's level before the master bus (architecture §5.1): a texture under the
+ * tones, never a fan. Measured: development status, "Organic noise".
+ */
+const OUTPUT_GAIN = 0.5;
+
+const brightnessCents = (brightness: number) => (brightness - 0.5) * BRIGHTNESS_SPAN_CENTS;
+
+interface Controls {
+  brightness: number;
+  movement: number;
+}
+
+interface NoiseBloomControls {
+  setBrightness(brightness: number, smoothingSeconds: number): void;
+  setMovement(movement: number, smoothingSeconds: number): void;
+}
+
+function buildBloom(
+  { context, random, modulation }: LayerContext,
+  soundscape: Soundscape,
+  initial: Controls,
+  allowWorklet: boolean,
+  { envelope }: BloomShell,
+): BloomGraph<NoiseBloomControls> & { readonly kind: 'worklet' | 'buffer' } {
+  const nodes: AudioNode[] = [];
+  const moving: RoutedDepth[] = [];
+  const route = (targets: readonly AudioParam[], routes: readonly ModulationRoute[]) => {
+    const { output, depths, nodes: routeNodes } = modulation.signal(routes, initial.movement);
+    for (const target of targets) output.connect(target);
+    nodes.push(...routeNodes);
+    moving.push(...depths);
+  };
+
+  const weights = soundscape.texture.noiseColours;
+  const bands = BAND_IDS.filter((id) => weights[BANDS[id].weight] > 0);
+  // A seed per band from this Layer's stream: the same Seed, the same weather.
+  const streams: NoiseStreamSpec[] = bands.map((id) => ({
+    colour: BANDS[id].colour,
+    seed: Math.floor(random.next() * 2 ** 32),
+  }));
+  const noise = createNoiseSource(context, streams, allowWorklet);
+  nodes.push(...noise.nodes);
+
+  const guard = new BiquadFilterNode(context, {
+    type: 'lowpass',
+    frequency: Math.min(GUARD_MAX_HZ, soundscape.frequency.highCutHz),
+    Q: MAX_SHELVING_Q_DB,
+  });
+  const level = new GainNode(context, { gain: OUTPUT_GAIN });
+  guard.connect(level).connect(envelope.node);
+  nodes.push(guard, level);
+  route(
+    [level.gain],
+    SWELL_ROUTE.map(({ source, depth }) => ({ source, depth: depth * OUTPUT_GAIN })),
+  );
+
+  const filters: BiquadFilterNode[] = [];
+  const bandOutputs = bands.map((id, index) => {
+    const spec = BANDS[id];
+    const filter = new BiquadFilterNode(context, {
+      type: 'bandpass',
+      frequency: spec.centreHz,
+      detune: brightnessCents(initial.brightness),
+      Q: bandpassQ(spec.q),
+    });
+    const bandLevel = spec.level * weights[spec.weight];
+    const gain = new GainNode(context, { gain: bandLevel });
+    noise.connectStream(index, filter);
+    filter.connect(gain);
+    route([filter.detune], spec.filter);
+    route(
+      [gain.gain],
+      spec.amplitude.map(({ source, depth }) => ({ source, depth: depth * bandLevel })),
+    );
+    filters.push(filter);
+    nodes.push(filter, gain);
+    return gain;
+  });
+  nodes.push(...connectSummed(context, bandOutputs, guard));
+
+  return {
+    kind: noise.kind,
+    sources: noise.sources,
+    nodes,
+    controls: {
+      setBrightness(brightness, smoothingSeconds) {
+        for (const filter of filters) {
+          smoothTo(filter.detune, brightnessCents(brightness), context, smoothingSeconds);
+        }
+      },
+      setMovement(movement, smoothingSeconds) {
+        for (const { gain, depth } of moving) {
+          smoothTo(gain.gain, depth * movement, context, smoothingSeconds);
+        }
+      },
+    },
+  };
+}
+
+function createNoise(layerContext: LayerContext): Layer<NoiseParameter> {
+  const output = new GainNode(layerContext.context);
+  const controls: Controls = {
+    brightness: PARAMETERS.brightness.default,
+    movement: PARAMETERS.movement.default,
+  };
+  const blooms = createBloomLifecycle(layerContext.context, output, (shell) =>
+    buildBloom(
+      layerContext,
+      layerContext.soundscape(),
+      { ...controls },
+      layerContext.worklets,
+      shell,
+    ),
+  );
+
+  return {
+    output,
+    start: blooms.start,
+    stop: blooms.stop,
+    dispose: blooms.dispose,
+    activity: blooms.activity,
+    setParameter(name, value) {
+      controls[name] = value;
+      const { smoothingSeconds } = PARAMETERS[name];
+      for (const { controls: bloom } of blooms.live) {
+        if (name === 'brightness') bloom.setBrightness(value, smoothingSeconds);
+        else bloom.setMovement(value, smoothingSeconds);
+      }
+    },
+  };
+}
+
+export const organicNoiseLayer: LayerDefinition<NoiseParameter> = {
+  parameters: PARAMETERS,
+  create: createNoise,
+};

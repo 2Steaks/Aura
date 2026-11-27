@@ -8,11 +8,13 @@ import type { LayerDefinition } from './layer.ts';
 import { atmosphericFoundationLayer } from './atmospheric-foundation.ts';
 import { deepDroneLayer } from './deep-drone.ts';
 import { harmonicPadLayer } from './harmonic-pad.ts';
+import { organicNoiseLayer } from './organic-noise.ts';
 
 export const LAYERS = {
   'atmospheric-foundation': atmosphericFoundationLayer,
   'deep-drone': deepDroneLayer,
   'harmonic-pad': harmonicPadLayer,
+  'organic-noise': organicNoiseLayer,
 } satisfies Record<string, LayerDefinition>;
 
 export type LayerId = keyof typeof LAYERS;

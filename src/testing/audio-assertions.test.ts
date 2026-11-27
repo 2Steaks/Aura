@@ -3,6 +3,7 @@ import {
   assertMonoCompatible,
   assertNoClicks,
   assertNoPeriodicity,
+  assertNoResonance,
   assertStereoMovement,
   MIN_AUDIBLE_PATTERN_DEPTH,
   monoLossDb,
@@ -345,5 +346,38 @@ describe('assertNoPeriodicity', () => {
     const source = noise(0.1);
     const ripple = signal(12, (t) => source() * (1 + 0.01 * Math.sin(2 * Math.PI * 1.25 * t)));
     expect(assertNoPeriodicity(ripple, lags).depth).toBeLessThan(MIN_AUDIBLE_PATTERN_DEPTH);
+  });
+});
+
+describe('assertNoResonance', () => {
+  /** Noise through a band-pass of quality `q` at 1 kHz, mixed with some of the noise itself. */
+  async function filteredNoise(q: number | null): Promise<AudioBuffer> {
+    const context = new OfflineAudioContext({
+      numberOfChannels: 2,
+      length: SAMPLE_RATE * 4,
+      sampleRate: SAMPLE_RATE,
+    });
+    const source = new AudioBufferSourceNode(context, { buffer: signal(4, noise(0.3)) });
+    if (q === null) {
+      source.connect(context.destination);
+    } else {
+      const filter = new BiquadFilterNode(context, { type: 'bandpass', frequency: 1000, Q: q });
+      const dryPath = new GainNode(context, { gain: 0.3 });
+      source.connect(filter).connect(context.destination);
+      source.connect(dryPath).connect(context.destination);
+    }
+    source.start();
+    return context.startRendering();
+  }
+
+  it('passes plain noise and broadly coloured noise (Q 1)', async () => {
+    expect(() => assertNoResonance(signal(4, noise(0.1)))).not.toThrow();
+    const coloured = await filteredNoise(1);
+    expect(() => assertNoResonance(coloured)).not.toThrow();
+  });
+
+  it('fails noise through a ringing filter (Q 30), naming the frequency', async () => {
+    const ringing = await filteredNoise(30);
+    expect(() => assertNoResonance(ringing)).toThrow(/Resonant peak at (9|10)\d\d Hz/);
   });
 });

@@ -17,6 +17,7 @@ import { createRandomSource, randomSeed, type RandomSource } from './random/rand
 import type { Soundscape, SoundscapeInput } from './soundscape/soundscape.ts';
 import { validateSoundscape } from './soundscape/validate.ts';
 import { createSpaceStage } from './space/space-stage.ts';
+import { noiseWorkletAvailable } from './noise/noise-source.ts';
 
 /**
  * The Engine facade's implementation (architecture §4). Other modules import the public
@@ -35,11 +36,19 @@ export interface EngineOptions {
    * one plays the neutral default. See ADR 0005.
    */
   soundscapes?: Partial<Record<ModeId, SoundscapeInput>>;
+  /**
+   * Use native fallbacks even if the engine's AudioWorklet modules are loaded (tests of the
+   * fallback path). Default false: worklets are used whenever `loadEngineWorklets` has loaded
+   * them on this context (ADR 0008).
+   */
+  disableWorklets?: boolean;
 }
 
 /** Read-only, serialisable view of the engine's state. */
 export interface EngineSnapshot {
   readonly playing: boolean;
+  /** Whether AudioWorklet DSP is in use, or the native fallbacks (ADR 0008). */
+  readonly worklets: 'active' | 'fallback';
   /** The Seed of the engine's Random source: with the same calls, the same sound again. */
   readonly seed: number;
   readonly mode: ModeId;
@@ -105,7 +114,12 @@ export function createEngine(options: EngineOptions): Engine {
  * drive of 1 and no probe, so tests exercise the one code path the app uses.
  */
 export function createEngineWithDrive(
-  { context, random = createRandomSource(randomSeed()), soundscapes = {} }: EngineOptions,
+  {
+    context,
+    random = createRandomSource(randomSeed()),
+    soundscapes = {},
+    disableWorklets = false,
+  }: EngineOptions,
   drive: number,
   probe?: AudioNode,
 ): Engine {
@@ -120,6 +134,7 @@ export function createEngineWithDrive(
   let soundscape = soundscapeFor.get(mode) ?? neutral;
   const bus = createMasterBus(context, drive);
   probe?.connect(bus.input);
+  const worklets = !disableWorklets && noiseWorkletAvailable(context);
   const clock = createControlClock(context);
   const harmony = createHarmonicCentre(random.fork('harmony'), soundscape);
   const modulation = createModulationBank(context, random.fork('modulation'), clock, soundscape);
@@ -132,7 +147,7 @@ export function createEngineWithDrive(
     random,
     { dry, reverb: space.reverbInput, delay: space.delayInput },
     soundscape,
-    { harmony, modulation },
+    { harmony, modulation, worklets },
   );
   let playing = false;
   let disposed = false;
@@ -173,6 +188,7 @@ export function createEngineWithDrive(
     getState() {
       return {
         playing,
+        worklets: worklets ? 'active' : 'fallback',
         seed: random.seed,
         mode,
         soundscape,

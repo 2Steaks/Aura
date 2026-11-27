@@ -15,6 +15,7 @@ import {
   spectralCentroid,
 } from '../testing/audio-assertions.ts';
 import { at, offlineContext } from '../testing/render-harness.ts';
+import { solo } from '../testing/engine-helpers.ts';
 import { saveRender } from '../testing/wav.ts';
 import {
   createEngine,
@@ -176,6 +177,7 @@ describe('soundscape configuration', () => {
   it('decides what the Layers play: a different Soundscape sounds measurably different', async () => {
     // Without the room, so the comparison is of what the Layer plays.
     const dry = (engine: Engine) => {
+      solo(engine, 'harmonic-pad');
       engine.setParameter('harmonic-pad.reverb-send', 0);
       engine.setParameter('harmonic-pad.delay-send', 0);
     };

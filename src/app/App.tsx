@@ -37,7 +37,8 @@ export function App() {
   }, [started]);
 
   function toggle() {
-    setEngineState(playing ? stopLive() : startLive());
+    if (playing) setEngineState(stopLive());
+    else void startLive().then(setEngineState);
   }
 
   function applySeed() {
