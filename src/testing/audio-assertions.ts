@@ -364,13 +364,8 @@ export function bandShare(buffer: AudioBuffer, band: Band, window?: TimeWindow):
   return shareOf(powerSpectrum(buffer, window), buffer.sampleRate / FFT_SIZE, band);
 }
 
-/**
- * Power-weighted mean frequency in Hz: where the sound's "brightness" sits. A slowly drifting
- * filter shows up as a drifting centroid. Returns 0 for silence.
- */
-export function spectralCentroid(buffer: AudioBuffer, window?: TimeWindow): number {
-  const power = powerSpectrum(buffer, window);
-  const binHz = buffer.sampleRate / FFT_SIZE;
+/** Power-weighted mean frequency (Hz) of a power spectrum; 0 when it has no energy. */
+function centroidOf(power: Float64Array, binHz: number): number {
   let weighted = 0;
   let total = 0;
   for (const [k, p] of power.entries()) {
@@ -378,6 +373,14 @@ export function spectralCentroid(buffer: AudioBuffer, window?: TimeWindow): numb
     total += p;
   }
   return total === 0 ? 0 : weighted / total;
+}
+
+/**
+ * Power-weighted mean frequency in Hz: where the sound's "brightness" sits. A slowly drifting
+ * filter shows up as a drifting centroid. Returns 0 for silence.
+ */
+export function spectralCentroid(buffer: AudioBuffer, window?: TimeWindow): number {
+  return centroidOf(powerSpectrum(buffer, window), buffer.sampleRate / FFT_SIZE);
 }
 
 /** Coarse low/mid/high energy split of the channel-averaged signal, from Hann-windowed frames. */
@@ -651,4 +654,678 @@ export function assertNoResonance(
     );
   }
   return peak;
+}
+
+// ---------------------------------------------------------------------------
+// Sound-design measurements (handoff 3)
+//
+// These judge the four Modes at the facade seam: band profiles against a design target,
+// brightness and tilt over time, loudness, stereo image, how much the sound changes per
+// window, and whether it repeats. Like the assertions above, each measurement returns what it
+// measured and the `assert*` wrappers throw with the measured value when the output is
+// outside the requested bounds.
+// ---------------------------------------------------------------------------
+
+/** Linear RMS of the channel-averaged signal in a window. */
+function rmsOf(buffer: AudioBuffer, window: TimeWindow = {}): number {
+  const [from, to] = sampleRange(buffer, window);
+  const data = channels(buffer);
+  let sumOfSquares = 0;
+  for (const channel of data) {
+    for (let i = from; i < to; i++) sumOfSquares += (channel[i] ?? 0) ** 2;
+  }
+  return Math.sqrt(sumOfSquares / Math.max(1, (to - from) * data.length));
+}
+
+/** A named frequency band for a profile. Names must be unique within one profile. */
+export interface NamedBand extends Band {
+  readonly name: string;
+}
+
+/** Measured share of total energy (0..1) for each named band. */
+export type BandProfile = Readonly<Record<string, number>>;
+
+/**
+ * Share of total energy in each named band, from one averaged spectrum. Bands may overlap;
+ * their shares therefore need not sum to 1. Useful for a mode's frequency profile (sub, low,
+ * low-mid, mid, high) without recomputing the spectrum for every band.
+ */
+export function bandProfile(
+  buffer: AudioBuffer,
+  bands: readonly NamedBand[],
+  window?: TimeWindow,
+): BandProfile {
+  const power = powerSpectrum(buffer, window);
+  const binHz = buffer.sampleRate / FFT_SIZE;
+  const profile: Record<string, number> = {};
+  for (const band of bands) profile[band.name] = shareOf(power, binHz, band);
+  return profile;
+}
+
+/** A named band with the range its share must fall inside (0..1; defaults 0 and 1). */
+export interface BandTarget extends NamedBand {
+  readonly share: Partial<Range>;
+}
+
+/**
+ * Fail unless each named band's share sits inside its target range. Returns the measured
+ * profile. The ranges are design bounds, deliberately looser than the mode sheets' targets so
+ * a mode can leave its character without failing on taste.
+ */
+export function assertBandProfileWithin(
+  buffer: AudioBuffer,
+  targets: readonly BandTarget[],
+  window?: TimeWindow,
+): BandProfile {
+  const profile = bandProfile(buffer, targets, window);
+  for (const target of targets) {
+    const value = profile[target.name] ?? 0;
+    const { min = 0, max = 1 } = target.share;
+    if (!(value >= min && value <= max)) {
+      const summary = targets
+        .map((band) => `${band.name} ${((profile[band.name] ?? 0) * 100).toFixed(1)}%`)
+        .join(', ');
+      throw new Error(
+        `Band ${target.name} share ${(value * 100).toFixed(1)}% is outside [${(min * 100).toFixed(1)}%, ${(max * 100).toFixed(1)}%] (${summary}).`,
+      );
+    }
+  }
+  return profile;
+}
+
+/** One window's spectral centroid, in Hz. */
+export interface CentroidWindow {
+  readonly from: number;
+  readonly to: number;
+  readonly centroidHz: number;
+}
+
+/**
+ * Spectral centroid in consecutive windows of `windowSeconds` across `span`. A trailing partial
+ * window is dropped, matching `levelOverTime`, so the two series align index for index.
+ */
+export function spectralCentroidOverTime(
+  buffer: AudioBuffer,
+  windowSeconds: number,
+  span: TimeWindow = {},
+): CentroidWindow[] {
+  const start = span.from ?? 0;
+  const end = Math.min(span.to ?? buffer.duration, buffer.duration);
+  const series: CentroidWindow[] = [];
+  for (let i = 0; start + (i + 1) * windowSeconds <= end + 1e-9; i++) {
+    const window = { from: start + i * windowSeconds, to: start + (i + 1) * windowSeconds };
+    series.push({ ...window, centroidHz: spectralCentroid(buffer, window) });
+  }
+  return series;
+}
+
+export interface TiltOptions {
+  /** Low edge of the regression band, Hz. */
+  readonly fromHz?: number;
+  /** High edge of the regression band, Hz. */
+  readonly toHz?: number;
+  /** Resolution of the fractional-octave bands used before the regression. */
+  readonly bandsPerOctave?: number;
+}
+
+/**
+ * Spectral tilt in dB per octave over `fromHz`–`toHz`: the slope of third-octave band power
+ * against log frequency. White noise is about 0, pink about −3, brown about −6; a low-passed
+ * sound is steeper and a brightened sound flatter or positive. Returns 0 for silence or when
+ * there are too few bands to fit.
+ */
+export function spectralTilt(
+  buffer: AudioBuffer,
+  window?: TimeWindow,
+  { fromHz = 100, toHz = 10_000, bandsPerOctave = 3 }: TiltOptions = {},
+): number {
+  const power = powerSpectrum(buffer, window);
+  const binHz = buffer.sampleRate / FFT_SIZE;
+  const factor = 2 ** (1 / bandsPerOctave);
+  const points: { x: number; y: number }[] = [];
+  for (let low = fromHz; low < toHz; low *= factor) {
+    const high = Math.min(low * factor, toHz);
+    const firstBin = Math.max(1, Math.ceil(low / binHz));
+    const lastBin = Math.min(power.length, Math.ceil(high / binHz));
+    let sum = 0;
+    for (let k = firstBin; k < lastBin; k++) sum += power[k] ?? 0;
+    const bins = lastBin - firstBin;
+    if (bins <= 0 || sum <= 0) continue;
+    // Power *density*: a flat spectrum must read flat, not +3 dB/octave from wider high bands.
+    points.push({
+      x: Math.log2(Math.sqrt(low * high)),
+      y: 10 * Math.log10(sum / bins),
+    });
+  }
+  if (points.length < 3) return 0;
+  const meanX = points.reduce((sum, point) => sum + point.x, 0) / points.length;
+  const meanY = points.reduce((sum, point) => sum + point.y, 0) / points.length;
+  let covariance = 0;
+  let variance = 0;
+  for (const point of points) {
+    covariance += (point.x - meanX) * (point.y - meanY);
+    variance += (point.x - meanX) ** 2;
+  }
+  return variance === 0 ? 0 : covariance / variance;
+}
+
+/** One window's spectral tilt, in dB per octave. */
+export interface TiltWindow {
+  readonly from: number;
+  readonly to: number;
+  readonly tiltDbPerOctave: number;
+}
+
+/** Spectral tilt in consecutive windows of `windowSeconds` across `span`. */
+export function spectralTiltOverTime(
+  buffer: AudioBuffer,
+  windowSeconds: number,
+  span: TimeWindow = {},
+  options?: TiltOptions,
+): TiltWindow[] {
+  const start = span.from ?? 0;
+  const end = Math.min(span.to ?? buffer.duration, buffer.duration);
+  const series: TiltWindow[] = [];
+  for (let i = 0; start + (i + 1) * windowSeconds <= end + 1e-9; i++) {
+    const window = { from: start + i * windowSeconds, to: start + (i + 1) * windowSeconds };
+    series.push({ ...window, tiltDbPerOctave: spectralTilt(buffer, window, options) });
+  }
+  return series;
+}
+
+// --- Loudness (BS.1770-style K-weighting) -----------------------------------
+
+/** BS.1770 absolute gate: blocks quieter than this are excluded from integrated loudness. */
+export const LOUDNESS_ABSOLUTE_GATE_LUFS = -70;
+
+/** BS.1770 relative gate, in LU below the absolute-gated loudness. */
+export const LOUDNESS_RELATIVE_GATE_LU = -10;
+
+/** K-weighting's high-shelf stage. */
+const K_SHELF_HZ = 1681.974450955533;
+const K_SHELF_GAIN_DB = 3.999843853973347;
+const K_SHELF_Q = 0.7071752369554196;
+
+/** K-weighting's high-pass stage. */
+const K_HIGHPASS_HZ = 38.13547087602444;
+const K_HIGHPASS_Q = 0.5003270373238773;
+
+interface BiquadCoefficients {
+  readonly b0: number;
+  readonly b1: number;
+  readonly b2: number;
+  readonly a1: number;
+  readonly a2: number;
+}
+
+interface BiquadState {
+  z1: number;
+  z2: number;
+}
+
+/** K-weighting's high-shelf coefficients, recomputed for the buffer's sample rate. */
+function kShelf(sampleRate: number): BiquadCoefficients {
+  const k = Math.tan((Math.PI * K_SHELF_HZ) / sampleRate);
+  const vh = 10 ** (K_SHELF_GAIN_DB / 20);
+  const vb = vh ** 0.4996667741545416;
+  const a0 = 1 + k / K_SHELF_Q + k * k;
+  return {
+    b0: (vh + (vb * k) / K_SHELF_Q + k * k) / a0,
+    b1: (2 * (k * k - vh)) / a0,
+    b2: (vh - (vb * k) / K_SHELF_Q + k * k) / a0,
+    a1: (2 * (k * k - 1)) / a0,
+    a2: (1 - k / K_SHELF_Q + k * k) / a0,
+  };
+}
+
+/** K-weighting's high-pass coefficients, recomputed for the buffer's sample rate. */
+function kHighPass(sampleRate: number): BiquadCoefficients {
+  const k = Math.tan((Math.PI * K_HIGHPASS_HZ) / sampleRate);
+  const a0 = 1 + k / K_HIGHPASS_Q + k * k;
+  return {
+    b0: 1 / a0,
+    b1: -2 / a0,
+    b2: 1 / a0,
+    a1: (2 * (k * k - 1)) / a0,
+    a2: (1 - k / K_HIGHPASS_Q + k * k) / a0,
+  };
+}
+
+/** One sample through a biquad (direct form I), advancing `state`. */
+function biquad(input: number, coefficients: BiquadCoefficients, state: BiquadState): number {
+  const output = coefficients.b0 * input + state.z1;
+  state.z1 = coefficients.b1 * input - coefficients.a1 * output + state.z2;
+  state.z2 = coefficients.b2 * input - coefficients.a2 * output;
+  return output;
+}
+
+/** Mean square of the K-weighted signal per frame (channel-summed, as BS.1770 does). */
+function loudnessFrames(
+  buffer: AudioBuffer,
+  frameSeconds: number,
+  window?: TimeWindow,
+): { readonly means: number[]; readonly frameSeconds: number; readonly from: number } {
+  const [from, to] = sampleRange(buffer, window);
+  const samplesPerFrame = Math.max(1, Math.round(frameSeconds * buffer.sampleRate));
+  const data = channels(buffer);
+  const shelf = kShelf(buffer.sampleRate);
+  const highPass = kHighPass(buffer.sampleRate);
+  const states = data.map(() => ({ shelf: { z1: 0, z2: 0 }, highPass: { z1: 0, z2: 0 } }));
+  const means: number[] = [];
+  for (let start = from; start + samplesPerFrame <= to; start += samplesPerFrame) {
+    let energy = 0;
+    for (const [channelIndex, channel] of data.entries()) {
+      const state = states[channelIndex];
+      if (!state) continue;
+      for (let i = start; i < start + samplesPerFrame; i++) {
+        const weighted = biquad(
+          biquad(channel[i] ?? 0, shelf, state.shelf),
+          highPass,
+          state.highPass,
+        );
+        energy += weighted * weighted;
+      }
+    }
+    means.push(energy / samplesPerFrame);
+  }
+  return { means, frameSeconds: samplesPerFrame / buffer.sampleRate, from };
+}
+
+/** Loudness in LUFS for a channel-summed mean square (BS.1770's offset included). */
+function loudnessOf(meanSquare: number): number {
+  return meanSquare > 0 ? -0.691 + 10 * Math.log10(meanSquare) : -Infinity;
+}
+
+/** One short-term loudness window, in LUFS (−Infinity for silence). */
+export interface LoudnessWindow {
+  readonly from: number;
+  readonly to: number;
+  readonly lufs: number;
+}
+
+/**
+ * Short-term loudness (K-weighted, channel-summed) in consecutive windows, in LUFS. The
+ * default 3 s is EBU R128's short-term window. A trailing partial window is dropped.
+ */
+export function shortTermLoudness(
+  buffer: AudioBuffer,
+  windowSeconds = 3,
+  span?: TimeWindow,
+): LoudnessWindow[] {
+  const frames = loudnessFrames(buffer, 0.1, span);
+  const framesPerWindow = Math.max(1, Math.round(windowSeconds / frames.frameSeconds));
+  const series: LoudnessWindow[] = [];
+  for (let i = 0; i + framesPerWindow <= frames.means.length; i += framesPerWindow) {
+    let sum = 0;
+    for (let j = i; j < i + framesPerWindow; j++) sum += frames.means[j] ?? 0;
+    series.push({
+      from: frames.from + i * frames.frameSeconds,
+      to: frames.from + (i + framesPerWindow) * frames.frameSeconds,
+      lufs: loudnessOf(sum / framesPerWindow),
+    });
+  }
+  return series;
+}
+
+/**
+ * Integrated loudness in LUFS, BS.1770-style: 400 ms blocks with 75% overlap, an absolute
+ * gate at −70 LUFS and a relative gate 10 LU below the absolute-gated loudness. Silence returns
+ * −Infinity. This is the measure modes are matched on; tests allow a tolerance because the
+ * target is refined by ear.
+ */
+export function integratedLoudness(buffer: AudioBuffer, window?: TimeWindow): number {
+  const frames = loudnessFrames(buffer, 0.1, window);
+  const framesPerBlock = Math.max(1, Math.round(0.4 / frames.frameSeconds));
+  const blocks: number[] = [];
+  for (let i = 0; i + framesPerBlock <= frames.means.length; i++) {
+    let sum = 0;
+    for (let j = i; j < i + framesPerBlock; j++) sum += frames.means[j] ?? 0;
+    blocks.push(sum / framesPerBlock);
+  }
+  // Very short renders have no complete 400 ms block; treat each frame as a block then.
+  if (blocks.length === 0) blocks.push(...frames.means);
+  const absolute = blocks.filter(
+    (meanSquare) => loudnessOf(meanSquare) > LOUDNESS_ABSOLUTE_GATE_LUFS,
+  );
+  if (absolute.length === 0) return -Infinity;
+  const absoluteMean = absolute.reduce((sum, meanSquare) => sum + meanSquare, 0) / absolute.length;
+  const relativeGate = loudnessOf(absoluteMean) + LOUDNESS_RELATIVE_GATE_LU;
+  const gated = absolute.filter((meanSquare) => loudnessOf(meanSquare) > relativeGate);
+  const mean =
+    (gated.length > 0 ? gated : absolute).reduce((sum, value) => sum + value, 0) /
+    (gated.length > 0 ? gated.length : absolute.length);
+  return loudnessOf(mean);
+}
+
+/** Fail unless integrated loudness sits inside `range` (LUFS). Returns the measurement. */
+export function assertIntegratedLoudnessWithin(
+  buffer: AudioBuffer,
+  range: Partial<Range>,
+  window?: TimeWindow,
+): number {
+  const loudness = integratedLoudness(buffer, window);
+  const { min = -Infinity, max = Infinity } = range;
+  if (!(loudness >= min && loudness <= max)) {
+    throw new Error(
+      `Integrated loudness ${Number.isFinite(loudness) ? `${loudness.toFixed(1)} LUFS` : 'is silence'} is outside [${min}, ${max}] LUFS.`,
+    );
+  }
+  return loudness;
+}
+
+// --- Stereo image -----------------------------------------------------------
+
+/** A stereo image measurement. `widthDb` is side power over mid power. */
+export interface StereoImage {
+  /** Side-over-mid energy in dB: −Infinity for a mono/identical image, +Infinity in anti-phase. */
+  readonly widthDb: number;
+  /** Mid/side correlation, −1..1: 1 identical, 0 independent, −1 anti-phase. */
+  readonly correlation: number;
+}
+
+/**
+ * Stereo width and correlation in a window. Width is side-to-mid energy (0 dB means the side
+ * carries as much energy as the mid, typical of independent channels); correlation detects
+ * phase cancellation. A mono buffer reports −Infinity width and correlation 1.
+ */
+export function stereoImage(buffer: AudioBuffer, window?: TimeWindow): StereoImage {
+  const [from, to] = sampleRange(buffer, window);
+  const [left, right] = channels(buffer);
+  if (!left || !right) return { widthDb: -Infinity, correlation: 1 };
+  let midPower = 0;
+  let sidePower = 0;
+  let leftPower = 0;
+  let rightPower = 0;
+  let cross = 0;
+  for (let i = from; i < to; i++) {
+    const l = left[i] ?? 0;
+    const r = right[i] ?? 0;
+    midPower += ((l + r) / 2) ** 2;
+    sidePower += ((l - r) / 2) ** 2;
+    leftPower += l * l;
+    rightPower += r * r;
+    cross += l * r;
+  }
+  const widthDb =
+    sidePower === 0 ? -Infinity : midPower === 0 ? Infinity : 10 * Math.log10(sidePower / midPower);
+  const correlation =
+    leftPower > 0 && rightPower > 0 ? cross / Math.sqrt(leftPower * rightPower) : 1;
+  return { widthDb, correlation };
+}
+
+/** Fail unless the stereo width sits inside `range` (dB). Returns the measurement. */
+export function assertStereoWidthWithin(
+  buffer: AudioBuffer,
+  range: Partial<Range>,
+  window?: TimeWindow,
+): StereoImage {
+  const image = stereoImage(buffer, window);
+  const { min = -Infinity, max = Infinity } = range;
+  if (!(image.widthDb >= min && image.widthDb <= max)) {
+    throw new Error(
+      `Stereo width ${Number.isFinite(image.widthDb) ? `${image.widthDb.toFixed(1)} dB` : 'is unbounded'} is outside [${min}, ${max}] dB.`,
+    );
+  }
+  return image;
+}
+
+/** Fail unless the stereo correlation is at least `minCorrelation` (phase-cancellation check). */
+export function assertStereoCorrelationAbove(
+  buffer: AudioBuffer,
+  minCorrelation: number,
+  window?: TimeWindow,
+): StereoImage {
+  const image = stereoImage(buffer, window);
+  if (!(image.correlation >= minCorrelation)) {
+    throw new Error(
+      `Stereo correlation ${image.correlation.toFixed(2)} is below ${minCorrelation}: part of the image is out of phase.`,
+    );
+  }
+  return image;
+}
+
+// --- Variation over time ----------------------------------------------------
+
+/** How much the sound's level and brightness move across consecutive windows. */
+export interface Variation {
+  /** Windows analysed (0 when the render is shorter than one window). */
+  readonly windows: number;
+  /** Largest minus smallest window level, dB. */
+  readonly levelSpreadDb: number;
+  /** Largest minus smallest window centroid, Hz. */
+  readonly centroidSpreadHz: number;
+  /** Mean absolute level change per minute across consecutive windows, dB/min. */
+  readonly levelChangePerMinuteDb: number;
+  /** Mean absolute centroid change per minute across consecutive windows, Hz/min. */
+  readonly centroidChangePerMinuteHz: number;
+}
+
+/**
+ * How much the level and spectral centroid move between consecutive windows of
+ * `windowSeconds`. The per-minute rates are the mean absolute window-to-window change scaled to
+ * a minute: a static patch reads 0, a slow evolving mode reads a small positive value, and a
+ * stepping or rapidly sweeping sound reads large. Silent windows are ignored.
+ */
+export function variationOverTime(
+  buffer: AudioBuffer,
+  windowSeconds: number,
+  span?: TimeWindow,
+): Variation {
+  const levels = levelOverTime(buffer, windowSeconds, span);
+  const centroids = spectralCentroidOverTime(buffer, windowSeconds, span);
+  const count = Math.min(levels.length, centroids.length);
+  const levelDb: number[] = [];
+  const centroidHz: number[] = [];
+  const audible: boolean[] = [];
+  for (let i = 0; i < count; i++) {
+    const level = levels[i];
+    const centroid = centroids[i];
+    if (!level || !centroid) continue;
+    audible.push(level.rms > 0);
+    levelDb.push(level.rms > 0 ? 20 * Math.log10(level.rms) : -Infinity);
+    centroidHz.push(centroid.centroidHz);
+  }
+  const pairs: { level: number; centroid: number }[] = [];
+  for (let i = 0; i + 1 < count; i++) {
+    if (!audible[i] || !audible[i + 1]) continue;
+    const levelChange = Math.abs((levelDb[i + 1] ?? 0) - (levelDb[i] ?? 0));
+    const centroidChange = Math.abs((centroidHz[i + 1] ?? 0) - (centroidHz[i] ?? 0));
+    pairs.push({ level: levelChange, centroid: centroidChange });
+  }
+  const scale = 60 / Math.max(windowSeconds, 1e-9);
+  const mean = (values: number[]) =>
+    values.length === 0 ? 0 : values.reduce((sum, value) => sum + value, 0) / values.length;
+  const audibleLevels = levelDb.filter((_, i) => audible[i]);
+  const audibleCentroids = centroidHz.filter((_, i) => audible[i]);
+  return {
+    windows: count,
+    levelSpreadDb:
+      audibleLevels.length === 0 ? 0 : Math.max(...audibleLevels) - Math.min(...audibleLevels),
+    centroidSpreadHz:
+      audibleCentroids.length === 0
+        ? 0
+        : Math.max(...audibleCentroids) - Math.min(...audibleCentroids),
+    levelChangePerMinuteDb: mean(pairs.map((pair) => pair.level)) * scale,
+    centroidChangePerMinuteHz: mean(pairs.map((pair) => pair.centroid)) * scale,
+  };
+}
+
+/** Bounds for a mode's rate of change. Either side of each rate may be omitted. */
+export interface VariationLimits {
+  readonly levelChangePerMinute?: Partial<Range>;
+  readonly centroidChangePerMinute?: Partial<Range>;
+}
+
+/**
+ * Fail unless both rates of change sit inside their bounds. At least one minimum is the
+ * "not static" check; a maximum is the "never evolves too fast" check.
+ */
+export function assertVariationWithin(
+  buffer: AudioBuffer,
+  limits: VariationLimits,
+  windowSeconds: number,
+  span?: TimeWindow,
+): Variation {
+  const variation = variationOverTime(buffer, windowSeconds, span);
+  const checks: readonly [string, number, Partial<Range> | undefined][] = [
+    ['Level change', variation.levelChangePerMinuteDb, limits.levelChangePerMinute],
+    ['Centroid change', variation.centroidChangePerMinuteHz, limits.centroidChangePerMinute],
+  ];
+  for (const [name, value, range] of checks) {
+    if (!range) continue;
+    const { min = -Infinity, max = Infinity } = range;
+    if (!(value >= min && value <= max)) {
+      throw new Error(
+        `${name} ${value.toFixed(2)} per minute is outside [${min}, ${max}] (windows ${variation.windows}, level ${variation.levelSpreadDb.toFixed(2)} dB, centroid ${variation.centroidSpreadHz.toFixed(1)} Hz).`,
+      );
+    }
+  }
+  return variation;
+}
+
+// --- Repetition -------------------------------------------------------------
+
+/**
+ * Similarity at which a long-range feature pattern counts as a repeat. Exact loops score 1;
+ * slow evolution and unrelated material stay well below 0.97.
+ */
+export const MAX_REPETITION_CORRELATION = 0.97;
+
+/** Minimum number of overlapping feature-window pairs before a lag is judged. */
+const REPETITION_MIN_PAIRS = 8;
+
+export interface RepetitionOptions {
+  /** Feature-window length, seconds. Default 4. */
+  readonly windowSeconds?: number;
+  /** Hop between feature windows, seconds. Default 2. */
+  readonly hopSeconds?: number;
+  /** Shortest lag considered, seconds. Default 60 (catches long-form loops, not slow LFOs). */
+  readonly minLagSeconds?: number;
+  /** Longest lag considered, seconds. Default min(duration/2, 180). */
+  readonly maxLagSeconds?: number;
+}
+
+/** The strongest long-range repeat found, if any. */
+export interface Repetition {
+  /** Strongest correlation of the detrended feature envelope at any lag, −1..1. */
+  readonly correlation: number;
+  /** Lag at which it occurs, seconds. */
+  readonly lagSeconds: number;
+  /** Feature windows analysed. */
+  readonly windows: number;
+}
+
+/** Feature vector for one analysis window: level, brightness and coarse band balance. */
+function repetitionFeatures(buffer: AudioBuffer, from: number, to: number): number[] {
+  const level = 20 * Math.log10(Math.max(rmsOf(buffer, { from, to }), 1e-9));
+  const center = (from + to) / 2;
+  const half = Math.min(0.125, (to - from) / 2);
+  const power = powerSpectrum(buffer, { from: center - half, to: center + half });
+  const binHz = buffer.sampleRate / FFT_SIZE;
+  return [
+    level,
+    centroidOf(power, binHz),
+    shareOf(power, binHz, { toHz: LOW_MID_EDGE_HZ }),
+    shareOf(power, binHz, { fromHz: LOW_MID_EDGE_HZ, toHz: MID_HIGH_EDGE_HZ }),
+    shareOf(power, binHz, { fromHz: MID_HIGH_EDGE_HZ }),
+  ];
+}
+
+/**
+ * Look for a long-range repeat in a render: a loop, an audible return of the same pattern, or
+ * a near-exact recurrence of the spectral/level envelope. Each feature window contributes
+ * level, centroid and low/mid/high balance. Each feature series is detrended (a moving average
+ * twice the longest lag is removed) and normalised, so slow, one-way evolution cannot look like
+ * a loop; the remaining patterns are correlated at every lag in the range.
+ *
+ * This is for long-form repetition. Short rhythmic patterns are `assertNoPeriodicity`'s job.
+ */
+export function repetition(buffer: AudioBuffer, options: RepetitionOptions = {}): Repetition {
+  const windowSeconds = options.windowSeconds ?? 4;
+  const hopSeconds = options.hopSeconds ?? 2;
+  const minLagSeconds = options.minLagSeconds ?? 60;
+  const maxLagSeconds = options.maxLagSeconds ?? Math.min(buffer.duration / 2, 180);
+  const vectors: number[][] = [];
+  for (let start = 0; start + windowSeconds <= buffer.duration + 1e-9; start += hopSeconds) {
+    vectors.push(repetitionFeatures(buffer, start, start + windowSeconds));
+  }
+  const featureCount = vectors[0]?.length ?? 0;
+  const minSteps = Math.max(1, Math.round(minLagSeconds / hopSeconds));
+  const maxSteps = Math.min(
+    Math.max(0, vectors.length - REPETITION_MIN_PAIRS),
+    Math.round(maxLagSeconds / hopSeconds),
+  );
+  if (vectors.length < REPETITION_MIN_PAIRS + 1 || maxSteps < minSteps || featureCount === 0) {
+    return { correlation: 0, lagSeconds: 0, windows: vectors.length };
+  }
+
+  // Remove slow trends so gradual evolution cannot correlate with itself, then z-score each
+  // feature so level in dB and a band share contribute comparably.
+  const halfWindow = Math.max(1, Math.round(maxLagSeconds / hopSeconds));
+  const normalised: number[][] = vectors.map(() => new Array<number>(featureCount).fill(0));
+  for (let feature = 0; feature < featureCount; feature++) {
+    const raw = vectors.map((vector) => vector[feature] ?? 0);
+    const detrended = raw.map((value, index) => {
+      const lo = Math.max(0, index - halfWindow);
+      const hi = Math.min(raw.length, index + halfWindow + 1);
+      let sum = 0;
+      for (let i = lo; i < hi; i++) sum += raw[i] ?? 0;
+      return value - sum / (hi - lo);
+    });
+    const mean = detrended.reduce((sum, value) => sum + value, 0) / detrended.length;
+    const centred = detrended.map((value) => value - mean);
+    const deviation = Math.sqrt(
+      centred.reduce((sum, value) => sum + value * value, 0) / centred.length,
+    );
+    if (!(deviation > 1e-9)) continue;
+    for (let i = 0; i < centred.length; i++) {
+      const row = normalised[i];
+      if (row) row[feature] = (centred[i] ?? 0) / deviation;
+    }
+  }
+
+  let best: { correlation: number; lagSeconds: number } = { correlation: 0, lagSeconds: 0 };
+  for (let lag = minSteps; lag <= maxSteps; lag++) {
+    let cross = 0;
+    let a = 0;
+    let b = 0;
+    let pairs = 0;
+    for (let i = 0; i + lag < normalised.length; i++) {
+      const x = normalised[i];
+      const y = normalised[i + lag];
+      if (!x || !y) continue;
+      for (let feature = 0; feature < featureCount; feature++) {
+        const xv = x[feature] ?? 0;
+        const yv = y[feature] ?? 0;
+        cross += xv * yv;
+        a += xv * xv;
+        b += yv * yv;
+        pairs++;
+      }
+    }
+    if (pairs < featureCount * REPETITION_MIN_PAIRS || a <= 0 || b <= 0) continue;
+    const correlation = cross / Math.sqrt(a * b);
+    if (correlation > best.correlation) {
+      best = { correlation, lagSeconds: lag * hopSeconds };
+    }
+  }
+  return { ...best, windows: vectors.length };
+}
+
+/**
+ * Fail if the render repeats a long-range pattern at any lag in the range. Returns the
+ * strongest match. Exact loops fail; slow, one-way evolution passes.
+ */
+export function assertNoRepetition(
+  buffer: AudioBuffer,
+  options: RepetitionOptions = {},
+  maxCorrelation = MAX_REPETITION_CORRELATION,
+): Repetition {
+  const result = repetition(buffer, options);
+  if (result.correlation > maxCorrelation) {
+    throw new Error(
+      `Repeat found every ${result.lagSeconds.toFixed(1)}s (correlation ${result.correlation.toFixed(3)}, limit ${maxCorrelation}): the render loops.`,
+    );
+  }
+  return result;
 }

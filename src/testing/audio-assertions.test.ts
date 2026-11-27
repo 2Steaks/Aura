@@ -1,21 +1,36 @@
 import { describe, expect, it } from 'vitest';
 import {
+  assertBandProfileWithin,
+  assertIntegratedLoudnessWithin,
   assertMonoCompatible,
   assertNoClicks,
   assertNoPeriodicity,
+  assertNoRepetition,
   assertNoResonance,
-  assertStereoMovement,
-  MIN_AUDIBLE_PATTERN_DEPTH,
-  monoLossDb,
   assertNoSilence,
   assertNumericallyClean,
   assertPeakBelow,
   assertRmsWithin,
   assertSpectralBalance,
+  assertStereoCorrelationAbove,
+  assertStereoMovement,
+  assertStereoWidthWithin,
+  assertVariationWithin,
+  bandProfile,
   bandShare,
+  integratedLoudness,
   levelOverTime,
   MAX_HIGH_BAND_SHARE,
+  MIN_AUDIBLE_PATTERN_DEPTH,
+  monoLossDb,
+  repetition,
+  shortTermLoudness,
   spectralCentroid,
+  spectralCentroidOverTime,
+  spectralTilt,
+  spectralTiltOverTime,
+  stereoImage,
+  variationOverTime,
 } from './audio-assertions.ts';
 import { SAMPLE_RATE } from './render-harness.ts';
 
@@ -379,5 +394,266 @@ describe('assertNoResonance', () => {
   it('fails noise through a ringing filter (Q 30), naming the frequency', async () => {
     const ringing = await filteredNoise(30);
     expect(() => assertNoResonance(ringing)).toThrow(/Resonant peak at (9|10)\d\d Hz/);
+  });
+});
+
+describe('bandProfile and assertBandProfileWithin', () => {
+  const bands = [
+    { name: 'low', toHz: 250 },
+    { name: 'mid', fromHz: 250, toHz: 4000 },
+    { name: 'high', fromHz: 4000 },
+  ];
+
+  it('reports a 220 Hz tone as low-band energy', () => {
+    const profile = bandProfile(clean(), bands);
+    expect(profile.low).toBeGreaterThan(0.95);
+    expect(profile.high).toBeLessThan(0.01);
+  });
+
+  it('passes a target and fails a mismatched target', () => {
+    expect(() =>
+      assertBandProfileWithin(clean(), [{ name: 'low', toHz: 250, share: { min: 0.9 } }]),
+    ).not.toThrow();
+    expect(() =>
+      assertBandProfileWithin(clean(), [{ name: 'high', fromHz: 4000, share: { min: 0.1 } }]),
+    ).toThrow(/Band high/);
+  });
+
+  it('fails a too-bright signal against a dark profile', () => {
+    expect(() =>
+      assertBandProfileWithin(signal(2, sine(8000, 0.1)), [
+        { name: 'low', toHz: 250, share: { min: 0.3 } },
+      ]),
+    ).toThrow(/Band low/);
+  });
+});
+
+describe('spectralCentroidOverTime', () => {
+  it('tracks a brightness step across windows', () => {
+    const stepped = signal(4, (t) => {
+      const frequency = t < 2 ? 220 : 880;
+      return 0.1 * Math.sin(2 * Math.PI * frequency * t);
+    });
+    const series = spectralCentroidOverTime(stepped, 1);
+    expect(series).toHaveLength(4);
+    expect(series[0]?.centroidHz).toBeCloseTo(220, -1);
+    expect(series[3]?.centroidHz).toBeCloseTo(880, -1);
+  });
+
+  it('covers only the given span and drops a trailing partial window', () => {
+    const series = spectralCentroidOverTime(clean(), 0.3, { from: 0.5, to: 1.5 });
+    expect(series.map(({ from }) => from)).toEqual([0.5, 0.8, 1.1]);
+    expect(series.at(-1)?.to).toBeCloseTo(1.4, 9);
+  });
+});
+
+describe('spectralTilt', () => {
+  it('reports white noise as flat', () => {
+    expect(Math.abs(spectralTilt(signal(10, noise(0.1))))).toBeLessThan(1.5);
+  });
+
+  it('reports brown noise as falling at roughly 6 dB per octave', () => {
+    const white = noise(0.1, 3);
+    let brown = 0;
+    const brownNoise = signal(10, () => {
+      brown = 0.995 * brown + white();
+      return brown;
+    });
+    expect(spectralTilt(brownNoise)).toBeLessThan(-4);
+  });
+
+  it('reports differentiated noise as rising', () => {
+    const white = noise(0.1, 4);
+    let previous = 0;
+    const bright = signal(10, () => {
+      const value = white();
+      const difference = value - previous;
+      previous = value;
+      return difference;
+    });
+    expect(spectralTilt(bright)).toBeGreaterThan(3);
+  });
+
+  it('tracks a signal that becomes darker over time', () => {
+    const white = noise(0.1, 21);
+    let lowPassed = 0;
+    const darkening = signal(12, (t) => {
+      const cutoff = t < 6 ? 1 : 0.01;
+      lowPassed += cutoff * (white() - lowPassed);
+      return lowPassed;
+    });
+    const series = spectralTiltOverTime(darkening, 3);
+    expect(series).toHaveLength(4);
+    expect(series[0]?.tiltDbPerOctave).toBeGreaterThan((series[3]?.tiltDbPerOctave ?? 0) + 2);
+  });
+});
+
+describe('loudness', () => {
+  it('reports short-term windows for a steady tone', () => {
+    const series = shortTermLoudness(signal(8, sine(1000, 0.1)), 3);
+    expect(series).toHaveLength(2);
+    expect(series[0]?.lufs).toBeGreaterThan(-30);
+    expect(series[1]?.lufs).toBeCloseTo(series[0]?.lufs ?? 0, 1);
+  });
+
+  it('rises about 6 LU when the level doubles', () => {
+    const quiet = integratedLoudness(signal(6, sine(1000, 0.05)));
+    const loud = integratedLoudness(signal(6, sine(1000, 0.1)));
+    expect(loud - quiet).toBeCloseTo(6.02, 0);
+  });
+
+  it('weights low frequencies down: the same amplitude at 100 Hz reads below 1 kHz', () => {
+    const low = integratedLoudness(signal(6, sine(100, 0.1)));
+    const mid = integratedLoudness(signal(6, sine(1000, 0.1)));
+    expect(mid - low).toBeGreaterThan(1.5);
+  });
+
+  it('gates near-silence out of integrated loudness', () => {
+    const loudOnly = integratedLoudness(signal(4, sine(1000, 0.1)));
+    const withSilence = integratedLoudness(
+      signal(8, (t) => {
+        const amplitude = t < 4 ? 0.1 : 1e-4;
+        return amplitude * Math.sin(2 * Math.PI * 1000 * t);
+      }),
+    );
+    expect(withSilence).toBeCloseTo(loudOnly, 0);
+  });
+
+  it('is silent (-Infinity) for silence and fails a target', () => {
+    expect(integratedLoudness(signal(2, () => 0))).toBe(-Infinity);
+    expect(() => assertIntegratedLoudnessWithin(clean(), { min: -10, max: -5 })).toThrow(
+      /loudness/i,
+    );
+  });
+});
+
+describe('stereoImage', () => {
+  it('reports identical channels as mono', () => {
+    const image = stereoImage(clean());
+    expect(image.widthDb).toBe(-Infinity);
+    expect(image.correlation).toBeCloseTo(1, 5);
+  });
+
+  it('reports independent channels as wide and uncorrelated', () => {
+    const wide = stereo(4, noise(0.1, 1), noise(0.1, 2));
+    const image = stereoImage(wide);
+    expect(image.widthDb).toBeGreaterThan(-1.5);
+    expect(image.widthDb).toBeLessThan(1.5);
+    expect(Math.abs(image.correlation)).toBeLessThan(0.1);
+    expect(() => assertStereoWidthWithin(wide, { min: -1.5, max: 1.5 })).not.toThrow();
+  });
+
+  it('fails an anti-phase pair: unbounded width and correlation -1', () => {
+    const tone = sine(220, 0.1);
+    const antiPhase = stereo(
+      4,
+      (t) => tone(t),
+      (t) => -tone(t),
+    );
+    const image = stereoImage(antiPhase);
+    expect(image.correlation).toBeCloseTo(-1, 5);
+    expect(image.widthDb).toBe(Infinity);
+    expect(() => assertStereoCorrelationAbove(antiPhase, 0)).toThrow(/phase|correlation/i);
+    expect(() => assertStereoWidthWithin(antiPhase, { max: 6 })).toThrow(/width/i);
+  });
+
+  it('fails a frozen mono image when width is required', () => {
+    expect(() => assertStereoWidthWithin(clean(), { min: 3 })).toThrow(/width/i);
+  });
+});
+
+describe('variationOverTime', () => {
+  it('reads zero for a static tone', () => {
+    const variation = variationOverTime(clean(), 1);
+    expect(variation.levelChangePerMinuteDb).toBeCloseTo(0, 6);
+    expect(variation.centroidChangePerMinuteHz).toBeCloseTo(0, 6);
+  });
+
+  it('measures slow level movement, and a static tone fails the minimum', () => {
+    const breathing = signal(
+      20,
+      (t) => 0.1 * (1.5 + 0.5 * Math.sin(2 * Math.PI * 0.05 * t)) * Math.sin(2 * Math.PI * 220 * t),
+    );
+    const variation = assertVariationWithin(breathing, { levelChangePerMinute: { min: 0.05 } }, 4);
+    expect(variation.levelChangePerMinuteDb).toBeGreaterThan(0.05);
+    expect(() =>
+      assertVariationWithin(clean(), { levelChangePerMinute: { min: 0.05 } }, 1),
+    ).toThrow(/Level change/);
+  });
+
+  it('measures brightness movement', () => {
+    // A steady 220 Hz tone plus a 2200 Hz tone that swells slowly: the centroid moves.
+    const sweeping = signal(
+      20,
+      (t) =>
+        0.05 * Math.sin(2 * Math.PI * 220 * t) +
+        0.05 * (1 + Math.sin(2 * Math.PI * 0.05 * t)) * Math.sin(2 * Math.PI * 2200 * t),
+    );
+    const variation = assertVariationWithin(sweeping, { centroidChangePerMinute: { min: 1 } }, 4);
+    expect(variation.centroidChangePerMinuteHz).toBeGreaterThan(1);
+  });
+
+  it('fails a signal whose level changes too fast', () => {
+    const step = signal(4, (t) => (t < 2 ? 0.02 : 0.4) * Math.sin(2 * Math.PI * 220 * t));
+    expect(() => assertVariationWithin(step, { levelChangePerMinute: { max: 100 } }, 2)).toThrow(
+      /Level change/,
+    );
+  });
+});
+
+describe('assertNoRepetition', () => {
+  const options = { windowSeconds: 4, hopSeconds: 2, minLagSeconds: 6, maxLagSeconds: 36 };
+
+  /** A segment with tonal content and a slow internal contour, looped exactly. */
+  function looped(seconds: number, segmentSeconds: number): AudioBuffer {
+    const length = Math.round(segmentSeconds * SAMPLE_RATE);
+    const segment = Float32Array.from({ length }, (_, i) => {
+      const t = i / SAMPLE_RATE;
+      const tone =
+        0.05 * Math.sin(2 * Math.PI * 110 * t) +
+        0.03 * Math.sin(2 * Math.PI * 165 * t) +
+        0.02 * Math.sin(2 * Math.PI * 220 * t);
+      return tone * (0.6 + 0.4 * Math.sin((2 * Math.PI * i) / length));
+    });
+    return signal(seconds, (_, i) => segment[i % length] ?? 0);
+  }
+
+  /** Non-repeating texture: low-passed noise whose level and cutoff take a random walk. */
+  function evolvingNoise(seconds: number, seed: number): AudioBuffer {
+    const random = noise(1, seed);
+    let level = 0.12;
+    let cutoff = 0.01;
+    let lowPassed = 0;
+    let nextChange = 0;
+    return signal(seconds, (t) => {
+      if (t >= nextChange) {
+        level = Math.min(0.3, Math.max(0.06, level + 0.02 * (random() * 2 - 1)));
+        cutoff = Math.min(0.06, Math.max(0.002, cutoff + 0.01 * (random() * 2 - 1)));
+        nextChange += 0.5;
+      }
+      lowPassed += cutoff * (random() - lowPassed);
+      return lowPassed * level;
+    });
+  }
+
+  it('flags an exact loop', () => {
+    const render = looped(72, 12);
+    expect(repetition(render, options).correlation).toBeGreaterThan(0.97);
+    expect(() => assertNoRepetition(render, options)).toThrow(/loops/);
+  });
+
+  it('still flags a near-exact loop with a little noise on it', () => {
+    const loop = looped(72, 12).getChannelData(0);
+    const random = noise(0.0005, 11);
+    const noisy = signal(72, (_, i) => (loop[i] ?? 0) + random());
+    expect(() => assertNoRepetition(noisy, options)).toThrow(/loops/);
+  });
+
+  it('passes a slowly evolving, non-repeating texture', () => {
+    expect(() => assertNoRepetition(evolvingNoise(72, 5), options)).not.toThrow();
+  });
+
+  it('passes a steady tone with no pattern to repeat', () => {
+    expect(() => assertNoRepetition(signal(72, sine(220, 0.1)), options)).not.toThrow();
   });
 });
