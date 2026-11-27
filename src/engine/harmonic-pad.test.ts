@@ -15,10 +15,10 @@ import {
   MAX_HIGH_BAND_SHARE,
   spectralCentroid,
 } from '../testing/audio-assertions.ts';
+import { offlineContext } from '../testing/render-harness.ts';
 import { saveRender } from '../testing/wav.ts';
 import { createEngine, createRandomSource, FADE_IN_SECONDS } from './index.ts';
 
-const SAMPLE_RATE = 48_000;
 const LONG_RENDER_SECONDS = 45;
 const SEED = 1;
 
@@ -39,11 +39,7 @@ const MAX_SUB_BASS_SHARE = 0.01;
 const MAX_PAD_HIGH_BAND_SHARE = 0.02;
 
 async function renderPad(seed: number, seconds = LONG_RENDER_SECONDS): Promise<AudioBuffer> {
-  const context = new OfflineAudioContext({
-    numberOfChannels: 2,
-    length: Math.round(SAMPLE_RATE * seconds),
-    sampleRate: SAMPLE_RATE,
-  });
+  const context = offlineContext(seconds);
   createEngine({ context, random: createRandomSource(seed) }).start();
   return context.startRendering();
 }

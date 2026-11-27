@@ -23,6 +23,7 @@ import { createFadeEnvelope } from '../fade-envelope.ts';
 import { connectSummed } from '../mix.ts';
 import { smoothTo, type ParameterDefinition } from '../params/parameter.ts';
 import type { RandomSource } from '../random/random-source.ts';
+import type { Range } from '../range.ts';
 import type { Layer, LayerContext, LayerDefinition } from './layer.ts';
 
 export type HarmonicPadParameter = 'brightness' | 'movement';
@@ -35,7 +36,7 @@ const PARAMETERS: Record<HarmonicPadParameter, ParameterDefinition> = {
 };
 
 /** Brightness 0 → 1 sweeps the cutoff exponentially between these. */
-const CUTOFF_RANGE_HZ = { min: 200, max: 4000 } as const;
+const CUTOFF_RANGE_HZ: Range = { min: 200, max: 4000 };
 
 /** Butterworth Q is 0.707; below that the corner is softer, with no resonant bump. */
 const FILTER_Q = 0.6;
@@ -82,7 +83,7 @@ const WAVE_ROLLOFF = 1.6;
  * gentle breathing rather than a chorus wobble. Beat rate range in Hz at movement = 1 (the
  * detune scales with movement: at the default 0.6, periods of 8–30 s; at 0, a still unison).
  */
-const BEAT_RATE_HZ = { min: 0.055, max: 0.2 } as const;
+const BEAT_RATE_HZ: Range = { min: 0.055, max: 0.2 };
 /** Level of the second oscillator of a pair: unequal, so the beating never cancels fully. */
 const PAIR_SECOND_LEVEL = 0.3;
 
@@ -90,7 +91,7 @@ const PAIR_SECOND_LEVEL = 0.3;
 const PAIR_PAN_SPREAD = 0.35;
 
 /** Largest static offset of a partial's stereo centre; partials alternate sides. */
-const PARTIAL_PAN_OFFSET = { min: 0.1, max: 0.3 } as const;
+const PARTIAL_PAN_OFFSET: Range = { min: 0.1, max: 0.3 };
 
 /**
  * How much of the stereo width (centre offset, pair spread, pan drift) a partial gets: the
@@ -113,7 +114,7 @@ const DRIFT = {
   /** Filter cutoff: a slow, wide sweep plus a faster, narrower one, summed (cents). */
   filterSlowCents: { depth: 700, rate: { min: 0.007, max: 0.014 } },
   filterFastCents: { depth: 350, rate: { min: 0.02, max: 0.04 } },
-} as const;
+} as const satisfies Record<string, { depth: number; rate: Range }>;
 
 /**
  * Gain after the filter. Measured output peaks are −16 to −18 dBFS (RMS ≈ −30 dBFS) after the
@@ -178,11 +179,7 @@ function startBloom(
   };
 
   /** Route one seeded LFO into every param in `targets`, peak deviation `depth × movement`. */
-  function drift(
-    targets: AudioParam[],
-    depth: number,
-    rate: { readonly min: number; readonly max: number },
-  ): void {
+  function drift(targets: AudioParam[], depth: number, rate: Range): void {
     const lfo = sineLfo(context, random, random.range(rate.min, rate.max));
     const amount = new GainNode(context);
     scaleWithMovement(amount.gain, depth);

@@ -10,8 +10,7 @@ import {
   MAX_HIGH_BAND_SHARE,
   spectralCentroid,
 } from './audio-assertions.ts';
-
-const SAMPLE_RATE = 48_000;
+import { SAMPLE_RATE } from './render-harness.ts';
 
 /** Build a stereo buffer whose two channels both follow `sample(t)` (t in seconds). */
 function signal(seconds: number, sample: (t: number, i: number) => number): AudioBuffer {

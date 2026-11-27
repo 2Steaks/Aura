@@ -6,6 +6,7 @@
  * limiter (threshold just under the −1 dBFS ceiling) is normally inactive. It is a seatbelt
  * for mistakes and extreme settings, not part of the sound.
  */
+import { afterAudioTime } from './audio-clock.ts';
 
 /** The maximum sample peak AURA may ever output: −1 dBFS. */
 export const CEILING_DBFS = -1;
@@ -81,13 +82,9 @@ export function createMasterBus(context: BaseAudioContext, drive = 1): MasterBus
       const silentAt = now + DISPOSE_FADE_SECONDS;
       gate.gain.setValueAtTime(1, now);
       gate.gain.linearRampToValueAtTime(0, silentAt);
-      // A silent source used as a timer on the audio clock: disconnect once the ramp is done.
-      const timer = new ConstantSourceNode(context, { offset: 0 });
-      timer.onended = () => {
+      afterAudioTime(context, DISPOSE_FADE_SECONDS, () => {
         for (const node of [master, limiter, backstop, gate]) node.disconnect();
-      };
-      timer.start(now);
-      timer.stop(silentAt);
+      });
     },
   };
 }

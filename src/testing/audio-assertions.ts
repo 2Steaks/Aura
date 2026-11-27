@@ -3,8 +3,10 @@
  *
  * Every assertion takes a rendered `AudioBuffer`, checks all channels, throws an `Error`
  * with a measured value and a timestamp when the audio is defective, and returns the
- * measurement when it is not. Windows are in seconds.
+ * measurement when it is not. Windows are in seconds. Bounds are the engine's shared `Range`
+ * with either side optional.
  */
+import type { Range } from '../engine/range.ts';
 
 /** A time range within a buffer, in seconds. `from` defaults to 0, `to` to the end. */
 export interface TimeWindow {
@@ -50,14 +52,12 @@ export function assertPeakBelow(buffer: AudioBuffer, ceiling: number, window?: T
   return peak;
 }
 
-/** Inclusive bounds; either side may be omitted. */
-export interface Range {
-  min?: number;
-  max?: number;
-}
-
 /** Fail unless the RMS level (over all channels) in the window is within `range`. Returns the RMS. */
-export function assertRmsWithin(buffer: AudioBuffer, range: Range, window?: TimeWindow): number {
+export function assertRmsWithin(
+  buffer: AudioBuffer,
+  range: Partial<Range>,
+  window?: TimeWindow,
+): number {
   const [from, to] = sampleRange(buffer, window);
   const data = channels(buffer);
   let sumOfSquares = 0;
@@ -351,7 +351,7 @@ export function spectralBalance(buffer: AudioBuffer, window?: TimeWindow): Spect
 /** Fail unless each band's energy share is within its range. Returns the measured balance. */
 export function assertSpectralBalance(
   buffer: AudioBuffer,
-  limits: Partial<Record<keyof SpectralBalance, Range>>,
+  limits: Partial<Record<keyof SpectralBalance, Partial<Range>>>,
   window?: TimeWindow,
 ): SpectralBalance {
   const balance = spectralBalance(buffer, window);

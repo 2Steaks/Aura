@@ -7,6 +7,7 @@ import {
   SILENCE_FLOOR,
   spectralCentroid,
 } from '../testing/audio-assertions.ts';
+import { at, offlineContext } from '../testing/render-harness.ts';
 import { saveRender } from '../testing/wav.ts';
 import {
   createEngine,
@@ -17,34 +18,13 @@ import {
   type ModeId,
 } from './index.ts';
 
-const SAMPLE_RATE = 48_000;
-
-function renderContext(seconds: number): OfflineAudioContext {
-  return new OfflineAudioContext({
-    numberOfChannels: 2,
-    length: Math.round(SAMPLE_RATE * seconds),
-    sampleRate: SAMPLE_RATE,
-  });
-}
-
-/** Run `action` at exactly `seconds` into the offline render. */
-function at(context: OfflineAudioContext, seconds: number, action: () => void): void {
-  void context.suspend(seconds).then(() => {
-    try {
-      action();
-    } finally {
-      void context.resume();
-    }
-  });
-}
-
 /** Render `seconds` of a started engine with a fixed seed, after `setup` has run. */
 async function render(
   seconds: number,
   setup: (engine: Engine, context: OfflineAudioContext) => void = () => {},
   seed = 1,
 ): Promise<AudioBuffer> {
-  const context = renderContext(seconds);
+  const context = offlineContext(seconds);
   const engine = createEngine({ context, random: createRandomSource(seed) });
   setup(engine, context);
   engine.start();
@@ -105,7 +85,7 @@ describe('layer level', () => {
 
 describe('parameters', () => {
   it('start at their defaults and clamp to their safe range', () => {
-    const engine = createEngine({ context: renderContext(1) });
+    const engine = createEngine({ context: offlineContext(1) });
     expect(engine.getState().parameters['harmonic-pad.brightness']).toBe(0.5);
 
     engine.setParameter('harmonic-pad.brightness', 5);
@@ -213,7 +193,7 @@ describe('random source', () => {
 
 describe('engine state snapshot', () => {
   it('clamps layer levels to 0–1', () => {
-    const engine = createEngine({ context: renderContext(1) });
+    const engine = createEngine({ context: offlineContext(1) });
 
     engine.setLayerLevel('harmonic-pad', 7);
     expect(engine.getState().layerLevels['harmonic-pad']).toBe(1);
@@ -226,7 +206,7 @@ describe('engine state snapshot', () => {
   });
 
   it('reports playing state', () => {
-    const engine = createEngine({ context: renderContext(1) });
+    const engine = createEngine({ context: offlineContext(1) });
     expect(engine.getState().playing).toBe(false);
     engine.start();
     expect(engine.getState().playing).toBe(true);
@@ -235,7 +215,7 @@ describe('engine state snapshot', () => {
   });
 
   it('accepts each of the four modes and ignores unknown ones', () => {
-    const engine = createEngine({ context: renderContext(1) });
+    const engine = createEngine({ context: offlineContext(1) });
     expect(MODE_IDS).toEqual(['deep-focus', 'creative', 'relax', 'sleep']);
     expect(engine.getState().mode).toBe('deep-focus');
 
