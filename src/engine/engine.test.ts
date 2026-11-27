@@ -16,6 +16,7 @@ import {
   type Engine,
 } from './index.ts';
 
+/** -6 dBFS: the quiet harmonic pad must sit well below full scale. */
 const PEAK_CEILING = 0.5;
 
 /**
@@ -39,7 +40,7 @@ function still(engine: Engine): Engine {
  * quarter of the root), so a 10 ms peak depends on where in that cycle the window falls.
  * A 50 ms window still covers a varying 1.2–1.6 cycles, worth up to ~±7% in RMS.
  */
-const AROUND_STOP_SECONDS = 0.05; // -6 dBFS: the quiet harmonic pad must sit well below full scale.
+const AROUND_STOP_SECONDS = 0.05;
 
 /** Checks every render must pass, whatever the scenario. */
 function assertHealthy(rendered: AudioBuffer): void {
