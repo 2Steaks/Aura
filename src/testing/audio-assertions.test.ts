@@ -6,7 +6,9 @@ import {
   assertPeakBelow,
   assertRmsWithin,
   assertSpectralBalance,
+  bandShare,
   MAX_HIGH_BAND_SHARE,
+  spectralCentroid,
 } from './audio-assertions.ts';
 
 const SAMPLE_RATE = 48_000;
@@ -190,5 +192,34 @@ describe('assertSpectralBalance', () => {
     expect(() => assertSpectralBalance(signal(2, sine(1000, 0.1)), { low: { min: 0.3 } })).toThrow(
       /low/i,
     );
+  });
+});
+
+describe('spectralCentroid', () => {
+  it('reports a pure tone at its own frequency', () => {
+    expect(spectralCentroid(clean())).toBeCloseTo(220, -1);
+    expect(spectralCentroid(signal(2, sine(1000, 0.1)))).toBeCloseTo(1000, -1);
+  });
+
+  it('lands between two equal-power tones, at their mean', () => {
+    const pair = signal(2, (t) => sine(200, 0.1)(t) + sine(800, 0.1)(t));
+    expect(spectralCentroid(pair)).toBeCloseTo(500, -1);
+  });
+
+  it('is 0 for silence', () => {
+    expect(spectralCentroid(signal(1, () => 0))).toBe(0);
+  });
+});
+
+describe('bandShare', () => {
+  it('puts a 40 Hz tone below 60 Hz and a 220 Hz tone above it', () => {
+    expect(bandShare(signal(2, sine(40, 0.1)), { toHz: 60 })).toBeGreaterThan(0.95);
+    expect(bandShare(clean(), { toHz: 60 })).toBeLessThan(0.01);
+  });
+
+  it('splits two equal-power tones evenly', () => {
+    const pair = signal(2, (t) => sine(40, 0.1)(t) + sine(400, 0.1)(t));
+    expect(bandShare(pair, { toHz: 100 })).toBeCloseTo(0.5, 2);
+    expect(bandShare(pair, { fromHz: 100 })).toBeCloseTo(0.5, 2);
   });
 });

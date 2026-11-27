@@ -5,6 +5,7 @@ import {
   assertPeakBelow,
   assertRmsWithin,
   SILENCE_FLOOR,
+  spectralCentroid,
 } from '../testing/audio-assertions.ts';
 import { saveRender } from '../testing/wav.ts';
 import {
@@ -64,15 +65,15 @@ const JUMPS = [0.03, 0.53, 1.07].map((offset) => FADE_IN_SECONDS + offset);
 describe('layer level', () => {
   it('scales the layer audibly and clamps out-of-range values in the output', async () => {
     const full = steadyRms(
-      await render(STEADY_RENDER, (engine) => engine.setLayerLevel('tone', 1)),
+      await render(STEADY_RENDER, (engine) => engine.setLayerLevel('harmonic-pad', 1)),
     );
     const half = steadyRms(
-      await render(STEADY_RENDER, (engine) => engine.setLayerLevel('tone', 0.5)),
+      await render(STEADY_RENDER, (engine) => engine.setLayerLevel('harmonic-pad', 0.5)),
     );
     const over = steadyRms(
-      await render(STEADY_RENDER, (engine) => engine.setLayerLevel('tone', 7)),
+      await render(STEADY_RENDER, (engine) => engine.setLayerLevel('harmonic-pad', 7)),
     );
-    const under = await render(STEADY_RENDER, (engine) => engine.setLayerLevel('tone', -2));
+    const under = await render(STEADY_RENDER, (engine) => engine.setLayerLevel('harmonic-pad', -2));
 
     expect(full).toBeGreaterThan(0.01);
     expect(half).toBeLessThan(full * 0.5);
@@ -84,12 +85,12 @@ describe('layer level', () => {
   it('smooths instantaneous 0→1 and 1→0 jumps so they never click', async () => {
     const [up, down, upAgain] = JUMPS as [number, number, number];
     const rendered = await render(upAgain + 1.5, (engine, context) => {
-      engine.setLayerLevel('tone', 0);
+      engine.setLayerLevel('harmonic-pad', 0);
       // Offline suspends land on 128-sample boundaries; several jumps at unrelated times
       // make sure at least one hits the waveform well away from a zero crossing.
-      at(context, up, () => engine.setLayerLevel('tone', 1));
-      at(context, down, () => engine.setLayerLevel('tone', 0));
-      at(context, upAgain, () => engine.setLayerLevel('tone', 1));
+      at(context, up, () => engine.setLayerLevel('harmonic-pad', 1));
+      at(context, down, () => engine.setLayerLevel('harmonic-pad', 0));
+      at(context, upAgain, () => engine.setLayerLevel('harmonic-pad', 1));
     });
     await saveRender(rendered, 'layer-level-jump');
 
@@ -105,50 +106,76 @@ describe('layer level', () => {
 describe('parameters', () => {
   it('start at their defaults and clamp to their safe range', () => {
     const engine = createEngine({ context: renderContext(1) });
-    expect(engine.getState().parameters['tone.brightness']).toBe(0.3);
+    expect(engine.getState().parameters['harmonic-pad.brightness']).toBe(0.5);
 
-    engine.setParameter('tone.brightness', 5);
-    expect(engine.getState().parameters['tone.brightness']).toBe(1);
+    engine.setParameter('harmonic-pad.brightness', 5);
+    expect(engine.getState().parameters['harmonic-pad.brightness']).toBe(1);
 
-    engine.setParameter('tone.brightness', -1);
-    expect(engine.getState().parameters['tone.brightness']).toBe(0);
+    engine.setParameter('harmonic-pad.brightness', -1);
+    expect(engine.getState().parameters['harmonic-pad.brightness']).toBe(0);
 
-    engine.setParameter('tone.brightness', Number.NaN);
-    expect(engine.getState().parameters['tone.brightness']).toBe(0);
+    engine.setParameter('harmonic-pad.brightness', Number.NaN);
+    expect(engine.getState().parameters['harmonic-pad.brightness']).toBe(0);
+
+    expect(engine.getState().parameters['harmonic-pad.movement']).toBe(0.6);
+    engine.setParameter('harmonic-pad.movement', 3);
+    expect(engine.getState().parameters['harmonic-pad.movement']).toBe(1);
+    engine.setParameter('harmonic-pad.movement', -3);
+    expect(engine.getState().parameters['harmonic-pad.movement']).toBe(0);
   });
 
-  it('change the sound audibly and clamp out-of-range values in the output', async () => {
-    const dark = steadyRms(
-      await render(STEADY_RENDER, (engine) => engine.setParameter('tone.brightness', 0)),
-    );
-    const bright = steadyRms(
-      await render(STEADY_RENDER, (e) => e.setParameter('tone.brightness', 1)),
-    );
-    const over = steadyRms(
-      await render(STEADY_RENDER, (e) => e.setParameter('tone.brightness', 5)),
-    );
-    const under = steadyRms(
-      await render(STEADY_RENDER, (e) => e.setParameter('tone.brightness', -1)),
-    );
+  it('brightness opens the filter audibly and clamps out-of-range values in the output', async () => {
+    const steadyCentroid = (rendered: AudioBuffer) =>
+      spectralCentroid(rendered, { from: SETTLED, to: STEADY_RENDER });
+    const brightness = (value: number) =>
+      render(STEADY_RENDER, (engine) => engine.setParameter('harmonic-pad.brightness', value));
 
-    expect(bright).toBeGreaterThan(dark * 1.05);
+    const dark = steadyCentroid(await brightness(0));
+    const bright = steadyCentroid(await brightness(1));
+    const over = steadyCentroid(await brightness(5));
+    const under = steadyCentroid(await brightness(-1));
+
+    // Same seed, so the only difference is the cutoff: a clearly brighter tone colour.
+    expect(bright).toBeGreaterThan(dark * 1.3);
     expect(over).toBeCloseTo(bright, 6);
     expect(under).toBeCloseTo(dark, 6);
   });
 
-  it('smooth an instantaneous 0→1 jump so it never clicks', async () => {
-    const [up, down, upAgain] = JUMPS as [number, number, number];
-    const rendered = await render(upAgain + 1, (engine, context) => {
-      engine.setParameter('tone.brightness', 0);
-      at(context, up, () => engine.setParameter('tone.brightness', 1));
-      at(context, down, () => engine.setParameter('tone.brightness', 0));
-      at(context, upAgain, () => engine.setParameter('tone.brightness', 1));
-    });
-    await saveRender(rendered, 'parameter-jump');
+  it('movement 0 holds the sound still; more movement makes it drift', async () => {
+    const levelSpread = (rendered: AudioBuffer) => {
+      const levels = [0, 1, 2, 3].map((i) =>
+        assertRmsWithin(rendered, {}, { from: SETTLED + 2 * i, to: SETTLED + 2 * i + 2 }),
+      );
+      return Math.max(...levels) / Math.min(...levels);
+    };
+    const movement = (value: number) =>
+      render(SETTLED + 8, (engine) => engine.setParameter('harmonic-pad.movement', value));
 
-    assertNumericallyClean(rendered);
-    assertNoClicks(rendered);
+    const still = levelSpread(await movement(0));
+    const moving = levelSpread(await movement(1));
+    const over = levelSpread(await movement(5));
+
+    expect(still).toBeLessThan(1.01); // within 0.1 dB: nothing drifts
+    expect(moving).toBeGreaterThan(1.05);
+    expect(over).toBeCloseTo(moving, 6);
   });
+
+  it.each(['harmonic-pad.brightness', 'harmonic-pad.movement'] as const)(
+    'smooth instantaneous 0↔1 jumps of %s so they never click',
+    async (id) => {
+      const [up, down, upAgain] = JUMPS as [number, number, number];
+      const rendered = await render(upAgain + 1, (engine, context) => {
+        engine.setParameter(id, 0);
+        at(context, up, () => engine.setParameter(id, 1));
+        at(context, down, () => engine.setParameter(id, 0));
+        at(context, upAgain, () => engine.setParameter(id, 1));
+      });
+      await saveRender(rendered, `parameter-jump-${id}`);
+
+      assertNumericallyClean(rendered);
+      assertNoClicks(rendered);
+    },
+  );
 });
 
 describe('random source', () => {
@@ -188,14 +215,14 @@ describe('engine state snapshot', () => {
   it('clamps layer levels to 0–1', () => {
     const engine = createEngine({ context: renderContext(1) });
 
-    engine.setLayerLevel('tone', 7);
-    expect(engine.getState().layerLevels.tone).toBe(1);
+    engine.setLayerLevel('harmonic-pad', 7);
+    expect(engine.getState().layerLevels['harmonic-pad']).toBe(1);
 
-    engine.setLayerLevel('tone', -2);
-    expect(engine.getState().layerLevels.tone).toBe(0);
+    engine.setLayerLevel('harmonic-pad', -2);
+    expect(engine.getState().layerLevels['harmonic-pad']).toBe(0);
 
-    engine.setLayerLevel('tone', 0.4);
-    expect(engine.getState().layerLevels.tone).toBe(0.4);
+    engine.setLayerLevel('harmonic-pad', 0.4);
+    expect(engine.getState().layerLevels['harmonic-pad']).toBe(0.4);
   });
 
   it('reports playing state', () => {

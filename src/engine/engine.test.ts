@@ -7,10 +7,39 @@ import {
   assertRmsWithin,
 } from '../testing/audio-assertions.ts';
 import { saveRender } from '../testing/wav.ts';
-import { createEngine, createRandomSource, FADE_IN_SECONDS, FADE_OUT_SECONDS } from './index.ts';
+import {
+  createEngine,
+  createRandomSource,
+  FADE_IN_SECONDS,
+  FADE_OUT_SECONDS,
+  type Engine,
+} from './index.ts';
 
 const SAMPLE_RATE = 48_000;
-const PEAK_CEILING = 0.5; // -6 dBFS: the quiet tracer tone must sit well below full scale.
+const PEAK_CEILING = 0.5;
+
+/**
+ * Every render uses a fixed Seed: the Seed chooses the pad's root and every drift rate, so an
+ * unseeded test would judge a different sound on every run.
+ */
+const SEED = 1;
+
+/**
+ * Envelope tests judge the start/stop fades, not the sound, so they set the harmonic pad's
+ * movement to 0: no drift and no pair beating, a still chord.
+ */
+function still(engine: Engine): Engine {
+  engine.setParameter('harmonic-pad.movement', 0);
+  return engine;
+}
+
+/**
+ * Level comparisons around a stop use RMS over this window rather than short-window peaks:
+ * the pad's chord only repeats every 30–41 ms (its 9/4 partial puts the common period at a
+ * quarter of the root), so a 10 ms peak depends on where in that cycle the window falls.
+ * A 50 ms window still covers a varying 1.2–1.6 cycles, worth up to ~±7% in RMS.
+ */
+const AROUND_STOP_SECONDS = 0.05; // -6 dBFS: the quiet harmonic pad must sit well below full scale.
 
 function renderContext(seconds: number): OfflineAudioContext {
   return new OfflineAudioContext({
@@ -48,7 +77,7 @@ function at(context: OfflineAudioContext, seconds: number, action: () => void): 
 describe('engine', () => {
   it('makes quiet, non-silent sound after start', async () => {
     const context = renderContext(4);
-    const engine = createEngine({ context });
+    const engine = createEngine({ context, random: createRandomSource(SEED) });
 
     engine.start();
     const rendered = await context.startRendering();
@@ -61,7 +90,7 @@ describe('engine', () => {
 
   it('fades in on start instead of jumping to full level', async () => {
     const context = renderContext(3);
-    const engine = createEngine({ context });
+    const engine = createEngine({ context, random: createRandomSource(SEED) });
 
     engine.start();
     const rendered = await context.startRendering();
@@ -74,7 +103,7 @@ describe('engine', () => {
 
   it('rises smoothly to full level over the fade-in time', async () => {
     const context = renderContext(FADE_IN_SECONDS + 1.5);
-    const engine = createEngine({ context });
+    const engine = still(createEngine({ context, random: createRandomSource(SEED) }));
 
     engine.start();
     const rendered = await context.startRendering();
@@ -110,7 +139,7 @@ describe('engine', () => {
   it('fades to true silence within the fade-out time on stop, without cutting off', async () => {
     const stopAt = onQuantum(4.03);
     const context = renderContext(stopAt + FADE_OUT_SECONDS + 1);
-    const engine = createEngine({ context });
+    const engine = still(createEngine({ context, random: createRandomSource(SEED) }));
 
     engine.start();
     at(context, stopAt, () => engine.stop());
@@ -118,12 +147,22 @@ describe('engine', () => {
     await saveRender(rendered, 'engine-stop');
 
     assertHealthy(rendered);
-    const beforeStop = assertPeakBelow(rendered, PEAK_CEILING, { from: stopAt - 0.1, to: stopAt });
-    const justAfterStop = assertPeakBelow(rendered, PEAK_CEILING, {
-      from: stopAt,
-      to: stopAt + 0.01,
-    });
-    expect(justAfterStop).toBeGreaterThan(beforeStop * 0.9);
+    const beforeStop = assertRmsWithin(
+      rendered,
+      {},
+      { from: stopAt - AROUND_STOP_SECONDS, to: stopAt },
+    );
+    const justAfterStop = assertRmsWithin(
+      rendered,
+      {},
+      {
+        from: stopAt,
+        to: stopAt + AROUND_STOP_SECONDS,
+      },
+    );
+    // The exponential fade loses ~6% over the first 50 ms and the window adds up to ~±7%;
+    // a cut-off would lose everything.
+    expect(justAfterStop).toBeGreaterThan(beforeStop * 0.85);
     // Halfway through, still audibly fading rather than already gone.
     assertNoSilence(rendered, { from: stopAt, to: stopAt + FADE_OUT_SECONDS / 2 });
     // Exactly zero once the fade-out time has passed.
@@ -133,26 +172,36 @@ describe('engine', () => {
   it('fades out cleanly when stopped part-way through the fade-in', async () => {
     const stopAt = onQuantum(1.27);
     const context = renderContext(stopAt + FADE_OUT_SECONDS + 0.5);
-    const engine = createEngine({ context });
+    const engine = still(createEngine({ context, random: createRandomSource(SEED) }));
 
     engine.start();
     at(context, stopAt, () => engine.stop());
     const rendered = await context.startRendering();
 
     assertHealthy(rendered);
-    const beforeStop = assertPeakBelow(rendered, PEAK_CEILING, { from: stopAt - 0.02, to: stopAt });
-    const justAfterStop = assertPeakBelow(rendered, PEAK_CEILING, {
-      from: stopAt,
-      to: stopAt + 0.02,
-    });
-    expect(justAfterStop).toBeGreaterThan(beforeStop * 0.9);
-    expect(justAfterStop).toBeLessThan(beforeStop * 1.1);
+    const beforeStop = assertRmsWithin(
+      rendered,
+      {},
+      { from: stopAt - AROUND_STOP_SECONDS, to: stopAt },
+    );
+    const justAfterStop = assertRmsWithin(
+      rendered,
+      {},
+      {
+        from: stopAt,
+        to: stopAt + AROUND_STOP_SECONDS,
+      },
+    );
+    // Turns from rising to falling at the level it had reached: no drop, no jump up (the
+    // bounds allow for the window effect described at AROUND_STOP_SECONDS).
+    expect(justAfterStop).toBeGreaterThan(beforeStop * 0.85);
+    expect(justAfterStop).toBeLessThan(beforeStop * 1.15);
     assertPeakBelow(rendered, Number.MIN_VALUE, { from: stopAt + FADE_OUT_SECONDS });
   });
 
   it('restarts cleanly when started again during the fade-out', async () => {
     const context = renderContext(6);
-    const engine = createEngine({ context });
+    const engine = createEngine({ context, random: createRandomSource(SEED) });
 
     engine.start();
     // Off-grid times so nothing happens to line up with a zero crossing and hide a click.
@@ -169,7 +218,7 @@ describe('engine', () => {
     it('silences the engine quickly and click-free, then leaves it inert', async () => {
       const disposeAt = onQuantum(2.03);
       const context = renderContext(4);
-      const engine = createEngine({ context });
+      const engine = createEngine({ context, random: createRandomSource(SEED) });
 
       engine.start();
       at(context, disposeAt, () => engine.dispose());
@@ -190,7 +239,7 @@ describe('engine', () => {
 
     it('is safe on an engine that was never started', async () => {
       const context = renderContext(1);
-      const engine = createEngine({ context });
+      const engine = createEngine({ context, random: createRandomSource(SEED) });
 
       engine.dispose();
       engine.dispose();
@@ -208,7 +257,7 @@ describe('engine', () => {
     it('never lets the output peak exceed the ceiling with every input driven to maximum', async () => {
       const context = renderContext(5);
       // +60 dB into the master bus: far beyond anything a layer at maximum can produce.
-      const engine = createEngine({ context, testDrive: 1000 });
+      const engine = createEngine({ context, testDrive: 1000, random: createRandomSource(SEED) });
 
       engine.start();
       const rendered = await context.startRendering();

@@ -267,16 +267,19 @@ function fft(re: Float64Array, im: Float64Array): void {
   }
 }
 
-/** Coarse low/mid/high energy split of the channel-averaged signal, from Hann-windowed frames. */
-export function spectralBalance(buffer: AudioBuffer, window?: TimeWindow): SpectralBalance {
+/**
+ * Average power per FFT bin (index k is k * sampleRate / FFT_SIZE Hz) of the channel-averaged
+ * signal, from Hann-windowed, half-overlapping frames. Bin 0 (DC) is zeroed: an offset is not
+ * part of any audible band.
+ */
+function powerSpectrum(buffer: AudioBuffer, window?: TimeWindow): Float64Array {
   const [from, to] = sampleRange(buffer, window);
   const data = channels(buffer);
   const hann = Float64Array.from(
     { length: FFT_SIZE },
     (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / FFT_SIZE),
   );
-  const binHz = buffer.sampleRate / FFT_SIZE;
-  const totals = { low: 0, mid: 0, high: 0 };
+  const power = new Float64Array(FFT_SIZE / 2 + 1);
   for (let start = from; start < to; start += FFT_SIZE / 2) {
     const re = new Float64Array(FFT_SIZE);
     const im = new Float64Array(FFT_SIZE);
@@ -286,18 +289,63 @@ export function spectralBalance(buffer: AudioBuffer, window?: TimeWindow): Spect
       re[i] = (mono / data.length) * (hann[i] ?? 0);
     }
     fft(re, im);
-    // Skip DC (bin 0): an offset is not part of any audible band.
     for (let k = 1; k <= FFT_SIZE / 2; k++) {
-      const power = (re[k] ?? 0) ** 2 + (im[k] ?? 0) ** 2;
-      const hz = k * binHz;
-      if (hz < LOW_MID_EDGE_HZ) totals.low += power;
-      else if (hz < MID_HIGH_EDGE_HZ) totals.mid += power;
-      else totals.high += power;
+      power[k] = (power[k] ?? 0) + (re[k] ?? 0) ** 2 + (im[k] ?? 0) ** 2;
     }
   }
-  const total = totals.low + totals.mid + totals.high;
-  if (total === 0) return { low: 0, mid: 0, high: 0 };
-  return { low: totals.low / total, mid: totals.mid / total, high: totals.high / total };
+  return power;
+}
+
+/** A frequency band; `fromHz` defaults to 0 and `toHz` to Nyquist. */
+export interface Band {
+  fromHz?: number;
+  toHz?: number;
+}
+
+/** Share of `power`'s total in [fromHz, toHz); 0 if there is no energy at all. */
+function shareOf(
+  power: Float64Array,
+  binHz: number,
+  { fromHz = 0, toHz = Infinity }: Band,
+): number {
+  let inBand = 0;
+  let total = 0;
+  for (const [k, p] of power.entries()) {
+    total += p;
+    if (k * binHz >= fromHz && k * binHz < toHz) inBand += p;
+  }
+  return total === 0 ? 0 : inBand / total;
+}
+
+/** Share of total energy (0..1) in `band` ([fromHz, toHz)) of the channel-averaged signal. */
+export function bandShare(buffer: AudioBuffer, band: Band, window?: TimeWindow): number {
+  return shareOf(powerSpectrum(buffer, window), buffer.sampleRate / FFT_SIZE, band);
+}
+
+/**
+ * Power-weighted mean frequency in Hz: where the sound's "brightness" sits. A slowly drifting
+ * filter shows up as a drifting centroid. Returns 0 for silence.
+ */
+export function spectralCentroid(buffer: AudioBuffer, window?: TimeWindow): number {
+  const power = powerSpectrum(buffer, window);
+  const binHz = buffer.sampleRate / FFT_SIZE;
+  let weighted = 0;
+  let total = 0;
+  for (const [k, p] of power.entries()) {
+    weighted += p * k * binHz;
+    total += p;
+  }
+  return total === 0 ? 0 : weighted / total;
+}
+
+/** Coarse low/mid/high energy split of the channel-averaged signal, from Hann-windowed frames. */
+export function spectralBalance(buffer: AudioBuffer, window?: TimeWindow): SpectralBalance {
+  const power = powerSpectrum(buffer, window);
+  const binHz = buffer.sampleRate / FFT_SIZE;
+  const low = shareOf(power, binHz, { toHz: LOW_MID_EDGE_HZ });
+  const mid = shareOf(power, binHz, { fromHz: LOW_MID_EDGE_HZ, toHz: MID_HIGH_EDGE_HZ });
+  const high = shareOf(power, binHz, { fromHz: MID_HIGH_EDGE_HZ });
+  return { low, mid, high };
 }
 
 /** Fail unless each band's energy share is within its range. Returns the measured balance. */
