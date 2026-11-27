@@ -4,10 +4,10 @@ import {
   assertNoSilence,
   assertNumericallyClean,
   assertPeakBelow,
-  SILENCE_FLOOR,
+  assertRmsWithin,
 } from '../testing/audio-assertions.ts';
 import { saveRender } from '../testing/wav.ts';
-import { createEngine } from './index.ts';
+import { createEngine, FADE_IN_SECONDS, FADE_OUT_SECONDS } from './index.ts';
 
 const SAMPLE_RATE = 48_000;
 const PEAK_CEILING = 0.5; // -6 dBFS: the quiet tracer tone must sit well below full scale.
@@ -27,7 +27,14 @@ function assertHealthy(rendered: AudioBuffer): void {
   assertNoClicks(rendered);
 }
 
-/** Run `action` at exactly `seconds` into the offline render. */
+const RENDER_QUANTUM = 128;
+
+/** `seconds` rounded up to a render-quantum boundary, where `context.suspend` actually stops. */
+function onQuantum(seconds: number): number {
+  return (Math.ceil((seconds * SAMPLE_RATE) / RENDER_QUANTUM) * RENDER_QUANTUM) / SAMPLE_RATE;
+}
+
+/** Run `action` at `seconds` into the offline render (rounded up to a quantum boundary). */
 function at(context: OfflineAudioContext, seconds: number, action: () => void): void {
   void context.suspend(seconds).then(() => {
     try {
@@ -65,20 +72,82 @@ describe('engine', () => {
     assertPeakBelow(rendered, steady * 0.5, { to: 0.05 });
   });
 
-  it('fades to silence on stop instead of cutting off', async () => {
-    const context = renderContext(5);
+  it('rises smoothly to full level over the fade-in time', async () => {
+    const context = renderContext(FADE_IN_SECONDS + 1.5);
     const engine = createEngine({ context });
 
     engine.start();
-    at(context, 2, () => engine.stop());
+    const rendered = await context.startRendering();
+    await saveRender(rendered, 'engine-fade-in');
+
+    assertHealthy(rendered);
+    // Level climbs in every successive slice of the fade-in: no dips, steps or plateaus.
+    const slice = FADE_IN_SECONDS / 10;
+    let previous = 0;
+    for (let i = 0; i < 10; i++) {
+      previous = assertRmsWithin(
+        rendered,
+        { min: previous * 1.001 + 1e-6 },
+        { from: i * slice, to: (i + 1) * slice },
+      );
+    }
+    // And it has arrived: the second after the fade-in is at full, steady level.
+    const steady = assertRmsWithin(
+      rendered,
+      {},
+      { from: FADE_IN_SECONDS, to: FADE_IN_SECONDS + 1 },
+    );
+    assertRmsWithin(
+      rendered,
+      { min: steady * 0.97, max: steady * 1.03 },
+      {
+        from: FADE_IN_SECONDS + 1,
+        to: FADE_IN_SECONDS + 1.5,
+      },
+    );
+  });
+
+  it('fades to true silence within the fade-out time on stop, without cutting off', async () => {
+    const stopAt = onQuantum(4.03);
+    const context = renderContext(stopAt + FADE_OUT_SECONDS + 1);
+    const engine = createEngine({ context });
+
+    engine.start();
+    at(context, stopAt, () => engine.stop());
     const rendered = await context.startRendering();
     await saveRender(rendered, 'engine-stop');
 
     assertHealthy(rendered);
-    const beforeStop = assertPeakBelow(rendered, PEAK_CEILING, { from: 1.9, to: 2 });
-    const justAfterStop = assertPeakBelow(rendered, PEAK_CEILING, { from: 2, to: 2.01 });
+    const beforeStop = assertPeakBelow(rendered, PEAK_CEILING, { from: stopAt - 0.1, to: stopAt });
+    const justAfterStop = assertPeakBelow(rendered, PEAK_CEILING, {
+      from: stopAt,
+      to: stopAt + 0.01,
+    });
     expect(justAfterStop).toBeGreaterThan(beforeStop * 0.9);
-    assertPeakBelow(rendered, SILENCE_FLOOR / 10, { from: 4 });
+    // Halfway through, still audibly fading rather than already gone.
+    assertNoSilence(rendered, { from: stopAt, to: stopAt + FADE_OUT_SECONDS / 2 });
+    // Exactly zero once the fade-out time has passed.
+    assertPeakBelow(rendered, Number.MIN_VALUE, { from: stopAt + FADE_OUT_SECONDS });
+  });
+
+  it('fades out cleanly when stopped part-way through the fade-in', async () => {
+    const stopAt = onQuantum(1.27);
+    const context = renderContext(stopAt + FADE_OUT_SECONDS + 0.5);
+    const engine = createEngine({ context });
+
+    engine.start();
+    at(context, stopAt, () => engine.stop());
+    const rendered = await context.startRendering();
+
+    assertHealthy(rendered);
+    const beforeStop = assertPeakBelow(rendered, PEAK_CEILING, { from: stopAt - 0.02, to: stopAt });
+    const justAfterStop = assertPeakBelow(rendered, PEAK_CEILING, {
+      from: stopAt,
+      to: stopAt + 0.02,
+    });
+    expect(justAfterStop).toBeGreaterThan(beforeStop * 0.9);
+    expect(justAfterStop).toBeLessThan(beforeStop * 1.1);
+    assertPeakBelow(rendered, Number.MIN_VALUE, { from: stopAt + FADE_OUT_SECONDS });
   });
 
   it('restarts cleanly when started again during the fade-out', async () => {
@@ -94,5 +163,73 @@ describe('engine', () => {
 
     assertHealthy(rendered);
     assertNoSilence(rendered, { from: 0.1 });
+  });
+
+  describe('dispose', () => {
+    it('silences the engine quickly and click-free, then leaves it inert', async () => {
+      const disposeAt = onQuantum(2.03);
+      const context = renderContext(4);
+      const engine = createEngine({ context });
+
+      engine.start();
+      at(context, disposeAt, () => engine.dispose());
+      // Every call after dispose is a safe no-op, including a second dispose.
+      at(context, 2.5, () => {
+        engine.dispose();
+        engine.start();
+        engine.stop();
+        engine.start();
+      });
+      const rendered = await context.startRendering();
+      await saveRender(rendered, 'engine-dispose');
+
+      assertHealthy(rendered);
+      // Within 100 ms the output is exactly zero, and it stays there despite the later start.
+      assertPeakBelow(rendered, Number.MIN_VALUE, { from: disposeAt + 0.1 });
+    });
+
+    it('is safe on an engine that was never started', async () => {
+      const context = renderContext(1);
+      const engine = createEngine({ context });
+
+      engine.dispose();
+      engine.dispose();
+      engine.start();
+      const rendered = await context.startRendering();
+
+      assertPeakBelow(rendered, Number.MIN_VALUE);
+    });
+  });
+
+  describe('master bus', () => {
+    // -1 dBFS sample peak, from the architecture doc (section 5.1), not from the engine.
+    const CEILING = 10 ** (-1 / 20);
+
+    it('never lets the output peak exceed the ceiling with every input driven to maximum', async () => {
+      const context = renderContext(5);
+      // +60 dB into the master bus: far beyond anything a layer at maximum can produce.
+      const engine = createEngine({ context, testDrive: 1000 });
+
+      engine.start();
+      const rendered = await context.startRendering();
+      await saveRender(rendered, 'engine-limiter-max-drive');
+
+      assertNumericallyClean(rendered);
+      // Measured in Chromium: about -1.3 dBFS (the soft-clip backstop's shoulder).
+      assertPeakBelow(rendered, CEILING);
+    });
+
+    it('leaves normal-level output untouched: the safety limiter is idle', async () => {
+      // If neither the limiter nor the backstop is acting, halving the input exactly halves the output.
+      const render = async (testDrive: number) => {
+        const context = renderContext(FADE_IN_SECONDS + 1);
+        createEngine({ context, testDrive }).start();
+        return context.startRendering();
+      };
+      const steady = { from: FADE_IN_SECONDS, to: FADE_IN_SECONDS + 1 };
+      const full = assertRmsWithin(await render(1), {}, steady);
+      const half = assertRmsWithin(await render(0.5), {}, steady);
+      expect(full / half).toBeCloseTo(2, 3);
+    });
   });
 });
