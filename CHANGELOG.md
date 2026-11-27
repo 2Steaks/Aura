@@ -7,6 +7,7 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 ## [Unreleased]
 
 ### Added
+- Sub-sonic high-pass on the master bus (25 Hz, 2nd-order Butterworth, before the limiter): rumble and DC no longer use up headroom or push the limiter. Inaudible on today's sound (−0.02 dB at the pad's lowest root).
 - First real AURA layer, the harmonic pad (ticket 06): a soft, warm chord of just-intoned partials (root, fifth, octave, ninth, twelfth, double octave) on a seeded root. Its detuned oscillator pairs beat slowly, and level, pitch, stereo position and a gentle low-pass filter all drift on slow, unrelated, seeded cycles. Two Parameters: `harmonic-pad.brightness` (filter cutoff) and `harmonic-pad.movement` (depth of all drift; 0 holds it still). The app's Start button plays it. Not yet assessed by ear: a listening pass is pending.
 - Output meter: `engine.getOutputLevel()` returns the peak and RMS (dBFS) of the most recent ~43 ms of actual output, from a per-channel meter tap on the master bus.
 - Engine parameter system and layer contract (ticket 05): typed Parameters with safe ranges and defaults, clamping of out-of-range values, smoothed `setLayerLevel` and `setParameter`, `setMode` for the four Modes (selection only, no sound differences yet), a read-only `getState()` snapshot, and an injectable seeded random source (`createRandomSource`) so the same Seed renders identically.
@@ -18,8 +19,9 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 - Architecture decision records in `docs/adr/`: engine/UI separation, injected audio context, Vitest browser mode over a Node Web Audio polyfill, and the Tone.js policy.
 
 ### Changed
+- A restart during a fade-out now reverses the fade: the same chord swells back from wherever it had faded to, instead of a new chord fading in over the old one. A Layer never sounds two Blooms at once, so restarts no longer briefly double the pad's cost (18 LFOs against a budget of 16).
 - Harmonic pad brightness now sweeps evenly in pitch: the cutoff is ramped in the log domain (filter detune in cents) instead of in hertz, which rushed through the low octaves.
-- Harmonic pad drift uses 9 shared LFOs instead of 20 (partials sharing one move in opposite directions), and a restart during a fade-out never leaves more than one older sound fading. Per start: 12 sounding oscillators, 9 LFOs, 68 nodes.
+- Harmonic pad drift uses 9 shared LFOs instead of 20 (partials sharing one move in opposite directions). Per Bloom: 12 sounding oscillators, 9 LFOs, 68 nodes.
 - Gain staging: the pad now carries its own headroom (peaks around −20 dBFS before the bus) and the master gain is a unity trim. The output level is unchanged.
 - The app reads whether it is playing from the engine's own state snapshot instead of keeping a separate flag.
 - Engine structure: `src/engine/index.ts` is a pure re-export (the facade lives in `engine.ts`); the test-only drive control is no longer part of the public `EngineOptions`; lint forbids imports leaving `src/engine/` and engine imports other than `index.ts`.

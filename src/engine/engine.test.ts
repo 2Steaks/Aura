@@ -188,7 +188,64 @@ describe('engine', () => {
     assertNoSilence(rendered, { from: 0.1 });
   });
 
-  it('restarts repeatedly within one fade-out without clicks (older fades are hurried)', async () => {
+  it('reverses the fade on a restart: back up from the level it had reached, never cut off', async () => {
+    const stopAt = onQuantum(4.03);
+    const restartAt = onQuantum(stopAt + 0.81);
+    const context = offlineContext(restartAt + FADE_IN_SECONDS + 1);
+    const engine = still(createEngine({ context, random: createRandomSource(SEED) }));
+
+    engine.start();
+    at(context, stopAt, () => engine.stop());
+    at(context, restartAt, () => engine.start());
+    const rendered = await context.startRendering();
+    await saveRender(rendered, 'engine-restart-reverses-fade');
+
+    assertHealthy(rendered);
+    const steady = assertRmsWithin(rendered, {}, { from: stopAt - 0.5, to: stopAt });
+    const beforeRestart = assertRmsWithin(
+      rendered,
+      {},
+      { from: restartAt - AROUND_STOP_SECONDS, to: restartAt },
+    );
+    const afterRestart = assertRmsWithin(
+      rendered,
+      {},
+      { from: restartAt, to: restartAt + AROUND_STOP_SECONDS },
+    );
+    // Part-way down when it turns around (the fade-out reaches about a fifth of full level by
+    // then)...
+    expect(beforeRestart).toBeLessThan(steady * 0.5);
+    // ...and it turns at that level: no drop to silence, no jump (window effect as above).
+    expect(afterRestart).toBeGreaterThan(beforeRestart * 0.85);
+    expect(afterRestart).toBeLessThan(beforeRestart * 1.3);
+    // The fade-out's stop was cancelled: still sounding long after it would have ended...
+    assertNoSilence(rendered, { from: stopAt });
+    // ...and back at the same steady level as before the stop: the same chord, not a new one.
+    assertRmsWithin(
+      rendered,
+      { min: steady * 0.97, max: steady * 1.03 },
+      { from: restartAt + FADE_IN_SECONDS, to: restartAt + FADE_IN_SECONDS + 0.5 },
+    );
+  });
+
+  it('starts afresh, without overlap, when restarted in the last moments of a fade-out', async () => {
+    const stopAt = onQuantum(2.03);
+    // Too close to silence to reverse: the next Bloom waits for this one to finish.
+    const restartAt = stopAt + FADE_OUT_SECONDS - 0.04;
+    const context = offlineContext(restartAt + 3);
+    const engine = createEngine({ context, random: createRandomSource(SEED) });
+
+    engine.start();
+    at(context, stopAt, () => engine.stop());
+    at(context, restartAt, () => engine.start());
+    const rendered = await context.startRendering();
+    await saveRender(rendered, 'engine-restart-at-end-of-fade');
+
+    assertHealthy(rendered);
+    assertNoSilence(rendered, { from: restartAt + 0.2 });
+  });
+
+  it('restarts repeatedly within one fade-out without clicks', async () => {
     const context = offlineContext(7);
     const engine = createEngine({ context, random: createRandomSource(SEED) });
 
@@ -256,6 +313,50 @@ describe('engine', () => {
       assertNumericallyClean(rendered);
       // Measured in Chromium: about -1.3 dBFS (the soft-clip backstop's shoulder).
       assertPeakBelow(rendered, CEILING);
+    });
+
+    describe('sub-sonic high-pass', () => {
+      /** Probe level: 0.1 peak (−20 dBFS), where Layers sit, well clear of the limiter. */
+      const PROBE_LEVEL = 0.1;
+
+      /**
+       * Steady-state output RMS with the bus fed only `source` at PROBE_LEVEL (no Layer is
+       * started), measured after two seconds, when the filter has long settled.
+       */
+      const throughBus = async (
+        makeSource: (context: BaseAudioContext) => AudioScheduledSourceNode,
+      ) => {
+        const context = offlineContext(3);
+        const source = makeSource(context);
+        const probe = new GainNode(context, { gain: PROBE_LEVEL });
+        source.connect(probe);
+        source.start();
+        createEngineWithDrive({ context, random: createRandomSource(SEED) }, 1, probe);
+        return assertRmsWithin(await context.startRendering(), {}, { from: 2, to: 3 });
+      };
+      const sine = (frequency: number) => (context: BaseAudioContext) =>
+        new OscillatorNode(context, { frequency });
+      /**
+       * Gain at `frequency` relative to 1 kHz through the same bus, so the bus's flat gain
+       * (Chromium's compressor adds a constant ~0.86 dB of makeup gain) cancels out.
+       */
+      const relativeGain = async (frequency: number) =>
+        (await throughBus(sine(frequency))) / (await throughBus(sine(1000)));
+
+      it('passes the lowest musical content untouched', async () => {
+        // The pad's lowest root: within 0.05 dB.
+        expect(await relativeGain(98)).toBeGreaterThan(0.994);
+        // E1, the lowest a drone root is expected to go: within 0.6 dB.
+        expect(await relativeGain(41.2)).toBeGreaterThan(0.93);
+      });
+
+      it('removes inaudible rumble and DC before they reach the limiter', async () => {
+        // 12 Hz rumble: down by at least 12 dB.
+        expect(await relativeGain(12)).toBeLessThan(0.25);
+        // A DC offset is removed entirely.
+        const dc = (context: BaseAudioContext) => new ConstantSourceNode(context, { offset: 1 });
+        expect(await throughBus(dc)).toBeLessThan(1e-4);
+      });
     });
 
     it('leaves normal-level output untouched: the safety limiter is idle', async () => {

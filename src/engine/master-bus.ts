@@ -1,5 +1,5 @@
 /**
- * Master bus: master gain (trim) → safety limiter → soft-clip backstop →
+ * Master bus: master gain (trim) → sub-sonic high-pass → safety limiter → soft-clip backstop →
  * dispose gate → destination, with a meter tap (a splitter into one AnalyserNode per channel)
  * on the final output.
  *
@@ -24,6 +24,16 @@ export const CEILING_DBFS = -1;
  * mix is measured.
  */
 export const MASTER_GAIN = 1;
+
+/**
+ * Sub-sonic high-pass (architecture §5.1): removes rumble and DC that nobody hears but that
+ * would still use up headroom, push the limiter and drive small speakers into distortion.
+ * A 2nd-order Butterworth at 25 Hz: −13 dB at 12 Hz, nothing at DC, −0.5 dB at 41 Hz (E1,
+ * the lowest a drone root is expected to go) and −0.02 dB at the pad's lowest root, 98 Hz.
+ */
+const SUBSONIC_CUTOFF_HZ = 25;
+/** Butterworth: linear Q 1/√2. Web Audio's high-pass Q is in dB, so that is −3.01 dB. */
+const SUBSONIC_Q = 20 * Math.log10(Math.SQRT1_2);
 
 /** Limiter threshold: just under the ceiling. */
 const LIMITER_THRESHOLD_DBFS = -1.5;
@@ -87,6 +97,11 @@ export interface MasterBus {
 
 export function createMasterBus(context: BaseAudioContext, drive = 1): MasterBus {
   const master = new GainNode(context, { gain: MASTER_GAIN * drive });
+  const subsonic = new BiquadFilterNode(context, {
+    type: 'highpass',
+    frequency: SUBSONIC_CUTOFF_HZ,
+    Q: SUBSONIC_Q,
+  });
   const limiter = new DynamicsCompressorNode(context, {
     threshold: LIMITER_THRESHOLD_DBFS,
     knee: 0,
@@ -97,7 +112,12 @@ export function createMasterBus(context: BaseAudioContext, drive = 1): MasterBus
   const backstop = new WaveShaperNode(context, { curve: backstopCurve(), oversample: '4x' });
   // Unity until dispose, so its level is always known without reading it mid-automation.
   const gate = new GainNode(context, { gain: 1 });
-  master.connect(limiter).connect(backstop).connect(gate).connect(context.destination);
+  master
+    .connect(subsonic)
+    .connect(limiter)
+    .connect(backstop)
+    .connect(gate)
+    .connect(context.destination);
   // Meter tap on the final output, so it reads exactly what the listener hears. One analyser
   // per channel: a single AnalyserNode would down-mix to mono, under-reading anything that
   // isn't identical in both channels. Native, and only computed when read (handoff 5's
@@ -138,7 +158,7 @@ export function createMasterBus(context: BaseAudioContext, drive = 1): MasterBus
       gate.gain.setValueAtTime(1, now);
       gate.gain.linearRampToValueAtTime(0, silentAt);
       afterAudioTime(context, DISPOSE_FADE_SECONDS, () => {
-        for (const node of [master, limiter, backstop, gate, splitter, ...meters])
+        for (const node of [master, subsonic, limiter, backstop, gate, splitter, ...meters])
           node.disconnect();
       });
     },

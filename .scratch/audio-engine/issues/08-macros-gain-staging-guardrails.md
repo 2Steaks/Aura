@@ -9,7 +9,7 @@
 - [ ] Six macros exposed as facade parameters with documented ranges, mapped internally across layers, modulation and space stage
 - [ ] Macro changes smoothed over a few seconds
 - [ ] Documented nominal level per layer; summed nominal mix leaves headroom before the limiter
-- [ ] Master high-pass and gentle high-shelf/low-pass guardrails; Q capped per filter type
+- [ ] Gentle master high-shelf/low-pass guardrail; Q capped per filter type (the 25 Hz sub-sonic high-pass already exists on the master bus, built in the foundation; revisit its cutoff only if the drone needs it)
 - [ ] Demo view gains macro sliders
 - [ ] Test: instant large macro changes produce no discontinuity
 - [ ] Test: all layers and macros at maximum, output never exceeds the limiter ceiling and never produces NaN

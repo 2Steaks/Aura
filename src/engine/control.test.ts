@@ -15,6 +15,7 @@ import {
   createEngine,
   createRandomSource,
   FADE_IN_SECONDS,
+  FADE_OUT_SECONDS,
   MODE_IDS,
   type Engine,
   type ModeId,
@@ -187,13 +188,16 @@ describe('parameters', () => {
 });
 
 describe('random source', () => {
-  /** A scenario with a restart, so more than one generative draw is exercised. */
+  /**
+   * A scenario with a restart after the fade-out has finished (a restart during one reverses
+   * the fade and draws nothing new), so more than one generative draw is exercised.
+   */
   const scenario = (seed: number) =>
     render(
-      4,
+      5,
       (engine, context) => {
-        at(context, 1.5, () => engine.stop());
-        at(context, 2, () => engine.start());
+        at(context, 1, () => engine.stop());
+        at(context, 1 + FADE_OUT_SECONDS + 0.2, () => engine.start());
       },
       seed,
     );

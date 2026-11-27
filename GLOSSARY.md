@@ -35,7 +35,7 @@ An independently controllable sound source in the engine (for example atmospheri
 _Avoid_: Track, voice (a voice is one sounding oscillator inside a Layer), stem, channel
 
 **Bloom**:
-One start's worth of a Layer's sound: the graph a Layer builds when it starts, which fades in, lives, and on stop fades out and releases itself. A start during a fade-out begins a new Bloom while the old one finishes its fade, so a restart never cuts sound off.
+One start's worth of a Layer's sound: the graph a Layer builds when it starts, which fades in, lives, and on stop fades out and releases itself. A start during a fade-out reverses that Bloom's fade from its current level, so a restart never cuts sound off and a Layer never sounds two Blooms at once.
 _Avoid_: Voice (one sounding oscillator), instance, note
 
 **Parameter**:

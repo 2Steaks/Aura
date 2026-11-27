@@ -111,25 +111,36 @@ describe('performance budget', () => {
     expect(steady.lfos).toBeLessThanOrEqual(MAX_LFO_OSCILLATORS);
   });
 
-  it('keeps at most one fading Bloom alongside the current one, however often it restarts', async () => {
-    const context = offlineContext(8);
+  /** The most oscillators sounding at any instant in [from, to), checked every 5 ms. */
+  function peakOscillators(from: number, to: number): { sounding: number; lfos: number } {
+    const peak = { sounding: 0, lfos: 0 };
+    for (let t = from; t < to; t += 0.005) {
+      const now = oscillatorsAt(t);
+      peak.sounding = Math.max(peak.sounding, now.sounding);
+      peak.lfos = Math.max(peak.lfos, now.lfos);
+    }
+    return peak;
+  }
+
+  it('costs no more while restarting than while playing: a restart never doubles the graph', async () => {
+    const context = offlineContext(9);
     const engine = createEngine({ context, random: createRandomSource(1) });
     engine.start();
-    // Stop and start again twice within one fade-out: three Blooms without a cap.
+    // Stop and start again twice within one fade-out, then once in its last moments.
     at(context, 3, () => engine.stop());
     at(context, 3.3, () => engine.start());
     at(context, 3.6, () => engine.stop());
     at(context, 3.9, () => engine.start());
+    at(context, 4.5, () => engine.stop());
+    at(context, 4.5 + FADE_OUT_SECONDS - 0.04, () => engine.start());
     await context.startRendering();
 
     const single = oscillatorsAt(2);
-    // Shortly after the last restart only two Blooms remain: the current one and the one
-    // fading out (the oldest has been released early, with its own short fade).
-    const overlap = oscillatorsAt(4.5);
-    expect(overlap.sounding).toBe(2 * single.sounding);
-    expect(overlap.lfos).toBe(2 * single.lfos);
-    expect(overlap.sounding).toBeLessThanOrEqual(MAX_SOUNDING_OSCILLATORS);
-    // And once the fade-out is over, only the current Bloom.
-    expect(oscillatorsAt(3.6 + FADE_OUT_SECONDS + 0.1)).toEqual(single);
+    // At every instant, before, during and after the restarts: one Bloom's worth, never two.
+    expect(peakOscillators(0, 9)).toEqual(single);
+    expect(single.sounding).toBeLessThanOrEqual(MAX_SOUNDING_OSCILLATORS);
+    expect(single.lfos).toBeLessThanOrEqual(MAX_LFO_OSCILLATORS);
+    // Two Blooms were built in all: the first, reversed twice, and the one after the late restart.
+    expect(oscillators.filter(({ lfo }) => !lfo)).toHaveLength(2 * single.sounding);
   });
 });

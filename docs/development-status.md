@@ -96,7 +96,7 @@ Expected character from the numbers, not from listening: dark and warm, and quie
 
 ## Performance measurements
 
-Node and oscillator counts, by construction (`src/engine/performance.test.ts`, which fails if the [budget](./architecture.md#11-performance-budget) is exceeded): 77 live nodes while playing (68 for the pad's Bloom, 9 for the master bus, meter tap and layer gains), 12 sounding oscillators and 9 LFOs. A restart during a fade-out runs two Blooms for up to 2.5 s: 145 nodes, 24 sounding oscillators, 18 LFOs (briefly over the 16-LFO steady-state line; accepted and explained in architecture §11). Before the review: 32 oscillators and about 80 nodes per Bloom, with no cap on overlapping Blooms.
+Node and oscillator counts, by construction (`src/engine/performance.test.ts`, which fails if the [budget](./architecture.md#11-performance-budget) is exceeded): 78 live nodes while playing (68 for the pad's Bloom, 10 for the master bus, sub-sonic high-pass, meter tap and layer gains), 12 sounding oscillators and 9 LFOs, and the same at every instant through restarts: a start during a fade-out reverses the fade instead of starting a second Bloom. Before the review: 32 oscillators and about 80 nodes per Bloom, with no cap on overlapping Blooms; after it, until restarts reversed the fade, a restart briefly ran two Blooms (18 LFOs, over budget).
 
 **Audio-thread load: not measured. PENDING.** Render capacity in the Chrome DevTools WebAudio panel, on desktop and on a real phone, is still to be recorded (handoff 2 requires it).
 
@@ -108,3 +108,4 @@ Each audio change gets an entry (see the [development checklist](./development-c
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-11-27 | Ticket 06 harmonic pad | 1 | None (numeric inspection only) | — | **PENDING**: no human listening pass yet. Numeric inspection recorded in the harmonic pad findings above | A human listens for ≥ 30 min (headphones, phone speaker in mono, low level) before this layer counts as verified |
 | 2026-11-27 | Foundation review: pad filter resonance removed, shared LFOs, log-domain brightness, restart overlap cap | 1 | None (numeric re-measurement only) | — | **PENDING**: no human listening pass yet. Re-measurement recorded in the harmonic pad findings above | Folded into the ticket 06 listening pass: listen to the current pad, including brightness sweeps and rapid start/stop |
+| 2026-11-27 | Restart reverses the fade (same chord returns, no overlap); 25 Hz sub-sonic high-pass on the master bus | 1 | None (automated tests only) | — | **PENDING**. Renders `engine-restart-reverses-fade`, `engine-restart-at-end-of-fade`, `engine-rapid-restarts` | Folded into the ticket 06 listening pass: tap stop/start repeatedly; the chord should swell back, never double |

@@ -20,8 +20,12 @@ const FADE_OUT_TIME_CONSTANTS = 5;
 
 export interface FadeEnvelope {
   readonly node: GainNode;
-  /** Ramp linearly from silence to full level, starting now. */
-  fadeIn(): void;
+  /**
+   * Ramp linearly to full level from whatever level it is at `when` (default now): from
+   * silence on a first start, from part-way down when it reverses a fade-out. The rate is
+   * always that of a full fade-in, so a reversal takes proportionally less time.
+   */
+  fadeIn(when?: number): void;
   /** Fade from the current level to exactly 0. Returns the context time at which it is 0. */
   fadeOut(seconds?: number): number;
 }
@@ -34,12 +38,14 @@ export function createFadeEnvelope(context: BaseAudioContext): FadeEnvelope {
 
   return {
     node,
-    fadeIn() {
-      const from = context.currentTime;
+    fadeIn(when = context.currentTime) {
+      const from = Math.max(when, context.currentTime);
+      const start = levelAt(from);
+      const endsAt = from + FADE_IN_SECONDS * (1 - start);
       gain.cancelScheduledValues(from);
-      gain.setValueAtTime(0, from);
-      gain.linearRampToValueAtTime(1, from + FADE_IN_SECONDS);
-      levelAt = (time) => Math.min(1, Math.max(0, (time - from) / FADE_IN_SECONDS));
+      gain.setValueAtTime(start, from);
+      gain.linearRampToValueAtTime(1, endsAt);
+      levelAt = (time) => (time < from ? 0 : Math.min(1, start + (time - from) / FADE_IN_SECONDS));
     },
     fadeOut(seconds = FADE_OUT_SECONDS) {
       const from = context.currentTime;

@@ -2,8 +2,8 @@
  * Harmonic pad: the first real AURA Layer (ticket 06). A soft, warm, slowly drifting chord
  * of just-intoned partials.
  *
- * Signal path per start (one Bloom, see the glossary; a Bloom still fading out finishes on
- * its own while the next fades in):
+ * Signal path per start (one Bloom, see the glossary; a start during a fade-out reverses
+ * that Bloom's fade, so a Layer never sounds two Blooms, or two chords, at once):
  *
  *   per partial: two slightly detuned oscillators (soft PeriodicWave), each into its own
  *                stereo panner (shared pan drift) → partial gain (amplitude drift)
@@ -18,9 +18,8 @@
  * moves smoothly (no steps, no clicks). A control clock with bounded random walks (handoff 2)
  * will later replace the fixed-rate LFOs for longer-scale variation.
  *
- * Cost per Bloom (measured by performance.test.ts): 12 sounding oscillators, 9 LFOs, 68
- * nodes. A restart during a fade-out briefly runs two Blooms; never more than one fades out
- * at a time (see `stop`).
+ * Cost (measured by performance.test.ts): 12 sounding oscillators, 9 LFOs, 68 nodes, the same
+ * through any number of restarts (see `start`).
  */
 import { createFadeEnvelope } from '../fade-envelope.ts';
 import { connectSummed } from '../mix.ts';
@@ -154,14 +153,20 @@ function lfoFor(index: number, count: number): { lfo: number; sign: 1 | -1 } {
  */
 const OUTPUT_GAIN = 0.038;
 
-/** Cutoff above `CUTOFF_RANGE_HZ.min`, in cents, for a brightness. */
 /**
- * How quickly an older Bloom still fading out is finished when a newer one starts fading:
- * well under a second, but long enough for the fade's exponential-then-linear shape to stay
- * click-free.
+ * A fade-out can be reversed until this close to its end. Closer than that, the sources'
+ * scheduled stop may already be in the audio thread's hands, so the Bloom finishes and the
+ * next one starts the moment it is silent: a wait of at most this long, and never an overlap.
  */
-const HURRIED_RELEASE_SECONDS = 0.4;
+const REVIVE_MARGIN_SECONDS = 0.05;
 
+/**
+ * Stop time that un-schedules a stop: a later `stop()` call replaces an earlier one (Web Audio
+ * spec, AudioScheduledSourceNode), and `stop()` takes no Infinity. Far beyond any session.
+ */
+const NEVER = Number.MAX_VALUE;
+
+/** Cutoff above `CUTOFF_RANGE_HZ.min`, in cents, for a brightness. */
 const cutoffCentsFor = (brightness: number) =>
   brightness * 1200 * Math.log2(CUTOFF_RANGE_HZ.max / CUTOFF_RANGE_HZ.min);
 
@@ -178,6 +183,13 @@ interface Bloom {
    * fade if that ends sooner; otherwise the fade restarts, shorter, from the current level.
    */
   release(fadeSeconds: number): void;
+  /**
+   * Reverse a fade-out: fade back in from the current level and cancel the stop. False if the
+   * fade is too near its end to reverse safely (see `REVIVE_MARGIN_SECONDS`).
+   */
+  revive(): boolean;
+  /** Context time at which a released Bloom is silent and stopped; Infinity while sounding. */
+  readonly silentAt: number;
   setCutoff(cents: number, smoothingSeconds: number): void;
   setMovement(movement: number, smoothingSeconds: number): void;
 }
@@ -208,6 +220,7 @@ function startBloom(
   { context, random }: LayerContext,
   initial: BloomControls,
   destination: AudioNode,
+  startAt: number,
   onSilent: () => void,
 ): Bloom {
   const sources: OscillatorNode[] = [];
@@ -327,9 +340,8 @@ function startBloom(
   }
   nodes.push(...connectSummed(context, partials, filter));
 
-  const now = context.currentTime;
-  for (const source of sources) source.start(now);
-  envelope.fadeIn();
+  for (const source of sources) source.start(startAt);
+  envelope.fadeIn(startAt);
 
   const [first] = sources;
   if (first) {
@@ -342,11 +354,22 @@ function startBloom(
 
   let silentAt = Infinity;
   return {
+    get silentAt() {
+      return silentAt;
+    },
     release(fadeSeconds) {
       if (context.currentTime + fadeSeconds >= silentAt) return;
       silentAt = envelope.fadeOut(fadeSeconds);
-      // A later stop() call replaces an earlier one, so a hurried release stops sooner.
+      // A later stop() call replaces an earlier one, so a shorter release stops sooner.
       for (const source of sources) source.stop(silentAt);
+    },
+    revive() {
+      if (silentAt === Infinity) return true;
+      if (context.currentTime + REVIVE_MARGIN_SECONDS >= silentAt) return false;
+      silentAt = Infinity;
+      envelope.fadeIn();
+      for (const source of sources) source.stop(NEVER);
+      return true;
     },
     setCutoff(cents, smoothingSeconds) {
       smoothTo(filter.detune, cents, context, smoothingSeconds);
@@ -360,49 +383,54 @@ function startBloom(
 }
 
 function createHarmonicPad(layerContext: LayerContext): Layer<HarmonicPadParameter> {
-  const output = new GainNode(layerContext.context);
+  const { context } = layerContext;
+  const output = new GainNode(context);
   const controls: BloomControls = {
     cutoffCents: cutoffCentsFor(PARAMETERS.brightness.default),
     movement: PARAMETERS.movement.default,
   };
-  /** Every Bloom still making sound: the current one and any still fading out. */
+  /**
+   * Every Bloom whose sources haven't ended. At most one is audible: a second exists only
+   * for the moments between a Bloom's silence and its sources' `ended` event.
+   */
   const live = new Set<Bloom>();
-  let current: Bloom | null = null;
-  /** The most recently stopped Bloom, while it is still fading out. */
-  let fading: Bloom | null = null;
+  /** The latest Bloom, sounding or fading out, until it has gone silent. */
+  let bloom: Bloom | null = null;
+  let playing = false;
   let disposed = false;
 
   return {
     output,
     start() {
-      if (current || disposed) return;
-      const bloom = startBloom(layerContext, controls, output, () => {
-        live.delete(bloom);
-        if (fading === bloom) fading = null;
+      if (playing || disposed) return;
+      playing = true;
+      // A start during a fade-out turns that fade around rather than starting a second Bloom
+      // alongside it: no doubled cost, and no second chord over the first.
+      if (bloom?.revive()) return;
+      // Otherwise a new Bloom, starting once any previous one is silent (at most
+      // REVIVE_MARGIN_SECONDS from now), so two never sound together.
+      const startAt = Math.max(context.currentTime, bloom?.silentAt ?? 0);
+      const next = startBloom(layerContext, controls, output, startAt, () => {
+        live.delete(next);
+        if (bloom === next) bloom = null;
         if (disposed && live.size === 0) output.disconnect();
       });
-      live.add(bloom);
-      current = bloom;
+      live.add(next);
+      bloom = next;
     },
     stop(fadeSeconds) {
-      if (!current) return;
-      // At most one Bloom fades out at a time: an older one still fading (a stop, start and
-      // stop again within one fade-out) finishes early with its own short fade. That caps the
-      // overlap, and so the cost, at two Blooms however often the listener restarts (three
-      // only if a start lands within the 0.4 s hurried fade).
-      fading?.release(HURRIED_RELEASE_SECONDS);
-      current.release(fadeSeconds);
-      fading = current;
-      current = null;
+      if (!playing) return;
+      playing = false;
+      bloom?.release(fadeSeconds);
     },
     setParameter(name, value) {
       const { smoothingSeconds } = PARAMETERS[name];
       if (name === 'brightness') {
         controls.cutoffCents = cutoffCentsFor(value);
-        for (const bloom of live) bloom.setCutoff(controls.cutoffCents, smoothingSeconds);
+        for (const each of live) each.setCutoff(controls.cutoffCents, smoothingSeconds);
       } else {
         controls.movement = value;
-        for (const bloom of live) bloom.setMovement(value, smoothingSeconds);
+        for (const each of live) each.setMovement(value, smoothingSeconds);
       }
     },
     dispose() {

@@ -67,14 +67,18 @@ export function createEngine(options: EngineOptions): Engine {
 /**
  * Test-only entry point, deliberately not re-exported from `index.ts`: the same engine with a
  * linear gain `drive` in front of the master bus, so tests can push the bus far harder than
- * any Layer setting can (proving the safety limiter holds the Ceiling). `createEngine` is
- * this with a drive of 1, so tests exercise the one code path the app uses.
+ * any Layer setting can (proving the safety limiter holds the Ceiling), and an optional
+ * `probe` source connected into the mix bus beside the Layers, so tests can feed the bus
+ * signals no Layer makes (proving the sub-sonic high-pass). `createEngine` is this with a
+ * drive of 1 and no probe, so tests exercise the one code path the app uses.
  */
 export function createEngineWithDrive(
   { context, random = createRandomSource(randomSeed()) }: EngineOptions,
   drive: number,
+  probe?: AudioNode,
 ): Engine {
   const bus = createMasterBus(context, drive);
+  probe?.connect(bus.input);
   const layers = createLayerBank(context, random, bus.input);
   let playing = false;
   let disposed = false;
