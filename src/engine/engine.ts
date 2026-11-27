@@ -1,7 +1,12 @@
 import { FADE_OUT_SECONDS } from './fade-envelope.ts';
 import { createLayerBank } from './layers/layer-bank.ts';
 import type { LayerId, ParameterId } from './layers/registry.ts';
-import { createMasterBus, DISPOSE_FADE_SECONDS, MASTER_BUS_LATENCY_SECONDS } from './master-bus.ts';
+import {
+  createMasterBus,
+  DISPOSE_FADE_SECONDS,
+  MASTER_BUS_LATENCY_SECONDS,
+  type OutputLevel,
+} from './master-bus.ts';
 import { DEFAULT_MODE, isModeId, type ModeId } from './modes/mode.ts';
 import { createRandomSource, randomSeed, type RandomSource } from './random/random-source.ts';
 
@@ -40,6 +45,13 @@ export interface Engine {
   /** Set a Parameter. Clamped to its safe range; the change is smoothed. */
   setParameter(id: ParameterId, value: number): void;
   getState(): EngineSnapshot;
+  /**
+   * Sample peak and RMS of the engine's actual output over its most recent
+   * `OUTPUT_METER_FRAMES`, in dBFS (-Infinity for digital silence, and after dispose). Cheap
+   * enough to poll on an animation frame; kept out of the snapshot so frame-rate reads never
+   * go through React state.
+   */
+  getOutputLevel(): OutputLevel;
   /**
    * Silence everything within a few tens of milliseconds (a ramp, never a hard cut) and
    * release every node. Afterwards every call, including dispose, is a no-op. Does not
@@ -91,6 +103,9 @@ export function createEngineWithDrive(
     },
     getState() {
       return { playing, mode, layerLevels: layers.levels(), parameters: layers.parameters() };
+    },
+    getOutputLevel() {
+      return bus.level();
     },
     dispose() {
       if (disposed) return;

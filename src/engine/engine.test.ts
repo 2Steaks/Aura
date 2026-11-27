@@ -7,13 +7,14 @@ import {
   assertRmsWithin,
   levelOverTime,
 } from '../testing/audio-assertions.ts';
-import { at, offlineContext, onQuantum } from '../testing/render-harness.ts';
+import { at, offlineContext, onQuantum, SAMPLE_RATE } from '../testing/render-harness.ts';
 import { saveRender } from '../testing/wav.ts';
 import {
   createEngine,
   createRandomSource,
   FADE_IN_SECONDS,
   FADE_OUT_SECONDS,
+  OUTPUT_METER_FRAMES,
   type Engine,
 } from './index.ts';
 import { createEngineWithDrive } from './engine.ts';
@@ -254,5 +255,52 @@ describe('engine', () => {
       const half = assertRmsWithin(await render(0.5), {}, steady);
       expect(full / half).toBeCloseTo(2, 3);
     });
+  });
+});
+
+describe('output meter', () => {
+  const dbfs = (level: number) => 20 * Math.log10(level);
+  const METER_WINDOW_SECONDS = OUTPUT_METER_FRAMES / SAMPLE_RATE;
+
+  it('reports the output peak and RMS of the most recent audio, in dBFS', async () => {
+    const readAt = onQuantum(FADE_IN_SECONDS + 0.5);
+    const context = offlineContext(readAt + 0.5);
+    const engine = createEngine({ context, random: createRandomSource(SEED) });
+    let reading = engine.getOutputLevel();
+    const beforeStart = reading;
+
+    engine.start();
+    at(context, readAt, () => {
+      reading = engine.getOutputLevel();
+    });
+    const rendered = await context.startRendering();
+
+    expect(beforeStart).toEqual({ peakDbfs: -Infinity, rmsDbfs: -Infinity });
+    // The meter's window ends where the render had got to when it was read.
+    const [actual] = levelOverTime(rendered, METER_WINDOW_SECONDS, {
+      from: readAt - METER_WINDOW_SECONDS,
+      to: readAt,
+    });
+    expect(actual).toBeDefined();
+    expect(reading.peakDbfs).toBeCloseTo(dbfs(actual?.peak ?? 0), 1);
+    expect(reading.rmsDbfs).toBeCloseTo(dbfs(actual?.rms ?? 0), 1);
+    expect(reading.peakDbfs).toBeLessThan(-6);
+  });
+
+  it('reads silence after stop and after dispose', async () => {
+    const context = offlineContext(5);
+    const engine = createEngine({ context, random: createRandomSource(SEED) });
+    const readings: number[] = [];
+
+    engine.start();
+    at(context, 1, () => engine.stop());
+    at(context, 1 + FADE_OUT_SECONDS + 0.2, () => readings.push(engine.getOutputLevel().peakDbfs));
+    at(context, 4, () => {
+      engine.dispose();
+      readings.push(engine.getOutputLevel().peakDbfs);
+    });
+    await context.startRendering();
+
+    expect(readings).toEqual([-Infinity, -Infinity]);
   });
 });

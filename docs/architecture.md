@@ -143,6 +143,7 @@ interface Engine {
   setLayerLevel(layer: LayerId, level: number): void;   // 0–1, clamped, smoothed
   setParameter(id: ParameterId, value: number): void;   // clamped to its safe range, smoothed
   getState(): Readonly<EngineSnapshot>;    // playing state, mode, levels, parameter values
+  getOutputLevel(): OutputLevel;           // { peakDbfs, rmsDbfs } of the actual output (meter tap)
   dispose(): void;                         // idempotent; leaves the engine inert
 }
 
@@ -172,10 +173,12 @@ Neither addition changes an existing method. Adding layers in handoff 2 must not
 
 ```
  layer ─► layer gain ─┐
- layer ─► layer gain ─┼─► mix bus ─► [reverb/delay sends, handoff 2] ─► master gain ─► safety limiter ─► destination
- layer ─► layer gain ─┘                                                  (headroom)         │
-                                                                                            └─► meter tap (AnalyserNode)
+ layer ─► layer gain ─┼─► mix bus ─► [reverb/delay sends, handoff 2] ─► master gain ─► safety limiter ─► soft-clip backstop ─► dispose gate ─► destination
+ layer ─► layer gain ─┘                                                  (headroom)                                                 │
+                                                                                                                                    └─► meter tap (splitter ─► AnalyserNode per channel)
 ```
+
+**As implemented.** The mix bus is `connectSummed` in the layer bank (fixed-order summing, see section 6). The backstop is a `WaveShaperNode` (section 5.2); the dispose gate is a unity gain that ramps to zero when the engine is disposed. The meter tap reads the final output, so it measures what the listener hears: a `ChannelSplitterNode` feeds one `AnalyserNode` per channel (a single analyser would down-mix to mono and under-read stereo material), each holding the latest `OUTPUT_METER_FRAMES` (2048, ~43 ms at 48 kHz). The facade exposes it as `engine.getOutputLevel()`, returning `{ peakDbfs, rmsDbfs }` (−Infinity for digital silence and after dispose). It is a plain method rather than part of the snapshot so the visualisation can poll it on its own animation frame without going through React state (section 9). An offline-render test checks the reading against the rendered samples of the same window. The sub-sonic high-pass on the mix bus (section 5.1) isn't built yet: the only Layer has nothing below its ~98 Hz root, and the test suite checks sub-60 Hz energy stays under 1%.
 
 ### 5.1 Gain staging
 
