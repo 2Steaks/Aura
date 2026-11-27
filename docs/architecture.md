@@ -189,7 +189,17 @@ The design principle is that **the limiter should almost never work**. Headroom 
 - The **ceiling is −1 dBFS sample peak**. That margin covers inter-sample overs in the device's DAC and resampling in the OS mixer, which a sample-peak limiter can't see.
 - Sub-sonic content is removed before it reaches the master: a high-pass around 25–30 Hz on the mix bus. Inaudible energy below that still consumes headroom and drives small speakers into distortion.
 
-These numbers are starting points. Ticket 04 pins them down with tests ("with every layer at maximum, the peak never exceeds the ceiling") and documents the final values next to the code.
+**As implemented and measured (Chromium, after the foundation review).** One account, also stated in `master-bus.ts` and `harmonic-pad.ts`:
+
+| Stage | Value | Measured |
+| --- | --- | --- |
+| Layer output, before the bus (harmonic pad, the only Layer) | `OUTPUT_GAIN` 0.038 after the pad's filter; Layer level 1 (cubic taper) | Peak −20.0 to −20.4 dBFS at default settings, RMS ≈ −31 dBFS; −18.4 to −18.9 dBFS at maximum level, brightness and movement (five Seeds, 45 s each). Theoretical worst case about −8.4 dBFS |
+| Master gain | 1 (unity trim) | — |
+| Output | Equal to the Layer level while the limiter is idle | Peak ≈ −20 dBFS. The `master bus` tests prove the limiter and backstop are idle at normal level (output exactly proportional to input) and hold −1.29 dBFS with the bus driven +60 dB |
+
+So the headroom lives in the Layers, as the principle above says, and the master gain is a trim. With one Layer the programme is quieter than the −6 dBFS target. Handoff 2 measures the summed layer set and sets the master trim, rather than guessing now. The sub-sonic high-pass isn't built yet (see section 5).
+
+Before the review, the pad peaked at about 0 dBFS before the bus and a 0.1 (−20 dB) master gain brought it down, which contradicted the −18 dBFS per-layer principle. The output level didn't change when this was rebalanced.
 
 ### 5.2 The safety limiter
 
@@ -200,6 +210,8 @@ Its limits, stated honestly:
 - **It isn't a true brick-wall limiter.** A 20:1 ratio still lets a sufficiently large overshoot through, and the node's look-ahead behaviour is implementation-defined. Chromium, Firefox and Safari implement the compressor differently, so the same settings don't behave identically across browsers.
 - **It's tolerable for AURA because AURA has no sharp transients by design.** Slow pads and filtered noise don't produce the kind of instantaneous peak that defeats a compressor-based limiter.
 - **The ceiling test decides whether that is enough.** If ticket 04 shows overshoot in Chromium at maximum drive, a gentle `WaveShaperNode` soft-clip stage (tanh curve, `oversample: '4x'`) goes after the compressor as an absolute ceiling. If that colours the sound audibly at normal levels (it shouldn't, because it's inactive below the ceiling), the next step is a small look-ahead limiter in an AudioWorklet. The worklet route gives true control at the cost of owning DSP code, which is why it isn't the first choice.
+
+**As implemented (ticket 04).** The ceiling test showed the compressor alone overshoots in Chromium (up to +1.96 dBFS with +40 dBFS into it, plus a fixed makeup gain of about +0.9 dB), so the soft-clip backstop is in: a `WaveShaperNode`, identity below −3 dBFS and a tanh shoulder towards −1.2 dBFS, with 4× oversampling. With it the output holds −1.29 to −1.37 dBFS from 0 to +60 dBFS of drive. Because Layers peak around −20 dBFS, neither stage touches normal programme; a test proves it. Measurements are in the development-status document.
 
 ### 5.3 Fades and smoothing
 
@@ -227,7 +239,7 @@ A layer:
 - **draws all randomness from the random sub-stream it is given** (section 7), never from `Math.random`;
 - **schedules its slow evolution through the control clock** (section 8), never through its own timers.
 
-**As implemented (ticket 05).** The contract is `Layer` / `LayerDefinition` in `src/engine/layers/layer.ts`, and the registry is `src/engine/layers/registry.ts`: adding an entry there derives the new `LayerId` and `ParameterId` (`<layer>.<parameter>`) types without touching the facade. The engine clamps every value before a Layer sees it; the Layer applies it through `smoothTo` (`src/engine/params/parameter.ts`, a `setTargetAtTime` ramp with the definition's own smoothing time). Start/stop fades live inside each Layer (one fresh Bloom per start, each with its own fade envelope from `src/engine/fade-envelope.ts`), so there is no second fade at master level; the facade passes the fade-out time to `stop(fadeSeconds)`, a short one on dispose. Differences from the list above, for now: `start`/`stop` act at the current context time rather than taking one; parameter definitions carry no mapping curve yet (layer level uses a fixed cubic taper, 0.5 ≈ −18 dB); unknown ids arriving at runtime are silently ignored, with no snapshot diagnostics yet; and there is no control clock (section 8) yet.
+**As implemented (ticket 05).** The contract is `Layer` / `LayerDefinition` in `src/engine/layers/layer.ts`, and the registry is `src/engine/layers/registry.ts`: adding an entry there derives the new `LayerId` and `ParameterId` (`<layer>.<parameter>`) types without touching the facade. The engine clamps every value before a Layer sees it; the Layer applies it through `smoothTo` (`src/engine/params/parameter.ts`, a `setTargetAtTime` ramp with the definition's own smoothing time). Start/stop fades live inside each Layer (one fresh Bloom per start, each with its own fade envelope from `src/engine/fade-envelope.ts`), so there is no second fade at master level; the facade passes the fade-out time to `stop(fadeSeconds)`, a short one on dispose. Differences from the list above, for now: `start`/`stop` act at the current context time rather than taking one; parameter definitions carry no mapping curve yet (layer level uses a fixed cubic taper, 0.5 ≈ −18 dB, rather than a pure dB curve because it reaches exact silence at 0 without a special case and tracks a dB fader closely over the useful top half of its travel; see `levelToGain`); unknown ids arriving at runtime are silently ignored, with no snapshot diagnostics yet; and there is no control clock (section 8) yet.
 
 Layers own their internal graph completely. A layer may use native oscillators, `AudioBufferSourceNode`s with generated buffers, or an AudioWorklet processor. The contract doesn't care, and tests can't tell, because tests only observe the output.
 

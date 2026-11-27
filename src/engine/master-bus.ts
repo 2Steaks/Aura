@@ -1,20 +1,29 @@
 /**
- * Master bus: master gain (deliberate headroom) → safety limiter → soft-clip backstop →
- * dispose gate → destination, with a meter tap (a
- * splitter into one AnalyserNode per channel) on the final output.
+ * Master bus: master gain (trim) → safety limiter → soft-clip backstop →
+ * dispose gate → destination, with a meter tap (a splitter into one AnalyserNode per channel)
+ * on the final output.
  *
- * Gain staging (architecture §5.1): layers are designed to peak around −18 dBFS before the
- * bus, and the master gain keeps normal programme peaks well below −6 dBFS, so the safety
- * limiter (threshold just under the −1 dBFS ceiling) is normally inactive. It is a seatbelt
- * for mistakes and extreme settings, not part of the sound.
+ * Gain staging (architecture §5.1), measured in Chromium: Layers carry their own headroom and
+ * peak around −20 dBFS before the bus (the harmonic pad: −20.0 to −20.4 dBFS at default
+ * settings, −18.4 to −18.9 dBFS at maximum level, brightness and movement, over five Seeds).
+ * The master gain is unity, so that is also the output peak today. Summing the full layer set
+ * (handoff 2) is expected to bring programme peaks towards −6 dBFS; the master gain is the trim
+ * for that, set once the whole mix can be measured. The safety limiter (threshold −1.5 dBFS)
+ * and the soft-clip backstop (identity below −3 dBFS) therefore never act on normal programme,
+ * which a test proves (output scales exactly linearly with input). They are a seatbelt for
+ * mistakes and extreme settings, not part of the sound.
  */
 import { afterAudioTime } from './audio-clock.ts';
 
 /** The maximum sample peak AURA may ever output: −1 dBFS. */
 export const CEILING_DBFS = -1;
 
-/** Deliberate headroom: a full-scale source leaves the bus at −20 dBFS. */
-export const MASTER_GAIN = 0.1;
+/**
+ * Master trim. Unity: the headroom is in the Layers' own gain staging (section 5.1), so a
+ * Layer's level before the bus is its level at the output. Handoff 2 sets this once the full
+ * mix is measured.
+ */
+export const MASTER_GAIN = 1;
 
 /** Limiter threshold: just under the ceiling. */
 const LIMITER_THRESHOLD_DBFS = -1.5;

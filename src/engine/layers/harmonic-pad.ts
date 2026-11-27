@@ -145,12 +145,14 @@ function lfoFor(index: number, count: number): { lfo: number; sign: 1 | -1 } {
 }
 
 /**
- * Gain after the filter. Measured output peaks are −16 to −18 dBFS (RMS ≈ −30 dBFS) after the
- * master bus's −20 dB headroom, so the safety limiter stays idle. Even the theoretical worst
- * case (every harmonic of every oscillator in phase, every amplitude drift at its peak at
- * movement 1, before any filtering) stays below about −11 dBFS.
+ * Gain after the filter: sets the Layer's level before the master bus (architecture §5.1,
+ * Layers peak around −20 dBFS). Measured peaks over five Seeds (45 s each, Chromium):
+ * −20.0 to −20.4 dBFS at default settings (RMS ≈ −31 dBFS), −18.4 to −18.9 dBFS at maximum
+ * level, brightness and movement. The theoretical worst case (every harmonic of every
+ * oscillator in phase, every amplitude drift at its peak at movement 1, panned hard to one
+ * side, before any filtering) is about −8.4 dBFS, still under the limiter's −1.5 dBFS.
  */
-const OUTPUT_GAIN = 0.38;
+const OUTPUT_GAIN = 0.038;
 
 /** Cutoff above `CUTOFF_RANGE_HZ.min`, in cents, for a brightness. */
 /**
