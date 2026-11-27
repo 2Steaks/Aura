@@ -1,11 +1,20 @@
-import { createFadeEnvelope, FADE_OUT_SECONDS } from './fade-envelope.ts';
+import { FADE_OUT_SECONDS } from './fade-envelope.ts';
+import { createLayerBank } from './layers/layer-bank.ts';
+import type { LayerId, ParameterId } from './layers/registry.ts';
 import { createMasterBus, DISPOSE_FADE_SECONDS, MASTER_BUS_LATENCY_SECONDS } from './master-bus.ts';
+import { DEFAULT_MODE, isModeId, type ModeId } from './modes/mode.ts';
+import { createRandomSource, randomSeed, type RandomSource } from './random/random-source.ts';
 
 export { FADE_IN_SECONDS, FADE_OUT_SECONDS } from './fade-envelope.ts';
+export type { LayerId, ParameterId } from './layers/registry.ts';
+export { MODE_IDS, type ModeId } from './modes/mode.ts';
+export { createRandomSource, type RandomSource } from './random/random-source.ts';
 
 export interface EngineOptions {
   /** Live AudioContext in the app, OfflineAudioContext in tests. Always injected. */
   context: BaseAudioContext;
+  /** Seeded Random source. Defaults to one seeded once from crypto.getRandomValues. */
+  random?: RandomSource;
   /**
    * Test-only: linear gain applied in front of the master bus, so tests can drive it far
    * harder than any layer setting can (proving the safety limiter holds the ceiling).
@@ -14,11 +23,28 @@ export interface EngineOptions {
   testDrive?: number;
 }
 
+/** Read-only, serialisable view of the engine's state. */
+export interface EngineSnapshot {
+  readonly playing: boolean;
+  readonly mode: ModeId;
+  /** Layer level per Layer, 0–1, as clamped (the target, not the mid-ramp value). */
+  readonly layerLevels: Readonly<Record<LayerId, number>>;
+  /** Value per Parameter, as clamped to its safe range (the target, not mid-ramp). */
+  readonly parameters: Readonly<Record<ParameterId, number>>;
+}
+
 export interface Engine {
   /** Begin playback with a fade-in. No-op if already playing. */
   start(): void;
   /** Fade out to silence, then release the sound sources. No-op if not playing. */
   stop(): void;
+  /** Select a Mode. Unknown values (e.g. from a stale preset) are ignored. */
+  setMode(mode: ModeId): void;
+  /** Set a Layer's level, 0–1. Out-of-range values are clamped; the change is smoothed. */
+  setLayerLevel(layer: LayerId, level: number): void;
+  /** Set a Parameter. Clamped to its safe range; the change is smoothed. */
+  setParameter(id: ParameterId, value: number): void;
+  getState(): EngineSnapshot;
   /**
    * Silence everything within a few tens of milliseconds (a ramp, never a hard cut) and
    * release every node. Afterwards every call, including dispose, is a no-op. Does not
@@ -27,58 +53,46 @@ export interface Engine {
   dispose(): void;
 }
 
-interface Voice {
-  /** Fade to silence and then stop. Returns the context time at which it is silent. */
-  release(fadeSeconds?: number): number;
-}
-
-/**
- * One sound source with its own fade envelope. Each start gets a fresh voice, so a voice
- * that is still fading out finishes its own envelope while the next one fades in. Neither
- * is ever cut off at a non-zero level.
- */
-function startVoice(context: BaseAudioContext, destination: AudioNode): Voice {
-  const envelope = createFadeEnvelope(context);
-  const tone = new OscillatorNode(context, { type: 'sine', frequency: 220 });
-  tone.connect(envelope.node).connect(destination);
-  tone.start(context.currentTime);
-  envelope.fadeIn();
-
-  tone.onended = () => {
-    tone.disconnect();
-    envelope.node.disconnect();
-  };
-
-  return {
-    release(fadeSeconds) {
-      const silentAt = envelope.fadeOut(fadeSeconds);
-      tone.stop(silentAt);
-      return silentAt;
-    },
-  };
-}
-
-export function createEngine({ context, testDrive = 1 }: EngineOptions): Engine {
+export function createEngine({
+  context,
+  random = createRandomSource(randomSeed()),
+  testDrive = 1,
+}: EngineOptions): Engine {
   const bus = createMasterBus(context, testDrive);
-  let voice: Voice | null = null;
+  const layers = createLayerBank(context, random, bus.input);
+  let playing = false;
   let disposed = false;
+  let mode = DEFAULT_MODE;
 
   return {
     start() {
-      if (disposed || voice) return;
-      voice = startVoice(context, bus.input);
+      if (disposed || playing) return;
+      playing = true;
+      layers.start();
     },
     stop() {
-      if (!voice) return;
-      // Silent at the output, not just at the voice, within the documented fade-out time.
-      voice.release(FADE_OUT_SECONDS - MASTER_BUS_LATENCY_SECONDS);
-      voice = null;
+      if (!playing) return;
+      playing = false;
+      // Silent at the output, not just at the layers, within the documented fade-out time.
+      layers.stop(FADE_OUT_SECONDS - MASTER_BUS_LATENCY_SECONDS);
+    },
+    setMode(next) {
+      if (!disposed && isModeId(next)) mode = next;
+    },
+    setLayerLevel(layer, level) {
+      if (!disposed) layers.setLevel(layer, level);
+    },
+    setParameter(id, value) {
+      if (!disposed) layers.setParameter(id, value);
+    },
+    getState() {
+      return { playing, mode, layerLevels: layers.levels(), parameters: layers.parameters() };
     },
     dispose() {
       if (disposed) return;
       disposed = true;
-      voice?.release(DISPOSE_FADE_SECONDS);
-      voice = null;
+      playing = false;
+      layers.dispose(DISPOSE_FADE_SECONDS);
       bus.dispose();
     },
   };

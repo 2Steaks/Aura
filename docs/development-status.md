@@ -12,9 +12,9 @@ Last updated: 2026-11-27 (milestone M1, ticket 04).
 | --- | --- | --- | --- |
 | 01 | Foundation documents | Done | Documents in `docs/`, `GLOSSARY.md`, `docs/adr/0001`–`0004`, `CHANGELOG.md` |
 | 02 | Scaffold, minimal engine, offline test, app shell | Implemented (merged into `foundation`) | `src/engine/engine.test.ts`; verification recorded by ticket 02 |
-| 03 | Audio assertions and WAV export | Not started | — |
-| 04 | Output safety and lifecycle | Implemented (branch `ticket-04-safety`) | `src/engine/engine.test.ts`: fade-in, fade-out, dispose and master-bus tests; `npm run verify` |
-| 05 | Parameter system and layer contract | Not started | — |
+| 03 | Audio assertions and WAV export | Implemented (merged) | `src/testing/audio-assertions.test.ts`, `src/testing/wav.test.ts` |
+| 04 | Output safety and lifecycle | Implemented (merged into `foundation`) | `src/engine/engine.test.ts`: fade-in, fade-out, dispose and master-bus tests; `npm run verify` |
+| 05 | Parameter system and layer contract | Implemented | `src/engine/control.test.ts`: clamping (snapshot and output level), click-free 0→1 jumps on a layer level and a parameter, same-seed sample-identical renders |
 | 06 | First real AURA layer | Not started | — |
 
 ## Areas
@@ -23,11 +23,11 @@ Last updated: 2026-11-27 (milestone M1, ticket 04).
 | --- | --- | --- |
 | Architecture and planning documents | Done | This ticket |
 | Project scaffold and verify command | Implemented | Ticket 02: `npm run verify` |
-| Engine facade | Implemented (start, stop, dispose) | Tickets 02, 04; setters and snapshot in ticket 05 |
+| Engine facade | Implemented (start, stop, dispose, setMode, setLayerLevel, setParameter, getState) | Tickets 02, 04, 05 |
 | Master bus and safety limiter | Verified in Chromium (automated) | Ticket 04, see the master bus findings below |
-| Parameter system and smoothing | Not started | Ticket 05 |
-| Layers | Not started | Ticket 06 (first layer), handoff 2 (full set) |
-| Offline render harness and audio assertions | Not started | Tickets 02, 03 |
+| Parameter system and smoothing | Implemented | Ticket 05: typed ranges, clamping, `setTargetAtTime` smoothing; layer contract and registry; seeded random source; mode selection (no sound differences yet) |
+| Layers | Implemented (contract plus tracer tone layer) | Ticket 05 contract; ticket 06 first real layer, handoff 2 full set |
+| Offline render harness and audio assertions | Implemented | Tickets 02, 03 |
 | Sound design (four modes) | Not started | Handoff 3 |
 | Personalisation | Not started | Handoff 4 |
 | UI | Not started | Ticket 02 (bare shell), handoff 5 |

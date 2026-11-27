@@ -7,7 +7,7 @@ import {
   assertRmsWithin,
 } from '../testing/audio-assertions.ts';
 import { saveRender } from '../testing/wav.ts';
-import { createEngine, FADE_IN_SECONDS, FADE_OUT_SECONDS } from './index.ts';
+import { createEngine, createRandomSource, FADE_IN_SECONDS, FADE_OUT_SECONDS } from './index.ts';
 
 const SAMPLE_RATE = 48_000;
 const PEAK_CEILING = 0.5; // -6 dBFS: the quiet tracer tone must sit well below full scale.
@@ -223,7 +223,8 @@ describe('engine', () => {
       // If neither the limiter nor the backstop is acting, halving the input exactly halves the output.
       const render = async (testDrive: number) => {
         const context = renderContext(FADE_IN_SECONDS + 1);
-        createEngine({ context, testDrive }).start();
+        // Same seed for both, so the only difference between the renders is the drive.
+        createEngine({ context, testDrive, random: createRandomSource(1) }).start();
         return context.startRendering();
       };
       const steady = { from: FADE_IN_SECONDS, to: FADE_IN_SECONDS + 1 };
