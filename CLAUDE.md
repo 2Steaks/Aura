@@ -1,0 +1,55 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project state
+
+AURA is a personal, local-first generative ambient audio app (a self-built alternative to Endel). **No code exists yet.** The repo has only planning material:
+
+- `instruction.md`: the overarching instruction that takes priority over everything else. Optimise for the quality of the finished listening experience, not for the quickest implementation. Four exceptional sound environments beat twenty mediocre ones. Think like an audio product designer and sound engineer. Challenge weak design decisions and explain trade-offs.
+- `plan/handoff-1.md` … `handoff-8.md`: a phased brief, worked through in order:
+  1. Master brief: product principles, stack, first task (architecture doc, roadmap, directory structure, dependency strategy, dev checklist, all *before* building)
+  2. Audio engine
+  3. Sound design for the four modes
+  4. Local personalisation engine
+  5. UI and product experience
+  6. Local-first storage, PWA and offline, audio lifecycle
+  7. Integration and QA audit
+  8. Final refinement
+
+Read the handoff for the current phase before starting work in that area. Once the build tooling exists, add its build, lint, test and single-test commands to this file.
+
+## Planned stack
+
+React + TypeScript + Vite, Web Audio API (native nodes and AudioWorklet preferred where they give better control; Tone.js only where it clearly helps), IndexedDB, PWA. Avoid unnecessary dependencies. Fonts and assets must be local, because the app has to work offline.
+
+## Architecture intent (from the brief)
+
+- **Audio engine** (the heart of the product): AudioContext lifecycle → master gain with clipping and level safeguards → independently controllable layers (atmospheric foundation, harmonic pads, deep drone/sub-bass, organic noise, environmental texture), plus a modulation system (LFOs, routing, stereo movement, reverb/delay). Variation uses *controlled* randomness within designed ranges, changes slowly, and never loops audibly. No clicks, pops, harsh highs or abrupt level changes.
+- **Modes**: Deep Focus, Creative, Relax and Sleep. Each must have its own harmonic vocabulary, frequency profile, modulation, textures and variation ranges, not just different frequency or volume settings. Sleep also needs fade-out and a sleep timer.
+- **Personalisation**: explainable weighted-preference model (no ML, no cloud), fed by ratings, mode choices, session durations and texture/intensity/movement preferences. It nudges how sound is generated. Users can inspect, export, import and reset their data.
+- **Storage**: IndexedDB for preferences, presets, session history, feedback and the profile. localStorage only for small, non-sensitive UI preferences. Never imply cross-device sync.
+- **Audio lifecycle**: handle autoplay restrictions, suspension and resume, device changes and mobile backgrounding (iOS Safari especially). Don't promise background playback that browsers prevent.
+- **UI**: minimal and atmospheric (dark navy, deep blue, muted violet, subtle cyan accents). The visualisation is organic, flowing and driven by audio parameters, not EQ bars. Mobile layout is designed for iPhone-sized screens; desktop exposes the deeper sound-design controls.
+
+## Hard constraints
+
+- Never claim scientific effects (measuring brain activity, improving concentration).
+- Never claim a feature works without testing it. A feature isn't done just because its UI exists.
+- After implementation: run the TypeScript check, tests and production build, and resolve errors.
+- Maintain a changelog and a development-status document.
+- Don't replace working features unnecessarily.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live as local markdown files under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`), recorded as a `Status:` line in each issue file. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
