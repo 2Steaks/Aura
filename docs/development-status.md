@@ -11,7 +11,7 @@ Last updated: 2026-11-27 (milestone M1, ticket 01).
 | Ticket | Scope | State | Evidence |
 | --- | --- | --- | --- |
 | 01 | Foundation documents | Done | Documents in `docs/`, `GLOSSARY.md`, `docs/adr/0001`–`0004`, `CHANGELOG.md` |
-| 02 | Scaffold, minimal engine, offline test, app shell | Not started | — |
+| 02 | Scaffold, minimal engine, offline test, app shell | Implemented (merged into `foundation`) | `src/engine/engine.test.ts`; verification recorded by ticket 02 |
 | 03 | Audio assertions and WAV export | Not started | — |
 | 04 | Output safety and lifecycle | Not started | — |
 | 05 | Parameter system and layer contract | Not started | — |
@@ -22,8 +22,8 @@ Last updated: 2026-11-27 (milestone M1, ticket 01).
 | Area | State | Evidence / notes |
 | --- | --- | --- |
 | Architecture and planning documents | Done | This ticket |
-| Project scaffold and verify command | Not started | Ticket 02 |
-| Engine facade | Not started | Tickets 02, 04, 05 |
+| Project scaffold and verify command | Implemented | Ticket 02: `npm run verify` |
+| Engine facade | Implemented (tracer: start/stop only) | Ticket 02; full interface in tickets 04, 05 |
 | Master bus and safety limiter | Not started | Ticket 04 |
 | Parameter system and smoothing | Not started | Ticket 05 |
 | Layers | Not started | Ticket 06 (first layer), handoff 2 (full set) |

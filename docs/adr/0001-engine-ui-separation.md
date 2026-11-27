@@ -14,5 +14,5 @@ The audio engine (`src/engine/`) imports nothing from React, react-dom or the re
 ## Consequences
 
 - The UI needs a thin adapter (`useEngine`, built on `useSyncExternalStore` once the facade gains `subscribe`) that turns the engine snapshot into React state.
-- The boundary can't be enforced by TypeScript alone, because Web Audio types live in the DOM lib. It's enforced by an ESLint `no-restricted-imports` rule on `src/engine/**` and by `src/engine/index.ts` exporting only the facade and its public types.
+- The boundary can't be enforced by TypeScript alone, because Web Audio types live in the DOM lib. It's enforced in `eslint.config.js` (`no-restricted-imports` for React, `no-restricted-globals` for `window`, `document`, `navigator` and the context constructors on `src/engine/**`) and by other modules importing only `src/engine/index.ts`.
 - The visualisation reads parameter values and meter levels through a non-React accessor on its own animation frame, not through React state.

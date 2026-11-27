@@ -25,7 +25,7 @@ AURA has five modules plus a composition root. Dependencies point one way only.
 
 ```
                     ┌──────────────────────────────┐
-                    │  Composition root (main.tsx) │  creates AudioContext on gesture,
+                    │ Composition root (src/app/)  │  creates AudioContext on gesture,
                     │                              │  wires modules together
                     └──────┬───────────────┬───────┘
                            │               │
@@ -53,11 +53,11 @@ AURA has five modules plus a composition root. Dependencies point one way only.
 | **Sound design** (`src/sound-design/`) | Mode definitions, presets, harmonic vocabularies, variation ranges, all expressed as typed data | Engine *types* | Engine internals, React, storage |
 | **Personalisation** (`src/personalisation/`) | Weighted-preference model, explanation of why a value was chosen, profile derivation | Engine and sound-design *types* | Web Audio, React, IndexedDB |
 | **Storage** (`src/storage/`) | IndexedDB schema, migrations, repositories, export/import format | Personalisation and sound-design *types* | Engine, React |
-| **UI** (`src/ui/`) | React components, the engine adapter hook, visualisation | Engine facade, personalisation, storage | Engine internals (nodes, layers, worklets) |
+| **UI / app shell** (`src/app/`) | React components, the engine adapter hook, visualisation | Engine facade, personalisation, storage | Engine internals (nodes, layers, worklets) |
 
 **Why the engine depends on nothing.** The engine is the part that must run unchanged in three places: live in the browser, in offline renders inside tests, and (possibly, later) offline to render a WAV export. Anything it imports comes along to all three. React in particular brings a scheduling model (renders, effects, strict-mode double invocation) that is the wrong clock for audio. Keeping the engine import-free is what makes the offline test harness possible at all. See [ADR 0001](./adr/0001-engine-ui-separation.md).
 
-**How the boundary is enforced.** TypeScript can't enforce it on its own, because Web Audio types live in the DOM lib, so the engine can't simply be compiled without `lib: ["dom"]`. The rule is enforced with ESLint `no-restricted-imports` on `src/engine/**` (forbid `react`, `react-dom` and relative imports leaving `src/engine`) and by review. The facade is the only file other modules import: `src/engine/index.ts` re-exports the facade factory and its public types and nothing else.
+**How the boundary is enforced.** TypeScript can't enforce it on its own, because Web Audio types live in the DOM lib, so the engine can't simply be compiled without `lib: ["dom"]`. The rule is enforced in `eslint.config.js` on `src/engine/**` (tests excluded). `no-restricted-imports` forbids `react` and `react-dom`, and `no-restricted-globals` forbids `window`, `document`, `navigator`, `AudioContext` and `OfflineAudioContext`. That last part means the engine physically can't construct its own context ([ADR 0002](./adr/0002-injected-audio-context.md)). When the engine grows sibling modules, the rule should also forbid relative imports that leave `src/engine/`. Other modules import only `src/engine/index.ts`, which exposes `createEngine` and the public types. Right now (ticket 02) it also holds the implementation. Once the engine is split into files, it becomes a pure re-export.
 
 **Why sound design is data, not code.** Each mode needs its own harmonic vocabulary, frequency profile, modulation and variation ranges. If those are expressed as typed configuration that the engine interprets, three things follow. Personalisation can bias a mode by adjusting numbers rather than rewriting behaviour. Storage can persist a preset as plain JSON. And the engine's generative machinery is shared and tested once rather than four times. The cost is that the engine's configuration schema must be expressive enough for genuinely different modes. If handoff 3 finds a mode that can't be expressed as data (for example, Sleep wants a structurally different layer graph), the answer is to extend the schema with a declared layer selection, not to let sound design reach into the engine.
 
@@ -86,10 +86,10 @@ This is the **intended** layout. The scaffold (ticket 02) creates the project, a
 │   └── agents/                  agent-skill configuration
 ├── plan/                        handoff briefs 1–8
 └── src/
-    ├── main.tsx                 composition root
+    ├── main.tsx                 React entry point
     ├── engine/                  NO React, NO DOM
-    │   ├── index.ts             public surface: createEngine + public types only
-    │   ├── engine.ts            facade implementation
+    │   ├── index.ts             public surface: createEngine + public types
+    │   ├── engine.ts            facade implementation (split out of index.ts as it grows)
     │   ├── master-bus.ts        headroom gain → safety limiter → destination, meter tap
     │   ├── params/              parameter definitions, clamping, smoothing helpers
     │   ├── layers/              layer contract + one file/folder per layer
@@ -99,7 +99,8 @@ This is the **intended** layout. The scaffold (ticket 02) creates the project, a
     ├── sound-design/            handoff 3: modes/, presets/ (typed data)
     ├── personalisation/         handoff 4: preference model (pure functions)
     ├── storage/                 handoff 6: IndexedDB repositories, export/import
-    ├── ui/                      React: components, useEngine adapter, visualisation
+    ├── app/                     React UI + composition root: App.tsx, liveEngine.ts (owns the live
+    │                            AudioContext, gesture unlock), later useEngine adapter, visualisation
     ├── assets/fonts/            self-hosted woff2 (handoff 5)
     └── test-support/            offline render harness, audio assertions, analysis, WAV writer
 ```
@@ -129,8 +130,8 @@ interface EngineOptions {
 }
 
 interface Engine {
-  start(): Promise<void>;                  // fades in over the attack time
-  stop(): Promise<void>;                   // fades out to true silence over the release time
+  start(): void;                           // fades in over the attack time
+  stop(): void;                            // fades out to true silence over the release time
   setMode(mode: ModeId): void;             // long crossfade between mode configurations
   setLayerLevel(layer: LayerId, level: number): void;   // 0–1, clamped, smoothed
   setParameter(id: ParameterId, value: number): void;   // clamped to its safe range, smoothed
@@ -145,7 +146,7 @@ Design rules behind it:
 
 - **The engine never creates its own AudioContext.** It receives one ([ADR 0002](./adr/0002-injected-audio-context.md)). The live app creates it in the composition root inside a user gesture. Tests pass an `OfflineAudioContext`. The engine code path is identical in both cases.
 - **Setters are fire-and-forget and never throw on out-of-range values.** A slider dragged past its end, or a stale stored preference, gets clamped to the safe range. Programmer errors (an unknown parameter id) are caught by the type system instead. An unknown id arriving at runtime from a stored preset is ignored and reported in the snapshot's diagnostics, not thrown, because a thrown error inside a pointer-move handler is not a reason to stop the music.
-- **`start` and `stop` return promises that resolve when the fade completes.** The UI can wait for silence before suspending the context. Calling `start` during a fade-out reverses the fade from the current level rather than restarting it.
+- **`start` and `stop` are synchronous and schedule their fades on the audio clock.** They must be callable directly inside a tap handler (iOS gesture rules), so they don't `await` anything. The UI learns that a fade-out has reached silence through the snapshot (and `subscribe`, once it exists), so it can suspend the context. Calling `start` during a fade-out never cuts the fading sound off: either the fade reverses from its current level or a fresh voice fades in while the old one finishes (the ticket 02 tracer takes the second approach).
 - **`getState` returns a snapshot, not live objects.** It is cheap, serialisable and safe to hand to React.
 - **`dispose` is idempotent.** It stops sound immediately but click-free (a very short ramp, not a hard cut), disconnects every node, stops the control clock and makes later calls no-ops. It does **not** close the AudioContext, because it didn't create it.
 

@@ -2,7 +2,7 @@
 
 "Verified" means one thing in this project: every applicable item below was done and passed. A feature isn't done because its UI exists, and audio isn't done because its tests pass. Run this after every change, before committing, and before claiming anything works.
 
-The exact commands live in `CLAUDE.md` once the scaffold (ticket 02) creates them. This document says *what* must pass and *why*. CLAUDE.md says *how*.
+The exact commands live in `CLAUDE.md` (the umbrella command is `npm run verify`). This document says *what* must pass and *why*. CLAUDE.md says *how*.
 
 ## 1. Automated checks: every change
 
