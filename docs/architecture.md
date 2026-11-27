@@ -1,0 +1,333 @@
+# AURA technical architecture
+
+Status: foundation (handoff 1). This is the design every later phase builds on. If something here turns out to be wrong, change this document and record why in an ADR. Don't route around it quietly.
+
+Related: [roadmap](./roadmap.md), [dependency strategy](./dependency-strategy.md), [development checklist](./development-checklist.md), [development status](./development-status.md), [glossary](../GLOSSARY.md), [ADRs](./adr/).
+
+---
+
+## 1. What this architecture optimises for
+
+AURA succeeds or fails on what comes out of the speakers. The architecture is built around that, in this order:
+
+1. **The signal path is never compromised by the interface.** The audio engine is a self-contained module with no React or DOM dependency. A UI bug, a slow render or a state-management mistake must never cause a click, a level jump or a stall in the audio.
+2. **Audio quality is checked by machines as well as by ears.** Every behaviour that can be heard (fades, smoothing, clipping protection, spectral balance, absence of loops) is also expressed as an assertion on rendered samples. Listening catches what assertions can't. Assertions catch regressions nobody was listening for.
+3. **The structure absorbs the later phases without rework.** Handoffs 2–8 add layers, modes, personalisation, storage, a real UI and offline support. Each one attaches at a known seam (section 9) and doesn't reshape what is already there.
+4. **Few dependencies, all of them justified.** Fewer moving parts means fewer surprises in the audio thread, a smaller offline bundle, and less code to trust. See the [dependency strategy](./dependency-strategy.md).
+
+Not optimised for: feature count, speed of first demo, or framework fashion.
+
+---
+
+## 2. Module boundaries
+
+AURA has five modules plus a composition root. Dependencies point one way only.
+
+```
+                    ┌──────────────────────────────┐
+                    │ Composition root (src/app/)  │  creates AudioContext on gesture,
+                    │                              │  wires modules together
+                    └──────┬───────────────┬───────┘
+                           │               │
+                  ┌────────▼──────┐  ┌─────▼──────────┐
+                  │      UI       │  │    Storage     │  IndexedDB repositories
+                  │   (React)     │  │  (handoff 6)   │
+                  └──┬─────────┬──┘  └─────┬──────────┘
+                     │         │           │ persists
+          facade only│         │           ▼
+                     │   ┌─────▼───────────────────┐
+                     │   │    Personalisation      │  pure, explainable model
+                     │   │      (handoff 4)        │
+                     │   └─────┬───────────────────┘
+                     │         │ produces facade calls / parameter values
+                ┌────▼─────────▼─────┐      ┌───────────────────────┐
+                │   Engine facade    │◄─────│     Sound design      │
+                │ (audio engine API) │types │  modes, presets as    │
+                │  no React, no DOM  │      │  data (handoff 3)     │
+                └────────────────────┘      └───────────────────────┘
+```
+
+| Module | Owns | May import | Must never import |
+| --- | --- | --- | --- |
+| **Audio engine** (`src/engine/`) | Facade, context lifecycle, master bus, layer contract and layers, parameter definitions and smoothing, random source, control clock, AudioWorklet processors | Web Audio types only | React, react-dom, `document`, `window` (beyond what Web Audio itself requires), any other AURA module |
+| **Sound design** (`src/sound-design/`) | Mode definitions, presets, harmonic vocabularies, variation ranges, all expressed as typed data | Engine *types* | Engine internals, React, storage |
+| **Personalisation** (`src/personalisation/`) | Weighted-preference model, explanation of why a value was chosen, profile derivation | Engine and sound-design *types* | Web Audio, React, IndexedDB |
+| **Storage** (`src/storage/`) | IndexedDB schema, migrations, repositories, export/import format | Personalisation and sound-design *types* | Engine, React |
+| **UI / app shell** (`src/app/`) | React components, the engine adapter hook, visualisation | Engine facade, personalisation, storage | Engine internals (nodes, layers, worklets) |
+
+**Why the engine depends on nothing.** The engine is the part that must run unchanged in three places: live in the browser, in offline renders inside tests, and (possibly, later) offline to render a WAV export. Anything it imports comes along to all three. React in particular brings a scheduling model (renders, effects, strict-mode double invocation) that is the wrong clock for audio. Keeping the engine import-free is what makes the offline test harness possible at all. See [ADR 0001](./adr/0001-engine-ui-separation.md).
+
+**How the boundary is enforced.** TypeScript can't enforce it on its own, because Web Audio types live in the DOM lib, so the engine can't simply be compiled without `lib: ["dom"]`. The rule is enforced in `eslint.config.js` on `src/engine/**` (tests excluded). `no-restricted-imports` forbids `react` and `react-dom`, and `no-restricted-globals` forbids `window`, `document`, `navigator`, `AudioContext` and `OfflineAudioContext`. That last part means the engine physically can't construct its own context ([ADR 0002](./adr/0002-injected-audio-context.md)). When the engine grows sibling modules, the rule should also forbid relative imports that leave `src/engine/`. Other modules import only `src/engine/index.ts`, which exposes `createEngine` and the public types. Right now (ticket 02) it also holds the implementation. Once the engine is split into files, it becomes a pure re-export.
+
+**Why sound design is data, not code.** Each mode needs its own harmonic vocabulary, frequency profile, modulation and variation ranges. If those are expressed as typed configuration that the engine interprets, three things follow. Personalisation can bias a mode by adjusting numbers rather than rewriting behaviour. Storage can persist a preset as plain JSON. And the engine's generative machinery is shared and tested once rather than four times. The cost is that the engine's configuration schema must be expressive enough for genuinely different modes. If handoff 3 finds a mode that can't be expressed as data (for example, Sleep wants a structurally different layer graph), the answer is to extend the schema with a declared layer selection, not to let sound design reach into the engine.
+
+---
+
+## 3. Intended directory layout
+
+This is the **intended** layout. The scaffold (ticket 02) creates the project, and directories appear when their phase needs them, not before. Where the scaffold's actual paths differ, the scaffold is right and this section gets updated.
+
+```
+/
+├── CHANGELOG.md                 user-visible changes, newest first
+├── CLAUDE.md                    agent guidance + canonical commands
+├── GLOSSARY.md                  domain language
+├── instruction.md               overarching instruction (takes priority)
+├── index.html
+├── package.json
+├── public/                      static files copied verbatim (icons, manifest in handoff 6)
+├── docs/
+│   ├── architecture.md          this document
+│   ├── roadmap.md
+│   ├── dependency-strategy.md
+│   ├── development-checklist.md
+│   ├── development-status.md
+│   ├── adr/                     architecture decision records
+│   └── agents/                  agent-skill configuration
+├── plan/                        handoff briefs 1–8
+└── src/
+    ├── main.tsx                 React entry point
+    ├── engine/                  NO React, NO DOM
+    │   ├── index.ts             public surface: createEngine + public types
+    │   ├── engine.ts            facade implementation (split out of index.ts as it grows)
+    │   ├── master-bus.ts        headroom gain → safety limiter → destination, meter tap
+    │   ├── params/              parameter definitions, clamping, smoothing helpers
+    │   ├── layers/              layer contract + one file/folder per layer
+    │   ├── random/              seeded PRNG, labelled sub-streams
+    │   ├── clock/               control clock (live timer / offline suspend-driven)
+    │   └── worklets/            AudioWorklet processors (allocation-free)
+    ├── sound-design/            handoff 3: modes/, presets/ (typed data)
+    ├── personalisation/         handoff 4: preference model (pure functions)
+    ├── storage/                 handoff 6: IndexedDB repositories, export/import
+    ├── app/                     React UI + composition root: App.tsx, liveEngine.ts (owns the live
+    │                            AudioContext, gesture unlock), later useEngine adapter, visualisation
+    ├── assets/fonts/            self-hosted woff2 (handoff 5)
+    └── test-support/            offline render harness, audio assertions, analysis, WAV writer
+```
+
+Tests sit next to the code they cover (`*.test.ts`). The render harness and audio assertions live in `test-support/` because every module's tests use them, and they must never end up in the production bundle (nothing outside tests imports them).
+
+---
+
+## 4. The engine facade
+
+The facade is a deep module: a small interface over a lot of behaviour. The UI, personalisation and every test talk to it and to nothing else inside the engine. Its job is to make unsafe audio impossible to request: every value is clamped, every change is ramped, every start and stop is faded.
+
+### 4.1 Intended interface
+
+This sketch fixes the shape. Exact names and types are settled in code by tickets 02, 04 and 05, and this section gets updated to match.
+
+```ts
+type ModeId = 'deep-focus' | 'creative' | 'relax' | 'sleep';
+
+interface EngineOptions {
+  /** Live AudioContext or OfflineAudioContext. The engine never creates one. */
+  context: BaseAudioContext;
+  /** Seeded random source. Defaults to a seed drawn once from crypto.getRandomValues. */
+  random?: RandomSource;
+  /** Mode library from sound design. Defaults to a neutral built-in. */
+  modes?: ModeLibrary;
+}
+
+interface Engine {
+  start(): void;                           // fades in over the attack time
+  stop(): void;                            // fades out to true silence over the release time
+  setMode(mode: ModeId): void;             // long crossfade between mode configurations
+  setLayerLevel(layer: LayerId, level: number): void;   // 0–1, clamped, smoothed
+  setParameter(id: ParameterId, value: number): void;   // clamped to its safe range, smoothed
+  getState(): Readonly<EngineSnapshot>;    // playing state, mode, levels, parameter values
+  dispose(): void;                         // idempotent; leaves the engine inert
+}
+
+declare function createEngine(options: EngineOptions): Engine;
+```
+
+Design rules behind it:
+
+- **The engine never creates its own AudioContext.** It receives one ([ADR 0002](./adr/0002-injected-audio-context.md)). The live app creates it in the composition root inside a user gesture. Tests pass an `OfflineAudioContext`. The engine code path is identical in both cases.
+- **Setters are fire-and-forget and never throw on out-of-range values.** A slider dragged past its end, or a stale stored preference, gets clamped to the safe range. Programmer errors (an unknown parameter id) are caught by the type system instead. An unknown id arriving at runtime from a stored preset is ignored and reported in the snapshot's diagnostics, not thrown, because a thrown error inside a pointer-move handler is not a reason to stop the music.
+- **`start` and `stop` are synchronous and schedule their fades on the audio clock.** They must be callable directly inside a tap handler (iOS gesture rules), so they don't `await` anything. The UI learns that a fade-out has reached silence through the snapshot (and `subscribe`, once it exists), so it can suspend the context. Calling `start` during a fade-out never cuts the fading sound off: either the fade reverses from its current level or a fresh voice fades in while the old one finishes (the ticket 02 tracer takes the second approach).
+- **`getState` returns a snapshot, not live objects.** It is cheap, serialisable and safe to hand to React.
+- **`dispose` is idempotent.** It stops sound immediately but click-free (a very short ramp, not a hard cut), disconnects every node, stops the control clock and makes later calls no-ops. It does **not** close the AudioContext, because it didn't create it.
+
+### 4.2 Planned additions, not yet committed
+
+Two additions are expected and are listed here so nobody is surprised:
+
+- **`subscribe(listener): unsubscribe`** (handoff 5 or 6). The engine's state can change without a facade call: a fade completes, or the browser suspends the context when the phone locks. The UI adapter needs a change notification for `useSyncExternalStore`. Until then the adapter re-reads `getState()` after its own calls.
+- **A generation-bias input for personalisation** (handoff 4). Personalisation nudges *how* sound is generated: the variation ranges and texture likelihoods, not just the current values. That may need a method that accepts a bias structure. It gets an ADR when it is designed.
+
+Neither addition changes an existing method. Adding layers in handoff 2 must not change the facade at all: new layers just appear as new `LayerId` and `ParameterId` values.
+
+---
+
+## 5. Signal path and master output stage
+
+```
+ layer ─► layer gain ─┐
+ layer ─► layer gain ─┼─► mix bus ─► [reverb/delay sends, handoff 2] ─► master gain ─► safety limiter ─► destination
+ layer ─► layer gain ─┘                                                  (headroom)         │
+                                                                                            └─► meter tap (AnalyserNode)
+```
+
+### 5.1 Gain staging
+
+The design principle is that **the limiter should almost never work**. Headroom comes from gain staging. The limiter is a seatbelt, not the steering.
+
+- Each layer's nominal output peak is designed to sit around **−18 dBFS**, so summing five or six partly correlated layers still leaves margin.
+- The master gain stage targets normal programme peaks around **−6 dBFS** and an RMS level well below that. Ambient material at a sensible listening level is quiet, and the louder it is mastered, the less room there is for slow swells.
+- The **ceiling is −1 dBFS sample peak**. That margin covers inter-sample overs in the device's DAC and resampling in the OS mixer, which a sample-peak limiter can't see.
+- Sub-sonic content is removed before it reaches the master: a high-pass around 25–30 Hz on the mix bus. Inaudible energy below that still consumes headroom and drives small speakers into distortion.
+
+These numbers are starting points. Ticket 04 pins them down with tests ("with every layer at maximum, the peak never exceeds the ceiling") and documents the final values next to the code.
+
+### 5.2 The safety limiter
+
+The limiter is a `DynamicsCompressorNode` configured as hard as the spec allows: threshold just under the ceiling, ratio 20 (the spec maximum), knee 0, attack about 1 ms, release about 100–250 ms.
+
+Its limits, stated honestly:
+
+- **It isn't a true brick-wall limiter.** A 20:1 ratio still lets a sufficiently large overshoot through, and the node's look-ahead behaviour is implementation-defined. Chromium, Firefox and Safari implement the compressor differently, so the same settings don't behave identically across browsers.
+- **It's tolerable for AURA because AURA has no sharp transients by design.** Slow pads and filtered noise don't produce the kind of instantaneous peak that defeats a compressor-based limiter.
+- **The ceiling test decides whether that is enough.** If ticket 04 shows overshoot in Chromium at maximum drive, a gentle `WaveShaperNode` soft-clip stage (tanh curve, `oversample: '4x'`) goes after the compressor as an absolute ceiling. If that colours the sound audibly at normal levels (it shouldn't, because it's inactive below the ceiling), the next step is a small look-ahead limiter in an AudioWorklet. The worklet route gives true control at the cost of owning DSP code, which is why it isn't the first choice.
+
+### 5.3 Fades and smoothing
+
+Every audible change goes through a ramp. Concretely:
+
+- **Start** fades the master in over roughly **3–4 s**. That's slow enough to feel like the room filling, not a switch being thrown.
+- **Stop** fades out over roughly **2–3 s** and must reach **true zero**. `setTargetAtTime` approaches zero asymptotically and never arrives, so the stop fade ends with a short linear ramp to exactly 0 once the level is far below audibility. After that the engine can stop sources and the composition root can suspend the context to save battery.
+- **Parameter changes** use `setTargetAtTime` from whatever the parameter's current automated value is. That is robust to a new change arriving mid-ramp. The alternative, `cancelAndHoldAtTime` followed by a linear ramp, is cleaner on paper but `cancelAndHoldAtTime` isn't available in every target browser (Firefox has historically lacked it), and reading `.value` mid-automation to fake it is unreliable.
+- **Gain is ramped perceptually.** A linear-amplitude ramp sounds like it does nothing for most of its length and then rushes at the end. Level changes are mapped through a dB curve before ramping.
+- **Frequencies are ramped in the log domain** (via `detune` in cents, or exponential ramps), so a filter sweep sounds even across its range.
+- Each parameter definition carries its own smoothing time. A filter cutoff and a layer level don't want the same ramp.
+
+---
+
+## 6. The layer contract
+
+Every sound layer (the foundation layer now; pads, drone, noise, texture and modulation in handoff 2) implements one contract. The facade never knows which concrete layers exist. It knows the contract and a registry.
+
+A layer:
+
+- **connects to the mix bus** through its own gain node, which the engine owns, so layer level can always be smoothed the same way however the layer is built inside;
+- **declares a typed parameter set**: each parameter has an id, unit, safe range, default, mapping curve (linear, logarithmic or dB) and smoothing time;
+- **supports smoothed level changes** through that gain node;
+- **can be started, stopped and disposed**. Start and stop are scheduled at a context time and are always faded. Dispose disconnects everything and is idempotent;
+- **draws all randomness from the random sub-stream it is given** (section 7), never from `Math.random`;
+- **schedules its slow evolution through the control clock** (section 8), never through its own timers.
+
+Layers own their internal graph completely. A layer may use native oscillators, `AudioBufferSourceNode`s with generated buffers, or an AudioWorklet processor. The contract doesn't care, and tests can't tell, because tests only observe the output.
+
+The foundation ships exactly one genuine layer (ticket 06): a soft, slowly drifting harmonic tone with gentle filtering. Its job is to prove the contract and the harness. It is not final sound design, but it must already meet the bar in `instruction.md`: a bare oscillator isn't acceptable.
+
+---
+
+## 7. Seeded randomness
+
+All generative choices (which chord tone drifts next, how far a filter wanders, when a texture event happens) come from an injected **random source** built on a small seeded PRNG (for example mulberry32 or sfc32; a dozen lines, no dependency).
+
+- **Determinism in tests.** The same seed gives a sample-identical render, so a test that asserts "no clicks over 60 seconds" is asserting about one specific, reproducible 60 seconds.
+- **Variety in use.** The live app seeds from `crypto.getRandomValues` once per session. A session seed may later be stored with session history, so a session the listener liked can be revisited approximately.
+- **Labelled sub-streams.** The engine derives an independent stream per layer from the root seed and a stable label (`random.fork('drone')`). Without this, adding a new layer in handoff 2 would shift every other layer's random sequence and silently change every existing render. With it, existing layers stay byte-for-byte stable as the engine grows.
+- **Controlled, not uniform.** Raw uniform randomness sounds like randomness. The random source provides shaped helpers (bounded random walks, weighted choice, values drawn within designed ranges) and sound design specifies the ranges. Controlled randomness within designed ranges is a sound-design decision expressed in data, not something left to chance.
+
+---
+
+## 8. Time: the control clock and audio-rate modulation
+
+AURA's evolution happens on two timescales, and each gets the right mechanism.
+
+- **Continuous slow modulation** (gentle vibrato, stereo drift, filter breathing) runs at audio rate inside the graph: low-frequency `OscillatorNode`s feeding `AudioParam`s through gain nodes. It is sample-accurate, costs no main-thread JavaScript, and keeps running smoothly even if the main thread stalls.
+- **Generative decisions** (choose the next harmonic target, start a texture event, begin a mode crossfade) are made in JavaScript by a **control clock** that wakes a few times a second and schedules `AudioParam` automation a couple of seconds ahead of `currentTime`. That look-ahead is the classic Web Audio scheduling pattern: a late timer callback delays a *decision*, never a *sound*, because what has already been scheduled plays on time.
+
+The control clock has two drivers behind one interface:
+
+- **Live:** a timer with look-ahead. It tolerates main-thread jank and the timer throttling browsers apply to background tabs.
+- **Offline:** an `OfflineAudioContext` renders as fast as it can and ignores wall-clock timers, so the offline driver uses `context.suspend(t)` at regular render times, runs the clock's tick, then calls `resume()`. This is what lets tests exercise minutes of generative behaviour in seconds and get exactly the decisions the live app would make for the same seed.
+
+---
+
+## 9. Where later phases plug in
+
+| Phase | Attaches at | What it must not do |
+| --- | --- | --- |
+| Handoff 2: full layer set, modulation, reverb/delay | New layers implementing the layer contract; send effects on the mix bus; new `ParameterId`s | Change the facade's existing methods |
+| Handoff 3: sound design | `ModeLibrary` data passed into `createEngine`; `setMode` crossfades between mode configurations | Import engine internals; express a mode as a special case in engine code |
+| Handoff 4: personalisation | Pure functions in `src/personalisation/` that take a profile plus a mode definition and return parameter values and generation biases, applied through the facade | Touch Web Audio; be anything other than explainable (every adjustment traceable to recorded inputs) |
+| Handoff 5: UI | `useEngine` adapter over the facade (`useSyncExternalStore` once `subscribe` exists); visualisation reads parameter values from the snapshot and level from the meter tap | Hold engine nodes; drive the visualisation through React state at frame rate |
+| Handoff 6: storage, PWA, lifecycle | Repositories in `src/storage/` (preferences, presets, session history, feedback, profile) behind interfaces; composition root handles context suspension, resume and interruption | Let the engine know storage exists; imply cross-device sync |
+
+**Storage seam in more detail.** IndexedDB holds preferences, presets, session history, feedback and the profile. Storage exposes repositories with plain-data types, so personalisation and the UI never see IndexedDB transactions. The export/import format is a versioned JSON document that the user can read. `localStorage` holds only small, non-sensitive UI preferences, such as the last selected tab.
+
+**Visualisation seam.** The visualisation is driven by the audio *parameters* (where the harmonic centre is, how much movement there is, filter brightness) plus a smoothed level from the meter tap. It reads them on its own `requestAnimationFrame` loop through a non-React accessor. Pushing 60 updates per second through React state would waste the battery the audio needs.
+
+---
+
+## 10. Browser limitations, stated honestly
+
+These are constraints AURA has to design around, not bugs it will fix.
+
+**Autoplay.** Every target browser requires a user gesture before audio can start. The AudioContext is created (or resumed) synchronously inside the first tap's event handler, in the composition root. iOS Safari is the strictest: the `resume()` call has to happen in the gesture's call stack, not after an `await`. The app never tries to play on load.
+
+**iOS silent switch.** By default, Web Audio on iOS obeys the ring/silent switch, so with the switch on silent AURA is inaudible while video elsewhere plays fine. Where Safari exposes the Audio Session API (`navigator.audioSession.type = 'playback'`), AURA sets it. On older iOS versions the known workaround (playing a silent media element to promote the audio session) is fragile, and handoff 6 decides whether it's worth it.
+
+**Background playback and screen lock.** This is the biggest product risk, and it hits Sleep mode hardest. Mobile browsers, iOS Safari above all, may suspend or interrupt Web Audio when the page is backgrounded or the screen locks. Routing the engine's output through a `MediaStreamAudioDestinationNode` into an `<audio>` element, together with the Media Session API, *can* keep playback alive and show lock-screen controls on some iOS versions, but the behaviour has changed between releases. AURA will investigate this in handoff 6, test it on real devices, and describe only what was verified. **AURA will not promise uninterrupted background or screen-locked playback.** If it isn't achievable, Sleep mode is designed for a screen left on (dimmed, minimal UI) and says so.
+
+**Interruptions.** Phone calls, Siri and other apps taking audio focus move the context into `suspended` or, on iOS, `interrupted`. The engine reports the state; the composition root offers resume. Auto-resume without a gesture isn't reliable on iOS.
+
+**AudioWorklet.** Supported in all current target browsers (Chromium, Firefox, Safari 14.1+). It requires a secure context (HTTPS or localhost), and module loading has bundler quirks under Vite (worklet files have to be emitted as separate URLs). Processors run on the real-time audio thread, so `process()` must not allocate: garbage collection there causes audible dropouts. AURA uses worklets only where native nodes can't do the job (see the [dependency strategy](./dependency-strategy.md)).
+
+**Implementation differences.** `DynamicsCompressorNode`, `ConvolverNode` performance and oscillator band-limiting all differ between engines. The automated suite runs in Chromium ([ADR 0003](./adr/0003-vitest-browser-mode-over-node-polyfill.md)). It verifies the *engine's logic* (smoothing, clamping, fades, determinism) and Chromium's sound. Cross-browser *sound* is verified by listening on real devices in handoff 7.
+
+**Output device changes.** Plugging in headphones or connecting Bluetooth can change the sample rate or briefly interrupt output. The engine uses the context's native sample rate and never forces one, which avoids an extra resampling stage and survives device changes without re-tuning. Bluetooth adds latency, which doesn't matter for ambient audio.
+
+---
+
+## 11. Performance budget
+
+Richness costs CPU, and CPU costs battery. AURA plays for hours, often on a phone, often while the listener is doing something else. The budget is written down now so every layer added in handoff 2 is checked against it rather than discovered later.
+
+| Budget item | Target | Why |
+| --- | --- | --- |
+| Audio-thread load, mid-range phone (A13-class iPhone / equivalent Android) | Average render time ≤ **30%** of the render-quantum duration; never above **60%** | A 128-frame quantum at 48 kHz is ~2.67 ms. Running near 100% means dropouts the moment the OS does anything else. |
+| Audio-thread load, desktop | Average ≤ **10%** | Headroom for other tabs and apps. |
+| Live AudioNodes at steady state | ≤ **150** | Node count drives per-quantum overhead and makes graph changes expensive. Over budget means consolidating voices, not shipping. |
+| Simultaneous oscillator voices | ≤ **32** | Pads get richness from detuning and filtering, not voice count. |
+| `ConvolverNode`s | **1** shared reverb send, impulse response ≤ ~5 s | Convolution is the most expensive common node, and cost scales with IR length. Per-layer reverbs are rejected. |
+| AudioWorklet processors | ≤ **4** active | Each adds a JS processing callback on the audio thread. |
+| Control-clock ticks | ≤ **4 Hz**, ≤ **2 ms** of JS per tick | Generative decisions are slow by design. More frequent ticks buy nothing audible. |
+| Visualisation | Paused when hidden; frame rate capped (30 fps option on mobile); static under reduced motion | Visuals must never compete with audio for the battery. |
+| When stopped | Context **suspended** after the fade-out completes | A running AudioContext keeps the audio thread and the output device awake even when silent. |
+
+**How it's measured.** The Chrome DevTools WebAudio panel reports render capacity and callback timing for a live context. Handoff 2 records measurements per layer in the development-status document. As a coarse regression signal, the offline harness can report the real-time factor of a fixed render (for example, a 60 s render at a fixed seed). It's noisy across machines, so it's a trend indicator, not a pass/fail gate. Measurements on a real phone are required before handoff 2 is called done.
+
+**Mobile speaker reality.** Phone speakers reproduce very little below about 200 Hz. A drone that is all fundamental vanishes on a phone. Deep layers therefore carry harmonic content that implies the fundamental (the missing-fundamental effect), and every mode is checked in mono on a phone speaker during the listening pass. That is also why stereo movement must stay mono-compatible: decorrelation tricks that cancel in mono are rejected.
+
+---
+
+## 12. Significant decisions and their trade-offs
+
+| Decision | Chosen | Rejected | Trade-off accepted |
+| --- | --- | --- | --- |
+| Engine independence | Engine has no React/DOM imports; single facade | Engine as React hooks/context | Some adapter boilerplate in the UI, in exchange for offline testability and audio isolated from UI scheduling ([ADR 0001](./adr/0001-engine-ui-separation.md)) |
+| AudioContext ownership | Injected from outside | Engine creates its own | The composition root must handle gesture unlock itself; in return the same engine code runs live and offline ([ADR 0002](./adr/0002-injected-audio-context.md)) |
+| Test environment | Vitest browser mode in real Chromium | Node Web Audio polyfill | Slower test start-up and a Playwright install, in exchange for spec-true Web Audio and AudioWorklet behaviour ([ADR 0003](./adr/0003-vitest-browser-mode-over-node-polyfill.md)) |
+| Synthesis toolkit | Native nodes first, AudioWorklet where needed | Tone.js as the foundation | We write our own envelopes, scheduling and voice handling. In return we get full control over every parameter and no second context or transport model ([ADR 0004](./adr/0004-tone-js-policy.md)) |
+| Safety limiter | `DynamicsCompressorNode` as limiter, plus soft-clip backstop if tests show overshoot | Worklet look-ahead limiter from day one | Not a mathematically perfect ceiling across browsers; acceptable because gain staging keeps it idle and AURA has no sharp transients |
+| Parameter smoothing | `setTargetAtTime` from current value; perceptual (dB/log) mapping | `cancelAndHoldAtTime` + linear ramps | Exponential approach needs an explicit final step to reach exact zero; in return it's interruption-safe and portable |
+| Sound design representation | Typed data interpreted by the engine | Per-mode engine code | The configuration schema has to grow carefully; in return modes are persistable, biasable by personalisation and share tested machinery |
+| Randomness | Seeded PRNG with labelled sub-streams | `Math.random` | A few lines of code and discipline; in return renders are reproducible and stable as layers are added |
+| State in the UI | `useSyncExternalStore` over the engine snapshot | Redux/Zustand/etc. | None worth naming. The engine already *is* the store for audio state |
+
+---
+
+## 13. What this document does not decide
+
+Deferred on purpose, to the phase that has the information:
+
+- Concrete layer designs, the reverb impulse-response strategy, and modulation routing details: handoff 2.
+- The harmonic vocabulary and variation ranges of each mode: handoff 3.
+- The preference model's weights and decay: handoff 4.
+- The styling approach, typography and visualisation technique (Canvas 2D or WebGL): handoff 5.
+- The IndexedDB schema, the service-worker strategy, and whether the iOS background-playback bridge is viable: handoff 6.

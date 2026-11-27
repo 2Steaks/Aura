@@ -1,0 +1,76 @@
+# AURA
+
+AURA is a personal, local-first generative ambient audio instrument. It generates continuously evolving soundscapes in the browser and gradually adapts them to one listener's preferences, without any data leaving the device.
+
+## Listening experience
+
+**Mode**:
+One of AURA's four designed sound environments: Deep Focus, Creative, Relax or Sleep. Each has its own harmonic vocabulary, frequency profile, modulation character, textures and variation ranges.
+_Avoid_: Program, scene, channel, "focus music"
+
+**Soundscape**:
+The sound the listener actually hears at a given moment: a Mode, shaped by Parameter values and the Profile, as it unfolds from a particular seed.
+_Avoid_: Track, song, playlist, mix
+
+**Preset**:
+A saved, named starting point within a Mode, made of Parameter values and variation ranges as plain data. It defines the space a Soundscape evolves within, not a fixed sound.
+_Avoid_: Patch, favourite (a favourite is a Preset the listener has marked), snapshot
+
+**Session**:
+One continuous period of listening, from start to stop (or the sleep timer ending), recorded with its Mode, duration, seed and any feedback.
+_Avoid_: Play, listen, track history
+
+**Profile**:
+The listener's locally stored, inspectable record of learned preferences (texture, tonal character, movement, intensity, Mode choices) that biases how Soundscapes are generated.
+_Avoid_: Account, user model, personalisation data
+
+## Audio engine
+
+**Engine facade**:
+The single public interface to the audio engine (start, stop, set mode, set layer level, set parameter, state snapshot, dispose). It's the only part of the engine that the UI, personalisation and tests use.
+_Avoid_: Audio manager, player, engine API, AudioService
+
+**Layer**:
+An independently controllable sound source in the engine (for example atmospheric foundation, harmonic pad, drone, organic noise, environmental texture) that implements the layer contract and feeds the mix bus.
+_Avoid_: Track, voice (a voice is one sounding oscillator inside a Layer), stem, channel
+
+**Parameter**:
+A named, typed control of the engine with a unit, a safe range, a default and a smoothing time. Values outside the range are clamped and every change is ramped.
+_Avoid_: Setting, knob, option, property
+
+**Master bus**:
+The final stage of the signal path: master gain with deliberate headroom, then the safety limiter, then the output, with a meter tap.
+_Avoid_: Output chain, main mix, master channel
+
+**Safety limiter**:
+The last-line-of-defence limiter on the Master bus that keeps output below the ceiling. Gain staging is designed so that it's normally inactive.
+_Avoid_: Compressor (the node used to implement it, not its role), clipper
+
+**Ceiling**:
+The maximum sample peak AURA may ever output (−1 dBFS).
+_Avoid_: Max volume, threshold
+
+**Random source**:
+The seeded pseudo-random generator, injected into the engine, from which every generative choice is drawn. Each Layer gets its own labelled sub-stream.
+_Avoid_: RNG (in prose), Math.random, noise (noise is a sound)
+
+**Seed**:
+The number that fully determines a Random source's sequence. The same seed and the same calls give a sample-identical render.
+
+**Control clock**:
+The engine's scheduler for slow generative decisions. It wakes a few times a second and schedules parameter automation ahead of the audio clock: driven by a timer when live, and by render suspension when offline.
+_Avoid_: Ticker, game loop, transport
+
+**Variation range**:
+The designed bounds within which a Parameter may drift generatively for a given Mode or Preset.
+_Avoid_: Randomness, jitter
+
+## Verification
+
+**Render harness**:
+The test utility that drives the Engine facade on an offline audio context with a fixed Seed, renders N seconds faster than real time, and returns the samples for assertion or WAV export.
+_Avoid_: Test player, mock engine
+
+**Listening pass**:
+A deliberate, recorded critical-listening session on real playback devices, required for any audio change alongside the automated checks.
+_Avoid_: Sound check, QA listen
