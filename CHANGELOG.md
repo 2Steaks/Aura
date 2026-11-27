@@ -7,13 +7,23 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 ## [Unreleased]
 
 ### Added
-- First real AURA layer, the harmonic pad (ticket 06), replacing the test tone: a soft, warm chord of just-intoned partials (root, fifth, octave, ninth, twelfth, double octave) on a seeded root. Its detuned oscillator pairs beat slowly, and level, pitch, stereo position and a gentle low-pass filter all drift on slow, unrelated, seeded cycles. Two Parameters: `harmonic-pad.brightness` (filter cutoff) and `harmonic-pad.movement` (depth of all drift; 0 holds it still). The app's Start button now plays it. Not yet assessed by ear: a listening pass is pending.
-- Test support: `spectralCentroid` and `bandShare` in `src/testing/audio-assertions.ts`.
+- First real AURA layer, the harmonic pad (ticket 06): a soft, warm chord of just-intoned partials (root, fifth, octave, ninth, twelfth, double octave) on a seeded root. Its detuned oscillator pairs beat slowly, and level, pitch, stereo position and a gentle low-pass filter all drift on slow, unrelated, seeded cycles. Two Parameters: `harmonic-pad.brightness` (filter cutoff) and `harmonic-pad.movement` (depth of all drift; 0 holds it still). The app's Start button plays it. Not yet assessed by ear: a listening pass is pending.
+- Output meter: `engine.getOutputLevel()` returns the peak and RMS (dBFS) of the most recent ~43 ms of actual output, from a per-channel meter tap on the master bus.
+- Engine parameter system and layer contract (ticket 05): typed Parameters with safe ranges and defaults, clamping of out-of-range values, smoothed `setLayerLevel` and `setParameter`, `setMode` for the four Modes (selection only, no sound differences yet), a read-only `getState()` snapshot, and an injectable seeded random source (`createRandomSource`) so the same Seed renders identically.
+- Output safety (ticket 04): a master bus with a compressor-based safety limiter and a soft-clip backstop that holds output under the −1 dBFS ceiling even at +60 dB overdrive. Start fades in over 3.5 s; stop fades to exact silence within 2.5 s; `dispose()` mutes click-free in 30 ms and leaves the engine inert (safe to call twice).
+- Test support in `src/testing/`: audio assertions (peak, RMS, clicks, NaN/Inf/denormal, silence, spectral balance, `spectralCentroid`, `bandShare`), `levelOverTime` (windowed RMS/peak series), a shared render harness (`offlineContext`, `at`, `onQuantum`) and opt-in WAV export.
+- A performance-budget test that counts every node and oscillator the engine creates.
+- Foundation documents: technical architecture (`docs/architecture.md`), roadmap (`docs/roadmap.md`), dependency strategy (`docs/dependency-strategy.md`), development checklist (`docs/development-checklist.md`) and development status (`docs/development-status.md`).
+- `GLOSSARY.md` with AURA's core domain language (now including Bloom).
+- Architecture decision records in `docs/adr/`: engine/UI separation, injected audio context, Vitest browser mode over a Node Web Audio polyfill, and the Tone.js policy.
+
+### Changed
+- Harmonic pad brightness now sweeps evenly in pitch: the cutoff is ramped in the log domain (filter detune in cents) instead of in hertz, which rushed through the low octaves.
+- Harmonic pad drift uses 9 shared LFOs instead of 20 (partials sharing one move in opposite directions), and a restart during a fade-out never leaves more than one older sound fading. Per start: 12 sounding oscillators, 9 LFOs, 68 nodes.
+- Gain staging: the pad now carries its own headroom (peaks around −20 dBFS before the bus) and the master gain is a unity trim. The output level is unchanged.
+- The app reads whether it is playing from the engine's own state snapshot instead of keeping a separate flag.
+- Engine structure: `src/engine/index.ts` is a pure re-export (the facade lives in `engine.ts`); the test-only drive control is no longer part of the public `EngineOptions`; lint forbids imports leaving `src/engine/` and engine imports other than `index.ts`.
 
 ### Fixed
-- Same-seed renders weren't sample-identical once three or more sources fed one node (Chromium sums them in a varying order). Sources are now summed in a fixed order (`src/engine/mix.ts`), for the pad's partials and for the Layers into the master bus.
-- Engine parameter system and layer contract (ticket 05): typed parameters with safe ranges and defaults, clamping of out-of-range values, smoothed `setLayerLevel` and `setParameter`, `setMode` for the four Modes (selection only), a read-only `getState()` snapshot, and an injectable seeded random source (`createRandomSource`) so the same seed renders identically. The test tone is now a Layer with a brightness parameter (an octave partial) and a small seeded detune per note.
-- Output safety (ticket 04): a master bus with −20 dB headroom, a compressor-based safety limiter and a soft-clip backstop that holds output under the −1 dBFS ceiling even at +60 dB overdrive. Start now fades in over 3.5 s; stop fades to exact silence within 2.5 s; `dispose()` mutes click-free in 30 ms and leaves the engine inert (safe to call twice).
-- Foundation documents: technical architecture (`docs/architecture.md`), roadmap (`docs/roadmap.md`), dependency strategy (`docs/dependency-strategy.md`), development checklist (`docs/development-checklist.md`) and development status (`docs/development-status.md`).
-- `GLOSSARY.md` with AURA's core domain language.
-- Architecture decision records in `docs/adr/`: engine/UI separation, injected audio context, Vitest browser mode over a Node Web Audio polyfill, and the Tone.js policy.
+- The harmonic pad's low-pass filter was slightly resonant: Web Audio's low-pass Q is in dB, so the intended soft Q of 0.6 was really ~1.07, with a small peak at the cutoff. It is now the intended soft corner.
+- Same-seed renders weren't sample-identical once three or more sources fed one node (Chromium sums them in a varying order). Sources are now summed in a fixed order (`src/engine/mix.ts`), for the pad's partials and drifts and for the Layers into the master bus.

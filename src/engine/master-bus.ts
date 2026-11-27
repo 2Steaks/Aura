@@ -1,17 +1,29 @@
 /**
- * Master bus: master gain (deliberate headroom) → safety limiter → destination.
+ * Master bus: master gain (trim) → safety limiter → soft-clip backstop →
+ * dispose gate → destination, with a meter tap (a splitter into one AnalyserNode per channel)
+ * on the final output.
  *
- * Gain staging (architecture §5.1): layers are designed to peak around −18 dBFS before the
- * bus, and the master gain keeps normal programme peaks well below −6 dBFS, so the safety
- * limiter (threshold just under the −1 dBFS ceiling) is normally inactive. It is a seatbelt
- * for mistakes and extreme settings, not part of the sound.
+ * Gain staging (architecture §5.1), measured in Chromium: Layers carry their own headroom and
+ * peak around −20 dBFS before the bus (the harmonic pad: −20.0 to −20.4 dBFS at default
+ * settings, −18.4 to −18.9 dBFS at maximum level, brightness and movement, over five Seeds).
+ * The master gain is unity, so that is also the output peak today. Summing the full layer set
+ * (handoff 2) is expected to bring programme peaks towards −6 dBFS; the master gain is the trim
+ * for that, set once the whole mix can be measured. The safety limiter (threshold −1.5 dBFS)
+ * and the soft-clip backstop (identity below −3 dBFS) therefore never act on normal programme,
+ * which a test proves (output scales exactly linearly with input). They are a seatbelt for
+ * mistakes and extreme settings, not part of the sound.
  */
+import { afterAudioTime } from './audio-clock.ts';
 
 /** The maximum sample peak AURA may ever output: −1 dBFS. */
 export const CEILING_DBFS = -1;
 
-/** Deliberate headroom: a full-scale source leaves the bus at −20 dBFS. */
-export const MASTER_GAIN = 0.1;
+/**
+ * Master trim. Unity: the headroom is in the Layers' own gain staging (section 5.1), so a
+ * Layer's level before the bus is its level at the output. Handoff 2 sets this once the full
+ * mix is measured.
+ */
+export const MASTER_GAIN = 1;
 
 /** Limiter threshold: just under the ceiling. */
 const LIMITER_THRESHOLD_DBFS = -1.5;
@@ -50,9 +62,25 @@ export const MASTER_BUS_LATENCY_SECONDS = 0.02;
 /** Dispose mutes the bus over this long: immediate to the ear, but a ramp, not a click. */
 export const DISPOSE_FADE_SECONDS = 0.03;
 
+/**
+ * The output meter reads this many of the most recent output frames (~43 ms at 48 kHz): long
+ * enough to span several cycles of the lowest pad partials, short enough to follow a fade.
+ */
+export const OUTPUT_METER_FRAMES = 2048;
+
+/** Output level of the most recent `OUTPUT_METER_FRAMES`, in dBFS; -Infinity is digital silence. */
+export interface OutputLevel {
+  readonly peakDbfs: number;
+  readonly rmsDbfs: number;
+}
+
+const SILENT: OutputLevel = { peakDbfs: -Infinity, rmsDbfs: -Infinity };
+
 export interface MasterBus {
   /** Where every source connects. */
   readonly input: AudioNode;
+  /** Sample peak and RMS of what is leaving the bus now (after the limiter and backstop). */
+  level(): OutputLevel;
   /** Mute the output click-free, then disconnect every bus node. Idempotent. */
   dispose(): void;
 }
@@ -70,10 +98,38 @@ export function createMasterBus(context: BaseAudioContext, drive = 1): MasterBus
   // Unity until dispose, so its level is always known without reading it mid-automation.
   const gate = new GainNode(context, { gain: 1 });
   master.connect(limiter).connect(backstop).connect(gate).connect(context.destination);
+  // Meter tap on the final output, so it reads exactly what the listener hears. One analyser
+  // per channel: a single AnalyserNode would down-mix to mono, under-reading anything that
+  // isn't identical in both channels. Native, and only computed when read (handoff 5's
+  // visualisation polls it on its own animation frame).
+  const splitter = new ChannelSplitterNode(context, { numberOfOutputs: 2 });
+  const meters = [0, 1].map((channel) => {
+    const meter = new AnalyserNode(context, { fftSize: OUTPUT_METER_FRAMES });
+    splitter.connect(meter, channel);
+    return meter;
+  });
+  gate.connect(splitter);
+  const frames = new Float32Array(OUTPUT_METER_FRAMES);
   let disposed = false;
 
   return {
     input: master,
+    level() {
+      if (disposed) return SILENT;
+      let peak = 0;
+      let sumOfSquares = 0;
+      for (const meter of meters) {
+        meter.getFloatTimeDomainData(frames);
+        for (const sample of frames) {
+          peak = Math.max(peak, Math.abs(sample));
+          sumOfSquares += sample * sample;
+        }
+      }
+      if (peak === 0) return SILENT;
+      const rms = Math.sqrt(sumOfSquares / (frames.length * meters.length));
+      const toDbfs = (level: number) => 20 * Math.log10(level);
+      return { peakDbfs: toDbfs(peak), rmsDbfs: toDbfs(rms) };
+    },
     dispose() {
       if (disposed) return;
       disposed = true;
@@ -81,13 +137,10 @@ export function createMasterBus(context: BaseAudioContext, drive = 1): MasterBus
       const silentAt = now + DISPOSE_FADE_SECONDS;
       gate.gain.setValueAtTime(1, now);
       gate.gain.linearRampToValueAtTime(0, silentAt);
-      // A silent source used as a timer on the audio clock: disconnect once the ramp is done.
-      const timer = new ConstantSourceNode(context, { offset: 0 });
-      timer.onended = () => {
-        for (const node of [master, limiter, backstop, gate]) node.disconnect();
-      };
-      timer.start(now);
-      timer.stop(silentAt);
+      afterAudioTime(context, DISPOSE_FADE_SECONDS, () => {
+        for (const node of [master, limiter, backstop, gate, splitter, ...meters])
+          node.disconnect();
+      });
     },
   };
 }

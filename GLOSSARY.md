@@ -34,6 +34,10 @@ _Avoid_: Audio manager, player, engine API, AudioService
 An independently controllable sound source in the engine (for example atmospheric foundation, harmonic pad, drone, organic noise, environmental texture) that implements the layer contract and feeds the mix bus.
 _Avoid_: Track, voice (a voice is one sounding oscillator inside a Layer), stem, channel
 
+**Bloom**:
+One start's worth of a Layer's sound: the graph a Layer builds when it starts, which fades in, lives, and on stop fades out and releases itself. A start during a fade-out begins a new Bloom while the old one finishes its fade, so a restart never cuts sound off.
+_Avoid_: Voice (one sounding oscillator), instance, note
+
 **Parameter**:
 A named, typed control of the engine with a unit, a safe range, a default and a smoothing time. Values outside the range are clamped and every change is ramped.
 _Avoid_: Setting, knob, option, property

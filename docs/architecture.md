@@ -57,7 +57,7 @@ AURA has five modules plus a composition root. Dependencies point one way only.
 
 **Why the engine depends on nothing.** The engine is the part that must run unchanged in three places: live in the browser, in offline renders inside tests, and (possibly, later) offline to render a WAV export. Anything it imports comes along to all three. React in particular brings a scheduling model (renders, effects, strict-mode double invocation) that is the wrong clock for audio. Keeping the engine import-free is what makes the offline test harness possible at all. See [ADR 0001](./adr/0001-engine-ui-separation.md).
 
-**How the boundary is enforced.** TypeScript can't enforce it on its own, because Web Audio types live in the DOM lib, so the engine can't simply be compiled without `lib: ["dom"]`. The rule is enforced in `eslint.config.js` on `src/engine/**` (tests excluded). `no-restricted-imports` forbids `react` and `react-dom`, and `no-restricted-globals` forbids `window`, `document`, `navigator`, `AudioContext` and `OfflineAudioContext`. That last part means the engine physically can't construct its own context ([ADR 0002](./adr/0002-injected-audio-context.md)). When the engine grows sibling modules, the rule should also forbid relative imports that leave `src/engine/`. Other modules import only `src/engine/index.ts`, which exposes `createEngine` and the public types. Right now (ticket 02) it also holds the implementation. Once the engine is split into files, it becomes a pure re-export.
+**How the boundary is enforced.** TypeScript can't enforce it on its own, because Web Audio types live in the DOM lib, so the engine can't simply be compiled without `lib: ["dom"]`. The rule is enforced in `eslint.config.js` on `src/engine/**` (tests excluded). `no-restricted-imports` forbids `react` and `react-dom`, and `no-restricted-globals` forbids `window`, `document`, `navigator`, `AudioContext` and `OfflineAudioContext`. That last part means the engine physically can't construct its own context ([ADR 0002](./adr/0002-injected-audio-context.md)). The same rule forbids relative imports that leave `src/engine/` (one config block per directory depth, since the number of `../` segments differs). In the other direction, files outside the engine may import only `src/engine/index.ts`, a pure re-export of `createEngine` and the public types; the facade itself is implemented in `src/engine/engine.ts`. Engine tests are exempt from both rules: they import the shared test support in `src/testing/`, and the master-bus tests use the test-only `createEngineWithDrive` from `engine.ts`, which `index.ts` deliberately doesn't re-export.
 
 **Why sound design is data, not code.** Each mode needs its own harmonic vocabulary, frequency profile, modulation and variation ranges. If those are expressed as typed configuration that the engine interprets, three things follow. Personalisation can bias a mode by adjusting numbers rather than rewriting behaviour. Storage can persist a preset as plain JSON. And the engine's generative machinery is shared and tested once rather than four times. The cost is that the engine's configuration schema must be expressive enough for genuinely different modes. If handoff 3 finds a mode that can't be expressed as data (for example, Sleep wants a structurally different layer graph), the answer is to extend the schema with a declared layer selection, not to let sound design reach into the engine.
 
@@ -65,7 +65,7 @@ AURA has five modules plus a composition root. Dependencies point one way only.
 
 ## 3. Intended directory layout
 
-This is the **intended** layout. The scaffold (ticket 02) creates the project, and directories appear when their phase needs them, not before. Where the scaffold's actual paths differ, the scaffold is right and this section gets updated.
+This is the layout as it stands after the foundation, with the directories later phases add marked as planned. Directories appear when their phase needs them, not before. When the tree changes, this section is updated to match.
 
 ```
 /
@@ -75,7 +75,8 @@ This is the **intended** layout. The scaffold (ticket 02) creates the project, a
 ├── instruction.md               overarching instruction (takes priority)
 ├── index.html
 ├── package.json
-├── public/                      static files copied verbatim (icons, manifest in handoff 6)
+├── vite.config.ts               build + Vitest browser-mode config
+├── eslint.config.js             lint, including the engine-boundary rules (section 2)
 ├── docs/
 │   ├── architecture.md          this document
 │   ├── roadmap.md
@@ -87,25 +88,31 @@ This is the **intended** layout. The scaffold (ticket 02) creates the project, a
 ├── plan/                        handoff briefs 1–8
 └── src/
     ├── main.tsx                 React entry point
-    ├── engine/                  NO React, NO DOM
-    │   ├── index.ts             public surface: createEngine + public types
-    │   ├── engine.ts            facade implementation (split out of index.ts as it grows)
-    │   ├── master-bus.ts        headroom gain → safety limiter → destination, meter tap
-    │   ├── params/              parameter definitions, clamping, smoothing helpers
-    │   ├── layers/              layer contract + one file/folder per layer
+    ├── engine/                  NO React, NO DOM, no imports from outside src/engine/
+    │   ├── index.ts             public surface: a pure re-export of createEngine + public types
+    │   ├── engine.ts            facade implementation (+ test-only createEngineWithDrive)
+    │   ├── master-bus.ts        headroom gain → safety limiter → soft-clip backstop → output, meter tap
+    │   ├── fade-envelope.ts     start/stop fade gain whose level is always computable
+    │   ├── mix.ts               connectSummed: deterministic summing of many sources
+    │   ├── audio-clock.ts       afterAudioTime: clean-up timed on the audio clock
+    │   ├── range.ts             the shared Range ({ min, max }) type
+    │   ├── params/              parameter definitions, clamping, smoothing, level taper
+    │   ├── layers/              layer contract, registry, layer bank, one file per Layer
+    │   ├── modes/               the Mode id vocabulary
     │   ├── random/              seeded PRNG, labelled sub-streams
-    │   ├── clock/               control clock (live timer / offline suspend-driven)
-    │   └── worklets/            AudioWorklet processors (allocation-free)
-    ├── sound-design/            handoff 3: modes/, presets/ (typed data)
-    ├── personalisation/         handoff 4: preference model (pure functions)
-    ├── storage/                 handoff 6: IndexedDB repositories, export/import
+    │   ├── *.test.ts            offline-render tests through the facade
+    │   ├── clock/               planned: control clock (live timer / offline suspend-driven)
+    │   └── worklets/            planned: AudioWorklet processors (allocation-free)
     ├── app/                     React UI + composition root: App.tsx, liveEngine.ts (owns the live
-    │                            AudioContext, gesture unlock), later useEngine adapter, visualisation
-    ├── assets/fonts/            self-hosted woff2 (handoff 5)
-    └── test-support/            offline render harness, audio assertions, analysis, WAV writer
+    │                            AudioContext, gesture unlock, the UI's engine adapter)
+    ├── testing/                 render harness, audio assertions, level-over-time analysis, WAV writer
+    ├── sound-design/            planned, handoff 3: modes/, presets/ (typed data)
+    ├── personalisation/         planned, handoff 4: preference model (pure functions)
+    ├── storage/                 planned, handoff 6: IndexedDB repositories, export/import
+    └── assets/fonts/            planned, handoff 5: self-hosted woff2
 ```
 
-Tests sit next to the code they cover (`*.test.ts`). The render harness and audio assertions live in `test-support/` because every module's tests use them, and they must never end up in the production bundle (nothing outside tests imports them).
+Tests sit next to the code they cover (`*.test.ts`). The render harness and audio assertions live in `src/testing/` because every module's tests use them, and they must never end up in the production bundle (nothing outside tests imports them).
 
 ---
 
@@ -136,6 +143,7 @@ interface Engine {
   setLayerLevel(layer: LayerId, level: number): void;   // 0–1, clamped, smoothed
   setParameter(id: ParameterId, value: number): void;   // clamped to its safe range, smoothed
   getState(): Readonly<EngineSnapshot>;    // playing state, mode, levels, parameter values
+  getOutputLevel(): OutputLevel;           // { peakDbfs, rmsDbfs } of the actual output (meter tap)
   dispose(): void;                         // idempotent; leaves the engine inert
 }
 
@@ -146,7 +154,7 @@ Design rules behind it:
 
 - **The engine never creates its own AudioContext.** It receives one ([ADR 0002](./adr/0002-injected-audio-context.md)). The live app creates it in the composition root inside a user gesture. Tests pass an `OfflineAudioContext`. The engine code path is identical in both cases.
 - **Setters are fire-and-forget and never throw on out-of-range values.** A slider dragged past its end, or a stale stored preference, gets clamped to the safe range. Programmer errors (an unknown parameter id) are caught by the type system instead. An unknown id arriving at runtime from a stored preset is ignored and reported in the snapshot's diagnostics, not thrown, because a thrown error inside a pointer-move handler is not a reason to stop the music.
-- **`start` and `stop` are synchronous and schedule their fades on the audio clock.** They must be callable directly inside a tap handler (iOS gesture rules), so they don't `await` anything. The UI learns that a fade-out has reached silence through the snapshot (and `subscribe`, once it exists), so it can suspend the context. Calling `start` during a fade-out never cuts the fading sound off: either the fade reverses from its current level or a fresh voice fades in while the old one finishes (the ticket 02 tracer takes the second approach).
+- **`start` and `stop` are synchronous and schedule their fades on the audio clock.** They must be callable directly inside a tap handler (iOS gesture rules), so they don't `await` anything. The UI learns that a fade-out has reached silence through the snapshot (and `subscribe`, once it exists), so it can suspend the context. Calling `start` during a fade-out never cuts the fading sound off: either the fade reverses from its current level or a fresh Bloom fades in while the old one finishes (the harmonic pad takes the second approach; see the glossary).
 - **`getState` returns a snapshot, not live objects.** It is cheap, serialisable and safe to hand to React.
 - **`dispose` is idempotent.** It stops sound immediately but click-free (a very short ramp, not a hard cut), disconnects every node, stops the control clock and makes later calls no-ops. It does **not** close the AudioContext, because it didn't create it.
 
@@ -165,10 +173,12 @@ Neither addition changes an existing method. Adding layers in handoff 2 must not
 
 ```
  layer ─► layer gain ─┐
- layer ─► layer gain ─┼─► mix bus ─► [reverb/delay sends, handoff 2] ─► master gain ─► safety limiter ─► destination
- layer ─► layer gain ─┘                                                  (headroom)         │
-                                                                                            └─► meter tap (AnalyserNode)
+ layer ─► layer gain ─┼─► mix bus ─► [reverb/delay sends, handoff 2] ─► master gain ─► safety limiter ─► soft-clip backstop ─► dispose gate ─► destination
+ layer ─► layer gain ─┘                                                  (headroom)                                                 │
+                                                                                                                                    └─► meter tap (splitter ─► AnalyserNode per channel)
 ```
+
+**As implemented.** The mix bus is `connectSummed` in the layer bank (fixed-order summing, see section 6). The backstop is a `WaveShaperNode` (section 5.2); the dispose gate is a unity gain that ramps to zero when the engine is disposed. The meter tap reads the final output, so it measures what the listener hears: a `ChannelSplitterNode` feeds one `AnalyserNode` per channel (a single analyser would down-mix to mono and under-read stereo material), each holding the latest `OUTPUT_METER_FRAMES` (2048, ~43 ms at 48 kHz). The facade exposes it as `engine.getOutputLevel()`, returning `{ peakDbfs, rmsDbfs }` (−Infinity for digital silence and after dispose). It is a plain method rather than part of the snapshot so the visualisation can poll it on its own animation frame without going through React state (section 9). An offline-render test checks the reading against the rendered samples of the same window. The sub-sonic high-pass on the mix bus (section 5.1) isn't built yet: the only Layer has nothing below its ~98 Hz root, and the test suite checks sub-60 Hz energy stays under 1%.
 
 ### 5.1 Gain staging
 
@@ -179,7 +189,17 @@ The design principle is that **the limiter should almost never work**. Headroom 
 - The **ceiling is −1 dBFS sample peak**. That margin covers inter-sample overs in the device's DAC and resampling in the OS mixer, which a sample-peak limiter can't see.
 - Sub-sonic content is removed before it reaches the master: a high-pass around 25–30 Hz on the mix bus. Inaudible energy below that still consumes headroom and drives small speakers into distortion.
 
-These numbers are starting points. Ticket 04 pins them down with tests ("with every layer at maximum, the peak never exceeds the ceiling") and documents the final values next to the code.
+**As implemented and measured (Chromium, after the foundation review).** One account, also stated in `master-bus.ts` and `harmonic-pad.ts`:
+
+| Stage | Value | Measured |
+| --- | --- | --- |
+| Layer output, before the bus (harmonic pad, the only Layer) | `OUTPUT_GAIN` 0.038 after the pad's filter; Layer level 1 (cubic taper) | Peak −20.0 to −20.4 dBFS at default settings, RMS ≈ −31 dBFS; −18.4 to −18.9 dBFS at maximum level, brightness and movement (five Seeds, 45 s each). Theoretical worst case about −8.4 dBFS |
+| Master gain | 1 (unity trim) | — |
+| Output | Equal to the Layer level while the limiter is idle | Peak ≈ −20 dBFS. The `master bus` tests prove the limiter and backstop are idle at normal level (output exactly proportional to input) and hold −1.29 dBFS with the bus driven +60 dB |
+
+So the headroom lives in the Layers, as the principle above says, and the master gain is a trim. With one Layer the programme is quieter than the −6 dBFS target. Handoff 2 measures the summed layer set and sets the master trim, rather than guessing now. The sub-sonic high-pass isn't built yet (see section 5).
+
+Before the review, the pad peaked at about 0 dBFS before the bus and a 0.1 (−20 dB) master gain brought it down, which contradicted the −18 dBFS per-layer principle. The output level didn't change when this was rebalanced.
 
 ### 5.2 The safety limiter
 
@@ -190,6 +210,8 @@ Its limits, stated honestly:
 - **It isn't a true brick-wall limiter.** A 20:1 ratio still lets a sufficiently large overshoot through, and the node's look-ahead behaviour is implementation-defined. Chromium, Firefox and Safari implement the compressor differently, so the same settings don't behave identically across browsers.
 - **It's tolerable for AURA because AURA has no sharp transients by design.** Slow pads and filtered noise don't produce the kind of instantaneous peak that defeats a compressor-based limiter.
 - **The ceiling test decides whether that is enough.** If ticket 04 shows overshoot in Chromium at maximum drive, a gentle `WaveShaperNode` soft-clip stage (tanh curve, `oversample: '4x'`) goes after the compressor as an absolute ceiling. If that colours the sound audibly at normal levels (it shouldn't, because it's inactive below the ceiling), the next step is a small look-ahead limiter in an AudioWorklet. The worklet route gives true control at the cost of owning DSP code, which is why it isn't the first choice.
+
+**As implemented (ticket 04).** The ceiling test showed the compressor alone overshoots in Chromium (up to +1.96 dBFS with +40 dBFS into it, plus a fixed makeup gain of about +0.9 dB), so the soft-clip backstop is in: a `WaveShaperNode`, identity below −3 dBFS and a tanh shoulder towards −1.2 dBFS, with 4× oversampling. With it the output holds −1.29 to −1.37 dBFS from 0 to +60 dBFS of drive. Because Layers peak around −20 dBFS, neither stage touches normal programme; a test proves it. Measurements are in the development-status document.
 
 ### 5.3 Fades and smoothing
 
@@ -217,7 +239,7 @@ A layer:
 - **draws all randomness from the random sub-stream it is given** (section 7), never from `Math.random`;
 - **schedules its slow evolution through the control clock** (section 8), never through its own timers.
 
-**As implemented (ticket 05).** The contract is `Layer` / `LayerDefinition` in `src/engine/layers/layer.ts`, and the registry is `src/engine/layers/registry.ts`: adding an entry there derives the new `LayerId` and `ParameterId` (`<layer>.<parameter>`) types without touching the facade. The engine clamps every value before a Layer sees it; the Layer applies it through `smoothTo` (`src/engine/params/parameter.ts`, a `setTargetAtTime` ramp with the definition's own smoothing time). Start/stop fades live inside each Layer (one fresh voice per start, each with its own fade envelope from `src/engine/fade-envelope.ts`), so there is no second fade at master level; the facade passes the fade-out time to `stop(fadeSeconds)`, a short one on dispose. Differences from the list above, for now: `start`/`stop` act at the current context time rather than taking one; parameter definitions carry no mapping curve yet (layer level uses a fixed cubic taper, 0.5 ≈ −18 dB); unknown ids arriving at runtime are silently ignored, with no snapshot diagnostics yet; and there is no control clock (section 8) yet.
+**As implemented (ticket 05).** The contract is `Layer` / `LayerDefinition` in `src/engine/layers/layer.ts`, and the registry is `src/engine/layers/registry.ts`: adding an entry there derives the new `LayerId` and `ParameterId` (`<layer>.<parameter>`) types without touching the facade. The engine clamps every value before a Layer sees it; the Layer applies it through `smoothTo` (`src/engine/params/parameter.ts`, a `setTargetAtTime` ramp with the definition's own smoothing time). Start/stop fades live inside each Layer (one fresh Bloom per start, each with its own fade envelope from `src/engine/fade-envelope.ts`), so there is no second fade at master level; the facade passes the fade-out time to `stop(fadeSeconds)`, a short one on dispose. Differences from the list above, for now: `start`/`stop` act at the current context time rather than taking one; parameter definitions carry no mapping curve yet (layer level uses a fixed cubic taper, 0.5 ≈ −18 dB, rather than a pure dB curve because it reaches exact silence at 0 without a special case and tracks a dB fader closely over the useful top half of its travel; see `levelToGain`); unknown ids arriving at runtime are silently ignored, with no snapshot diagnostics yet; and there is no control clock (section 8) yet.
 
 Layers own their internal graph completely. A layer may use native oscillators, `AudioBufferSourceNode`s with generated buffers, or an AudioWorklet processor. The contract doesn't care, and tests can't tell, because tests only observe the output.
 
@@ -296,13 +318,25 @@ Richness costs CPU, and CPU costs battery. AURA plays for hours, often on a phon
 | --- | --- | --- |
 | Audio-thread load, mid-range phone (A13-class iPhone / equivalent Android) | Average render time ≤ **30%** of the render-quantum duration; never above **60%** | A 128-frame quantum at 48 kHz is ~2.67 ms. Running near 100% means dropouts the moment the OS does anything else. |
 | Audio-thread load, desktop | Average ≤ **10%** | Headroom for other tabs and apps. |
-| Live AudioNodes at steady state | ≤ **150** | Node count drives per-quantum overhead and makes graph changes expensive. Over budget means consolidating voices, not shipping. |
-| Simultaneous oscillator voices | ≤ **32** | Pads get richness from detuning and filtering, not voice count. |
+| Live AudioNodes at steady state | ≤ **150**, including a restart overlap | Node count drives per-quantum overhead and makes graph changes expensive. Over budget means consolidating voices, not shipping. |
+| Simultaneous sounding oscillator voices | ≤ **32**, including a restart overlap | Pads get richness from detuning and filtering, not voice count. |
+| LFO oscillators (sub-audio `OscillatorNode`s) | ≤ **16** at steady state | A native oscillator costs about the same per quantum at 0.01 Hz as at 100 Hz, so modulation sources are budgeted too. Share LFOs between targets (separate depth gains, opposite directions) rather than giving every parameter its own. |
+| Restart overlap | At most **two Blooms per Layer** (the current one and one fading out), for at most the fade-out time | A start during a fade-out starts a fresh Bloom so nothing is cut off (section 4.1), which costs a second copy of the Layer's graph for up to 2.5 s. An older Bloom still fading when a newer one starts fading is finished within 0.4 s, so rapid restarts can't stack copies. Three Blooms exist only if a start lands inside that 0.4 s. |
 | `ConvolverNode`s | **1** shared reverb send, impulse response ≤ ~5 s | Convolution is the most expensive common node, and cost scales with IR length. Per-layer reverbs are rejected. |
 | AudioWorklet processors | ≤ **4** active | Each adds a JS processing callback on the audio thread. |
 | Control-clock ticks | ≤ **4 Hz**, ≤ **2 ms** of JS per tick | Generative decisions are slow by design. More frequent ticks buy nothing audible. |
 | Visualisation | Paused when hidden; frame rate capped (30 fps option on mobile); static under reduced motion | Visuals must never compete with audio for the battery. |
 | When stopped | Context **suspended** after the fade-out completes | A running AudioContext keeps the audio thread and the output device awake even when silent. |
+
+**Measured (foundation, harmonic pad only; `src/engine/performance.test.ts` counts every node the engine creates and every oscillator's start/stop time, and fails if the budget is exceeded):**
+
+| | Steady state | Restart overlap (≤ 2.5 s) |
+| --- | --- | --- |
+| Live AudioNodes | 77 (68 per Bloom + 9 for the master bus, meter tap, layer gains) | 145 |
+| Sounding oscillators | 12 | 24 |
+| LFO oscillators | 9 | 18 (over the steady-state LFO budget, briefly; accepted, see below) |
+
+Before the foundation review the pad used 20 LFOs (one per modulated parameter, 32 oscillators in all) and about 80 nodes per Bloom, and rapid restarts could stack any number of Blooms. Sharing LFOs between partials brought it to 9 without changing the character of the drift (the long-render drift tests still pass unchanged), and the cap bounds the overlap. The overlap briefly doubles the LFO count: that is the price of a restart that never cuts sound off, it lasts at most the fade-out time, and it is cheaper than making every fade reversible. **Handoff 2 must revisit this**: with five Layers the overlap applies to each, so either the overlap is budgeted per Layer or a restart reverses the current Bloom's fade instead of starting a new one (which also avoids two different chords overlapping).
 
 **How it's measured.** The Chrome DevTools WebAudio panel reports render capacity and callback timing for a live context. Handoff 2 records measurements per layer in the development-status document. As a coarse regression signal, the offline harness can report the real-time factor of a fixed render (for example, a 60 s render at a fixed seed). It's noisy across machines, so it's a trend indicator, not a pass/fail gate. Measurements on a real phone are required before handoff 2 is called done.
 

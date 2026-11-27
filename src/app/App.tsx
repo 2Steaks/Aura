@@ -1,16 +1,13 @@
 import { useState } from 'react';
-import { startLive, stopLive } from './liveEngine.ts';
+import { liveState, startLive, stopLive } from './liveEngine.ts';
 
 export function App() {
-  const [playing, setPlaying] = useState(false);
+  // The engine's own snapshot, re-read through the adapter after every call.
+  const [engineState, setEngineState] = useState(liveState);
+  const playing = engineState?.playing ?? false;
 
   function toggle() {
-    if (playing) {
-      stopLive();
-    } else {
-      startLive();
-    }
-    setPlaying(!playing);
+    setEngineState(playing ? stopLive() : startLive());
   }
 
   return (

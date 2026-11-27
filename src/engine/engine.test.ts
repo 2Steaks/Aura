@@ -5,17 +5,21 @@ import {
   assertNumericallyClean,
   assertPeakBelow,
   assertRmsWithin,
+  levelOverTime,
 } from '../testing/audio-assertions.ts';
+import { at, offlineContext, onQuantum, SAMPLE_RATE } from '../testing/render-harness.ts';
 import { saveRender } from '../testing/wav.ts';
 import {
   createEngine,
   createRandomSource,
   FADE_IN_SECONDS,
   FADE_OUT_SECONDS,
+  OUTPUT_METER_FRAMES,
   type Engine,
 } from './index.ts';
+import { createEngineWithDrive } from './engine.ts';
 
-const SAMPLE_RATE = 48_000;
+/** -6 dBFS: the quiet harmonic pad must sit well below full scale. */
 const PEAK_CEILING = 0.5;
 
 /**
@@ -39,15 +43,7 @@ function still(engine: Engine): Engine {
  * quarter of the root), so a 10 ms peak depends on where in that cycle the window falls.
  * A 50 ms window still covers a varying 1.2–1.6 cycles, worth up to ~±7% in RMS.
  */
-const AROUND_STOP_SECONDS = 0.05; // -6 dBFS: the quiet harmonic pad must sit well below full scale.
-
-function renderContext(seconds: number): OfflineAudioContext {
-  return new OfflineAudioContext({
-    numberOfChannels: 2,
-    length: Math.round(SAMPLE_RATE * seconds),
-    sampleRate: SAMPLE_RATE,
-  });
-}
+const AROUND_STOP_SECONDS = 0.05;
 
 /** Checks every render must pass, whatever the scenario. */
 function assertHealthy(rendered: AudioBuffer): void {
@@ -56,27 +52,9 @@ function assertHealthy(rendered: AudioBuffer): void {
   assertNoClicks(rendered);
 }
 
-const RENDER_QUANTUM = 128;
-
-/** `seconds` rounded up to a render-quantum boundary, where `context.suspend` actually stops. */
-function onQuantum(seconds: number): number {
-  return (Math.ceil((seconds * SAMPLE_RATE) / RENDER_QUANTUM) * RENDER_QUANTUM) / SAMPLE_RATE;
-}
-
-/** Run `action` at `seconds` into the offline render (rounded up to a quantum boundary). */
-function at(context: OfflineAudioContext, seconds: number, action: () => void): void {
-  void context.suspend(seconds).then(() => {
-    try {
-      action();
-    } finally {
-      void context.resume();
-    }
-  });
-}
-
 describe('engine', () => {
   it('makes quiet, non-silent sound after start', async () => {
-    const context = renderContext(4);
+    const context = offlineContext(4);
     const engine = createEngine({ context, random: createRandomSource(SEED) });
 
     engine.start();
@@ -89,7 +67,7 @@ describe('engine', () => {
   });
 
   it('fades in on start instead of jumping to full level', async () => {
-    const context = renderContext(3);
+    const context = offlineContext(3);
     const engine = createEngine({ context, random: createRandomSource(SEED) });
 
     engine.start();
@@ -102,7 +80,7 @@ describe('engine', () => {
   });
 
   it('rises smoothly to full level over the fade-in time', async () => {
-    const context = renderContext(FADE_IN_SECONDS + 1.5);
+    const context = offlineContext(FADE_IN_SECONDS + 1.5);
     const engine = still(createEngine({ context, random: createRandomSource(SEED) }));
 
     engine.start();
@@ -111,15 +89,11 @@ describe('engine', () => {
 
     assertHealthy(rendered);
     // Level climbs in every successive slice of the fade-in: no dips, steps or plateaus.
-    const slice = FADE_IN_SECONDS / 10;
-    let previous = 0;
-    for (let i = 0; i < 10; i++) {
-      previous = assertRmsWithin(
-        rendered,
-        { min: previous * 1.001 + 1e-6 },
-        { from: i * slice, to: (i + 1) * slice },
-      );
-    }
+    const rising = levelOverTime(rendered, FADE_IN_SECONDS / 10, { to: FADE_IN_SECONDS });
+    expect(rising).toHaveLength(10);
+    rising.forEach(({ rms }, i) => {
+      expect(rms).toBeGreaterThan((rising[i - 1]?.rms ?? 0) * 1.001 + 1e-6);
+    });
     // And it has arrived: the second after the fade-in is at full, steady level.
     const steady = assertRmsWithin(
       rendered,
@@ -138,7 +112,7 @@ describe('engine', () => {
 
   it('fades to true silence within the fade-out time on stop, without cutting off', async () => {
     const stopAt = onQuantum(4.03);
-    const context = renderContext(stopAt + FADE_OUT_SECONDS + 1);
+    const context = offlineContext(stopAt + FADE_OUT_SECONDS + 1);
     const engine = still(createEngine({ context, random: createRandomSource(SEED) }));
 
     engine.start();
@@ -171,7 +145,7 @@ describe('engine', () => {
 
   it('fades out cleanly when stopped part-way through the fade-in', async () => {
     const stopAt = onQuantum(1.27);
-    const context = renderContext(stopAt + FADE_OUT_SECONDS + 0.5);
+    const context = offlineContext(stopAt + FADE_OUT_SECONDS + 0.5);
     const engine = still(createEngine({ context, random: createRandomSource(SEED) }));
 
     engine.start();
@@ -200,7 +174,7 @@ describe('engine', () => {
   });
 
   it('restarts cleanly when started again during the fade-out', async () => {
-    const context = renderContext(6);
+    const context = offlineContext(6);
     const engine = createEngine({ context, random: createRandomSource(SEED) });
 
     engine.start();
@@ -214,10 +188,26 @@ describe('engine', () => {
     assertNoSilence(rendered, { from: 0.1 });
   });
 
+  it('restarts repeatedly within one fade-out without clicks (older fades are hurried)', async () => {
+    const context = offlineContext(7);
+    const engine = createEngine({ context, random: createRandomSource(SEED) });
+
+    engine.start();
+    at(context, 2.03, () => engine.stop());
+    at(context, 2.31, () => engine.start());
+    at(context, 2.67, () => engine.stop());
+    at(context, 2.89, () => engine.start());
+    const rendered = await context.startRendering();
+    await saveRender(rendered, 'engine-rapid-restarts');
+
+    assertHealthy(rendered);
+    assertNoSilence(rendered, { from: 0.1 });
+  });
+
   describe('dispose', () => {
     it('silences the engine quickly and click-free, then leaves it inert', async () => {
       const disposeAt = onQuantum(2.03);
-      const context = renderContext(4);
+      const context = offlineContext(4);
       const engine = createEngine({ context, random: createRandomSource(SEED) });
 
       engine.start();
@@ -238,7 +228,7 @@ describe('engine', () => {
     });
 
     it('is safe on an engine that was never started', async () => {
-      const context = renderContext(1);
+      const context = offlineContext(1);
       const engine = createEngine({ context, random: createRandomSource(SEED) });
 
       engine.dispose();
@@ -255,9 +245,9 @@ describe('engine', () => {
     const CEILING = 10 ** (-1 / 20);
 
     it('never lets the output peak exceed the ceiling with every input driven to maximum', async () => {
-      const context = renderContext(5);
+      const context = offlineContext(5);
       // +60 dB into the master bus: far beyond anything a layer at maximum can produce.
-      const engine = createEngine({ context, testDrive: 1000, random: createRandomSource(SEED) });
+      const engine = createEngineWithDrive({ context, random: createRandomSource(SEED) }, 1000);
 
       engine.start();
       const rendered = await context.startRendering();
@@ -270,10 +260,10 @@ describe('engine', () => {
 
     it('leaves normal-level output untouched: the safety limiter is idle', async () => {
       // If neither the limiter nor the backstop is acting, halving the input exactly halves the output.
-      const render = async (testDrive: number) => {
-        const context = renderContext(FADE_IN_SECONDS + 1);
+      const render = async (drive: number) => {
+        const context = offlineContext(FADE_IN_SECONDS + 1);
         // Same seed for both, so the only difference between the renders is the drive.
-        createEngine({ context, testDrive, random: createRandomSource(1) }).start();
+        createEngineWithDrive({ context, random: createRandomSource(1) }, drive).start();
         return context.startRendering();
       };
       const steady = { from: FADE_IN_SECONDS, to: FADE_IN_SECONDS + 1 };
@@ -281,5 +271,52 @@ describe('engine', () => {
       const half = assertRmsWithin(await render(0.5), {}, steady);
       expect(full / half).toBeCloseTo(2, 3);
     });
+  });
+});
+
+describe('output meter', () => {
+  const dbfs = (level: number) => 20 * Math.log10(level);
+  const METER_WINDOW_SECONDS = OUTPUT_METER_FRAMES / SAMPLE_RATE;
+
+  it('reports the output peak and RMS of the most recent audio, in dBFS', async () => {
+    const readAt = onQuantum(FADE_IN_SECONDS + 0.5);
+    const context = offlineContext(readAt + 0.5);
+    const engine = createEngine({ context, random: createRandomSource(SEED) });
+    let reading = engine.getOutputLevel();
+    const beforeStart = reading;
+
+    engine.start();
+    at(context, readAt, () => {
+      reading = engine.getOutputLevel();
+    });
+    const rendered = await context.startRendering();
+
+    expect(beforeStart).toEqual({ peakDbfs: -Infinity, rmsDbfs: -Infinity });
+    // The meter's window ends where the render had got to when it was read.
+    const [actual] = levelOverTime(rendered, METER_WINDOW_SECONDS, {
+      from: readAt - METER_WINDOW_SECONDS,
+      to: readAt,
+    });
+    expect(actual).toBeDefined();
+    expect(reading.peakDbfs).toBeCloseTo(dbfs(actual?.peak ?? 0), 1);
+    expect(reading.rmsDbfs).toBeCloseTo(dbfs(actual?.rms ?? 0), 1);
+    expect(reading.peakDbfs).toBeLessThan(-6);
+  });
+
+  it('reads silence after stop and after dispose', async () => {
+    const context = offlineContext(5);
+    const engine = createEngine({ context, random: createRandomSource(SEED) });
+    const readings: number[] = [];
+
+    engine.start();
+    at(context, 1, () => engine.stop());
+    at(context, 1 + FADE_OUT_SECONDS + 0.2, () => readings.push(engine.getOutputLevel().peakDbfs));
+    at(context, 4, () => {
+      engine.dispose();
+      readings.push(engine.getOutputLevel().peakDbfs);
+    });
+    await context.startRendering();
+
+    expect(readings).toEqual([-Infinity, -Infinity]);
   });
 });

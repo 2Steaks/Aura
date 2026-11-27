@@ -2,7 +2,7 @@
 
 The honest state of the project. An area moves to **Verified** only with recorded evidence: named tests, a measurement, or a listening-log entry. "Implemented" means the code exists but hasn't been fully verified yet. The UI existing is never evidence.
 
-Last updated: 2026-11-27 (milestone M1, ticket 06).
+Last updated: 2026-11-27 (milestone M1, ticket 06 plus the foundation code-review fixes).
 
 ## Current milestone
 
@@ -15,7 +15,8 @@ Last updated: 2026-11-27 (milestone M1, ticket 06).
 | 03 | Audio assertions and WAV export | Implemented (merged) | `src/testing/audio-assertions.test.ts`, `src/testing/wav.test.ts` |
 | 04 | Output safety and lifecycle | Implemented (merged into `foundation`) | `src/engine/engine.test.ts`: fade-in, fade-out, dispose and master-bus tests; `npm run verify` |
 | 05 | Parameter system and layer contract | Implemented | `src/engine/control.test.ts`: clamping (snapshot and output level), click-free 0→1 jumps on a layer level and a parameter, same-seed sample-identical renders |
-| 06 | First real AURA layer | Implemented; numeric inspection done; **listening pass PENDING** | `src/engine/harmonic-pad.test.ts` (45 s render: peak, clicks, NaN/denormal, silence, spectral balance, sub-bass share, level and centroid drift; three more seeds), `src/engine/control.test.ts` (brightness and movement), see the harmonic pad findings below |
+| 06 | First real AURA layer | Implemented; numeric inspection done (re-measured after the review changes); **listening pass PENDING** | `src/engine/harmonic-pad.test.ts` (45 s render: peak, clicks, NaN/denormal, silence, spectral balance, sub-bass share, level and centroid drift; three more seeds), `src/engine/control.test.ts` (brightness and movement), see the harmonic pad findings below |
+| Review | Foundation code-review fixes (18 findings) | Implemented | `npm run verify`; new tests: output meter, log-domain brightness sweep, adapter state, `levelOverTime`, performance budget, rapid restarts. Changes the pad's sound slightly (filter resonance removed, shared LFOs): covered by the pending listening pass |
 
 ## Areas
 
@@ -23,14 +24,14 @@ Last updated: 2026-11-27 (milestone M1, ticket 06).
 | --- | --- | --- |
 | Architecture and planning documents | Done | This ticket |
 | Project scaffold and verify command | Implemented | Ticket 02: `npm run verify` |
-| Engine facade | Implemented (start, stop, dispose, setMode, setLayerLevel, setParameter, getState) | Tickets 02, 04, 05 |
+| Engine facade | Implemented (start, stop, dispose, setMode, setLayerLevel, setParameter, getState, getOutputLevel) | Tickets 02, 04, 05; output meter from the foundation review (`src/engine/engine.test.ts`, "output meter") |
 | Master bus and safety limiter | Verified in Chromium (automated) | Ticket 04, see the master bus findings below |
 | Parameter system and smoothing | Implemented | Ticket 05: typed ranges, clamping, `setTargetAtTime` smoothing; layer contract and registry; seeded random source; mode selection (no sound differences yet) |
 | Layers | Implemented (contract plus the harmonic pad, the first real layer; tracer tone removed) | Ticket 05 contract; ticket 06 harmonic pad (not yet listened to); handoff 2 full set |
 | Offline render harness and audio assertions | Implemented | Tickets 02, 03 |
 | Sound design (four modes) | Not started | Handoff 3 |
 | Personalisation | Not started | Handoff 4 |
-| UI | Not started | Ticket 02 (bare shell, start/stop now plays the harmonic pad; not yet exercised by ear in a browser), handoff 5 |
+| UI | Not started | Ticket 02 bare shell: start/stop plays the harmonic pad and reads playing state from the engine snapshot through the adapter (`src/app/liveEngine.test.ts`, real AudioContext in headless Chromium). **Not yet exercised by a person in a browser (desktop Chrome or iOS Safari): PENDING.** Handoff 5 |
 | Storage, PWA, audio lifecycle | Not started | Handoff 6 (gesture unlock only in ticket 02) |
 
 ## Known limitations
@@ -44,20 +45,20 @@ Known now, ahead of any code. Each is explained in [architecture §10](./archite
 
 ## Master bus findings (ticket 04)
 
-Signal path in `src/engine/master-bus.ts`: master gain (0.1, −20 dB headroom) → `DynamicsCompressorNode` limiter (threshold −1.5 dBFS, ratio 20, knee 0, attack 1 ms, release 150 ms) → `WaveShaperNode` soft-clip backstop (identity below −3 dBFS, tanh shoulder towards −1.2 dBFS, 4× oversampling) → dispose gate → destination.
+Signal path in `src/engine/master-bus.ts`: master gain (unity trim since the foundation review; it was 0.1 when these measurements were made, with the input levels below given at the limiter) → `DynamicsCompressorNode` limiter (threshold −1.5 dBFS, ratio 20, knee 0, attack 1 ms, release 150 ms) → `WaveShaperNode` soft-clip backstop (identity below −3 dBFS, tanh shoulder towards −1.2 dBFS, 4× oversampling) → dispose gate → destination, with a meter tap (splitter into one `AnalyserNode` per channel) on the final output.
 
 - **The compressor alone overshoots in Chromium.** A sustained sine driven into the bus peaked at −0.49 dBFS (limiter input 0 dBFS), +0.73 dBFS (+20 dBFS in) and +1.96 dBFS (+40 dBFS in). Chromium's compressor also applies a fixed makeup gain (about +0.9 dB at these settings). So, per architecture §5.2, the soft-clip backstop was added.
 - **With the backstop, the peak with the bus driven +60 dB beyond normal (+40 dBFS into the limiter) is −1.29 dBFS**, under the −1 dBFS ceiling. It stays at −1.29 to −1.37 dBFS from 0 dBFS to +60 dBFS input.
-- **At normal levels the limiter is idle:** the tracer peaks around −20 dBFS, and a test proves the output scales exactly linearly with input there (no gain reduction, no shaping).
+- **At normal levels the limiter is idle:** the harmonic pad peaks around −20 dBFS at the output (see the gain-staging account in [architecture §5.1](./architecture.md#51-gain-staging)), and a test proves the output scales exactly linearly with input there (no gain reduction, no shaping).
 - **The bus delays audio by about 14.6 ms** (compressor look-ahead plus oversampling filters). Stop's fade ends 20 ms early (`MASTER_BUS_LATENCY_SECONDS`) so the *output* is exactly zero within the documented 2.5 s fade-out.
 - Fades: start ramps linearly over 3.5 s; stop decays exponentially to −43 dB, then a 0.3 s linear tail to exactly 0, all computed from the envelope's own schedule (never reading `AudioParam.value` mid-automation). Dispose mutes over 30 ms, then disconnects every node.
-- Driving the bus hard in tests uses the test-only `testDrive` engine option (gain in front of the master bus); the app never sets it.
+- Driving the bus hard in tests uses the test-only `createEngineWithDrive` in `src/engine/engine.ts` (gain in front of the master bus). It is not re-exported from `index.ts`, so the app cannot reach it, and `createEngine` is the same code path with a drive of 1.
 
 ## Harmonic pad findings (ticket 06)
 
 `src/engine/layers/harmonic-pad.ts`, registered as Layer `harmonic-pad` with Parameters `harmonic-pad.brightness` and `harmonic-pad.movement`.
 
-**Design.** A seeded root (G2, A2, B♭2 or C3) carries an open, just-intoned voicing with no third: 1, 3/2, 2, 9/4, 3 and 4 times the root, weighted 0.65, 0.6, 0.7, 0.22, 0.42, 0.24. Each partial is a pair of oscillators on a soft custom wave (8 harmonics falling as 1/n^1.6), the second at 0.3 level, detuned apart so they beat at 0.055–0.2 Hz × movement (8–30 s periods at the default). Partials sum into a 12 dB/oct low-pass (Q 0.6, no resonance). Brightness maps 0–1 exponentially to a 200–4000 Hz cutoff (default 0.5 ≈ 890 Hz). All drift runs as seeded sine LFOs with unrelated rates and random phases, depth scaled by movement (default 0.6; values below are at movement 1):
+**Design.** A seeded root (G2, A2, B♭2 or C3) carries an open, just-intoned voicing with no third: 1, 3/2, 2, 9/4, 3 and 4 times the root, weighted 0.65, 0.6, 0.7, 0.22, 0.42, 0.24. Each partial is a pair of oscillators on a soft custom wave (8 harmonics falling as 1/n^1.6), the second at 0.3 level, detuned apart so they beat at 0.055–0.2 Hz × movement (8–30 s periods at the default). Partials sum into a 12 dB/oct low-pass (linear Q 0.6, set as −4.4 dB because Web Audio's low-pass Q is in dB; no resonance). Brightness maps 0–1 exponentially to a 200–4000 Hz cutoff (default 0.5 ≈ 890 Hz), applied as filter detune in cents so changes ramp in the log domain. All drift runs as 9 seeded sine LFOs with unrelated rates and random phases, shared between partials that move in opposite directions (level: 3 LFOs, root/ninth, fifth/twelfth, octave/double octave; pitch and pan: 2 each, even and odd partials; filter: 2), depth scaled by movement (default 0.6; values below are at movement 1):
 
 | Drift | Depth | Rate range |
 | --- | --- | --- |
@@ -66,9 +67,11 @@ Signal path in `src/engine/master-bus.ts`: master gain (0.1, −20 dB headroom) 
 | Partial pan centre | ±0.35 × width | 0.006–0.02 Hz |
 | Filter cutoff | ±700 cents slow plus ±350 cents fast | 0.007–0.014 Hz and 0.02–0.04 Hz |
 
-Stereo width grows with partial height (the root stays near the centre), and partials alternate sides. Movement 0 gives a still chord: no drift, and the pairs become unisons. Cost per start: 12 sounding oscillators, 20 LFOs, about 80 nodes. That is over half of the 150-node engine budget for one layer, so handoff 2 should consolidate (an AudioWorklet drift source, or control-clock automation instead of LFOs).
+Stereo width grows with partial height (the root stays near the centre), and partials alternate sides. Movement 0 gives a still chord: no drift, and the pairs become unisons. Cost per start (Bloom): 12 sounding oscillators, 9 LFOs, 68 nodes; see the performance measurements below.
 
-**Numeric inspection, 2026-11-27.** Render `renders/harmonic-pad-seed-1-45s.wav` (seed 1, 45 s, Chromium, `npm run test:renders`), analysed from the WAV with a separate script:
+**Re-measured after the foundation review (2026-11-27)**, seed 1, 45 s, from 4 s on, with the test-support analysis functions: peak −20.4 dBFS, RMS −30.7 dBFS; below 60 Hz 0.002%, below 250 Hz 75.5%, above 4 kHz 0.0000%; mean centroid 205 Hz, 186–221 Hz over 4 s windows; level spread 3.0 dB over 4 s windows, largest step 1.6 dB. Five Seeds: peaks −20.0 to −20.4 dBFS at default settings, −18.4 to −18.9 dBFS at maximum level, brightness and movement. These changed slightly from the first inspection below because the filter lost its small resonance and the drift now shares LFOs.
+
+**First numeric inspection, 2026-11-27 (before the review changes).** Render `renders/harmonic-pad-seed-1-45s.wav` (seed 1, 45 s, Chromium, `npm run test:renders`), analysed from the WAV with a separate script:
 
 - Peak −19.0 dBFS; steady RMS (from 4 s on) −30.1 dBFS; crest factor 11 dB. The safety limiter stays idle.
 - Spectral shares (from 4 s on): below 60 Hz 0.000%, below 250 Hz 76.9%, 250 Hz–4 kHz 23.1%, above 4 kHz 0.0000%. Mean centroid 217 Hz.
@@ -93,7 +96,9 @@ Expected character from the numbers, not from listening: dark and warm, and quie
 
 ## Performance measurements
 
-None yet. Measurements against the [performance budget](./architecture.md#11-performance-budget) start in handoff 2.
+Node and oscillator counts, by construction (`src/engine/performance.test.ts`, which fails if the [budget](./architecture.md#11-performance-budget) is exceeded): 77 live nodes while playing (68 for the pad's Bloom, 9 for the master bus, meter tap and layer gains), 12 sounding oscillators and 9 LFOs. A restart during a fade-out runs two Blooms for up to 2.5 s: 145 nodes, 24 sounding oscillators, 18 LFOs (briefly over the 16-LFO steady-state line; accepted and explained in architecture §11). Before the review: 32 oscillators and about 80 nodes per Bloom, with no cap on overlapping Blooms.
+
+**Audio-thread load: not measured. PENDING.** Render capacity in the Chrome DevTools WebAudio panel, on desktop and on a real phone, is still to be recorded (handoff 2 requires it).
 
 ## Listening log
 
@@ -102,3 +107,4 @@ Each audio change gets an entry (see the [development checklist](./development-c
 | Date | Change | Seed | Devices | Duration | Findings | Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-11-27 | Ticket 06 harmonic pad | 1 | None (numeric inspection only) | — | **PENDING**: no human listening pass yet. Numeric inspection recorded in the harmonic pad findings above | A human listens for ≥ 30 min (headphones, phone speaker in mono, low level) before this layer counts as verified |
+| 2026-11-27 | Foundation review: pad filter resonance removed, shared LFOs, log-domain brightness, restart overlap cap | 1 | None (numeric re-measurement only) | — | **PENDING**: no human listening pass yet. Re-measurement recorded in the harmonic pad findings above | Folded into the ticket 06 listening pass: listen to the current pad, including brightness sweeps and rapid start/stop |

@@ -4,9 +4,12 @@ import {
   assertNumericallyClean,
   assertPeakBelow,
   assertRmsWithin,
+  bandShare,
+  levelOverTime,
   SILENCE_FLOOR,
   spectralCentroid,
 } from '../testing/audio-assertions.ts';
+import { at, offlineContext } from '../testing/render-harness.ts';
 import { saveRender } from '../testing/wav.ts';
 import {
   createEngine,
@@ -17,34 +20,13 @@ import {
   type ModeId,
 } from './index.ts';
 
-const SAMPLE_RATE = 48_000;
-
-function renderContext(seconds: number): OfflineAudioContext {
-  return new OfflineAudioContext({
-    numberOfChannels: 2,
-    length: Math.round(SAMPLE_RATE * seconds),
-    sampleRate: SAMPLE_RATE,
-  });
-}
-
-/** Run `action` at exactly `seconds` into the offline render. */
-function at(context: OfflineAudioContext, seconds: number, action: () => void): void {
-  void context.suspend(seconds).then(() => {
-    try {
-      action();
-    } finally {
-      void context.resume();
-    }
-  });
-}
-
 /** Render `seconds` of a started engine with a fixed seed, after `setup` has run. */
 async function render(
   seconds: number,
   setup: (engine: Engine, context: OfflineAudioContext) => void = () => {},
   seed = 1,
 ): Promise<AudioBuffer> {
-  const context = renderContext(seconds);
+  const context = offlineContext(seconds);
   const engine = createEngine({ context, random: createRandomSource(seed) });
   setup(engine, context);
   engine.start();
@@ -105,7 +87,7 @@ describe('layer level', () => {
 
 describe('parameters', () => {
   it('start at their defaults and clamp to their safe range', () => {
-    const engine = createEngine({ context: renderContext(1) });
+    const engine = createEngine({ context: offlineContext(1) });
     expect(engine.getState().parameters['harmonic-pad.brightness']).toBe(0.5);
 
     engine.setParameter('harmonic-pad.brightness', 5);
@@ -141,11 +123,37 @@ describe('parameters', () => {
     expect(under).toBeCloseTo(dark, 6);
   });
 
+  it('sweeps brightness evenly in pitch (log frequency), not in hertz', async () => {
+    // Brightness smooths with a 1.5 s ramp: an exponential approach with a 0.5 s time
+    // constant. One time constant into a 0 → 1 jump it has covered 63% of the way. In the log
+    // domain that is a cutoff matching brightness ≈ 0.63; ramped in hertz it would already be
+    // at 86% of the octaves (brightness ≈ 0.86), rushing through the bass and lingering at
+    // the top. With movement 0 the cutoff is the only thing changing.
+    const TIME_CONSTANT = 0.5;
+    const jumpAt = SETTLED;
+    const probe = { from: jumpAt + TIME_CONSTANT - 0.05, to: jumpAt + TIME_CONSTANT + 0.05 };
+    // Share of energy above 700 Hz: rises steadily with the cutoff across the whole range.
+    const upperShare = (rendered: AudioBuffer) => bandShare(rendered, { fromHz: 700 }, probe);
+    const upperShareAt = (brightness: number) =>
+      render(STEADY_RENDER, (engine) => {
+        engine.setParameter('harmonic-pad.movement', 0);
+        engine.setParameter('harmonic-pad.brightness', brightness);
+      }).then(upperShare);
+
+    const sweeping = await render(jumpAt + 1, (engine, context) => {
+      engine.setParameter('harmonic-pad.movement', 0);
+      engine.setParameter('harmonic-pad.brightness', 0);
+      at(context, jumpAt, () => engine.setParameter('harmonic-pad.brightness', 1));
+    });
+    const midSweep = upperShare(sweeping);
+
+    expect(midSweep).toBeGreaterThan(await upperShareAt(0.5));
+    expect(midSweep).toBeLessThan(await upperShareAt(0.75));
+  });
+
   it('movement 0 holds the sound still; more movement makes it drift', async () => {
     const levelSpread = (rendered: AudioBuffer) => {
-      const levels = [0, 1, 2, 3].map((i) =>
-        assertRmsWithin(rendered, {}, { from: SETTLED + 2 * i, to: SETTLED + 2 * i + 2 }),
-      );
+      const levels = levelOverTime(rendered, 2, { from: SETTLED }).map(({ rms }) => rms);
       return Math.max(...levels) / Math.min(...levels);
     };
     const movement = (value: number) =>
@@ -213,7 +221,7 @@ describe('random source', () => {
 
 describe('engine state snapshot', () => {
   it('clamps layer levels to 0–1', () => {
-    const engine = createEngine({ context: renderContext(1) });
+    const engine = createEngine({ context: offlineContext(1) });
 
     engine.setLayerLevel('harmonic-pad', 7);
     expect(engine.getState().layerLevels['harmonic-pad']).toBe(1);
@@ -226,7 +234,7 @@ describe('engine state snapshot', () => {
   });
 
   it('reports playing state', () => {
-    const engine = createEngine({ context: renderContext(1) });
+    const engine = createEngine({ context: offlineContext(1) });
     expect(engine.getState().playing).toBe(false);
     engine.start();
     expect(engine.getState().playing).toBe(true);
@@ -235,7 +243,7 @@ describe('engine state snapshot', () => {
   });
 
   it('accepts each of the four modes and ignores unknown ones', () => {
-    const engine = createEngine({ context: renderContext(1) });
+    const engine = createEngine({ context: offlineContext(1) });
     expect(MODE_IDS).toEqual(['deep-focus', 'creative', 'relax', 'sleep']);
     expect(engine.getState().mode).toBe('deep-focus');
 

@@ -6,12 +6,17 @@
  * through a `setTargetAtTime` ramp, so no change can click. See architecture §5.3.
  */
 
-export interface ParameterDefinition {
-  /** Unit of the value, for display and documentation (e.g. 'ratio', 'Hz', 'dB'). */
-  readonly unit: string;
-  /** Inclusive safe range. */
-  readonly min: number;
-  readonly max: number;
+import type { Range } from '../range.ts';
+
+/**
+ * Unit of a Parameter's value, for display and documentation. `ratio` is a unitless 0–1
+ * control; `level` is the 0–1 control mapped through the level taper.
+ */
+export type ParameterUnit = 'ratio' | 'level' | 'Hz' | 'dB' | 'cents' | 'seconds';
+
+/** A Parameter's definition; `min`/`max` are its inclusive safe range. */
+export interface ParameterDefinition extends Range {
+  readonly unit: ParameterUnit;
   readonly default: number;
   /**
    * Seconds for a change to get ~95% of the way to its target (three time constants of
@@ -22,9 +27,9 @@ export interface ParameterDefinition {
 }
 
 /** Clamp `value` into the definition's safe range. Returns null for NaN/±Infinity. */
-export function clampToRange(definition: ParameterDefinition, value: number): number | null {
+export function clampToRange(range: Range, value: number): number | null {
   if (!Number.isFinite(value)) return null;
-  return Math.min(definition.max, Math.max(definition.min, value));
+  return Math.min(range.max, Math.max(range.min, value));
 }
 
 /**
@@ -53,7 +58,9 @@ export const LAYER_LEVEL: ParameterDefinition = {
 /**
  * Cubic taper from level to linear gain: 0.5 ≈ -18 dB, 0.1 = -60 dB, 0 is true silence.
  * A linear-amplitude control would do almost nothing over most of its travel and then
- * rush at the top.
+ * rush at the top. A cubic rather than a pure dB curve because it reaches exact silence at
+ * 0 (a dB curve needs a special case for -∞) and is close to the dB-linear taper of an
+ * audio fader over the musically useful top half of its travel (architecture §5.3).
  */
 export function levelToGain(level: number): number {
   return level ** 3;
