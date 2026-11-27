@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import {
+  assertNoClicks,
+  assertNoSilence,
+  assertNumericallyClean,
+  assertPeakBelow,
+  SILENCE_FLOOR,
+} from '../testing/audio-assertions.ts';
+import { saveRender } from '../testing/wav.ts';
 import { createEngine } from './index.ts';
 
 const SAMPLE_RATE = 48_000;
 const PEAK_CEILING = 0.5; // -6 dBFS: the quiet tracer tone must sit well below full scale.
-const SILENCE_FLOOR = 1e-3; // -60 dBFS
-// A smooth quiet tone moves only a few thousandths per sample; a hard cut jumps by its full level.
-const CLICK_THRESHOLD = 0.02;
 
 function renderContext(seconds: number): OfflineAudioContext {
   return new OfflineAudioContext({
@@ -15,30 +20,11 @@ function renderContext(seconds: number): OfflineAudioContext {
   });
 }
 
-/** Peak absolute sample value across all channels within [fromSeconds, toSeconds). */
-function peakOf(buffer: AudioBuffer, fromSeconds = 0, toSeconds = buffer.duration): number {
-  const from = Math.round(fromSeconds * buffer.sampleRate);
-  const to = Math.min(buffer.length, Math.round(toSeconds * buffer.sampleRate));
-  let peak = 0;
-  for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
-    const data = buffer.getChannelData(ch);
-    for (let i = from; i < to; i++) {
-      peak = Math.max(peak, Math.abs(data[i] ?? 0));
-    }
-  }
-  return peak;
-}
-
-/** Largest sample-to-sample jump across all channels: a click shows up as a spike here. */
-function maxStepOf(buffer: AudioBuffer): number {
-  let maxStep = 0;
-  for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
-    const data = buffer.getChannelData(ch);
-    for (let i = 1; i < data.length; i++) {
-      maxStep = Math.max(maxStep, Math.abs((data[i] ?? 0) - (data[i - 1] ?? 0)));
-    }
-  }
-  return maxStep;
+/** Checks every render must pass, whatever the scenario. */
+function assertHealthy(rendered: AudioBuffer): void {
+  assertNumericallyClean(rendered);
+  assertPeakBelow(rendered, PEAK_CEILING);
+  assertNoClicks(rendered);
 }
 
 /** Run `action` at exactly `seconds` into the offline render. */
@@ -59,10 +45,11 @@ describe('engine', () => {
 
     engine.start();
     const rendered = await context.startRendering();
+    await saveRender(rendered, 'engine-start');
 
-    const peak = peakOf(rendered);
-    expect(peak).toBeGreaterThan(SILENCE_FLOOR);
-    expect(peak).toBeLessThan(PEAK_CEILING);
+    assertHealthy(rendered);
+    // The fade-in passes -60 dBFS within its first few milliseconds.
+    assertNoSilence(rendered, { from: 0.1 });
   });
 
   it('fades in on start instead of jumping to full level', async () => {
@@ -72,9 +59,10 @@ describe('engine', () => {
     engine.start();
     const rendered = await context.startRendering();
 
-    const steady = peakOf(rendered, 2, 3);
-    expect(peakOf(rendered, 0, 0.01)).toBeLessThan(steady * 0.1);
-    expect(peakOf(rendered, 0, 0.05)).toBeLessThan(steady * 0.5);
+    assertHealthy(rendered);
+    const steady = assertPeakBelow(rendered, PEAK_CEILING, { from: 2, to: 3 });
+    assertPeakBelow(rendered, steady * 0.1, { to: 0.01 });
+    assertPeakBelow(rendered, steady * 0.5, { to: 0.05 });
   });
 
   it('fades to silence on stop instead of cutting off', async () => {
@@ -84,10 +72,13 @@ describe('engine', () => {
     engine.start();
     at(context, 2, () => engine.stop());
     const rendered = await context.startRendering();
+    await saveRender(rendered, 'engine-stop');
 
-    const beforeStop = peakOf(rendered, 1.9, 2);
-    expect(peakOf(rendered, 2, 2.01)).toBeGreaterThan(beforeStop * 0.9);
-    expect(peakOf(rendered, 4, 5)).toBeLessThan(SILENCE_FLOOR / 10);
+    assertHealthy(rendered);
+    const beforeStop = assertPeakBelow(rendered, PEAK_CEILING, { from: 1.9, to: 2 });
+    const justAfterStop = assertPeakBelow(rendered, PEAK_CEILING, { from: 2, to: 2.01 });
+    expect(justAfterStop).toBeGreaterThan(beforeStop * 0.9);
+    assertPeakBelow(rendered, SILENCE_FLOOR / 10, { from: 4 });
   });
 
   it('restarts cleanly when started again during the fade-out', async () => {
@@ -99,9 +90,9 @@ describe('engine', () => {
     at(context, 2.03, () => engine.stop());
     at(context, 2.57, () => engine.start());
     const rendered = await context.startRendering();
+    await saveRender(rendered, 'engine-restart-during-fade');
 
-    expect(maxStepOf(rendered)).toBeLessThan(CLICK_THRESHOLD);
-    expect(peakOf(rendered, 5, 6)).toBeGreaterThan(SILENCE_FLOOR);
-    expect(peakOf(rendered)).toBeLessThan(PEAK_CEILING);
+    assertHealthy(rendered);
+    assertNoSilence(rendered, { from: 0.1 });
   });
 });

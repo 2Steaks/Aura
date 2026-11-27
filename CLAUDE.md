@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-AURA is a personal, local-first generative ambient audio app (a self-built alternative to Endel). The code is at the foundation stage: a minimal engine facade in `src/engine/` (no React/DOM), a bare app shell in `src/app/`, and offline-render tests. Planning material:
+AURA is a personal, local-first generative ambient audio app (a self-built alternative to Endel). The code is at the foundation stage: a minimal engine facade in `src/engine/` (no React/DOM), a bare app shell in `src/app/`, offline-render tests, and shared test support (audio assertions, WAV export) in `src/testing/`. Planning material:
 
 - `instruction.md`: the overarching instruction that takes priority over everything else. Optimise for the quality of the finished listening experience, not for the quickest implementation. Four exceptional sound environments beat twenty mediocre ones. Think like an audio product designer and sound engineer. Challenge weak design decisions and explain trade-offs.
 - `plan/handoff-1.md` … `handoff-8.md`: a phased brief, worked through in order:
@@ -30,6 +30,8 @@ Uses npm. On a fresh machine, run `npm install` then `npx playwright install chr
 - `npm run lint`: ESLint plus a Prettier check. `npm run format` rewrites formatting.
 - `npm test`: all tests once (Vitest browser mode, Chromium via Playwright, real `OfflineAudioContext`).
 - Single test file: `npx vitest run src/engine/engine.test.ts`. Add `-t "<test name>"` to run one test.
+- `npm run test:renders`: the same tests, but every render passed to `saveRender()` (from `src/testing/wav.ts`) is written to the gitignored `renders/` as a 32-bit float WAV for critical listening. Normal test runs write nothing. It sets `AURA_WRITE_RENDERS=1`, which also works with a single file: `AURA_WRITE_RENDERS=1 npx vitest run src/engine/engine.test.ts`.
+- Audio assertions for judging renders live in `src/testing/audio-assertions.ts` (peak, RMS, clicks, NaN/Inf/denormal, silence, spectral balance). Their thresholds are named, documented constants there; tune them in that one place.
 
 ## Planned stack
 
