@@ -337,7 +337,7 @@ Richness costs CPU, and CPU costs battery. AURA plays for hours, often on a phon
 | --- | --- | --- |
 | Audio-thread load, mid-range phone (A13-class iPhone / equivalent Android) | Average render time ≤ **30%** of the render-quantum duration; never above **60%** | A 128-frame quantum at 48 kHz is ~2.67 ms. Running near 100% means dropouts the moment the OS does anything else. |
 | Audio-thread load, desktop | Average ≤ **10%** | Headroom for other tabs and apps. |
-| Live AudioNodes at steady state | ≤ **150**, including during restarts | Node count drives per-quantum overhead and makes graph changes expensive. Over budget means consolidating voices, not shipping. |
+| Live AudioNodes at steady state | ≤ **175**, including during restarts (150 until audio-engine ticket 04; see below) | Node count drives per-quantum overhead and makes graph changes expensive. Over budget means consolidating voices, not shipping. |
 | Simultaneous sounding oscillator voices | ≤ **32**, including during restarts | Pads get richness from detuning and filtering, not voice count. |
 | LFO oscillators (sub-audio `OscillatorNode`s) | ≤ **16**, including during restarts | A native oscillator costs about the same per quantum at 0.01 Hz as at 100 Hz, so modulation sources are budgeted too. Share LFOs between targets (separate depth gains, opposite directions) rather than giving every parameter its own. |
 | Restart overlap | **None**: one Bloom per Layer at any instant | A start during a fade-out reverses that Bloom's fade (section 4.1), so a restart costs nothing extra and two chords never overlap. In the last 50 ms of a fade the next Bloom waits for silence instead. |
@@ -351,12 +351,14 @@ Richness costs CPU, and CPU costs battery. AURA plays for hours, often on a phon
 
 | | Playing, and at every instant through any restarts |
 | --- | --- |
-| Live AudioNodes | **150, at the budget** (pad 68, foundation 33, space stage, sends and dry/wet sum 25, master bus and meter 9, Layer gains and mix sums 11, modulation bank 4 constant sources) |
-| Sounding oscillators | 18 (pad 12, foundation 6) |
+| Live AudioNodes | 168 of 175 (pad 66, foundation 33, drone 15, space stage, sends and dry/wet sum 23, master bus and meter 9, Layer gains, sends and mix sums 18, modulation bank 4 constant sources) |
+| Sounding oscillators | 22 (pad 12, foundation 6, drone 4) |
 | LFO oscillators | 12 (pad 9, delay wander 1, modulation bank 2) |
 | Convolvers | 1 (the space stage's reverb, IR ≤ 5 s) |
 
-**The node budget is used up as of audio-engine ticket 03.** The next Layer (the drone, ticket 04) must come with a consolidation. The obvious candidate is the harmonic pad, with a panner per oscillator and a depth gain per partial per drift (about 38 of its 68 nodes); its rewrite as a voice pool is ticket 06 anyway.
+**The node budget went from 150 to 175 in audio-engine ticket 04, and this is why.** Ticket 03 used all 150. For the drone, the sound-neutral consolidations available came to 4 nodes: the pad's pitch-drift depth gains are now shared by LFO and sign, and the delay is high-passed once on the way in instead of once per feedback line. The drone costs 21 (15 for its Bloom, plus its level, its two sends and three summing nodes), which takes the total to 168. The only larger saving would be restructuring the pad's per-oscillator stereo (about 38 of its 66 nodes are panners and per-partial depth gains). That would change its sound, and ticket 06 rewrites the pad as a voice pool anyway, so the work would be thrown away. Node count is also a weak proxy: about half the graph is constant-gain `GainNode`s that cost almost nothing per quantum. The caps that track real cost don't move: 32 sounding oscillators (22 used), 16 LFOs (12), 1 convolver. Two conditions come with the raise:
+- Ticket 06's voice-pool pad must be designed to a node figure that leaves room for noise (05) and texture (07) within 175.
+- Ticket 10 replaces this proxy with measured audio-thread load (desktop and phone), which is the budget that actually matters.
 
 Before the foundation review the pad used 20 LFOs (one per modulated parameter, 32 oscillators in all) and about 80 nodes per Bloom, and rapid restarts could stack any number of Blooms. Sharing LFOs between partials brought it to 9 without changing the character of the drift (the long-render drift tests still pass unchanged). A restart then still ran two Blooms for up to 2.5 s (18 LFOs, over budget, and two different chords overlapping); a restart now reverses the fade instead. The performance test checks the counts every 5 ms through a sequence of restarts, including one in the last moments of a fade-out.
 

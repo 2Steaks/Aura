@@ -14,6 +14,7 @@ import {
   createRandomSource,
   FADE_IN_SECONDS,
   FADE_OUT_SECONDS,
+  PARAMETERS,
   OUTPUT_METER_FRAMES,
   type Engine,
 } from './index.ts';
@@ -29,12 +30,11 @@ const PEAK_CEILING = 0.5;
 const SEED = 1;
 
 /**
- * Envelope tests judge the start/stop fades, not the sound, so they set the harmonic pad's
- * movement to 0: no drift and no pair beating, a still chord.
+ * Envelope tests judge the start/stop fades, not the sound, so they set every Layer's
+ * movement to 0: no drift and no pair beating, a still sound.
  */
 function still(engine: Engine): Engine {
-  engine.setParameter('harmonic-pad.movement', 0);
-  engine.setParameter('atmospheric-foundation.movement', 0);
+  for (const { id, name } of PARAMETERS) if (name === 'movement') engine.setParameter(id, 0);
   return engine;
 }
 

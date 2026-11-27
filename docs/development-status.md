@@ -22,6 +22,7 @@ Last updated: 2026-11-27 (milestone M1, ticket 06 plus the foundation code-revie
 
 | Ticket | Scope | State | Evidence |
 | --- | --- | --- | --- |
+| 04 | Deep drone and sub-bass | Implemented; numeric inspection done; **listening pass PENDING (including on a phone speaker)** | `src/engine/deep-drone.test.ts` (2 min soloed: healthy, sub between 5% and 30% of the drone, nothing below 25 Hz, sub in mono (side ≥ 40 dB under mid below 70 Hz), ≥ 5% in 200 Hz–1 kHz, level breathes < 5 dB; with the sub off the small-speaker band keeps its energy; follows the low cut; mute smooth; parameter jumps click-free); see the drone findings below |
 | 03 | Atmospheric foundation and modulation system | Implemented; numeric inspection done; **listening pass PENDING** | `src/engine/atmospheric-foundation.test.ts` (3 min soloed: healthy, dark, filter evolves within bounds and keeps evolving past the 12 s horizon, level breathes within a narrow band, stereo movement and mono-compatible; mute reaches silence; movement 0 still; brightness and width audible; snapshot activity and movement; same Seed identical); see the foundation findings below |
 | 02 | Space stage: reverb, delay, per-layer sends | Implemented; numeric inspection done; **listening pass PENDING** | `src/engine/space.test.ts` (40 s render healthy, highs soft, mono loss ≤ 1.5 dB, stereo movement, no rhythmic pattern, sends audible and clamped, delay alone at full send not rhythmic, send jumps click-free, same Seed same room); new checks proven in `src/testing/audio-assertions.test.ts`; see the space stage findings below |
 | 01 | Soundscape configuration tracer | Implemented | `src/engine/soundscape.test.ts` (neutral default, clamping visible in the snapshot, hostile soundscape still safe and gentle, a different soundscape sounds different, setMode loads, same-seed identical, other seed different); `src/engine/random/controlled.test.ts`; `src/app/liveEngine.test.ts` (demo controls). The neutral soundscape renders the pad byte-identically to before (45 s WAV compared with `cmp`). **Demo view not yet used by a person in a browser: PENDING** |
@@ -75,7 +76,7 @@ Signal path in `src/engine/master-bus.ts`: master gain (unity trim since the fou
 | Partial pan centre | ±0.35 × width | 0.006–0.02 Hz |
 | Filter cutoff | ±700 cents slow plus ±350 cents fast | 0.007–0.014 Hz and 0.02–0.04 Hz |
 
-Stereo width grows with partial height (the root stays near the centre), and partials alternate sides. Movement 0 gives a still chord: no drift, and the pairs become unisons. Cost per start (Bloom): 12 sounding oscillators, 9 LFOs, 68 nodes; see the performance measurements below.
+Stereo width grows with partial height (the root stays near the centre), and partials alternate sides. Movement 0 gives a still chord: no drift, and the pairs become unisons. Cost per start (Bloom): 12 sounding oscillators, 9 LFOs, 66 nodes (68 until ticket 04 shared the pitch drift's depth gains); see the performance measurements below.
 
 **Re-measured after the foundation review (2026-11-27)**, seed 1, 45 s, from 4 s on, with the test-support analysis functions: peak −20.4 dBFS, RMS −30.7 dBFS; below 60 Hz 0.002%, below 250 Hz 75.5%, above 4 kHz 0.0000%; mean centroid 205 Hz, 186–221 Hz over 4 s windows; level spread 3.0 dB over 4 s windows, largest step 1.6 dB. Five Seeds: peaks −20.0 to −20.4 dBFS at default settings, −18.4 to −18.9 dBFS at maximum level, brightness and movement. These changed slightly from the first inspection below because the filter lost its small resonance and the drift now shares LFOs.
 
@@ -101,6 +102,32 @@ Expected character from the numbers, not from listening: dark and warm, and quie
 - The brightness test measures spectral centroid (dark vs bright at least 1.3× apart) instead of RMS, because a filter's job is tone colour. Movement got clamping, still-versus-moving and click-free jump tests.
 
 **Determinism finding.** Chromium sums three or more connections into one node input in a run-dependent order. Float addition isn't associative, so same-Seed renders differed by about 2e-7 (−134 dB). With two inputs the sum is exact. `src/engine/mix.ts` (`connectSummed`) sums through a chain of two-input unity gains. The pad uses it for its partials, and the layer bank uses it for Layers, so handoff 2's extra Layers stay sample-identical. Rule for new graph code: never connect three or more sources directly into one input or AudioParam.
+
+## Deep drone findings (audio-engine ticket 04)
+
+`src/engine/layers/deep-drone.ts`. The drone sits an octave below the harmonic centre (49–65 Hz for the neutral roots). It has three parts. The sub is a mono sine, held steady. The body is harmonics 2–10 of the fundamental, without the fundamental itself, as an unequal pair (1 and 0.5) 0.03–0.08 Hz apart (× movement), ±0.25 either side of centre. The optional fifth uses the same spectrum, centred. Body and fifth pass through a low-pass at 220–1400 Hz (brightness 0.55 ≈ 610 Hz), then everything goes through a high-pass at the Soundscape's low cut (30 Hz). Movement is small on purpose: the body's filter on `lfo-medium` (±350 cents at movement 1), the body's level on `drift-a` (±25%), and the shared swell. There's no pitch drift. Parameters: `sub`, `fifth`, `brightness`, `movement`.
+
+**First balance was wrong, and corrected before commit.** At first the drone measured −28 dBFS RMS (louder than the pad), and 14.5% of the full mix's energy sat below 60 Hz, which would read as boomy. The output went down 4.8 dB, the sub came down 3.3 dB relative to the body, and the body's default brightness went up.
+
+**Numeric inspection, 2026-11-27** (seed 1, 90 s, from 9 s on; peaks over seeds 1–5):
+
+| | Drone, dry | Drone with its room | Full mix (all three Layers and the room) |
+| --- | --- | --- | --- |
+| Peak (seeds 1–5) | −21.9 to −25.0 dBFS | −18.6 to −23.9 dBFS | −12.5 to −17.2 dBFS |
+| RMS | −33.4 dBFS | −32.8 dBFS | −26.7 dBFS |
+| Below 60 Hz | 14.1% | 13.7% | 3.7% |
+| Below 100 Hz | 44.8% | 29.2% | 16.3% |
+| 200 Hz–1 kHz (what phones play) | 12.8% | 20.6% | 29.7% |
+| Below 25 Hz | 0.005% | 0.005% | 0.001% |
+| Below 250 Hz | 91.6% | 92.0% | 78.0% |
+| Centroid | 133 Hz | 150 Hz | 188 Hz |
+| Mono fold-down loss | 0.14 dB | 0.47 dB | 0.83 dB |
+
+- From the numbers: present but controlled. The sub is 3.7% of the full mix's energy, and the drone sits about 3 dB under the pad.
+- With the sub off, the 200 Hz–1 kHz band keeps its energy (test), so a phone speaker still gets the bass line through the body's harmonics. **Whether it actually reads as bass on a phone has to be judged by ear.**
+- **Known weakness, from the numbers:** the full mix is now 78% below 250 Hz. With the dark foundation (ticket 03 findings), the low-mids may be crowded. Ticket 08's gain staging is where the three low Layers get balanced against each other, by ear and against a spectral target.
+
+**Listening: PENDING.** Renders `drone-seed-1-120s`, `drone-mute`. What to judge: on good headphones, whether the sub is felt and never boomy; on a phone speaker, whether the bass is still perceived; and whether the fifth sounds open or hollow-cheap.
 
 ## Atmospheric foundation findings (audio-engine ticket 03)
 
@@ -152,7 +179,7 @@ Expected character from the numbers, not from listening: dark and warm, and quie
 
 ## Performance measurements
 
-Node and oscillator counts, by construction (`src/engine/performance.test.ts`, which fails if the [budget](./architecture.md#11-performance-budget) is exceeded): **150 live nodes while playing, exactly the budget** (pad 68, foundation 33, space stage, sends and dry/wet sum 25, master bus and meter 9, Layer gains and mix sums 11, modulation bank 4), 1 convolver, 2 delay lines, 18 sounding oscillators (pad 12, foundation 6) and 12 LFOs (pad 9, delay wander 1, modulation bank 2). The drone (ticket 04) has to come with a consolidation, most likely in the pad (see architecture §11). Before the foundation: 103 nodes, 12 oscillators and 10 LFOs, and the same at every instant through restarts: a start during a fade-out reverses the fade instead of starting a second Bloom. Before the review: 32 oscillators and about 80 nodes per Bloom, with no cap on overlapping Blooms; after it, until restarts reversed the fade, a restart briefly ran two Blooms (18 LFOs, over budget).
+Node and oscillator counts, by construction (`src/engine/performance.test.ts`, which fails if the [budget](./architecture.md#11-performance-budget) is exceeded): **168 live nodes while playing, against a budget raised from 150 to 175 in ticket 04** (reasons and conditions in architecture §11): pad 66, foundation 33, drone 15, space stage, sends and dry/wet sum 23, master bus and meter 9, Layer gains, sends and mix sums 18, modulation bank 4. Also 1 convolver, 2 delay lines, 22 sounding oscillators (pad 12, foundation 6, drone 4) and 12 LFOs (pad 9, delay wander 1, modulation bank 2). After the foundation (ticket 03): 150 nodes. Before the foundation: 103 nodes, 12 oscillators and 10 LFOs, and the same at every instant through restarts: a start during a fade-out reverses the fade instead of starting a second Bloom. Before the review: 32 oscillators and about 80 nodes per Bloom, with no cap on overlapping Blooms; after it, until restarts reversed the fade, a restart briefly ran two Blooms (18 LFOs, over budget).
 
 **Audio-thread load: not measured. PENDING.** Render capacity in the Chrome DevTools WebAudio panel, on desktop and on a real phone, is still to be recorded (handoff 2 requires it).
 
@@ -164,6 +191,7 @@ Each audio change gets an entry (see the [development checklist](./development-c
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-11-27 | Ticket 06 harmonic pad | 1 | None (numeric inspection only) | — | **PENDING**: no human listening pass yet. Numeric inspection recorded in the harmonic pad findings above | A human listens for ≥ 30 min (headphones, phone speaker in mono, low level) before this layer counts as verified |
 | 2026-11-27 | Foundation review: pad filter resonance removed, shared LFOs, log-domain brightness, restart overlap cap | 1 | None (numeric re-measurement only) | — | **PENDING**: no human listening pass yet. Re-measurement recorded in the harmonic pad findings above | Folded into the ticket 06 listening pass: listen to the current pad, including brightness sweeps and rapid start/stop |
+| 2026-11-27 | Deep drone; node budget 150 → 175; pad pitch-drift gains shared; delay high-passed once on input | 1 | None (numeric inspection only) | — | **PENDING**. Renders `drone-seed-1-120s`, `drone-mute`. Numbers in the drone findings | Headphones: sub felt, not boomy. **Phone speaker**: bass still perceived. Full mix: low-mid crowding between the three low Layers |
 | 2026-11-27 | Atmospheric foundation; modulation bank; shared root (pad's root per Seed may change); exact-silence mute; stop output gate | 1 | None (numeric inspection only) | — | **PENDING**. Renders `foundation-seed-1-180s`, `foundation-mute`. Numbers in the foundation findings | Listen for low-mid buildup between the foundation and the pad, and whether the foundation's evolution is felt but never noticed |
 | 2026-11-27 | Space stage: procedural reverb, cross-fed delay, per-layer sends | 1 | None (numeric inspection only) | — | **PENDING**. Renders `space-default-seed-1-40s`, `space-delay-only`. Numbers in the space stage findings | Listen for room size and wetness, delay audibility and mono fold-down on a phone speaker |
 | 2026-11-27 | Restart reverses the fade (same chord returns, no overlap); 25 Hz sub-sonic high-pass on the master bus | 1 | None (automated tests only) | — | **PENDING**. Renders `engine-restart-reverses-fade`, `engine-restart-at-end-of-fade`, `engine-rapid-restarts` | Folded into the ticket 06 listening pass: tap stop/start repeatedly; the chord should swell back, never double |

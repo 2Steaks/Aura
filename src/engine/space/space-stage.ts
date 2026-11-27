@@ -10,10 +10,10 @@
  * return is high-passed, so the room never thickens the low end into mud, and low-passed at
  * the Soundscape's damping frequency, so the tail stays soft.
  *
- * Delay: two delay lines, left and right, at long, unrelated, non-tempo times (the right is
- * the left × an irrational-ish ratio), feeding each other (ping-pong) through a damping
- * low-pass and a high-pass, so each echo is darker and thinner than the last and they wander
- * across the image. A slow LFO nudges both times in opposite directions by a few
+ * Delay: high-passed on the way in (no low end enters the loop), then two delay lines, left
+ * and right, at long, unrelated, non-tempo times (the right is the left × an irrational-ish
+ * ratio), feeding each other (ping-pong) through a damping low-pass, so each echo is darker
+ * than the last and they wander across the image. A slow LFO nudges both times in opposite directions by a few
  * milliseconds: echoes never land on a fixed grid, and the pitch effect stays below 3 cents.
  * Part of the delay's output feeds the reverb, so echoes blur into the room rather than
  * repeating crisply. There is never a rhythmic pattern to latch on to.
@@ -35,7 +35,7 @@ const BUTTERWORTH_Q = 20 * Math.log10(Math.SQRT1_2);
 
 /** Right delay time = left × this: unrelated to the left, so echoes never form a pattern. */
 const DELAY_RIGHT_RATIO = 1.283;
-/** Echo darkening per pass (Hz) and thinning (Hz). */
+/** Echo darkening per pass (Hz), and the high-pass on the delay's input (Hz). */
 const DELAY_DAMPING_HZ = 2400;
 const DELAY_HIGH_PASS_HZ = 220;
 /** Slow wander of the delay times: ± seconds at this rate. ~2.6 cents peak pitch deviation. */
@@ -97,8 +97,15 @@ export function createSpaceStage(
   );
   reverbInput.connect(convolver).connect(reverbHighPass).connect(reverbLowPass);
 
-  // Delay: split to two mono lines that feed each other, merged back to stereo.
-  const delayInput = keep(new GainNode(context));
+  // Delay: thinned once on the way in (no low end ever enters the loop), split to two mono
+  // lines that feed each other, merged back to stereo.
+  const delayInput = keep(
+    new BiquadFilterNode(context, {
+      type: 'highpass',
+      frequency: DELAY_HIGH_PASS_HZ,
+      Q: BUTTERWORTH_Q,
+    }),
+  );
   const splitter = keep(new ChannelSplitterNode(context, { numberOfOutputs: 2 }));
   const merger = keep(new ChannelMergerNode(context, { numberOfInputs: 2 }));
   delayInput.connect(splitter);
@@ -113,22 +120,15 @@ export function createSpaceStage(
         Q: BUTTERWORTH_Q,
       }),
     );
-    const thinning = keep(
-      new BiquadFilterNode(context, {
-        type: 'highpass',
-        frequency: DELAY_HIGH_PASS_HZ,
-        Q: BUTTERWORTH_Q,
-      }),
-    );
     const feedback = keep(new GainNode(context));
     const depth = keep(
       new GainNode(context, { gain: channel === 0 ? DELAY_WANDER_SECONDS : -DELAY_WANDER_SECONDS }),
     );
     wander.connect(depth).connect(delay.delayTime);
     splitter.connect(delay, channel);
-    delay.connect(damping).connect(thinning);
-    thinning.connect(feedback);
-    thinning.connect(merger, 0, channel);
+    delay.connect(damping);
+    damping.connect(feedback);
+    damping.connect(merger, 0, channel);
     return { delay, feedback };
   });
   const [left, right] = lines as [(typeof lines)[0], (typeof lines)[0]];

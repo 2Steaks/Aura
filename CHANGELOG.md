@@ -7,6 +7,7 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 ## [Unreleased]
 
 ### Added
+- Deep drone and sub-bass (audio-engine ticket 04): a third Layer, `deep-drone`, an octave below the shared root. A steady mono sub sine, plus a harmonic body (2nd–10th harmonics, no fundamental) that carries the bass on phone speakers, plus an optional fifth. All of it is high-passed at the soundscape's low cut. It sits about 3 dB under the pad, with the sub at 3.7% of the full mix's energy. Parameters: `sub`, `fifth`, `brightness`, `movement`. Not yet assessed by ear, including on a phone speaker.
 - Atmospheric foundation (audio-engine ticket 03): a second Layer, `atmospheric-foundation`. It's a wide, dark, slowly breathing bed under the pad: root, fifth and octave as detuned pairs of a rich wave, under a 24 dB/oct low-pass, spread wide. It sits about 4 dB under the pad. Its filter, level and stereo position all move, never abruptly. Parameters: `brightness`, `movement`, `width`. Not yet assessed by ear.
 - Modulation bank and control clock (ticket 03, ADR 0007): shared slow-movement sources (two slow LFOs, two smoothed-noise drifts, and brightness and swell walks bounded by the soundscape's variation ranges), scheduled ahead on the audio clock from a fixed grid, so renders stay sample-identical. The foundation is the first Layer moved by it.
 - Shared harmonic centre: the engine chooses the root once, and every Layer plays in that key. The pad no longer picks its own root, so each Seed's pad may sit on a different root than before (same character).
@@ -30,6 +31,8 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 - Architecture decision records in `docs/adr/`: engine/UI separation, injected audio context, Vitest browser mode over a Node Web Audio polyfill, and the Tone.js policy.
 
 ### Changed
+- Performance budget: live nodes raised from 150 to 175 (architecture §11 explains why, and the conditions: ticket 06's pad rewrite designs to it, and ticket 10 measures real audio-thread load). The oscillator, LFO and convolver caps are unchanged.
+- The pad's pitch drift shares its depth gains between partials moving the same way (2 fewer nodes, same sound). The space stage's delay is high-passed once on its input instead of in each feedback line (2 fewer nodes; echoes still darken with each pass).
 - A Layer level or send set to 0 now reaches exact silence (after seven smoothing time constants, 0.7 s for a level) rather than approaching it forever.
 - The pad's start/stop lifecycle moved into shared Bloom code (`layers/bloom.ts`), with no change in behaviour.
 - Stop's fades now end 30 ms (was 20 ms) before the documented 2.5 s fade-out. With the space stage's long tails, Chromium keeps processing the master bus, and its filters take about 24 ms to ring down to exact zero.

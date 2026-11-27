@@ -25,6 +25,7 @@ import {
   createEngine,
   createRandomSource,
   FADE_IN_SECONDS,
+  LAYER_IDS,
   LAYER_LEVEL,
   NEUTRAL_SOUNDSCAPE,
   type Engine,
@@ -184,7 +185,7 @@ describe('engine snapshot: movement and activity', () => {
   it('reports how much each Layer is sounding, from its level and fade', () => {
     const context = offlineContext(1);
     const engine = createEngine({ context, random: createRandomSource(SEED) });
-    expect(engine.getState().activity).toEqual({ 'atmospheric-foundation': 0, 'harmonic-pad': 0 });
+    expect(Object.values(engine.getState().activity)).toEqual(LAYER_IDS.map(() => 0));
     engine.setLayerLevel('harmonic-pad', 0);
     engine.start();
     // Fading in from 0 at the moment of the start.

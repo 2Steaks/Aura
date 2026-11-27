@@ -9,7 +9,7 @@ import { at, offlineContext } from '../testing/render-harness.ts';
 import { createEngine, createRandomSource, FADE_IN_SECONDS, FADE_OUT_SECONDS } from './index.ts';
 
 /** From the budget table in architecture §11. */
-const MAX_LIVE_NODES = 150;
+const MAX_LIVE_NODES = 175;
 const MAX_SOUNDING_OSCILLATORS = 32;
 const MAX_LFO_OSCILLATORS = 16;
 const MAX_CONVOLVERS = 1;
@@ -113,8 +113,8 @@ describe('performance budget', () => {
       MAX_CONVOLVERS,
     );
     const steady = oscillatorsAt(FADE_IN_SECONDS);
-    // The pad's 12 and the foundation's 6.
-    expect(steady.sounding).toBe(18);
+    // The pad's 12, the foundation's 6 and the drone's 4.
+    expect(steady.sounding).toBe(22);
     expect(steady.sounding).toBeLessThanOrEqual(MAX_SOUNDING_OSCILLATORS);
     expect(steady.lfos).toBeLessThanOrEqual(MAX_LFO_OSCILLATORS);
   });

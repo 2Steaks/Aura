@@ -24,7 +24,7 @@
  * brightest cutoff capped by `frequency.highCutHz`. The neutral Soundscape holds this Layer's
  * original values, so it sounds exactly as it did before Soundscapes existed.
  *
- * Cost (measured by performance.test.ts): 12 sounding oscillators, 9 LFOs, 68 nodes with the
+ * Cost (measured by performance.test.ts): 12 sounding oscillators, 9 LFOs, 66 nodes with the
  * neutral Soundscape's six-tone chord (2 oscillators per tone), the same through any number of
  * restarts (see `start`).
  */
@@ -222,23 +222,34 @@ function buildBloom(
   }
 
   /**
+   * Depth gains shared by targets that move with the same LFO by the same signed depth: one
+   * gain feeding several params (each param still receives one connection).
+   */
+  const sharedDepths = new Map<string, GainNode>();
+  /**
    * Route `lfo` into every target through one depth gain: peak deviation
-   * `depth × movement × the Soundscape's depth scale`.
+   * `depth × movement × the Soundscape's depth scale`. `alsoInput` is summed into the same
+   * gain (a second LFO already scaled to this one's units). With a `shareKey`, a later call
+   * with the same key reuses the gain.
    */
   function modulate(
     lfo: AudioNode | undefined,
-    targets: readonly (AudioParam | AudioNode)[],
+    targets: readonly AudioParam[],
     depth: number,
+    alsoInput?: AudioNode,
+    shareKey?: string,
   ): void {
     if (!lfo) return;
-    const amount = new GainNode(context);
-    scaleWithMovement(amount.gain, depth * depthScale);
-    lfo.connect(amount);
-    for (const target of targets) {
-      if (target instanceof AudioParam) amount.connect(target);
-      else amount.connect(target);
+    let amount = shareKey === undefined ? undefined : sharedDepths.get(shareKey);
+    if (!amount) {
+      amount = new GainNode(context);
+      scaleWithMovement(amount.gain, depth * depthScale);
+      lfo.connect(amount);
+      alsoInput?.connect(amount);
+      nodes.push(amount);
+      if (shareKey !== undefined) sharedDepths.set(shareKey, amount);
     }
-    nodes.push(amount);
+    for (const target of targets) amount.connect(target);
   }
 
   const { highCutHz } = soundscape.frequency;
@@ -248,16 +259,18 @@ function buildBloom(
     detune: cutoffCentsFor(initial.brightness, highCutHz),
     Q: FILTER_Q,
   });
-  // The two filter drifts meet in one node before the detune param: a param with a non-zero
-  // value (the brightness, in cents) and two connections adds them in a run-dependent order,
-  // breaking sample-identical renders (see mix.ts).
-  const filterDrift = new GainNode(context);
-  filterDrift.connect(filter.detune);
-  nodes.push(filterDrift);
+  // The two filter drifts must reach the detune param as one connection: a param with a
+  // non-zero value (the brightness, in cents) and two connections adds them in a
+  // run-dependent order, breaking sample-identical renders (see mix.ts). So the slow LFO is
+  // pre-scaled to the fast one's units and both sum in the fast drift's depth gain.
   const [filterSlow] = lfos(DRIFT.filterSlowCents.lfos, DRIFT.filterSlowCents.rate);
   const [filterFast] = lfos(DRIFT.filterFastCents.lfos, DRIFT.filterFastCents.rate);
-  modulate(filterSlow, [filterDrift], DRIFT.filterSlowCents.depth);
-  modulate(filterFast, [filterDrift], DRIFT.filterFastCents.depth);
+  const slowInFastUnits = new GainNode(context, {
+    gain: DRIFT.filterSlowCents.depth / DRIFT.filterFastCents.depth,
+  });
+  filterSlow?.connect(slowInFastUnits);
+  nodes.push(slowInFastUnits);
+  modulate(filterFast, [filter.detune], DRIFT.filterFastCents.depth, slowInFastUnits);
   const output = new GainNode(context, { gain: OUTPUT_GAIN });
   filter.connect(output).connect(envelope.node);
   nodes.push(filter, output);
@@ -307,11 +320,14 @@ function buildBloom(
     });
     // The pitch and pan drifts move both oscillators of a pair together, so the pair's beat
     // rate and stereo spread stay constant as the partial wanders.
+    // Every partial drifts by the same ±cents, so partials on the same LFO and sign share it.
     const pitch = lfoFor(index, DRIFT.pitchCents.lfos);
     modulate(
       pitchLfos[pitch.lfo],
       oscillators.map(({ oscillator }) => oscillator.detune),
       pitch.sign * DRIFT.pitchCents.depth,
+      undefined,
+      `pitch:${pitch.lfo}:${pitch.sign}`,
     );
     const pan = lfoFor(index, DRIFT.pan.lfos);
     modulate(
