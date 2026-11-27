@@ -223,6 +223,8 @@ Layers own their internal graph completely. A layer may use native oscillators, 
 
 The foundation ships exactly one genuine layer (ticket 06): a soft, slowly drifting harmonic tone with gentle filtering. Its job is to prove the contract and the harness. It is not final sound design, but it must already meet the bar in `instruction.md`: a bare oscillator isn't acceptable.
 
+**As implemented (ticket 06).** The layer is the harmonic pad (`src/engine/layers/harmonic-pad.ts`, Layer id `harmonic-pad`, Parameters `brightness` and `movement`), and it replaces the tracer tone. Its slow movement is audio-rate sine LFOs with seeded, unrelated rates and phases (section 8's first mechanism); there is still no control clock. Brightness and movement reach every live start instance (including one fading out) through `smoothTo` on its params. Design and measurements are in the development-status document. One engine-wide rule came out of it: Chromium sums three or more connections into one input in a run-dependent order, which breaks sample-identical renders, so graph code sums many sources with `connectSummed` (`src/engine/mix.ts`) and the layer bank does so for Layers.
+
 ---
 
 ## 7. Seeded randomness

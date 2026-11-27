@@ -2,6 +2,7 @@
  * Creates every registered Layer, owns their level gains and holds the clamped control
  * values the facade reports in its snapshot.
  */
+import { connectSummed } from '../mix.ts';
 import { clampToRange, LAYER_LEVEL, levelToGain, smoothTo } from '../params/parameter.ts';
 import type { RandomSource } from '../random/random-source.ts';
 import type { LayerDefinition } from './layer.ts';
@@ -28,12 +29,19 @@ export function createLayerBank(
     const definition: LayerDefinition = LAYERS[id];
     const layer = definition.create({ context, random: random.fork(id) });
     const levelGain = new GainNode(context, { gain: levelToGain(LAYER_LEVEL.default) });
-    layer.output.connect(levelGain).connect(destination);
+    layer.output.connect(levelGain);
     const values = new Map(
       Object.entries(definition.parameters).map(([name, parameter]) => [name, parameter.default]),
     );
     return { id, definition, layer, levelGain, level: LAYER_LEVEL.default, values };
   });
+  // Summed in a fixed order: three or more direct connections into the bus would make
+  // same-Seed renders differ by float rounding (see mix.ts).
+  const mixNodes = connectSummed(
+    context,
+    entries.map(({ levelGain }) => levelGain),
+    destination,
+  );
   const entry = (id: LayerId) => entries.find((candidate) => candidate.id === id);
 
   return {
@@ -54,6 +62,7 @@ export function createLayerBank(
       const timer = new ConstantSourceNode(context, { offset: 0 });
       timer.onended = () => {
         for (const { levelGain } of entries) levelGain.disconnect();
+        for (const node of mixNodes) node.disconnect();
       };
       timer.start(now);
       timer.stop(now + fadeSeconds);

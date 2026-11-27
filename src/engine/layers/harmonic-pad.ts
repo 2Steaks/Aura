@@ -1,0 +1,336 @@
+/**
+ * Harmonic pad: the first real AURA Layer (ticket 06). A soft, warm, slowly drifting chord
+ * of just-intoned partials.
+ *
+ * Signal path per start (one "bloom", so a bloom still fading out finishes on its own while
+ * the next fades in):
+ *
+ *   per partial: two slightly detuned oscillators (soft PeriodicWave), each into its own
+ *                stereo panner (shared pan drift) → partial gain (amplitude drift)
+ *   all partials, summed in a fixed order → low-pass filter (brightness, filter drift)
+ *                → output gain → fade envelope → Layer output
+ *
+ * All slow movement runs at audio rate inside the graph (architecture §8): sine LFOs with
+ * seeded, mutually unrelated rates and phases feed AudioParams through depth gains. Because
+ * every rate is drawn independently from the Seed, the combined motion has no common period
+ * and doesn't repeat as a recognisable loop. Each LFO is a sine, so every modulated parameter
+ * moves smoothly (no steps, no clicks). A control clock with bounded random walks (handoff 2)
+ * will later replace the fixed-rate LFOs for longer-scale variation.
+ *
+ * Cost per bloom: 12 sounding oscillators, 20 LFOs, about 80 nodes.
+ */
+import { createFadeEnvelope } from '../fade-envelope.ts';
+import { connectSummed } from '../mix.ts';
+import { smoothTo, type ParameterDefinition } from '../params/parameter.ts';
+import type { RandomSource } from '../random/random-source.ts';
+import type { Layer, LayerContext, LayerDefinition } from './layer.ts';
+
+export type HarmonicPadParameter = 'brightness' | 'movement';
+
+const PARAMETERS: Record<HarmonicPadParameter, ParameterDefinition> = {
+  /** Low-pass cutoff, 0–1 mapped exponentially onto `CUTOFF_RANGE_HZ`. */
+  brightness: { unit: 'ratio', min: 0, max: 1, default: 0.5, smoothingSeconds: 1.5 },
+  /** Depth of every slow drift (amplitude, pan, pitch, filter), 0 = still, 1 = widest. */
+  movement: { unit: 'ratio', min: 0, max: 1, default: 0.6, smoothingSeconds: 2 },
+};
+
+/** Brightness 0 → 1 sweeps the cutoff exponentially between these. */
+const CUTOFF_RANGE_HZ = { min: 200, max: 4000 } as const;
+
+/** Butterworth Q is 0.707; below that the corner is softer, with no resonant bump. */
+const FILTER_Q = 0.6;
+
+/**
+ * Roots (Hz) a Seed can choose from: G2, A2, B♭2, C3. Low enough to feel grounded, high enough
+ * that nothing reaches into sub-bass. Equal-tempered so later Layers can share the key.
+ */
+const ROOTS_HZ = [98, 110, 116.54, 130.81] as const;
+
+interface PartialSpec {
+  /** Just-intonation ratio to the root. */
+  readonly ratio: number;
+  /** Relative amplitude. */
+  readonly weight: number;
+}
+
+/**
+ * An open, unresolved voicing (no third): root, fifth, octave, ninth, twelfth, double octave.
+ * Pure ratios give beatless, glassy consonance; the slow life comes from the detuned pairs.
+ * The root is held back a little against the octave and fifth so the low end stays round
+ * rather than boomy, and the upper partials taper off so the chord stays soft.
+ */
+const PARTIALS: readonly PartialSpec[] = [
+  { ratio: 1, weight: 0.65 },
+  { ratio: 3 / 2, weight: 0.6 },
+  { ratio: 2, weight: 0.7 },
+  { ratio: 9 / 4, weight: 0.22 },
+  { ratio: 3, weight: 0.42 },
+  { ratio: 4, weight: 0.24 },
+];
+
+/**
+ * The oscillator's own harmonic spectrum: 8 harmonics falling as 1/n^1.6, between a triangle's
+ * steepness and a sawtooth's, with every harmonic present. Gives the low-pass filter something
+ * to shape, and gives phone speakers (little below ~200 Hz) harmonics that imply the low
+ * partials, without any buzz.
+ */
+const WAVE_HARMONICS = 8;
+const WAVE_ROLLOFF = 1.6;
+
+/**
+ * Each partial is two oscillators a few hundredths of a hertz apart; they beat slowly, a
+ * gentle breathing rather than a chorus wobble. Beat rate range in Hz at movement = 1 (the
+ * detune scales with movement: at the default 0.6, periods of 8–30 s; at 0, a still unison).
+ */
+const BEAT_RATE_HZ = { min: 0.055, max: 0.2 } as const;
+/** Level of the second oscillator of a pair: unequal, so the beating never cancels fully. */
+const PAIR_SECOND_LEVEL = 0.3;
+
+/** Static stereo offset of each oscillator of a pair, either side of its partial's centre. */
+const PAIR_PAN_SPREAD = 0.35;
+
+/** Largest static offset of a partial's stereo centre; partials alternate sides. */
+const PARTIAL_PAN_OFFSET = { min: 0.1, max: 0.3 } as const;
+
+/**
+ * How much of the stereo width (centre offset, pair spread, pan drift) a partial gets: the
+ * root stays near the centre, as low frequencies do in any mix, and width grows with height
+ * (full width from the twelfth up). Keeps the low end solid and the image balanced.
+ */
+const stereoWidthFor = (ratio: number) => 0.3 + 0.7 * Math.min(1, (ratio - 1) / 2);
+
+/**
+ * Drift depths at movement = 1 and their rate ranges (Hz). Every LFO's rate is drawn from its
+ * range per Seed, so no two drifts share a period.
+ */
+const DRIFT = {
+  /** Partial level swings by ± this fraction: the voicing's balance slowly shifts. */
+  amplitude: { depth: 0.5, rate: { min: 0.011, max: 0.035 } },
+  /** Partial's stereo centre wanders by ± this. */
+  pan: { depth: 0.35, rate: { min: 0.006, max: 0.02 } },
+  /** Partial pitch wanders by ± this many cents: barely there, keeps it from sounding fixed. */
+  pitchCents: { depth: 4, rate: { min: 0.008, max: 0.025 } },
+  /** Filter cutoff: a slow, wide sweep plus a faster, narrower one, summed (cents). */
+  filterSlowCents: { depth: 700, rate: { min: 0.007, max: 0.014 } },
+  filterFastCents: { depth: 350, rate: { min: 0.02, max: 0.04 } },
+} as const;
+
+/**
+ * Gain after the filter. Measured output peaks are −16 to −18 dBFS (RMS ≈ −30 dBFS) after the
+ * master bus's −20 dB headroom, so the safety limiter stays idle. Even the theoretical worst
+ * case (every harmonic of every oscillator in phase, every amplitude drift at its peak at
+ * movement 1, before any filtering) stays below about −11 dBFS.
+ */
+const OUTPUT_GAIN = 0.38;
+
+const cutoffFor = (brightness: number) =>
+  CUTOFF_RANGE_HZ.min * (CUTOFF_RANGE_HZ.max / CUTOFF_RANGE_HZ.min) ** brightness;
+
+/** The values every live bloom follows; changes reach blooms that are fading out too. */
+interface BloomControls {
+  /** Filter cutoff in Hz. */
+  cutoffHz: number;
+  movement: number;
+}
+
+interface Bloom {
+  /** Fade to silence and then stop. Returns the context time at which it is silent. */
+  release(fadeSeconds: number): number;
+  setCutoff(hz: number, smoothingSeconds: number): void;
+  setMovement(movement: number, smoothingSeconds: number): void;
+}
+
+/** A sine LFO starting at a random phase: sin(2π·rate·t + phase). */
+function sineLfo(context: BaseAudioContext, random: RandomSource, rate: number): OscillatorNode {
+  const phase = random.range(0, 2 * Math.PI);
+  const wave = new PeriodicWave(context, {
+    real: [0, Math.sin(phase)],
+    imag: [0, Math.cos(phase)],
+    disableNormalization: true,
+  });
+  return new OscillatorNode(context, { frequency: rate, periodicWave: wave });
+}
+
+/** The soft oscillator wave at a given level (un-normalised, so levels are exact). */
+function softWave(context: BaseAudioContext, level: number): PeriodicWave {
+  return new PeriodicWave(context, {
+    real: new Float32Array(WAVE_HARMONICS + 1),
+    imag: Float32Array.from({ length: WAVE_HARMONICS + 1 }, (_, n) =>
+      n === 0 ? 0 : level / n ** WAVE_ROLLOFF,
+    ),
+    disableNormalization: true,
+  });
+}
+
+function startBloom(
+  { context, random }: LayerContext,
+  initial: BloomControls,
+  destination: AudioNode,
+  onSilent: () => void,
+): Bloom {
+  const sources: OscillatorNode[] = [];
+  const nodes: AudioNode[] = [];
+  /** Params whose value is `perUnitMovement × movement`, retargeted when movement changes. */
+  const movementScaled: { param: AudioParam; perUnitMovement: number }[] = [];
+  const scaleWithMovement = (param: AudioParam, perUnitMovement: number) => {
+    param.value = perUnitMovement * initial.movement;
+    movementScaled.push({ param, perUnitMovement });
+  };
+
+  /** Route one seeded LFO into every param in `targets`, peak deviation `depth × movement`. */
+  function drift(
+    targets: AudioParam[],
+    depth: number,
+    rate: { readonly min: number; readonly max: number },
+  ): void {
+    const lfo = sineLfo(context, random, random.range(rate.min, rate.max));
+    const amount = new GainNode(context);
+    scaleWithMovement(amount.gain, depth);
+    lfo.connect(amount);
+    for (const target of targets) amount.connect(target);
+    sources.push(lfo);
+    nodes.push(amount);
+  }
+
+  const envelope = createFadeEnvelope(context);
+  const filter = new BiquadFilterNode(context, {
+    type: 'lowpass',
+    frequency: initial.cutoffHz,
+    Q: FILTER_Q,
+  });
+  drift([filter.detune], DRIFT.filterSlowCents.depth, DRIFT.filterSlowCents.rate);
+  drift([filter.detune], DRIFT.filterFastCents.depth, DRIFT.filterFastCents.rate);
+  const output = new GainNode(context, { gain: OUTPUT_GAIN });
+  filter.connect(output).connect(envelope.node).connect(destination);
+  nodes.push(filter, output, envelope.node);
+
+  const loudWave = softWave(context, 1);
+  const quietWave = softWave(context, PAIR_SECOND_LEVEL);
+  const root = ROOTS_HZ[Math.floor(random.next() * ROOTS_HZ.length)] ?? ROOTS_HZ[1];
+
+  const partials: AudioNode[] = [];
+  const firstSide = random.next() < 0.5 ? -1 : 1;
+  for (const [index, { ratio, weight }] of PARTIALS.entries()) {
+    const frequency = root * ratio;
+    const width = stereoWidthFor(ratio);
+    const beat = random.range(BEAT_RATE_HZ.min, BEAT_RATE_HZ.max);
+    const centreSide = index % 2 === 0 ? firstSide : -firstSide;
+    const centre =
+      centreSide * width * random.range(PARTIAL_PAN_OFFSET.min, PARTIAL_PAN_OFFSET.max);
+    const louderSide = random.next() < 0.5 ? -1 : 1;
+    const partialGain = new GainNode(context, { gain: weight });
+    drift([partialGain.gain], weight * DRIFT.amplitude.depth, DRIFT.amplitude.rate);
+    nodes.push(partialGain);
+
+    const pair = [
+      { wave: loudWave, offsetHz: -beat / 2, side: louderSide },
+      { wave: quietWave, offsetHz: beat / 2, side: -louderSide },
+    ];
+    const oscillators = pair.map(({ wave, offsetHz, side }) => {
+      const oscillator = new OscillatorNode(context, { frequency, periodicWave: wave });
+      // The pair's detune (cents) scales with movement: at 0 the pair is a still unison.
+      scaleWithMovement(oscillator.detune, 1200 * Math.log2((frequency + offsetHz) / frequency));
+      const panner = new StereoPannerNode(context, {
+        pan: centre + side * width * PAIR_PAN_SPREAD,
+      });
+      oscillator.connect(panner).connect(partialGain);
+      sources.push(oscillator);
+      nodes.push(panner);
+      return { oscillator, panner };
+    });
+    // One pitch drift and one pan drift per partial move both of its oscillators together,
+    // so the pair's beat rate and stereo spread stay constant as the partial wanders.
+    drift(
+      oscillators.map(({ oscillator }) => oscillator.detune),
+      DRIFT.pitchCents.depth,
+      DRIFT.pitchCents.rate,
+    );
+    drift(
+      oscillators.map(({ panner }) => panner.pan),
+      width * DRIFT.pan.depth,
+      DRIFT.pan.rate,
+    );
+    partials.push(partialGain);
+  }
+  nodes.push(...connectSummed(context, partials, filter));
+
+  const now = context.currentTime;
+  for (const source of sources) source.start(now);
+  envelope.fadeIn();
+
+  const [first] = sources;
+  if (first) {
+    first.onended = () => {
+      for (const source of sources) source.disconnect();
+      for (const node of nodes) node.disconnect();
+      onSilent();
+    };
+  }
+
+  return {
+    release(fadeSeconds) {
+      const silentAt = envelope.fadeOut(fadeSeconds);
+      for (const source of sources) source.stop(silentAt);
+      return silentAt;
+    },
+    setCutoff(hz, smoothingSeconds) {
+      smoothTo(filter.frequency, hz, context, smoothingSeconds);
+    },
+    setMovement(movement, smoothingSeconds) {
+      for (const { param, perUnitMovement } of movementScaled) {
+        smoothTo(param, perUnitMovement * movement, context, smoothingSeconds);
+      }
+    },
+  };
+}
+
+function createHarmonicPad(layerContext: LayerContext): Layer<HarmonicPadParameter> {
+  const output = new GainNode(layerContext.context);
+  const controls: BloomControls = {
+    cutoffHz: cutoffFor(PARAMETERS.brightness.default),
+    movement: PARAMETERS.movement.default,
+  };
+  /** Every bloom still making sound: the current one and any still fading out. */
+  const live = new Set<Bloom>();
+  let current: Bloom | null = null;
+  let disposed = false;
+
+  return {
+    output,
+    start() {
+      if (current || disposed) return;
+      const bloom = startBloom(layerContext, controls, output, () => {
+        live.delete(bloom);
+        if (disposed && live.size === 0) output.disconnect();
+      });
+      live.add(bloom);
+      current = bloom;
+    },
+    stop(fadeSeconds) {
+      if (!current) return;
+      current.release(fadeSeconds);
+      current = null;
+    },
+    setParameter(name, value) {
+      const { smoothingSeconds } = PARAMETERS[name];
+      if (name === 'brightness') {
+        controls.cutoffHz = cutoffFor(value);
+        for (const bloom of live) bloom.setCutoff(controls.cutoffHz, smoothingSeconds);
+      } else {
+        controls.movement = value;
+        for (const bloom of live) bloom.setMovement(value, smoothingSeconds);
+      }
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      // Blooms release themselves once their fade (scheduled by `stop`) has finished.
+      if (live.size === 0) output.disconnect();
+    },
+  };
+}
+
+export const harmonicPadLayer: LayerDefinition<HarmonicPadParameter> = {
+  parameters: PARAMETERS,
+  create: createHarmonicPad,
+};

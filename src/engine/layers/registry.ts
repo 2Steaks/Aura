@@ -4,17 +4,17 @@
  * change.
  */
 import type { LayerDefinition } from './layer.ts';
-import { toneLayer } from './tone.ts';
+import { harmonicPadLayer } from './harmonic-pad.ts';
 
 export const LAYERS = {
-  tone: toneLayer,
+  'harmonic-pad': harmonicPadLayer,
 } satisfies Record<string, LayerDefinition>;
 
 export type LayerId = keyof typeof LAYERS;
 
 type ParameterNameOf<D> = D extends LayerDefinition<infer P> ? P : never;
 
-/** Engine-wide Parameter id: `<layer>.<parameter>`, e.g. `tone.brightness`. */
+/** Engine-wide Parameter id: `<layer>.<parameter>`, e.g. `harmonic-pad.brightness`. */
 export type ParameterId = {
   [Id in LayerId]: `${Id}.${ParameterNameOf<(typeof LAYERS)[Id]>}`;
 }[LayerId];
