@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-AURA is a personal, local-first generative ambient audio app (a self-built alternative to Endel). **No code exists yet.** The repo has only planning material:
+AURA is a personal, local-first generative ambient audio app (a self-built alternative to Endel). The code is at the foundation stage: a minimal engine facade in `src/engine/` (no React/DOM), a bare app shell in `src/app/`, and offline-render tests. Planning material:
 
 - `instruction.md`: the overarching instruction that takes priority over everything else. Optimise for the quality of the finished listening experience, not for the quickest implementation. Four exceptional sound environments beat twenty mediocre ones. Think like an audio product designer and sound engineer. Challenge weak design decisions and explain trade-offs.
 - `plan/handoff-1.md` … `handoff-8.md`: a phased brief, worked through in order:
@@ -17,7 +17,19 @@ AURA is a personal, local-first generative ambient audio app (a self-built alter
   7. Integration and QA audit
   8. Final refinement
 
-Read the handoff for the current phase before starting work in that area. Once the build tooling exists, add its build, lint, test and single-test commands to this file.
+Read the handoff for the current phase before starting work in that area.
+
+## Commands
+
+Uses npm. On a fresh machine, run `npm install` then `npx playwright install chromium` (tests run in real headless Chromium).
+
+- `npm run verify`: typecheck, lint, tests, then production build. This is what "verified" means.
+- `npm run dev`: Vite dev server for the app shell.
+- `npm run build`: production build into `dist/`.
+- `npm run typecheck`: `tsc -b` over the app and config projects (strict).
+- `npm run lint`: ESLint plus a Prettier check. `npm run format` rewrites formatting.
+- `npm test`: all tests once (Vitest browser mode, Chromium via Playwright, real `OfflineAudioContext`).
+- Single test file: `npx vitest run src/engine/engine.test.ts`. Add `-t "<test name>"` to run one test.
 
 ## Planned stack
 
