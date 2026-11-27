@@ -14,7 +14,7 @@ Last updated: 2026-11-27 (milestone M1, ticket 01).
 | 02 | Scaffold, minimal engine, offline test, app shell | Implemented (merged into `foundation`) | `src/engine/engine.test.ts`; verification recorded by ticket 02 |
 | 03 | Audio assertions and WAV export | Not started | — |
 | 04 | Output safety and lifecycle | Not started | — |
-| 05 | Parameter system and layer contract | Not started | — |
+| 05 | Parameter system and layer contract | Implemented | `src/engine/control.test.ts`: clamping (snapshot and output level), click-free 0→1 jumps on a layer level and a parameter, same-seed sample-identical renders |
 | 06 | First real AURA layer | Not started | — |
 
 ## Areas
@@ -25,8 +25,8 @@ Last updated: 2026-11-27 (milestone M1, ticket 01).
 | Project scaffold and verify command | Implemented | Ticket 02: `npm run verify` |
 | Engine facade | Implemented (tracer: start/stop only) | Ticket 02; full interface in tickets 04, 05 |
 | Master bus and safety limiter | Not started | Ticket 04 |
-| Parameter system and smoothing | Not started | Ticket 05 |
-| Layers | Not started | Ticket 06 (first layer), handoff 2 (full set) |
+| Parameter system and smoothing | Implemented | Ticket 05: typed ranges, clamping, `setTargetAtTime` smoothing; layer contract and registry; seeded random source; mode selection (no sound differences yet) |
+| Layers | Implemented (contract plus tracer tone layer) | Ticket 05 contract; ticket 06 first real layer, handoff 2 full set |
 | Offline render harness and audio assertions | Not started | Tickets 02, 03 |
 | Sound design (four modes) | Not started | Handoff 3 |
 | Personalisation | Not started | Handoff 4 |

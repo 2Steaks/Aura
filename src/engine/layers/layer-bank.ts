@@ -1,0 +1,74 @@
+/**
+ * Creates every registered Layer, owns their level gains and holds the clamped control
+ * values the facade reports in its snapshot.
+ */
+import { clampToRange, LAYER_LEVEL, levelToGain, smoothTo } from '../params/parameter.ts';
+import type { RandomSource } from '../random/random-source.ts';
+import type { LayerDefinition } from './layer.ts';
+import { LAYER_IDS, LAYERS, type LayerId, type ParameterId } from './registry.ts';
+
+export interface LayerBank {
+  start(): void;
+  stop(): void;
+  setLevel(id: LayerId, level: number): void;
+  setParameter(id: ParameterId, value: number): void;
+  levels(): Record<LayerId, number>;
+  parameters(): Record<ParameterId, number>;
+}
+
+export function createLayerBank(
+  context: BaseAudioContext,
+  random: RandomSource,
+  destination: AudioNode,
+): LayerBank {
+  const entries = LAYER_IDS.map((id) => {
+    const definition: LayerDefinition = LAYERS[id];
+    const layer = definition.create({ context, random: random.fork(id) });
+    const levelGain = new GainNode(context, { gain: levelToGain(LAYER_LEVEL.default) });
+    layer.output.connect(levelGain).connect(destination);
+    const values = new Map(
+      Object.entries(definition.parameters).map(([name, parameter]) => [name, parameter.default]),
+    );
+    return { id, definition, layer, levelGain, level: LAYER_LEVEL.default, values };
+  });
+  const entry = (id: LayerId) => entries.find((candidate) => candidate.id === id);
+
+  return {
+    start() {
+      for (const { layer } of entries) layer.start();
+    },
+    stop() {
+      for (const { layer } of entries) layer.stop();
+    },
+    setLevel(id, level) {
+      const target = entry(id);
+      const clamped = clampToRange(LAYER_LEVEL, level);
+      if (!target || clamped === null) return; // unknown at runtime or NaN: ignore, never throw
+      target.level = clamped;
+      smoothTo(target.levelGain.gain, levelToGain(clamped), context, LAYER_LEVEL.smoothingSeconds);
+    },
+    setParameter(id, value) {
+      const [layerId = '', name = ''] = id.split('.', 2);
+      const target = entries.find((candidate) => candidate.id === layerId);
+      const parameters = target?.definition.parameters ?? {};
+      const parameter = Object.hasOwn(parameters, name) ? parameters[name] : undefined;
+      const clamped = parameter ? clampToRange(parameter, value) : null;
+      if (!target || clamped === null) return; // unknown at runtime or NaN: ignore, never throw
+      target.values.set(name, clamped);
+      target.layer.setParameter(name, clamped);
+    },
+    parameters() {
+      return Object.fromEntries(
+        entries.flatMap(({ id, values }) =>
+          [...values].map(([name, value]) => [`${id}.${name}`, value]),
+        ),
+      ) as Record<ParameterId, number>;
+    },
+    levels() {
+      return Object.fromEntries(entries.map(({ id, level }) => [id, level])) as Record<
+        LayerId,
+        number
+      >;
+    },
+  };
+}

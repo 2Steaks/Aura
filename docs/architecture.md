@@ -217,6 +217,8 @@ A layer:
 - **draws all randomness from the random sub-stream it is given** (section 7), never from `Math.random`;
 - **schedules its slow evolution through the control clock** (section 8), never through its own timers.
 
+**As implemented (ticket 05).** The contract is `Layer` / `LayerDefinition` in `src/engine/layers/layer.ts`, and the registry is `src/engine/layers/registry.ts`: adding an entry there derives the new `LayerId` and `ParameterId` (`<layer>.<parameter>`) types without touching the facade. The engine clamps every value before a Layer sees it; the Layer applies it through `smoothTo` (`src/engine/params/parameter.ts`, a `setTargetAtTime` ramp with the definition's own smoothing time). Differences from the list above, for now: `start`/`stop` act at the current context time rather than taking one; parameter definitions carry no mapping curve yet (layer level uses a fixed cubic taper, 0.5 ≈ −18 dB); unknown ids arriving at runtime are silently ignored, with no snapshot diagnostics yet; and there is no control clock (section 8) yet.
+
 Layers own their internal graph completely. A layer may use native oscillators, `AudioBufferSourceNode`s with generated buffers, or an AudioWorklet processor. The contract doesn't care, and tests can't tell, because tests only observe the output.
 
 The foundation ships exactly one genuine layer (ticket 06): a soft, slowly drifting harmonic tone with gentle filtering. Its job is to prove the contract and the harness. It is not final sound design, but it must already meet the bar in `instruction.md`: a bare oscillator isn't acceptable.

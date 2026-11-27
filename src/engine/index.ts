@@ -1,6 +1,27 @@
+import { createLayerBank } from './layers/layer-bank.ts';
+import type { LayerId, ParameterId } from './layers/registry.ts';
+import { DEFAULT_MODE, isModeId, type ModeId } from './modes/mode.ts';
+import { createRandomSource, randomSeed, type RandomSource } from './random/random-source.ts';
+
+export type { LayerId, ParameterId } from './layers/registry.ts';
+export { MODE_IDS, type ModeId } from './modes/mode.ts';
+export { createRandomSource, type RandomSource } from './random/random-source.ts';
+
 export interface EngineOptions {
   /** Live AudioContext in the app, OfflineAudioContext in tests. Always injected. */
   context: BaseAudioContext;
+  /** Seeded Random source. Defaults to one seeded once from crypto.getRandomValues. */
+  random?: RandomSource;
+}
+
+/** Read-only, serialisable view of the engine's state. */
+export interface EngineSnapshot {
+  readonly playing: boolean;
+  readonly mode: ModeId;
+  /** Layer level per Layer, 0–1, as clamped (the target, not the mid-ramp value). */
+  readonly layerLevels: Readonly<Record<LayerId, number>>;
+  /** Value per Parameter, as clamped to its safe range (the target, not mid-ramp). */
+  readonly parameters: Readonly<Record<ParameterId, number>>;
 }
 
 export interface Engine {
@@ -8,65 +29,50 @@ export interface Engine {
   start(): void;
   /** Fade out to silence, then release the sound sources. No-op if not playing. */
   stop(): void;
+  /** Select a Mode. Unknown values (e.g. from a stale preset) are ignored. */
+  setMode(mode: ModeId): void;
+  /** Set a Layer's level, 0–1. Out-of-range values are clamped; the change is smoothed. */
+  setLayerLevel(layer: LayerId, level: number): void;
+  /** Set a Parameter. Clamped to its safe range; the change is smoothed. */
+  setParameter(id: ParameterId, value: number): void;
+  getState(): EngineSnapshot;
 }
 
 /** Deliberate headroom: the tracer tone peaks around -20 dBFS. */
 const MASTER_LEVEL = 0.1;
-const FADE_IN_SECONDS = 1.5;
-const FADE_OUT_SECONDS = 1.5;
 
-interface Voice {
-  release(): void;
-}
-
-/**
- * One sound source with its own fade envelope. Each start gets a fresh voice, so a voice
- * that is still fading out finishes its own envelope while the next one fades in. Neither
- * is ever cut off at a non-zero level.
- */
-function startVoice(context: BaseAudioContext, destination: AudioNode): Voice {
-  const envelope = new GainNode(context, { gain: 0 });
-  const tone = new OscillatorNode(context, { type: 'sine', frequency: 220 });
-  tone.connect(envelope).connect(destination);
-
-  const now = context.currentTime;
-  tone.start(now);
-  envelope.gain.setValueAtTime(0, now);
-  envelope.gain.linearRampToValueAtTime(1, now + FADE_IN_SECONDS);
-
-  tone.onended = () => {
-    tone.disconnect();
-    envelope.disconnect();
-  };
-
-  return {
-    release() {
-      const releaseAt = context.currentTime;
-      const endsAt = releaseAt + FADE_OUT_SECONDS;
-      const gain = envelope.gain;
-      // Hold the level reached so far (even mid fade-in), then ramp to exactly zero.
-      gain.cancelScheduledValues(releaseAt);
-      gain.setValueAtTime(gain.value, releaseAt);
-      gain.linearRampToValueAtTime(0, endsAt);
-      tone.stop(endsAt);
-    },
-  };
-}
-
-export function createEngine({ context }: EngineOptions): Engine {
+export function createEngine({
+  context,
+  random = createRandomSource(randomSeed()),
+}: EngineOptions): Engine {
   const master = new GainNode(context, { gain: MASTER_LEVEL });
   master.connect(context.destination);
-  let voice: Voice | null = null;
+  const layers = createLayerBank(context, random, master);
+  let playing = false;
+  let mode = DEFAULT_MODE;
 
   return {
     start() {
-      if (voice) return;
-      voice = startVoice(context, master);
+      if (playing) return;
+      playing = true;
+      layers.start();
     },
     stop() {
-      if (!voice) return;
-      voice.release();
-      voice = null;
+      if (!playing) return;
+      playing = false;
+      layers.stop();
+    },
+    setMode(next) {
+      if (isModeId(next)) mode = next;
+    },
+    setLayerLevel(layer, level) {
+      layers.setLevel(layer, level);
+    },
+    setParameter(id, value) {
+      layers.setParameter(id, value);
+    },
+    getState() {
+      return { playing, mode, layerLevels: layers.levels(), parameters: layers.parameters() };
     },
   };
 }
