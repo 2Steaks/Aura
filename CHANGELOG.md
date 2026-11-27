@@ -7,6 +7,7 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 ## [Unreleased]
 
 ### Added
+- Output safety (ticket 04): a master bus with −20 dB headroom, a compressor-based safety limiter and a soft-clip backstop that holds output under the −1 dBFS ceiling even at +60 dB overdrive. Start now fades in over 3.5 s; stop fades to exact silence within 2.5 s; `dispose()` mutes click-free in 30 ms and leaves the engine inert (safe to call twice).
 - Foundation documents: technical architecture (`docs/architecture.md`), roadmap (`docs/roadmap.md`), dependency strategy (`docs/dependency-strategy.md`), development checklist (`docs/development-checklist.md`) and development status (`docs/development-status.md`).
 - `GLOSSARY.md` with AURA's core domain language.
 - Architecture decision records in `docs/adr/`: engine/UI separation, injected audio context, Vitest browser mode over a Node Web Audio polyfill, and the Tone.js policy.
