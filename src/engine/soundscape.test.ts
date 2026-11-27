@@ -15,7 +15,7 @@ import {
   spectralCentroid,
 } from '../testing/audio-assertions.ts';
 import { at, offlineContext } from '../testing/render-harness.ts';
-import { solo } from '../testing/engine-helpers.ts';
+import { roomless, solo } from '../testing/engine-helpers.ts';
 import { saveRender } from '../testing/wav.ts';
 import {
   createEngine,
@@ -212,9 +212,14 @@ describe('soundscape configuration', () => {
     expect(engine.getState().soundscape.id).toBe('neutral');
     expect(engine.getState().parameters['harmonic-pad.brightness']).toBe(0.5);
 
-    // Selected before the start: identical to a Soundscape that was the default Mode's.
-    const viaMode = await render(options, RENDER_SECONDS, (each) => each.setMode('relax'));
-    const direct = await render({ soundscapes: { 'deep-focus': ALTERNATIVE } });
+    // Selected before the start: identical to a Soundscape that was the default Mode's
+    // (without the room, for exact identity: see `roomless`).
+    const viaMode = await render(
+      { soundscapes: { relax: roomless(ALTERNATIVE) } },
+      RENDER_SECONDS,
+      (each) => each.setMode('relax'),
+    );
+    const direct = await render({ soundscapes: { 'deep-focus': roomless(ALTERNATIVE) } });
     expect(identical(viaMode, direct)).toBe(true);
   });
 
@@ -224,7 +229,7 @@ describe('soundscape configuration', () => {
       const engine = createEngine({
         context,
         random: createRandomSource(seed),
-        soundscapes: { 'deep-focus': ALTERNATIVE },
+        soundscapes: { 'deep-focus': roomless(ALTERNATIVE) },
       });
       engine.start();
       at(context, SETTLED, () => engine.setParameter('harmonic-pad.brightness', 0.2));

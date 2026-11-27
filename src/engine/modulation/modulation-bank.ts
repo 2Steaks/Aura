@@ -72,8 +72,11 @@ export interface ModulationBank {
     readonly depths: readonly RoutedDepth[];
     readonly nodes: readonly AudioNode[];
   };
-  /** Follow a newly loaded Soundscape's rates, variation ranges and depth scale. */
-  load(soundscape: Soundscape): void;
+  /**
+   * Follow a newly loaded Soundscape's rates, variation ranges and depth scale. `fresh`
+   * (nothing is playing) restarts every source as a newly created engine would.
+   */
+  load(soundscape: Soundscape, fresh: boolean): void;
   movement(): MovementState;
   /** Release every source after `fadeSeconds`. */
   dispose(fadeSeconds: number): void;
@@ -83,8 +86,6 @@ export interface ModulationBank {
 export const GRID_SECONDS = 4;
 /** How far ahead scheduled sources are kept: comfortably more than any tick delay. */
 export const HORIZON_SECONDS = 12;
-/** Control clock period for the bank: well under the 4 Hz budget (architecture §11). */
-export const TICK_SECONDS = 2;
 
 const LFO_RATES_HZ: Record<'lfo-slow' | 'lfo-medium', Range> = {
   'lfo-slow': { min: 0.004, max: 0.008 },
@@ -137,18 +138,19 @@ export function createModulationBank(
       return values[k] ?? 0;
     };
   };
-  const noise = {
+  const freshNoise = () => ({
     'drift-a': smoothedValueNoise(random.fork('drift-a'), DRIFT_POINT_SECONDS['drift-a']),
     'drift-b': smoothedValueNoise(random.fork('drift-b'), DRIFT_POINT_SECONDS['drift-b']),
-  };
+  });
+  let noise = freshNoise();
   /** Drift is read on a time axis stretched by the rate scale (faster = more points per minute). */
   let driftTime = 0;
   let driftTimeAt = 0;
   const driftAt = (id: 'drift-a' | 'drift-b') => (k: number) =>
     noise[id].at(driftTime + (k - driftTimeAt) * GRID_SECONDS * soundscape.modulation.rateScale);
 
-  const brightnessAt = walked(() => brightnessWalk);
-  const swellAt = walked(() => swellWalk);
+  let brightnessAt = walked(() => brightnessWalk);
+  let swellAt = walked(() => swellWalk);
   const scheduled: Record<'drift-a' | 'drift-b' | 'brightness' | 'swell', ScheduledSource> = {
     'drift-a': scheduledSource(context, driftAt('drift-a')),
     'drift-b': scheduledSource(context, driftAt('drift-b')),
@@ -174,7 +176,7 @@ export function createModulationBank(
       nextPoint++;
     }
   }
-  clock.every(TICK_SECONDS, extend);
+  clock.every(extend);
 
   const outputs: Record<ModulationSourceId, AudioNode> = {
     'lfo-slow': lfos['lfo-slow'].node,
@@ -220,7 +222,41 @@ export function createModulationBank(
       const sums = connectSummed(context, gains, output);
       return { output, depths, nodes: [...gains, ...sums, output] };
     },
-    load(next) {
+    load(next, fresh) {
+      if (fresh) {
+        // Exactly as at creation, from this moment.
+        soundscape = next;
+        loads = 0;
+        brightnessWalk = boundedRandomWalk(
+          random.fork('brightness'),
+          next.variation.brightness,
+          stepFor(next.variation.brightness),
+        );
+        swellWalk = boundedRandomWalk(
+          random.fork('swell'),
+          next.variation.swellDb,
+          stepFor(next.variation.swellDb),
+        );
+        brightnessAt = walked(() => brightnessWalk);
+        swellAt = walked(() => swellWalk);
+        noise = freshNoise();
+        driftTime = 0;
+        driftTimeAt = 0;
+        for (const source of Object.values(scheduled)) {
+          source.node.offset.cancelScheduledValues(0);
+          source.recent.length = 0;
+        }
+        for (const id of ['lfo-slow', 'lfo-medium'] as const) {
+          const lfo = lfos[id];
+          lfo.node.frequency.setValueAtTime(
+            lfo.rate * next.modulation.rateScale,
+            context.currentTime,
+          );
+        }
+        nextPoint = 0;
+        extend();
+        return;
+      }
       if (next === soundscape) return;
       // Keep the drift continuous across a change of rate: re-anchor its time axis here.
       driftTime += (nextPoint - driftTimeAt) * GRID_SECONDS * soundscape.modulation.rateScale;

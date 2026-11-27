@@ -69,8 +69,16 @@ _Avoid_: RNG (in prose), Math.random, noise (noise is a sound)
 **Seed**:
 The number that fully determines a Random source's sequence. The same seed and the same calls give a sample-identical render.
 
+**Generative director**:
+The engine component that makes the slow musical decisions: which chord comes next (a weighted choice over the Soundscape configuration's pitch set and chord shapes, favouring shared tones and fourth/fifth moves, never one of the last two chords), when (jittered intervals within the chord-change range) and how dense (a bounded walk). It announces each change ahead of time on the control clock so the pads can cross-fade into it.
+_Avoid_: Sequencer, composer, AI, conductor (in code)
+
+**Voice**:
+One sounding chord tone in the harmonic pads: a slowly beating pair of oscillators with its own pan, level drift and envelope, taken from a pool with a fixed maximum. A tone common to two chords keeps its voice through the change; others fade out while new ones fade in.
+_Avoid_: Note, partial (a partial is a component of a spectrum), Layer
+
 **Harmonic centre**:
-The tonal root every Layer plays in at a given moment, chosen engine-wide from the Soundscape configuration's roots by the Seed, so no two Layers disagree about the key. The generative director moves it over time.
+The tonal root every Layer plays in, chosen engine-wide from the Soundscape configuration's roots by the Seed, so no two Layers disagree about the key. The foundation and drone hold it as a pedal while the generative director moves the pads' chords around it.
 _Avoid_: Key (in code), tonic, base note
 
 **Modulation bank**:

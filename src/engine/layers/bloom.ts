@@ -34,6 +34,13 @@ export interface BloomGraph<C> {
   readonly nodes: readonly AudioNode[];
   /** Applies a control change to this Bloom (it keeps following them while fading out). */
   readonly controls: C;
+  /**
+   * For Blooms that start sources of their own after building (the pads' voices): called when
+   * the Bloom is released, with the time it will be silent, so they stop then too…
+   */
+  readonly onRelease?: (silentAt: number) => void;
+  /** …and when a fade-out is reversed, so they carry on. */
+  readonly onRevive?: () => void;
 }
 
 export interface Bloom<C> {
@@ -59,7 +66,7 @@ function startBloom<C>(
 ): Bloom<C> {
   const envelope = createFadeEnvelope(context);
   envelope.node.connect(destination);
-  const { sources, nodes, controls } = build({ envelope, startAt });
+  const { sources, nodes, controls, onRelease, onRevive } = build({ envelope, startAt });
   for (const source of sources) source.start(startAt);
   envelope.fadeIn(startAt);
 
@@ -84,6 +91,7 @@ function startBloom<C>(
       silentAt = envelope.fadeOut(fadeSeconds);
       // A later stop() call replaces an earlier one, so a shorter release stops sooner.
       for (const source of sources) source.stop(silentAt);
+      onRelease?.(silentAt);
     },
     revive() {
       if (silentAt === Infinity) return true;
@@ -91,6 +99,7 @@ function startBloom<C>(
       silentAt = Infinity;
       envelope.fadeIn();
       for (const source of sources) source.stop(NEVER);
+      onRevive?.();
       return true;
     },
     level: () => envelope.level(),

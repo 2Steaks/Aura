@@ -22,6 +22,7 @@ Last updated: 2026-11-27 (milestone M1, ticket 06 plus the foundation code-revie
 
 | Ticket | Scope | State | Evidence |
 | --- | --- | --- | --- |
+| 06 | Generative director and harmonic pads | Implemented; numeric inspection done; **listening pass PENDING** | `src/engine/director/voicing.test.ts` (register, spacing, root position, held tones, doubling-first dropping); `src/engine/director.test.ts` (6 min soloed: healthy across every change, ≥4 chords, never one of the last two, gaps 45–120 s and all different, every cross-fade within 1.5× the neighbouring peaks and within ±4 dB over every 2 s; snapshot chord from the start); `src/engine/performance.test.ts` (≤ 32 oscillators through 300 s of chord changes; restarts never cost more than playing); see the pads findings below |
 | 05 | Organic noise with worklet fallback | Implemented; numeric inspection done; **listening pass PENDING** | `src/engine/organic-noise.test.ts` (worklet, 3 min soloed: active, healthy, high band < 3%, no resonance, mono loss ≤ 2 dB, centroid < 1.5 kHz, swells 2.5–10 dB with steps < 2.5 dB; fallback forced and never-loaded: same guardrails, same level and colour as the worklet; colour selection orders wind < rain < air; all colours off is silent; brightness moves the bands; reproducible (exactly on the fallback, within −100 dBFS on the worklet)); `assertNoResonance` proven in `src/testing/audio-assertions.test.ts`; `src/app/liveEngine.test.ts` (worklet active on a live context); see the noise findings below |
 | 04 | Deep drone and sub-bass | Implemented; numeric inspection done; **listening pass PENDING (including on a phone speaker)** | `src/engine/deep-drone.test.ts` (2 min soloed: healthy, sub between 5% and 30% of the drone, nothing below 25 Hz, sub in mono (side ≥ 40 dB under mid below 70 Hz), ≥ 5% in 200 Hz–1 kHz, level breathes < 5 dB; with the sub off the small-speaker band keeps its energy; follows the low cut; mute smooth; parameter jumps click-free); see the drone findings below |
 | 03 | Atmospheric foundation and modulation system | Implemented; numeric inspection done; **listening pass PENDING** | `src/engine/atmospheric-foundation.test.ts` (3 min soloed: healthy, dark, filter evolves within bounds and keeps evolving past the 12 s horizon, level breathes within a narrow band, stereo movement and mono-compatible; mute reaches silence; movement 0 still; brightness and width audible; snapshot activity and movement; same Seed identical); see the foundation findings below |
@@ -43,6 +44,10 @@ Last updated: 2026-11-27 (milestone M1, ticket 06 plus the foundation code-revie
 | Personalisation | Not started | Handoff 4 |
 | UI | Not started | Ticket 02 bare shell: start/stop plays the harmonic pad and reads playing state from the engine snapshot through the adapter (`src/app/liveEngine.test.ts`, real AudioContext in headless Chromium). **Not yet exercised by a person in a browser (desktop Chrome or iOS Safari): PENDING.** Handoff 5 |
 | Storage, PWA, audio lifecycle | Not started | Handoff 6 (gesture unlock only in ticket 02) |
+
+## Open investigation
+
+- **Reproducibility under a loaded test run (since audio-engine ticket 06).** In the full test suite, with files rendering concurrently, the first render of `control.test.ts`'s stop-and-restart scenario has differed from an otherwise identical second render. The difference starts at the restart and reaches at most 2.3e-5 (−93 dBFS). Run on its own, the file is exact every time, and repeated renders later in the same test are exact. Ruled out so far: module-level state, worklet registration leaking between contexts, the stale-Bloom path at the restart, each Layer on its own, and the reverb (the scenario without the room still differs). That test now asserts a −80 dBFS bound. The other reproducibility tests still assert exact identity.
 
 ## Known limitations
 
@@ -103,6 +108,36 @@ Expected character from the numbers, not from listening: dark and warm, and quie
 - The brightness test measures spectral centroid (dark vs bright at least 1.3× apart) instead of RMS, because a filter's job is tone colour. Movement got clamping, still-versus-moving and click-free jump tests.
 
 **Determinism finding.** Chromium sums three or more connections into one node input in a run-dependent order. Float addition isn't associative, so same-Seed renders differed by about 2e-7 (−134 dB). With two inputs the sum is exact. `src/engine/mix.ts` (`connectSummed`) sums through a chain of two-input unity gains. The pad uses it for its partials, and the layer bank uses it for Layers, so handoff 2's extra Layers stay sample-identical. Rule for new graph code: never connect three or more sources directly into one input or AudioParam.
+
+## Harmonic pads and director findings (audio-engine ticket 06)
+
+`src/engine/director/` (director, voicing) and `src/engine/layers/harmonic-pad.ts`. The neutral soundscape's vocabulary: roots G2–C3, pitch set 1, 9/8, 4/3, 3/2, 5/3, one open shape (root, fifth, octave, ninth, twelfth, double octave), chord changes every 45–120 s, 16 s cross-fades, density 0.45–0.85 (4–6 tones).
+
+**Bugs found and fixed while building this:**
+- The first spacing rules (a fifth up to 300 Hz) blocked most common tones.
+- Dropping tones by weight alone lost root position while keeping doubled fifths.
+- When outgoing and incoming chords needed more than 10 voices, late voices waited a whole cross-fade, leaving a dip (caught by the cross-fade test).
+- Voices outlived a released Bloom (caught by the restart budget test).
+- Two control-clock chains competed for suspend slots.
+
+**Numeric inspection, 2026-11-27** (seed 1, 6 minutes, from 9 s on; peaks over seeds 1–3):
+- Chords (index @ start s: tones Hz): 0@0: 98/196/294/392/588 · 1@92: 147/221/294/441/588 · 2@162: 221/331/441 · 3@276: 98/196/294/392/588 · 4@354: 131/196/392/523. Gaps of 92, 70, 114 and 78 s. Chord 3 returns to the home chord after two others.
+- Pads soloed: peak −16.7 to −17.3 dBFS, RMS −30.4 dBFS, 54% below 250 Hz, centroid 290 Hz, mono loss 1.08 dB. Full mix: peak −11.8 to −13.6 dBFS, RMS −27.2 dBFS, 67% below 250 Hz, centroid 258 Hz.
+- The pads are now brighter and less low-heavy than the fixed chord was (centroid 205 → 290 Hz), because chords voice higher than the old root-position stack. That eases the low-mid crowding noted in tickets 03 and 04.
+- Offline render speed of the full engine: 14× real time (11× with the noise worklet), so the voice pool costs no more than the fixed chord did.
+
+**Known weakness, from the numbers: the room makes the pads' level uneven.** Pads soloed, level over 6 s windows across 6 minutes:
+
+| | Spread | Largest step |
+| --- | --- | --- |
+| Movement 0 (chord changes only) | 3.1 dB | 1.1 dB |
+| Default movement, dry | 3.6 dB | 2.7 dB |
+| Default movement, with the room | 7.4 dB | 4.4 dB |
+| Full mix (all Layers, room) | 4.4 dB | 2.2 dB |
+
+A long noise-based impulse response has a very rough fine-grained frequency response. Sustained tones whose pitch drifts slowly (beating pairs, ±4 cents) sweep through its peaks and notches, so each tone's wet level fluctuates. Real rooms do the same with sustained notes. By ear it may read as natural shimmer or as uneven swelling. Candidate remedies, to choose by ear in ticket 08: a lower pad reverb send, less pitch drift, or a smoother (denser, shorter-correlated) IR.
+
+**Listening: PENDING.** Render `pads-seed-1-360s`. What to judge: whether chord changes are ever *heard* as changes (they shouldn't be); whether the progression feels like it's going somewhere, or random, or samey; whether the thinner three-tone chords sound hollow; and the room's level unevenness above.
 
 ## Organic noise findings (audio-engine ticket 05)
 

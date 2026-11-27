@@ -1,5 +1,6 @@
 import { afterAudioTime } from './audio-clock.ts';
 import { createControlClock } from './clock/control-clock.ts';
+import { createDirector, type Chord } from './director/director.ts';
 import { createHarmonicCentre } from './harmony/harmonic-centre.ts';
 import { createModulationBank, type MovementState } from './modulation/modulation-bank.ts';
 import { FADE_OUT_SECONDS } from './fade-envelope.ts';
@@ -58,8 +59,21 @@ export interface EngineSnapshot {
   readonly layerLevels: Readonly<Record<LayerId, number>>;
   /** Value per Parameter, as clamped to its safe range (the target, not mid-ramp). */
   readonly parameters: Readonly<Record<ParameterId, number>>;
-  /** The shared tonal root every Layer plays in, Hz. */
-  readonly harmony: { readonly rootHz: number };
+  /**
+   * The harmonic centre (the tonal root every Layer plays in, Hz) and the chord the pads are
+   * playing or moving into, from the generative director.
+   */
+  readonly harmony: {
+    readonly rootHz: number;
+    readonly chord: {
+      /** Counts up by one with each chord change. */
+      readonly index: number;
+      readonly rootHz: number;
+      readonly tonesHz: readonly number[];
+      /** Context time this chord's change began. */
+      readonly since: number;
+    };
+  };
   /** Slow movement now: the slowest cycle's phase, the brightness walk and the swell. */
   readonly movement: MovementState;
   /**
@@ -138,6 +152,7 @@ export function createEngineWithDrive(
   const clock = createControlClock(context);
   const harmony = createHarmonicCentre(random.fork('harmony'), soundscape);
   const modulation = createModulationBank(context, random.fork('modulation'), clock, soundscape);
+  const director = createDirector(context, random.fork('director'), clock, harmony, soundscape);
   const space = createSpaceStage(context, random.fork('space-stage'), soundscape.space);
   const dry = new GainNode(context);
   // Dry mix and wet return meet in a fixed order (see mix.ts).
@@ -147,7 +162,7 @@ export function createEngineWithDrive(
     random,
     { dry, reverb: space.reverbInput, delay: space.delayInput },
     soundscape,
-    { harmony, modulation, worklets },
+    { harmony, modulation, director, worklets },
   );
   let playing = false;
   let disposed = false;
@@ -174,9 +189,13 @@ export function createEngineWithDrive(
       const nextSoundscape = soundscapeFor.get(next) ?? neutral;
       if (nextSoundscape === soundscape) return;
       soundscape = nextSoundscape;
-      harmony.load(soundscape);
-      modulation.load(soundscape);
-      layers.load(soundscape);
+      // Nothing playing: start the generative state afresh, as an engine created in this Mode
+      // would (same Seed, same sound). Playing: carry on from where it is.
+      const fresh = !playing;
+      harmony.load(soundscape, fresh);
+      modulation.load(soundscape, fresh);
+      director.load(soundscape, fresh);
+      layers.load(soundscape, fresh);
       space.load(soundscape.space);
     },
     setLayerLevel(layer, level) {
@@ -194,7 +213,10 @@ export function createEngineWithDrive(
         soundscape,
         layerLevels: layers.levels(),
         parameters: layers.parameters(),
-        harmony: { rootHz: harmony.rootHz },
+        harmony: {
+          rootHz: harmony.rootHz,
+          chord: chordState(director.chordAt(context.currentTime)),
+        },
         movement: modulation.movement(),
         activity: layers.activity(),
       };
@@ -216,5 +238,14 @@ export function createEngineWithDrive(
         for (const node of [dry, ...returnNodes]) node.disconnect();
       });
     },
+  };
+}
+
+function chordState(chord: Chord): EngineSnapshot['harmony']['chord'] {
+  return {
+    index: chord.index,
+    rootHz: chord.rootHz,
+    tonesHz: chord.tones.map(({ frequencyHz }) => frequencyHz),
+    since: chord.at,
   };
 }

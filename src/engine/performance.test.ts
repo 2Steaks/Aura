@@ -115,8 +115,6 @@ describe('performance budget', () => {
       MAX_CONVOLVERS,
     );
     const steady = oscillatorsAt(FADE_IN_SECONDS);
-    // The pad's 12, the foundation's 6 and the drone's 4.
-    expect(steady.sounding).toBe(22);
     expect(steady.sounding).toBeLessThanOrEqual(MAX_SOUNDING_OSCILLATORS);
     expect(steady.lfos).toBeLessThanOrEqual(MAX_LFO_OSCILLATORS);
   });
@@ -132,25 +130,48 @@ describe('performance budget', () => {
     return peak;
   }
 
-  it('costs no more while restarting than while playing: a restart never doubles the graph', async () => {
-    const context = offlineContext(9);
-    const engine = createEngine({ context, random: createRandomSource(1) });
-    engine.start();
-    // Stop and start again twice within one fade-out, then once in its last moments.
-    at(context, 3, () => engine.stop());
-    at(context, 3.3, () => engine.start());
-    at(context, 3.6, () => engine.stop());
-    at(context, 3.9, () => engine.start());
-    at(context, 4.5, () => engine.stop());
-    at(context, 4.5 + FADE_OUT_SECONDS - 0.04, () => engine.start());
-    await context.startRendering();
+  it(
+    'stays within the oscillator budget through several chord changes',
+    { timeout: 120_000 },
+    async () => {
+      // Long enough for several chord changes (45–120 s apart in the neutral Soundscape).
+      const seconds = 300;
+      const context = offlineContext(seconds);
+      createEngine({ context, random: createRandomSource(1) }).start();
+      await context.startRendering();
 
-    const single = oscillatorsAt(2);
-    // At every instant, before, during and after the restarts: one Bloom's worth, never two.
-    expect(peakOscillators(0, 9)).toEqual(single);
-    expect(single.sounding).toBeLessThanOrEqual(MAX_SOUNDING_OSCILLATORS);
-    expect(single.lfos).toBeLessThanOrEqual(MAX_LFO_OSCILLATORS);
-    // Two Blooms were built in all: the first, reversed twice, and the one after the late restart.
-    expect(oscillators.filter(({ lfo }) => !lfo)).toHaveLength(2 * single.sounding);
+      const peak = peakOscillators(0, seconds);
+      expect(peak.sounding).toBeLessThanOrEqual(MAX_SOUNDING_OSCILLATORS);
+      expect(peak.lfos).toBeLessThanOrEqual(MAX_LFO_OSCILLATORS);
+      // Released voices end: what is still sounding at the end is one chord's worth plus the
+      // other Layers, not every voice ever started.
+      const started = oscillators.filter(({ lfo }) => !lfo).length;
+      expect(oscillatorsAt(seconds - 1).sounding).toBeLessThan(started);
+    },
+  );
+
+  it('costs no more while restarting than while playing: a restart never doubles the graph', async () => {
+    /** Peak oscillators over the render, with or without the restarts. */
+    async function scenario(restarts: boolean) {
+      created = [];
+      oscillators = [];
+      const context = offlineContext(9);
+      const engine = createEngine({ context, random: createRandomSource(1) });
+      engine.start();
+      if (restarts) {
+        // Stop and start again twice within one fade-out, then once in its last moments.
+        at(context, 3, () => engine.stop());
+        at(context, 3.3, () => engine.start());
+        at(context, 3.6, () => engine.stop());
+        at(context, 3.9, () => engine.start());
+        at(context, 4.5, () => engine.stop());
+        at(context, 4.5 + FADE_OUT_SECONDS - 0.04, () => engine.start());
+      }
+      await context.startRendering();
+      return peakOscillators(0, 9);
+    }
+    const playing = await scenario(false);
+    // At every instant, before, during and after the restarts: never more than playing costs.
+    expect(await scenario(true)).toEqual(playing);
   });
 });

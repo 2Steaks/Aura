@@ -18,11 +18,20 @@
  */
 
 export interface ControlClock {
-  /** Call `tick` every `periodSeconds` of audio time from now (first call: now). */
-  every(periodSeconds: number, tick: () => void): void;
+  /**
+   * Call `tick` on every clock tick from now on (first call: now). Every subscriber shares one
+   * tick chain: offline, two chains would compete for the same suspend slot.
+   */
+  every(tick: () => void): void;
   /** Stop ticking. Idempotent. */
   dispose(): void;
 }
+
+/**
+ * Tick period: generative decisions are slow by design, and the budget is ≤ 4 Hz
+ * (architecture §11). Every subscriber schedules far enough ahead to tolerate this.
+ */
+export const CONTROL_TICK_SECONDS = 2;
 
 /** An `OfflineAudioContext` exposes `startRendering`; a live context doesn't. */
 interface Suspendable {
@@ -42,9 +51,13 @@ const MAX_SLOT_RETRIES = 8;
 
 export function createControlClock(context: BaseAudioContext): ControlClock {
   let disposed = false;
-  const suspendable = offline(context);
+  let started = false;
+  const ticks: (() => void)[] = [];
+  const runTicks = () => {
+    if (!disposed) for (const tick of ticks) tick();
+  };
 
-  function offlineEvery(target: Suspendable, period: number, tick: () => void): void {
+  function startOffline(target: Suspendable): void {
     const quantum = RENDER_QUANTUM / context.sampleRate;
     const end = target.length / context.sampleRate;
     const schedule = (time: number, retries: number) => {
@@ -52,48 +65,50 @@ export function createControlClock(context: BaseAudioContext): ControlClock {
       target.suspend(time).then(
         () => {
           try {
-            if (!disposed) tick();
-            schedule(time + period, 0);
+            runTicks();
+            schedule(time + CONTROL_TICK_SECONDS, 0);
           } finally {
             void target.resume();
           }
         },
-        // The slot is taken (one suspend per quantum) or already passed: try the next one.
+        // The slot is taken (one suspend per quantum, e.g. by a test's own) or has passed:
+        // try the next quantum. Decisions sit on a fixed grid, so a moved tick changes nothing.
         () => {
           if (retries < MAX_SLOT_RETRIES) schedule(time + quantum, retries + 1);
         },
       );
     };
-    tick();
     // The first suspend goes one quantum in, so it can't take a slot a test registers before
-    // rendering; every later one is registered during the render, after any test's, and moves
-    // to the next free quantum if its slot is taken.
+    // rendering; every later one is registered during the render, after any test's.
     schedule(context.currentTime + quantum, 0);
   }
 
-  function liveEvery(period: number, tick: () => void): void {
+  function startLive(): void {
     const next = () => {
       if (disposed) return;
       const timer = new ConstantSourceNode(context, { offset: 0 });
       timer.onended = () => {
         timer.disconnect();
-        if (disposed) return;
-        tick();
+        runTicks();
         next();
       };
       const now = context.currentTime;
       timer.start(now);
-      timer.stop(now + period);
+      timer.stop(now + CONTROL_TICK_SECONDS);
     };
-    tick();
     next();
   }
 
   return {
-    every(periodSeconds, tick) {
+    every(tick) {
       if (disposed) return;
-      if (suspendable) offlineEvery(suspendable, periodSeconds, tick);
-      else liveEvery(periodSeconds, tick);
+      ticks.push(tick);
+      tick();
+      if (started) return;
+      started = true;
+      const suspendable = offline(context);
+      if (suspendable) startOffline(suspendable);
+      else startLive();
     },
     dispose() {
       disposed = true;

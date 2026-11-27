@@ -4,6 +4,7 @@
  */
 import { afterAudioTime } from '../audio-clock.ts';
 import { connectSummed } from '../mix.ts';
+import type { Director } from '../director/director.ts';
 import type { HarmonicCentre } from '../harmony/harmonic-centre.ts';
 import type { ModulationBank } from '../modulation/modulation-bank.ts';
 import { clampToRange, LAYER_LEVEL, levelToGain, smoothGainTo } from '../params/parameter.ts';
@@ -33,9 +34,10 @@ export interface LayerBank {
   setParameter(id: ParameterId, value: number): void;
   /**
    * Make `soundscape` the one Layers read, and glide every Layer level and Parameter to its
-   * starting values. Its harmonic content is heard from each Layer's next Bloom.
+   * starting values (`fresh`, nothing playing: set them at once, as a newly created engine
+   * would have them). Its harmonic content is heard from each Layer's next Bloom.
    */
-  load(soundscape: Soundscape): void;
+  load(soundscape: Soundscape, fresh: boolean): void;
   levels(): Record<LayerId, number>;
   /**
    * How much each Layer is sounding, 0–1: its level (through the taper, so a muted Layer is
@@ -81,6 +83,7 @@ export function createLayerBank(
   shared: {
     readonly harmony: HarmonicCentre;
     readonly modulation: ModulationBank;
+    readonly director: Director;
     readonly worklets: boolean;
   },
 ): LayerBank {
@@ -94,6 +97,7 @@ export function createLayerBank(
         soundscape: () => soundscape,
         harmony: shared.harmony,
         modulation: shared.modulation,
+        director: shared.director,
         worklets: shared.worklets,
       });
       const levelGain = new GainNode(context, { gain: levelToGain(initial.layers.levels[id]) });
@@ -192,10 +196,24 @@ export function createLayerBank(
         for (const node of mixNodes) node.disconnect();
       });
     },
-    load(next) {
+    load(next, fresh) {
       soundscape = next;
       for (const id of LAYER_IDS) setLevel(id, next.layers.levels[id]);
       for (const { id } of PARAMETERS) setParameter(id, next.layers.parameters[id]);
+      if (!fresh) return;
+      // Nothing is sounding: no glide is needed, and none may differ from a fresh engine's.
+      const now = context.currentTime;
+      const setNow = (param: AudioParam, value: number) => {
+        param.cancelScheduledValues(0);
+        param.setValueAtTime(value, now);
+      };
+      for (const id of LAYER_IDS) {
+        const entry = entries[id];
+        setNow(entry.levelGain.gain, levelToGain(levels[id]));
+        for (const [send, gain] of Object.entries(entry.sends) as [SendParameter, GainNode][]) {
+          setNow(gain.gain, levelToGain(values[`${id}.${send}`]));
+        }
+      }
     },
     setLevel,
     setParameter,

@@ -3,6 +3,7 @@
  * this contract and the registry, never a concrete Layer.
  */
 import type { ParameterDefinition } from '../params/parameter.ts';
+import type { Director } from '../director/director.ts';
 import type { HarmonicCentre } from '../harmony/harmonic-centre.ts';
 import type { ModulationBank } from '../modulation/modulation-bank.ts';
 import type { RandomSource } from '../random/random-source.ts';
@@ -20,6 +21,8 @@ export interface LayerContext {
   soundscape(): Soundscape;
   /** The engine's shared tonal root: every Layer plays in this key. Read at each Bloom. */
   readonly harmony: HarmonicCentre;
+  /** The generative director: the chord progression the pads follow. */
+  readonly director: Director;
   /** Shared slow-movement sources a Layer routes to its AudioParams (routing table). */
   readonly modulation: ModulationBank;
   /**

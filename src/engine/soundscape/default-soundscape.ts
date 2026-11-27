@@ -46,7 +46,7 @@ export const NEUTRAL_SOUNDSCAPE = {
   },
   variation: {
     brightness: { min: 0.3, max: 0.65, maxChangePerMinute: 0.1 },
-    density: { min: 0.3, max: 0.7, maxChangePerMinute: 0.1 },
+    density: { min: 0.45, max: 0.85, maxChangePerMinute: 0.1 },
     swellDb: { min: -3, max: 1.5, maxChangePerMinute: 1.5 },
   },
   layers: {

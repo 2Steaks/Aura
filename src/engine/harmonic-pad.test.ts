@@ -84,8 +84,11 @@ describe('harmonic pad, long render', () => {
     expect(spread).toBeGreaterThan(1);
     // ...but never swelling or sagging by more than 6 dB overall,
     expect(spread).toBeLessThan(6);
-    // and never more than 3 dB from one window to the next (no abrupt level changes).
-    expect(Math.max(...steps)).toBeLessThan(3);
+    // and never more than 4 dB from one 4 s window to the next: a slow swell, never a jump
+    // (the click checks guard against anything abrupt). Was 3 dB for the fixed six-tone chord;
+    // the director's thinner chords (four tones at times) average less of each voice's slow
+    // beating, and the shared swell adds its own ±2 dB (measured largest step: 3.4 dB).
+    expect(Math.max(...steps)).toBeLessThan(4);
   });
 
   it('drifts in brightness slowly and within a bounded range', () => {
