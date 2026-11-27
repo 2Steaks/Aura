@@ -4,6 +4,7 @@ import {
   assertNumericallyClean,
   assertPeakBelow,
   assertRmsWithin,
+  bandShare,
   levelOverTime,
   SILENCE_FLOOR,
   spectralCentroid,
@@ -120,6 +121,34 @@ describe('parameters', () => {
     expect(bright).toBeGreaterThan(dark * 1.3);
     expect(over).toBeCloseTo(bright, 6);
     expect(under).toBeCloseTo(dark, 6);
+  });
+
+  it('sweeps brightness evenly in pitch (log frequency), not in hertz', async () => {
+    // Brightness smooths with a 1.5 s ramp: an exponential approach with a 0.5 s time
+    // constant. One time constant into a 0 → 1 jump it has covered 63% of the way. In the log
+    // domain that is a cutoff matching brightness ≈ 0.63; ramped in hertz it would already be
+    // at 86% of the octaves (brightness ≈ 0.86), rushing through the bass and lingering at
+    // the top. With movement 0 the cutoff is the only thing changing.
+    const TIME_CONSTANT = 0.5;
+    const jumpAt = SETTLED;
+    const probe = { from: jumpAt + TIME_CONSTANT - 0.05, to: jumpAt + TIME_CONSTANT + 0.05 };
+    // Share of energy above 700 Hz: rises steadily with the cutoff across the whole range.
+    const upperShare = (rendered: AudioBuffer) => bandShare(rendered, { fromHz: 700 }, probe);
+    const upperShareAt = (brightness: number) =>
+      render(STEADY_RENDER, (engine) => {
+        engine.setParameter('harmonic-pad.movement', 0);
+        engine.setParameter('harmonic-pad.brightness', brightness);
+      }).then(upperShare);
+
+    const sweeping = await render(jumpAt + 1, (engine, context) => {
+      engine.setParameter('harmonic-pad.movement', 0);
+      engine.setParameter('harmonic-pad.brightness', 0);
+      at(context, jumpAt, () => engine.setParameter('harmonic-pad.brightness', 1));
+    });
+    const midSweep = upperShare(sweeping);
+
+    expect(midSweep).toBeGreaterThan(await upperShareAt(0.5));
+    expect(midSweep).toBeLessThan(await upperShareAt(0.75));
   });
 
   it('movement 0 holds the sound still; more movement makes it drift', async () => {

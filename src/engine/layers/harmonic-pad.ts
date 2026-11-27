@@ -35,11 +35,21 @@ const PARAMETERS: Record<HarmonicPadParameter, ParameterDefinition> = {
   movement: { unit: 'ratio', min: 0, max: 1, default: 0.6, smoothingSeconds: 2 },
 };
 
-/** Brightness 0 → 1 sweeps the cutoff exponentially between these. */
+/**
+ * Brightness 0 → 1 sweeps the cutoff exponentially between these. The filter's `frequency`
+ * stays at `min`; brightness moves its `detune` in cents, so every smoothed change (and the
+ * drifts, also in cents) is a ramp in the log domain: even in pitch across the whole sweep
+ * rather than rushing through the low octaves (architecture §5.3).
+ */
 const CUTOFF_RANGE_HZ: Range = { min: 200, max: 4000 };
 
-/** Butterworth Q is 0.707; below that the corner is softer, with no resonant bump. */
-const FILTER_Q = 0.6;
+/**
+ * Filter Q. Web Audio's low-pass Q is in dB, not linear: Butterworth (linear 0.707) is
+ * −3 dB. Linear 0.6 gives a corner a little softer than Butterworth, with no resonant bump.
+ * (Until the foundation review this was 0.6 *dB*, a slightly resonant Q of ~1.07 that put a
+ * small peak at the cutoff.)
+ */
+const FILTER_Q = 20 * Math.log10(0.6);
 
 /**
  * Roots (Hz) a Seed can choose from: G2, A2, B♭2, C3. Low enough to feel grounded, high enough
@@ -124,20 +134,21 @@ const DRIFT = {
  */
 const OUTPUT_GAIN = 0.38;
 
-const cutoffFor = (brightness: number) =>
-  CUTOFF_RANGE_HZ.min * (CUTOFF_RANGE_HZ.max / CUTOFF_RANGE_HZ.min) ** brightness;
+/** Cutoff above `CUTOFF_RANGE_HZ.min`, in cents, for a brightness. */
+const cutoffCentsFor = (brightness: number) =>
+  brightness * 1200 * Math.log2(CUTOFF_RANGE_HZ.max / CUTOFF_RANGE_HZ.min);
 
 /** The values every live bloom follows; changes reach blooms that are fading out too. */
 interface BloomControls {
-  /** Filter cutoff in Hz. */
-  cutoffHz: number;
+  /** Filter cutoff in cents above `CUTOFF_RANGE_HZ.min`. */
+  cutoffCents: number;
   movement: number;
 }
 
 interface Bloom {
   /** Fade to silence and then stop. Returns the context time at which it is silent. */
   release(fadeSeconds: number): number;
-  setCutoff(hz: number, smoothingSeconds: number): void;
+  setCutoff(cents: number, smoothingSeconds: number): void;
   setMovement(movement: number, smoothingSeconds: number): void;
 }
 
@@ -179,12 +190,15 @@ function startBloom(
   };
 
   /** Route one seeded LFO into every param in `targets`, peak deviation `depth × movement`. */
-  function drift(targets: AudioParam[], depth: number, rate: Range): void {
+  function drift(targets: readonly (AudioParam | AudioNode)[], depth: number, rate: Range): void {
     const lfo = sineLfo(context, random, random.range(rate.min, rate.max));
     const amount = new GainNode(context);
     scaleWithMovement(amount.gain, depth);
     lfo.connect(amount);
-    for (const target of targets) amount.connect(target);
+    for (const target of targets) {
+      if (target instanceof AudioParam) amount.connect(target);
+      else amount.connect(target);
+    }
     sources.push(lfo);
     nodes.push(amount);
   }
@@ -192,11 +206,18 @@ function startBloom(
   const envelope = createFadeEnvelope(context);
   const filter = new BiquadFilterNode(context, {
     type: 'lowpass',
-    frequency: initial.cutoffHz,
+    frequency: CUTOFF_RANGE_HZ.min,
+    detune: initial.cutoffCents,
     Q: FILTER_Q,
   });
-  drift([filter.detune], DRIFT.filterSlowCents.depth, DRIFT.filterSlowCents.rate);
-  drift([filter.detune], DRIFT.filterFastCents.depth, DRIFT.filterFastCents.rate);
+  // The two filter drifts meet in one node before the detune param: a param with a non-zero
+  // value (the brightness, in cents) and two connections adds them in a run-dependent order,
+  // breaking sample-identical renders (see mix.ts).
+  const filterDrift = new GainNode(context);
+  filterDrift.connect(filter.detune);
+  nodes.push(filterDrift);
+  drift([filterDrift], DRIFT.filterSlowCents.depth, DRIFT.filterSlowCents.rate);
+  drift([filterDrift], DRIFT.filterFastCents.depth, DRIFT.filterFastCents.rate);
   const output = new GainNode(context, { gain: OUTPUT_GAIN });
   filter.connect(output).connect(envelope.node).connect(destination);
   nodes.push(filter, output, envelope.node);
@@ -270,8 +291,8 @@ function startBloom(
       for (const source of sources) source.stop(silentAt);
       return silentAt;
     },
-    setCutoff(hz, smoothingSeconds) {
-      smoothTo(filter.frequency, hz, context, smoothingSeconds);
+    setCutoff(cents, smoothingSeconds) {
+      smoothTo(filter.detune, cents, context, smoothingSeconds);
     },
     setMovement(movement, smoothingSeconds) {
       for (const { param, perUnitMovement } of movementScaled) {
@@ -284,7 +305,7 @@ function startBloom(
 function createHarmonicPad(layerContext: LayerContext): Layer<HarmonicPadParameter> {
   const output = new GainNode(layerContext.context);
   const controls: BloomControls = {
-    cutoffHz: cutoffFor(PARAMETERS.brightness.default),
+    cutoffCents: cutoffCentsFor(PARAMETERS.brightness.default),
     movement: PARAMETERS.movement.default,
   };
   /** Every bloom still making sound: the current one and any still fading out. */
@@ -311,8 +332,8 @@ function createHarmonicPad(layerContext: LayerContext): Layer<HarmonicPadParamet
     setParameter(name, value) {
       const { smoothingSeconds } = PARAMETERS[name];
       if (name === 'brightness') {
-        controls.cutoffHz = cutoffFor(value);
-        for (const bloom of live) bloom.setCutoff(controls.cutoffHz, smoothingSeconds);
+        controls.cutoffCents = cutoffCentsFor(value);
+        for (const bloom of live) bloom.setCutoff(controls.cutoffCents, smoothingSeconds);
       } else {
         controls.movement = value;
         for (const bloom of live) bloom.setMovement(value, smoothingSeconds);
