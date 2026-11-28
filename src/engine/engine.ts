@@ -20,8 +20,9 @@ import {
   movementDepth,
   NEUTRAL_MACROS,
   NEUTRAL_PREFERENCE,
-  PREFERENCE_DIMENSIONS,
   applyPreference,
+  clampPreference,
+  narrowVariation,
   type MacroId,
   type PreferenceBias,
   type MacroValues,
@@ -195,10 +196,12 @@ export interface Engine {
    */
   setQualityTier(tier: QualityTier): void;
   /**
-   * Apply a preference bias from personalisation (handoff 4): per dimension (intensity,
-   * movement, brightness, density) a lean from −1 to +1, scaled by the Soundscape's
-   * `personalisation.maxShift` and added to the listener's macros. It glides like a macro
-   * change; neutral (all 0) is the designed sound exactly. Values are clamped; non-finite
+   * Apply a preference bias from personalisation (handoff 4). Per dimension (intensity,
+   * movement, brightness, density): a lean from −1 to +1, scaled by the Soundscape's
+   * `personalisation.maxShift` for that direction and added to the listener's macros (it
+   * glides like a macro change); and a narrowing from 0 to 1 that closes the dimension's
+   * variation range around its centre, never below `EXPLORATION_FLOOR` (the walks carry on
+   * inside it). Neutral (all 0) is the designed sound exactly. Values are clamped; non-finite
    * ones count as 0. The engine knows nothing of how the bias was learned.
    */
   setPreferenceBias(bias: PreferenceBias): void;
@@ -273,6 +276,8 @@ export function createEngineWithDrive(
   /** The macros as applied to a Soundscape: the listener's, leaned by the preference. */
   const effectiveMacros = (target: Soundscape) => applyPreference(macros, preference, target);
   const movementFor = (target: Soundscape) => movementDepth(effectiveMacros(target), target);
+  /** A Soundscape's variation ranges as the preference narrows them (itself when it doesn't). */
+  const audible = (target: Soundscape) => narrowVariation(target, preference);
   /** Glide everything the macros drive to the current macros and preference. */
   function applyMacros(): void {
     layers.setMacros(effectiveMacros(soundscape));
@@ -317,8 +322,8 @@ export function createEngineWithDrive(
       startAt,
       applySoundscape(next) {
         soundscape = next;
-        director.load(next, false);
-        modulation.load(next, false);
+        director.load(audible(next), false);
+        modulation.load(audible(next), false);
         // The macros reach as far as this Scene's Soundscape allows, and the master spectrum
         // follows its frequency profile, so a Scene that changes either is never half applied.
         // These glide over their own few seconds, not the Scene's ramp: no Scene changes its
@@ -372,8 +377,8 @@ export function createEngineWithDrive(
       const fresh = !playing;
       if (fresh) {
         harmony.load(soundscape, true);
-        modulation.load(soundscape, true);
-        director.load(soundscape, true);
+        modulation.load(audible(soundscape), true);
+        director.load(audible(soundscape), true);
         layers.load(soundscape, true);
         transition = null;
       } else {
@@ -382,8 +387,8 @@ export function createEngineWithDrive(
         // Parameters, macro reach and the master spectrum glide, all over the same time.
         const seconds = transitionSeconds(modes[previous], modes[next]);
         harmony.transition(soundscape);
-        modulation.load(soundscape, false);
-        const chordAt = director.transition(soundscape, seconds);
+        modulation.load(audible(soundscape), false);
+        const chordAt = director.transition(audible(soundscape), seconds);
         layers.transition(soundscape, seconds);
         const now = context.currentTime;
         transition = { startsAt: now, endsAt: Math.max(now, chordAt) + seconds };
@@ -418,14 +423,17 @@ export function createEngineWithDrive(
     },
     setPreferenceBias(bias) {
       if (disposed) return;
-      const next = { ...NEUTRAL_PREFERENCE };
-      for (const dimension of PREFERENCE_DIMENSIONS) {
-        const value = bias[dimension];
-        // A non-finite lean (a corrupt profile) is no lean at all.
-        next[dimension] = Number.isFinite(value) ? Math.min(1, Math.max(-1, value)) : 0;
-      }
+      // Clamped; a non-finite value (a corrupt profile) counts as no preference at all.
+      const next = clampPreference(bias);
+      const narrowed = (target: Soundscape) => narrowVariation(target, next);
+      const rangesChange = narrowed(soundscape) !== narrowVariation(soundscape, preference);
       preference = next;
       applyMacros();
+      // The walks carry on from where they are, inside the narrowed (or widened) ranges.
+      if (rangesChange) {
+        modulation.load(narrowed(soundscape), false);
+        director.load(narrowed(soundscape), false);
+      }
     },
     getState() {
       const transitionState = () => {

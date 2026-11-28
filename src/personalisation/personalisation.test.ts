@@ -4,7 +4,7 @@
  * survives re-creating the facade on the same store.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { NEUTRAL_PREFERENCE } from '../engine/index.ts';
+import { NEUTRAL_PREFERENCE, PREFERENCE_DIMENSIONS } from '../engine/index.ts';
 import {
   createIndexedDbStore,
   createPersonalisation,
@@ -34,15 +34,26 @@ describe('personalisation facade', () => {
     const personalisation = createPersonalisation({ store, clock: () => NOW });
     await personalisation.recordFeedback('sleep', 'movement', -1);
     const sleep = await personalisation.bias('sleep');
-    expect(sleep.movement).toBeCloseTo(-TRACER_LEAN_PER_TAP);
-    expect({ ...sleep, movement: 0 }).toEqual(NEUTRAL_PREFERENCE);
+    expect(sleep.lean.movement).toBeCloseTo(-TRACER_LEAN_PER_TAP);
+    expect({ ...sleep.lean, movement: 0 }).toEqual(NEUTRAL_PREFERENCE.lean);
     expect(await personalisation.bias('deep-focus')).toEqual(NEUTRAL_PREFERENCE);
   });
 
-  it('stays within −1…1 however much feedback arrives', async () => {
+  it('stays within its bounds on every dimension, however much feedback arrives', async () => {
     const personalisation = createPersonalisation({ store, clock: () => NOW });
-    for (let i = 0; i < 20; i++) await personalisation.recordFeedback('relax', 'movement', -1);
-    expect((await personalisation.bias('relax')).movement).toBe(-1);
+    for (const dimension of PREFERENCE_DIMENSIONS) {
+      for (let i = 0; i < 30; i++) {
+        await personalisation.recordFeedback('relax', dimension, dimension === 'density' ? 1 : -1);
+      }
+    }
+    const { lean, narrowing } = await personalisation.bias('relax');
+    for (const dimension of PREFERENCE_DIMENSIONS) {
+      expect(Math.abs(lean[dimension])).toBeLessThanOrEqual(1);
+      expect(narrowing[dimension]).toBeGreaterThanOrEqual(0);
+      expect(narrowing[dimension]).toBeLessThanOrEqual(1);
+    }
+    expect(lean.movement).toBe(-1);
+    expect(lean.density).toBe(1);
   });
 
   it('keeps the bias when the facade is created again on the same store', async () => {
@@ -54,7 +65,7 @@ describe('personalisation facade', () => {
     store.close();
     store = await createIndexedDbStore(TEST_DATABASE);
     const again = createPersonalisation({ store, clock: () => NOW });
-    expect((await again.bias('sleep')).movement).toBeCloseTo(-TRACER_LEAN_PER_TAP);
+    expect((await again.bias('sleep')).lean.movement).toBeCloseTo(-TRACER_LEAN_PER_TAP);
   });
 
   it('is a fold at the clock’s time: feedback stamped later does not count yet', async () => {

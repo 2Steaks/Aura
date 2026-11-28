@@ -1,84 +1,193 @@
 /**
- * Applying a preference bias (personalisation, handoff 4, ticket 01), through the engine
- * facade: a neutral bias is the designed sound sample for sample, a low-movement bias audibly
- * stills the drifts, stays healthy, and arrives as a glide with no discontinuity.
+ * Preference bias (personalisation, handoff 4, tickets 01–02), through the engine facade:
+ * neutral is the designed sound sample for sample; each dimension's lean moves its audio
+ * correlate the intended way; in every Mode the extremes stay healthy and inside the
+ * guardrails; narrowing never closes a variation range below the exploration floor; and a
+ * bias arrives as a glide.
  */
 import { describe, expect, it } from 'vitest';
 import {
   assertNoClicks,
   assertNumericallyClean,
   assertPeakBelow,
+  assertRmsWithin,
+  bandShare,
   levelOverTime,
   spectralCentroid,
 } from '../testing/audio-assertions.ts';
 import { dry, maxSampleDifference, solo } from '../testing/engine-helpers.ts';
 import { at, offlineContext } from '../testing/render-harness.ts';
+import { saveRender } from '../testing/wav.ts';
 import {
   createEngine,
   createRandomSource,
+  EXPLORATION_FLOOR,
   FADE_IN_SECONDS,
+  FLAGSHIP_PRESETS,
   MACRO,
+  MODE_IDS,
   NEUTRAL_PREFERENCE,
+  PREFERENCE_DIMENSIONS,
   type Engine,
+  type EngineOptions,
+  type ModeId,
+  type PreferenceBias,
+  type PreferenceDimension,
 } from './index.ts';
+import { narrowVariation } from './macros/macros.ts';
+import { validateSoundscape } from './soundscape/validate.ts';
 
 const SEED = 1;
 const CEILING = 10 ** (-1 / 20);
 const SETTLED = FADE_IN_SECONDS + MACRO.smoothingSeconds + 2;
-const LESS_MOVEMENT = { ...NEUTRAL_PREFERENCE, movement: -1 };
+const SPAN = { from: SETTLED };
+
+const every = (value: number) => ({
+  intensity: value,
+  movement: value,
+  brightness: value,
+  density: value,
+});
+/** Lean only (no narrowing), so a correlate measures the lean alone. */
+const leanOnly = (lean: Partial<Record<PreferenceDimension, number>>): PreferenceBias => ({
+  lean: { ...NEUTRAL_PREFERENCE.lean, ...lean },
+  narrowing: NEUTRAL_PREFERENCE.narrowing,
+});
+const extreme = (direction: -1 | 1): PreferenceBias => ({
+  lean: every(direction),
+  narrowing: every(1),
+});
 
 async function render(
   seconds: number,
   setup: (engine: Engine, context: OfflineAudioContext) => void = () => {},
-): Promise<AudioBuffer> {
+  options: Omit<EngineOptions, 'context'> = {},
+): Promise<{ rendered: AudioBuffer; tones: number }> {
   const context = offlineContext(seconds);
-  const engine = createEngine({ context, random: createRandomSource(SEED) });
+  const engine = createEngine({ random: createRandomSource(SEED), ...options, context });
   setup(engine, context);
   engine.start();
-  return context.startRendering();
+  const counts: number[] = [];
+  for (let time = SETTLED; time < seconds; time += 2) {
+    at(context, time, () => counts.push(engine.getState().harmony.chord.tonesHz.length));
+  }
+  const rendered = await context.startRendering();
+  return { rendered, tones: counts.reduce((sum, n) => sum + n, 0) / Math.max(1, counts.length) };
 }
 
-/** How far the bed's brightness wanders over 6 s windows (max / min centroid). */
+const db = (linear: number) => 20 * Math.log10(linear);
+/** How far brightness wanders over 6 s windows (max / min centroid). */
 function drift(rendered: AudioBuffer): number {
-  const series = levelOverTime(rendered, 6, { from: SETTLED }).map(({ from, to }) =>
+  const series = levelOverTime(rendered, 6, SPAN).map(({ from, to }) =>
     spectralCentroid(rendered, { from, to }),
   );
   return Math.max(...series) / Math.min(...series);
 }
-
 const bed = (engine: Engine) =>
   dry(solo(engine, 'atmospheric-foundation'), 'atmospheric-foundation');
 
-describe('preference bias', () => {
+describe('preference bias, neutral Soundscape', () => {
   it('neutral is the designed sound, sample for sample', async () => {
     const plain = await render(20);
     const neutral = await render(20, (engine) => engine.setPreferenceBias(NEUTRAL_PREFERENCE));
-    expect(maxSampleDifference(plain, neutral)).toBe(0);
+    expect(maxSampleDifference(plain.rendered, neutral.rendered)).toBe(0);
   });
 
-  it('a low-movement bias stills the drifts, and stays healthy', async () => {
-    const designed = await render(SETTLED + 60, bed);
-    const still = await render(SETTLED + 60, (engine) => {
-      bed(engine);
-      engine.setPreferenceBias(LESS_MOVEMENT);
-    });
-    assertNumericallyClean(still);
-    assertNoClicks(still);
-    assertPeakBelow(still, CEILING);
-    expect(drift(still)).toBeLessThan(drift(designed));
+  it('clamps every value, and ignores non-finite ones', () => {
     const engine = createEngine({ context: offlineContext(1) });
-    engine.setPreferenceBias({ ...NEUTRAL_PREFERENCE, movement: -7, density: Number.NaN });
-    expect(engine.getState().preferenceBias).toEqual({ ...NEUTRAL_PREFERENCE, movement: -1 });
-  }, 60_000);
+    engine.setPreferenceBias({
+      lean: { ...every(0), movement: -7, density: Number.NaN },
+      narrowing: { ...every(0), brightness: 3 },
+    });
+    expect(engine.getState().preferenceBias).toEqual({
+      lean: { ...every(0), movement: -1 },
+      narrowing: { ...every(0), brightness: 1 },
+    });
+  });
 
-  it('applied mid-render, it glides in without a discontinuity', async () => {
-    const rendered = await render(40, (engine, context) => {
-      at(context, 20, () =>
-        engine.setPreferenceBias({ intensity: -1, movement: -1, brightness: -1, density: -1 }),
-      );
+  it('each dimension alone moves its own correlate the intended way', async () => {
+    const pair = async (dimension: PreferenceDimension, setup?: (engine: Engine) => void) => {
+      const run = (lean: number) =>
+        render(SETTLED + 40, (engine) => {
+          setup?.(engine);
+          engine.setPreferenceBias(leanOnly({ [dimension]: lean }));
+        });
+      return [await run(-1), await run(1)] as const;
+    };
+    const [quiet, loud] = await pair('intensity');
+    expect(db(assertRmsWithin(loud.rendered, {}, SPAN))).toBeGreaterThan(
+      db(assertRmsWithin(quiet.rendered, {}, SPAN)) + 1,
+    );
+    const [dark, bright] = await pair('brightness');
+    expect(spectralCentroid(bright.rendered, SPAN)).toBeGreaterThan(
+      spectralCentroid(dark.rendered, SPAN),
+    );
+    const [still, lively] = await pair('movement', bed);
+    expect(drift(lively.rendered)).toBeGreaterThan(drift(still.rendered));
+    const [sparse, dense] = await pair('density');
+    expect(dense.tones).toBeGreaterThanOrEqual(sparse.tones);
+  }, 120_000);
+
+  it('narrowing never closes a variation range below the exploration floor', () => {
+    const designed = validateSoundscape();
+    const narrowed = narrowVariation(designed, { lean: every(0), narrowing: every(1) });
+    const width = (range: { min: number; max: number }) => range.max - range.min;
+    for (const field of ['brightness', 'density', 'swellDb'] as const) {
+      const ratio = width(narrowed.variation[field]) / width(designed.variation[field]);
+      expect(ratio).toBeGreaterThanOrEqual(EXPLORATION_FLOOR - 1e-9);
+      expect(ratio).toBeLessThan(1);
+    }
+    expect(narrowVariation(designed, NEUTRAL_PREFERENCE)).toBe(designed);
+  });
+
+  it('applied mid-render, a full bias glides in without a discontinuity', async () => {
+    const { rendered } = await render(40, (engine, context) => {
+      at(context, 20, () => engine.setPreferenceBias(extreme(-1)));
     });
     assertNumericallyClean(rendered);
     assertNoClicks(rendered);
     assertPeakBelow(rendered, CEILING);
   }, 60_000);
+});
+
+describe('preference bias in every Mode', () => {
+  for (const mode of MODE_IDS) {
+    it(`${mode}: the extremes stay healthy, and lean the intended ways`, async () => {
+      // The flagship Preset without its Mode definition: no conductor, so the comparison
+      // measures the bias alone.
+      const run = async (direction: -1 | 1) => {
+        const result = await render(
+          120,
+          (engine) => {
+            engine.setMode(mode as ModeId);
+            engine.setPreferenceBias(extreme(direction));
+          },
+          { presets: FLAGSHIP_PRESETS },
+        );
+        await saveRender(result.rendered, `preference-${mode}-${direction < 0 ? 'less' : 'more'}`);
+        return result;
+      };
+      const [less, more] = [await run(-1), await run(1)];
+      for (const { rendered } of [less, more]) {
+        assertNumericallyClean(rendered);
+        assertNoClicks(rendered);
+        assertPeakBelow(rendered, CEILING);
+        // The guardrails hold at every extreme: no harsh highs, no boomy sub.
+        expect(bandShare(rendered, { fromHz: 4000 }, SPAN)).toBeLessThan(0.07);
+        expect(bandShare(rendered, { toHz: 60 }, SPAN)).toBeLessThan(0.15);
+      }
+      expect(db(assertRmsWithin(more.rendered, {}, SPAN))).toBeGreaterThan(
+        db(assertRmsWithin(less.rendered, {}, SPAN)),
+      );
+      expect(spectralCentroid(more.rendered, SPAN)).toBeGreaterThan(
+        spectralCentroid(less.rendered, SPAN),
+      );
+      expect(more.tones).toBeGreaterThanOrEqual(less.tones);
+    }, 120_000);
+  }
+
+  it('applies every dimension in every Mode', () => {
+    expect(PREFERENCE_DIMENSIONS).toEqual(['intensity', 'movement', 'brightness', 'density']);
+    expect(MODE_IDS).toHaveLength(4);
+  });
 });

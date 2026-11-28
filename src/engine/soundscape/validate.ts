@@ -12,6 +12,7 @@ import type {
   ChordShape,
   ChordShapeInput,
   ChordTone,
+  ShiftCap,
   Soundscape,
   SoundscapeInput,
   VariationRange,
@@ -136,6 +137,15 @@ function clampReach(
   fallback: Range,
 ): Range {
   return { min: clamp(value?.min, low, fallback.min), max: clamp(value?.max, high, fallback.max) };
+}
+
+/** A personalisation shift cap, each direction clamped into the engine bound. */
+function clampCap(value: Partial<ShiftCap> | undefined, fallback: ShiftCap): ShiftCap {
+  const bounds = SOUNDSCAPE_BOUNDS.personalisation.maxShift;
+  return {
+    less: clamp(value?.less, bounds, fallback.less),
+    more: clamp(value?.more, bounds, fallback.more),
+  };
 }
 
 function clampVariation(
@@ -316,24 +326,20 @@ export function validateSoundscape(input: SoundscapeInput = {}): Soundscape {
     output: { gainDb: clamp(input.output?.gainDb, b.output.gainDb, d.output.gainDb) },
     personalisation: {
       maxShift: {
-        intensity: clamp(
+        intensity: clampCap(
           input.personalisation?.maxShift?.intensity,
-          b.personalisation.maxShift,
           d.personalisation.maxShift.intensity,
         ),
-        movement: clamp(
+        movement: clampCap(
           input.personalisation?.maxShift?.movement,
-          b.personalisation.maxShift,
           d.personalisation.maxShift.movement,
         ),
-        brightness: clamp(
+        brightness: clampCap(
           input.personalisation?.maxShift?.brightness,
-          b.personalisation.maxShift,
           d.personalisation.maxShift.brightness,
         ),
-        density: clamp(
+        density: clampCap(
           input.personalisation?.maxShift?.density,
-          b.personalisation.maxShift,
           d.personalisation.maxShift.density,
         ),
       },

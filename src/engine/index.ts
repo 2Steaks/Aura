@@ -16,8 +16,10 @@ export { LAYER_LEVEL, type ParameterDefinition, type ParameterUnit } from './par
 export {
   MACRO,
   MACRO_IDS,
+  EXPLORATION_FLOOR,
   NEUTRAL_PREFERENCE,
   PREFERENCE_DIMENSIONS,
+  type PerDimension,
   type MacroId,
   type MacroValues,
   type PreferenceBias,

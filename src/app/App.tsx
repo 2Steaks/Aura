@@ -5,7 +5,9 @@ import {
   MACRO,
   MACRO_IDS,
   PARAMETERS,
+  PREFERENCE_DIMENSIONS,
   QUALITY_TIERS,
+  type PreferenceDimension,
   type OutputLevel,
 } from '../engine/index.ts';
 import {
@@ -58,9 +60,9 @@ export function App() {
     }
   }
 
-  function feedback(direction: -1 | 1) {
+  function feedback(dimension: PreferenceDimension, direction: -1 | 1) {
     if (!engineState) return;
-    void recordLiveFeedback(engineState.mode, 'movement', direction).then((bias) =>
+    void recordLiveFeedback(engineState.mode, dimension, direction).then((bias) =>
       setEngineState(setLivePreferenceBias(bias)),
     );
   }
@@ -97,17 +99,21 @@ export function App() {
 
       <section aria-labelledby="feedback-heading">
         <h2 id="feedback-heading">Personalisation</h2>
-        <button type="button" disabled={!started} onClick={() => feedback(-1)}>
-          Less movement
-        </button>{' '}
-        <button type="button" disabled={!started} onClick={() => feedback(1)}>
-          More movement
-        </button>
         <p>
-          Movement bias for {engineState?.mode ?? 'this Mode'}:{' '}
-          <output>{(engineState?.preferenceBias.movement ?? 0).toFixed(2)}</output> (−1 less, +1
-          more; stored on this device only)
+          For {engineState?.mode ?? 'this Mode'}; stored on this device only. Lean −1 (less) to +1
+          (more).
         </p>
+        {PREFERENCE_DIMENSIONS.map((dimension) => (
+          <div key={dimension}>
+            <button type="button" disabled={!started} onClick={() => feedback(dimension, -1)}>
+              Less {dimension}
+            </button>{' '}
+            <button type="button" disabled={!started} onClick={() => feedback(dimension, 1)}>
+              More {dimension}
+            </button>{' '}
+            <output>{(engineState?.preferenceBias.lean[dimension] ?? 0).toFixed(2)}</output>
+          </div>
+        ))}
       </section>
 
       <section aria-labelledby="quality-heading">

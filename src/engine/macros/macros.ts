@@ -173,20 +173,46 @@ export const NEUTRAL_DENSITY: DensityMacro = { densityOffset: 0, eventRate: 1 };
 export const PREFERENCE_DIMENSIONS = ['intensity', 'movement', 'brightness', 'density'] as const;
 export type PreferenceDimension = (typeof PREFERENCE_DIMENSIONS)[number];
 
-/**
- * A preference bias (personalisation, ticket 01): per dimension, a learned lean from −1 (less)
- * to +1 (more). The engine scales it by the Soundscape's `personalisation.maxShift` and adds
- * it to the listener's macro position, so a bias moves the sound only as far as the Mode
- * allows, through the macros' slow glides, and zero bias is the designed sound exactly.
- */
-export type PreferenceBias = Readonly<Record<PreferenceDimension, number>>;
+/** A per-dimension record of numbers. */
+export type PerDimension = Readonly<Record<PreferenceDimension, number>>;
 
-export const NEUTRAL_PREFERENCE: PreferenceBias = {
-  intensity: 0,
-  movement: 0,
-  brightness: 0,
-  density: 0,
-};
+/**
+ * A preference bias (personalisation, tickets 01–02), per dimension:
+ * - `lean`, −1 (less) to +1 (more): scaled by the Soundscape's `personalisation.maxShift`
+ *   for that direction and added to the listener's macro position;
+ * - `narrowing`, 0 to 1: how far the dimension's designed variation range closes around its
+ *   centre (brightness, density and intensity's swell; movement has no range of its own, so
+ *   its narrowing is ignored), never below `EXPLORATION_FLOOR` of the designed width.
+ * Neutral (all 0) is the designed sound exactly.
+ */
+export interface PreferenceBias {
+  readonly lean: PerDimension;
+  readonly narrowing: PerDimension;
+}
+
+const ZERO: PerDimension = { intensity: 0, movement: 0, brightness: 0, density: 0 };
+
+export const NEUTRAL_PREFERENCE: PreferenceBias = { lean: ZERO, narrowing: ZERO };
+
+/**
+ * The least of a dimension's designed variation range personalisation always leaves open:
+ * learning can make a Mode wander less, never stop it wandering (the engine never loops).
+ */
+export const EXPLORATION_FLOOR = 0.5;
+
+const finiteIn = (value: number, min: number, max: number) =>
+  Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : 0;
+
+/** A bias with every value clamped to its range, and non-finite values as 0. */
+export function clampPreference(bias: PreferenceBias): PreferenceBias {
+  const lean = { ...ZERO };
+  const narrowing = { ...ZERO };
+  for (const dimension of PREFERENCE_DIMENSIONS) {
+    lean[dimension] = finiteIn(bias.lean[dimension], -1, 1);
+    narrowing[dimension] = finiteIn(bias.narrowing[dimension], 0, 1);
+  }
+  return { lean, narrowing };
+}
 
 /** The macros as the engine applies them: the listener's, leaned by the preference bias. */
 export function applyPreference(
@@ -196,9 +222,39 @@ export function applyPreference(
 ): MacroValues {
   const leaned = { ...macros };
   for (const dimension of PREFERENCE_DIMENSIONS) {
-    const lean = Math.min(1, Math.max(-1, bias[dimension]));
-    const shift = lean * soundscape.personalisation.maxShift[dimension];
+    const lean = bias.lean[dimension];
+    const cap = soundscape.personalisation.maxShift[dimension];
+    const shift = lean * (lean < 0 ? cap.less : cap.more);
     leaned[dimension] = Math.min(1, Math.max(0, macros[dimension] + shift));
   }
   return leaned;
+}
+
+/** Which variation range each dimension's narrowing closes. */
+const NARROWED_RANGE = {
+  brightness: 'brightness',
+  density: 'density',
+  intensity: 'swellDb',
+} as const satisfies Partial<Record<PreferenceDimension, keyof Soundscape['variation']>>;
+
+/**
+ * `soundscape` with its variation ranges narrowed by the bias, around each range's centre,
+ * never below `EXPLORATION_FLOOR` of the designed width. Returns `soundscape` itself when
+ * nothing narrows, so a neutral bias changes nothing at all.
+ */
+export function narrowVariation(soundscape: Soundscape, bias: PreferenceBias): Soundscape {
+  const entries = Object.entries(NARROWED_RANGE) as [
+    keyof typeof NARROWED_RANGE,
+    keyof Soundscape['variation'],
+  ][];
+  if (entries.every(([dimension]) => bias.narrowing[dimension] === 0)) return soundscape;
+  const variation = { ...soundscape.variation };
+  for (const [dimension, field] of entries) {
+    const range = soundscape.variation[field];
+    const keep = 1 - bias.narrowing[dimension] * (1 - EXPLORATION_FLOOR);
+    const centre = (range.min + range.max) / 2;
+    const half = ((range.max - range.min) / 2) * keep;
+    variation[field] = { ...range, min: centre - half, max: centre + half };
+  }
+  return { ...soundscape, variation };
 }

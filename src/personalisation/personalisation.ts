@@ -49,15 +49,22 @@ export function createPersonalisation({ store, clock }: PersonalisationOptions):
   };
 }
 
-/** The bias for `mode` from the log, as of `now` (events after `now` don't count yet). */
+/**
+ * The bias for `mode` from the log, as of `now` (events after `now` don't count yet). Until
+ * the evidence model (ticket 03) gives a confidence, narrowing follows the strength of the
+ * lean: a consistent preference also wanders less, and the engine keeps the exploration
+ * floor whatever the narrowing.
+ */
 function foldBias(events: readonly StoredEvent[], mode: ModeId, now: number): PreferenceBias {
-  const lean: Record<PreferenceDimension, number> = { ...NEUTRAL_PREFERENCE };
+  const lean: Record<PreferenceDimension, number> = { ...NEUTRAL_PREFERENCE.lean };
   for (const event of events) {
     if (event.type !== 'directional' || event.mode !== mode || event.at > now) continue;
     lean[event.dimension] += event.direction * TRACER_LEAN_PER_TAP;
   }
+  const narrowing: Record<PreferenceDimension, number> = { ...NEUTRAL_PREFERENCE.narrowing };
   for (const dimension of PREFERENCE_DIMENSIONS) {
     lean[dimension] = Math.min(1, Math.max(-1, lean[dimension]));
+    narrowing[dimension] = Math.abs(lean[dimension]);
   }
-  return lean;
+  return { lean, narrowing };
 }

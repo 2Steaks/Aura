@@ -59,9 +59,23 @@ Being built in parallel with sound design's remaining tickets (M3), by agreement
 | Ticket | Scope | State | Evidence |
 | --- | --- | --- | --- |
 | 01 | Tracer: directional feedback changes the sound | Implemented; **manual check in desktop Chrome PENDING** | `src/personalisation/personalisation.test.ts` (real IndexedDB, fixed clock: new profile neutral; "less movement" leans that Mode only; bounded; survives re-creating the facade; a fold at the clock's time); `src/engine/preference.test.ts` (neutral bias sample-identical to none; a low-movement bias stills the bed's drift, stays clean and under the ceiling, clamps and ignores non-finite values; a full bias applied mid-render glides without clicks); `src/app/liveEngine.test.ts` (adapter applies a bias). ADRs 0012, 0013 |
-| 02–10 | Dimensions and caps, evidence model, sessions, ratings, textures, favourites, profile view, learning controls, export/import | Not started | Tickets 02–10 |
+| 02 | Every dimension in all four Modes, with per-Mode caps | Implemented; **per-Mode cap values are sound design's to set (defaults in place); listening to the extremes PENDING** | `src/engine/preference.test.ts` (neutral sample-identical; clamping; each dimension alone moves its correlate (intensity RMS > 1 dB, brightness centroid, movement drift of the bed, density chord tones); in every Mode the full −1 and +1 biases over 120 s stay clean, under the ceiling, under 7% above 4 kHz and 15% below 60 Hz, and lean loudness, brightness and density the intended ways; narrowing never below the exploration floor; a full bias glides in mid-render); `src/personalisation/personalisation.test.ts` (every dimension bounded under floods of feedback) |
+| 03–10 | Evidence model, sessions, ratings, textures, favourites, profile view, learning controls, export/import | Not started | Tickets 03–10 |
 
 **How a bias reaches the sound (ticket 01).** Personalisation's fold over the stored events gives a lean per dimension (−1 to +1). The engine scales it by the Soundscape's `personalisation.maxShift` (0.25 of a macro's travel in the neutral Soundscape, at most 0.5; sound design sets each Mode's) and adds it to the listener's macro position. So "less movement" at full lean takes the movement macro from 0.5 to 0.25, which halves every modulation route's depth (the movement macro's reach is 0 to 1.5×), gliding over 4 s. The tracer's fold is a plain sum (0.2 per tap, so five taps reach a full lean), with no weighting, decay or confidence yet: that's ticket 03.
+
+**Every dimension, every Mode (ticket 02).** A bias is now a lean (−1 to +1) and a narrowing (0 to 1) per dimension. The lean shifts the macro by up to the Soundscape's `personalisation.maxShift`, set separately towards less and towards more (so Sleep can allow less movement but almost no more). The narrowing closes the dimension's variation range around its centre (brightness → `variation.brightness`, density → `variation.density`, intensity → `variation.swellDb`; movement has no range of its own), never below the exploration floor of half the designed width (`EXPLORATION_FLOOR`). The walks carry on inside the narrowed ranges. Until the evidence model gives a confidence, narrowing equals the strength of the lean.
+
+Measured with every dimension at full lean and full narrowing (flagship Presets, no conductor, Seed 1, 60 s from 12 s; neutral caps of 0.25 each way):
+
+| Mode | Loudness: less / designed / more | Centroid: less / designed / more |
+| --- | --- | --- |
+| Deep Focus | −22.0 / −19.4 / −18.2 LUFS | 158 / 186 / 198 Hz |
+| Creative | −22.3 / −19.6 / −17.9 | 316 / 414 / 418 |
+| Relax | −23.6 / −20.8 / −19.1 | 176 / 209 / 228 |
+| Sleep | −21.8 / −19.4 / −18.7 | 131 / 144 / 148 |
+
+So a full preference moves a Mode by about −2.6 to +1.7 LU and −24% to +6% in centroid. "Less" moves further than "more" because the macros' reaches are asymmetric, and sound design has already narrowed Sleep's. Air above 4 kHz stays at or under 0.11%. Renders `preference-<mode>-less` and `-more`. Each Mode's caps are data for sound design to tighten wherever listening finds a lean that makes the Mode worse.
 
 ## Areas
 

@@ -29,6 +29,12 @@ export interface ChordShape {
   readonly weight: number;
 }
 
+/** How far personalisation may shift one dimension's macro, towards less and towards more. */
+export interface ShiftCap {
+  readonly less: number;
+  readonly more: number;
+}
+
 /** A Variation range: where a generative value may wander, and how fast at most. */
 export interface VariationRange extends Range {
   /** Largest change per minute, in the value's own units: keeps evolution unobtrusive. */
@@ -141,16 +147,16 @@ export interface Soundscape {
 
   /**
    * How far personalisation (handoff 4) may lean each preference dimension: the most a full
-   * preference bias moves its macro, in macro units (0–0.5). Each Mode declares its own, so
-   * no amount of feedback can push it out of character (Sleep keeps movement and brightness
-   * close).
+   * preference bias moves its macro, in macro units (0–0.5), separately towards less and
+   * towards more. Each Mode declares its own, so no amount of feedback can push it out of
+   * character (Sleep can allow less movement but almost no more).
    */
   readonly personalisation: {
     readonly maxShift: {
-      readonly intensity: number;
-      readonly movement: number;
-      readonly brightness: number;
-      readonly density: number;
+      readonly intensity: ShiftCap;
+      readonly movement: ShiftCap;
+      readonly brightness: ShiftCap;
+      readonly density: ShiftCap;
     };
   };
 
