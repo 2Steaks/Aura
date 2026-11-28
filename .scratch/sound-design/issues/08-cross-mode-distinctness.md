@@ -10,3 +10,10 @@
 - [ ] Test: brightness order holds: Creative > Deep Focus ≈ Relax > Sleep
 - [ ] Test: all four modes are within tolerance of the common integrated-loudness target
 - [ ] Gain staging adjusted where needed so the limiter stays mostly inactive in every mode
+
+## Comments
+
+**2026-11-28, inputs for this ticket.**
+- **Gain-match the noise bed across Modes.** Brown-heavy colour mixes measure about 9 dB louder than the neutral mix (audio-engine ticket 09). Deep Focus (brown 0.6) and Sleep (0.7) need their `organic-noise` levels matched against Relax (0.25) and Creative (0.15). Otherwise mode transitions surge.
+- **Voice-leading check per Mode.** Add a "≤ 2 voices per chord change" check for Sleep, Relax and Creative, as Deep Focus has in `deep-focus-evolution.test.ts`.
+- **Re-measure everything after ticket 08's +4 dB trim and top cut.** Update `mode-measurements.md`.

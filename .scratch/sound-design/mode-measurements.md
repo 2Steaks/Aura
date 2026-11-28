@@ -52,3 +52,52 @@ listening passes a starting point. Not a substitute for listening.
 3. Match loudness and trim the low end in audio-engine ticket 08 / sound-design ticket 08.
 4. Decide the brightness question by ear in ticket 12; if the modes need more air, the change
    belongs in the engine's materials or the master tilt, not in a pile of parameter overrides.
+
+# Second pass: after audio-engine tickets 07–09 (2026-11-28)
+
+- **Engine:** commit `9a01e70`: texture events, the +4 dB master trim, the master guardrail
+  low-pass and tilt shelf, mode transitions, the conductor and the two-voice limit. Measured in a
+  clean worktree, so no uncommitted engine work is included.
+- **Method:** as above, but with `presets: FLAGSHIP_PRESETS, modes: MODE_DEFINITIONS`, so the
+  conductor runs. Per-Layer loudness is soloed with the conductor **off** (`modes: {}`): Scene
+  ramps restore levels that `solo()` muted, so soloed numbers taken under the conductor are wrong.
+- Sleep is measured after its noise bed was lowered (below).
+
+| Mode        | Sub    | Low    | Low-mid | Mid   | High  | Centroid | Tilt (dB/oct) | Loudness (LUFS) |
+| ----------- | ------ | ------ | ------- | ----- | ----- | -------- | ------------- | --------------- |
+| Deep Focus  | 2.7%   | 77.8%  | 18.7%   | 0.76% | 0.00% | 182 Hz   | −11.8         | −22.4           |
+| Creative    | 0.12%  | 52.8%  | 43.5%   | 3.5%  | 0.08% | 349 Hz   | −8.7          | −22.7           |
+| Relax       | 1.8%   | 68.7%  | 27.9%   | 1.6%  | 0.01% | 257 Hz   | −10.4         | −22.4           |
+| Sleep       | 20.2%  | 67.7%  | 11.5%   | 0.59% | 0.00% | 140 Hz   | −13.4         | −24.8           |
+
+Soloed Layer loudness (LUFS, 60 s, conductor off). "—" means the Layer is silent by design (no
+texture events):
+
+| Mode        | Pad   | Foundation | Drone | Noise | Texture |
+| ----------- | ----- | ---------- | ----- | ----- | ------- |
+| Deep Focus  | −25.9 | −30.2      | −28.2 | −31.3 | —       |
+| Creative    | −23.9 | −29.5      | −34.4 | −35.1 | −37.5   |
+| Relax       | −25.7 | −29.7      | −30.9 | −36.1 | −36.7   |
+| Sleep       | −32.4 | −32.6      | −28.4 | −29.9 | —       |
+
+## What changed and what it says
+
+- **Sleep's noise bed lowered 2.4 dB** (`organic-noise` 0.95 → 0.87; Scenes `night-air`
+  0.98 → 0.90 and `low-tide` 0.92 → 0.84, keeping their designed +1 and −1 dB). At 0.95 the
+  brown-heavy bed measured −27.6 LUFS, louder than the drone (−28.4), though the sheet calls
+  Sleep "drone-led, with the noise bed as the second presence". It now sits 1.5 dB under the drone.
+- **The cost of that:** Sleep's mix fell from −24.0 to −24.8 LUFS, its low-mid from 15.0% to
+  11.5%, and its sub share rose to 20.2% (target 12%). The noise was supplying Sleep's low-mid
+  body; the drone's sub is now more exposed. Open for ticket 08 and the ear: lower the drone's
+  `sub` Parameter, or give the foundation more low-mid.
+- **Loudness is 2.4–4.8 LU under the −20 LUFS target** in every Mode, outside the ±1.5
+  tolerance. Layer levels can't close the gap (most are 0.85–1, and the cubic taper makes 1 =
+  0 dB). The master trim was set on the neutral mix, and the darker flagships measure lower
+  K-weighted. Proposed to the audio-engine session: a per-Soundscape output trim
+  (`output.gainDb`, ±6 dB) applied at the master, with values of about +2.4 / +2.7 / +2.4 / +4.8 dB.
+- **The noise bed spans 6.2 dB across Modes** (Sleep −29.9 to Relax −36.1). That's designed
+  contrast, but a transition between the extremes raises the noise ~6 dB over 10–20 s. Ticket
+  09's loudness-jump test decides whether that's acceptable.
+- **The brightness order still holds:** Creative 349 > Relax 257 > Deep Focus 182 > Sleep
+  140 Hz. The master tilt shelf darkened every Mode a little; Creative's mid band fell from 9.6%
+  to 3.5%.

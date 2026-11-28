@@ -260,7 +260,7 @@ export const MODE_DEFINITIONS = {
         overrides: {
           variation: { brightness: { min: 0.12, max: 0.22, maxChangePerMinute: 0.03 } },
           layers: {
-            levels: { 'organic-noise': 0.98, 'harmonic-pad': 0.65 },
+            levels: { 'organic-noise': 0.9, 'harmonic-pad': 0.65 },
           },
         },
       },
@@ -271,7 +271,7 @@ export const MODE_DEFINITIONS = {
         overrides: {
           variation: { brightness: { min: 0.14, max: 0.28, maxChangePerMinute: 0.03 } },
           layers: {
-            levels: { 'harmonic-pad': 0.72, 'organic-noise': 0.92 },
+            levels: { 'harmonic-pad': 0.72, 'organic-noise': 0.84 },
             parameters: { 'harmonic-pad.brightness': 0.28 },
           },
         },
@@ -634,7 +634,9 @@ export const FLAGSHIP_PRESETS = [
           'atmospheric-foundation': 0.85,
           'harmonic-pad': 0.75,
           'deep-drone': 1,
-          'organic-noise': 0.95,
+          // Under the drone (the design's second presence), ~1.5 dB below it soloed: at 0.95 the
+          // brown-heavy bed measured louder than the drone (2026-11-28).
+          'organic-noise': 0.87,
           'environmental-texture': 0.5,
         },
         parameters: {
