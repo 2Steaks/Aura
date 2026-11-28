@@ -69,6 +69,7 @@ export interface EngineHost {
   setParameter(id: ParameterId, value: number): void;
   setPreferenceBias(bias: PreferenceBias): void;
   setQualityTier(tier: QualityTier): void;
+  setVolume(volume: number): void;
   setSleepTimer(seconds: number): void;
   extendSleepTimer(seconds: number): void;
   cancelSleepTimer(): void;
@@ -222,6 +223,7 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
     setParameter: (id, value) => call(`parameter:${id}`, (each) => each.setParameter(id, value)),
     setPreferenceBias: (bias) => call('bias', (each) => each.setPreferenceBias(bias)),
     setQualityTier: (tier) => call('tier', (each) => each.setQualityTier(tier)),
+    setVolume: (volume) => call('volume', (each) => each.setVolume(volume)),
     setSleepTimer: (seconds) => call('sleep', (each) => each.setSleepTimer(seconds)),
     extendSleepTimer: (seconds) => call('sleep-extend', (each) => each.extendSleepTimer(seconds)),
     cancelSleepTimer: () => {

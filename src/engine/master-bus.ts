@@ -136,6 +136,17 @@ export interface OutputLevel {
   readonly rmsDbfs: number;
 }
 
+/** The listener's volume at creation: full, the level sound design measured against. */
+export const DEFAULT_VOLUME = 1;
+/** Time constant of a volume change: quick enough to feel direct, slow enough never to click. */
+export const VOLUME_SMOOTHING_SECONDS = 0.06;
+
+/**
+ * Volume (0–1) to gain: a cubic taper, close to how loudness is heard, so the control's travel
+ * is spread evenly by ear (0.5 is about −18 dB, 0.8 about −6 dB). 0 is silence.
+ */
+export const volumeGain = (volume: number) => Math.min(1, Math.max(0, volume)) ** 3;
+
 const SILENT: OutputLevel = { peakDbfs: -Infinity, rmsDbfs: -Infinity };
 
 export interface MasterBus {
@@ -143,6 +154,12 @@ export interface MasterBus {
   readonly input: AudioNode;
   /** Sample peak and RMS of what is leaving the bus now (after the limiter and backstop). */
   level(): OutputLevel;
+  /**
+   * Set the listener's volume, 0–1 (handoff 5), after the limiter: it scales what leaves the
+   * bus without changing how anything before it behaves. Glides briefly, never steps, unless
+   * `immediate` (nothing is sounding).
+   */
+  setVolume(volume: number, immediate?: boolean): void;
   /** Close the output gate so the output is exactly zero from `deadline` on (see stop). */
   silenceBy(deadline: number): void;
   /** Reopen the output gate (a start, possibly during a stop's fade-out). */
@@ -200,6 +217,7 @@ export function createMasterBus(
   // Output gate: unity while playing, closed after a stop and on dispose. Its level is always
   // computed from its own schedule, never read mid-automation.
   const gate = new GainNode(context, { gain: 1 });
+  const volume = new GainNode(context, { gain: volumeGain(DEFAULT_VOLUME) });
   /** The gate's level at `time`, from the schedule set below. */
   let gateAt: (time: number) => number = () => 1;
   function rampGate(from: number, to: number, target: number): void {
@@ -220,6 +238,7 @@ export function createMasterBus(
     .connect(tilt)
     .connect(limiter)
     .connect(backstop)
+    .connect(volume)
     .connect(gate)
     .connect(context.destination);
   // Meter tap on the final output, so it reads exactly what the listener hears. One analyser
@@ -254,6 +273,16 @@ export function createMasterBus(
       const toDbfs = (level: number) => 20 * Math.log10(level);
       return { peakDbfs: toDbfs(peak), rmsDbfs: toDbfs(rms) };
     },
+    setVolume(next, immediate = false) {
+      if (disposed) return;
+      const now = context.currentTime;
+      if (immediate) {
+        volume.gain.cancelScheduledValues(0);
+        volume.gain.setValueAtTime(volumeGain(next), now);
+      } else {
+        volume.gain.setTargetAtTime(volumeGain(next), now, VOLUME_SMOOTHING_SECONDS);
+      }
+    },
     silenceBy(deadline) {
       if (disposed) return;
       rampGate(Math.max(context.currentTime, deadline - STOP_GATE_SECONDS), deadline, 0);
@@ -276,6 +305,7 @@ export function createMasterBus(
           tilt,
           limiter,
           backstop,
+          volume,
           gate,
           splitter,
           ...meters,

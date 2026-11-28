@@ -1,0 +1,26 @@
+.panel {
+  display: grid;
+  gap: var(--space-2);
+  width: min(100%, 28rem);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  background: var(--surface-glass-strong);
+  backdrop-filter: blur(22px) saturate(1.2);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  animation: rise var(--duration-gentle) var(--ease-out);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (max-height: 740px) {
+  .panel {
+    gap: 0;
+    padding: var(--space-2) var(--space-4);
+  }
+}

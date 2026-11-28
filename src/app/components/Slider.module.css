@@ -1,0 +1,71 @@
+.field {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: var(--space-4);
+}
+
+.label {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+/* The hit area is the full 44 px row; the drawn rail is thin and quiet inside it. */
+.track {
+  position: relative;
+  height: var(--touch-min);
+  touch-action: none;
+  cursor: pointer;
+  border-radius: var(--radius-pill);
+}
+
+.track:focus-visible {
+  outline-offset: 2px;
+}
+
+.rail {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: var(--radius-pill);
+  background: rgb(170 185 235 / 0.16);
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-violet-soft), var(--accent));
+  opacity: 0.85;
+}
+
+.thumb {
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--text-primary);
+  box-shadow:
+    0 0 0 6px var(--accent-glow),
+    0 2px 8px rgb(0 0 0 / 0.4);
+  transition: transform var(--duration-quick) var(--ease-soft);
+}
+
+.track:active .thumb {
+  transform: translate(-50%, -50%) scale(1.15);
+}
+
+.ends {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  margin-top: calc(-1 * var(--space-2));
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+}

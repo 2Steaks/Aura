@@ -7,9 +7,12 @@ import type { ModeId } from '../../engine/index.ts';
 import { MODE_COPY, PROBLEM_COPY } from '../copy.ts';
 import { nowPlaying } from '../now-playing.ts';
 import { useHostState, useServices } from '../services.ts';
+import { SlidersIcon } from '../components/icons.tsx';
 import { ModeSelector } from './ModeSelector.tsx';
 import { PlayButton } from './PlayButton.tsx';
 import { useShortcuts } from './shortcuts.ts';
+import { rememberedMacros, type ListeningMacro } from './sound-memory.ts';
+import { SoundControls } from './SoundControls.tsx';
 import styles from './ListeningView.module.css';
 
 export function ListeningView() {
@@ -18,14 +21,21 @@ export function ListeningView() {
   const [initial] = useState(() => settings.load());
   /** The Mode chosen before the engine exists; afterwards the snapshot says. */
   const [chosen, setChosen] = useState(initial.mode);
+  const [controlsOpen, setControlsOpen] = useState(false);
   const playing = engine?.playing ?? false;
   /** The listener asked to stop: anything else ending playback was the sleep timer. */
   const stopRequested = useRef(false);
 
-  // Open in the Mode the listener last chose; kept by the host until the engine exists.
+  // Open in the Mode the listener last chose, with its remembered controls and the volume;
+  // kept by the host until the engine exists.
   useEffect(() => {
-    if (!audio.getState().engine) audio.setMode(initial.mode);
-  }, [audio, initial.mode]);
+    if (audio.getState().engine) return;
+    audio.setMode(initial.mode);
+    for (const [id, value] of Object.entries(rememberedMacros(initial, initial.mode))) {
+      audio.setMacro(id as ListeningMacro, value);
+    }
+    audio.setVolume(initial.volume);
+  }, [audio, initial]);
 
   // A session follows actual playback: it opens once sound starts and closes when it stops.
   const mode = engine?.mode ?? chosen;
@@ -57,7 +67,12 @@ export function ListeningView() {
       setChosen(next);
       // Playing: the engine cross-fades into the new Mode over its transition time.
       audio.setMode(next);
-      settings.save({ ...settings.load(), mode: next });
+      // The controls as the listener left them in that Mode, gliding with the transition.
+      const saved = settings.load();
+      for (const [id, value] of Object.entries(rememberedMacros(saved, next))) {
+        audio.setMacro(id as ListeningMacro, value);
+      }
+      settings.save({ ...saved, mode: next });
       void personalisation.open().then((facade) => facade.recordModeSelected(next));
       // The new Mode's own learned preference, gliding in with the transition.
       if (personalisation.sessionId() !== null) {
@@ -93,8 +108,22 @@ export function ListeningView() {
             </p>
           )}
         </div>
+        {controlsOpen && <SoundControls id="sound-controls" mode={shown.mode} />}
         <ModeSelector mode={shown.mode} onSelect={selectMode} />
-        <PlayButton sounding={sounding} starting={starting} onToggle={toggle} />
+        <div className={styles.transport}>
+          <button
+            type="button"
+            className={styles.side}
+            aria-label="Sound controls"
+            aria-expanded={controlsOpen}
+            aria-controls="sound-controls"
+            onClick={() => setControlsOpen((open) => !open)}
+          >
+            <SlidersIcon />
+          </button>
+          <PlayButton sounding={sounding} starting={starting} onToggle={toggle} />
+          <span className={styles.side} aria-hidden="true" data-placeholder />
+        </div>
       </footer>
     </div>
   );

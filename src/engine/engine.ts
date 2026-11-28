@@ -12,6 +12,7 @@ import {
   DISPOSE_FADE_SECONDS,
   MASTER_BUS_LATENCY_SECONDS,
   type OutputLevel,
+  DEFAULT_VOLUME,
 } from './master-bus.ts';
 import {
   densityMacro,
@@ -98,6 +99,8 @@ export interface EngineSnapshot {
   readonly mode: ModeId;
   /** The selected Preset's id, or null when the Soundscape did not come from a Preset. */
   readonly preset: string | null;
+  /** The listener's master volume, 0–1 (handoff 5), separate from intensity. */
+  readonly volume: number;
   /**
    * The Soundscape the Layers read, as validated: the Preset's, with the current Scene's
    * changes merged in while the conductor runs.
@@ -229,6 +232,12 @@ export interface Engine {
    */
   setQualityTier(tier: QualityTier): void;
   /**
+   * The listener's master volume, 0–1 (1 at creation): loudness only, after the limiter, so
+   * the sound's character and every guardrail are unchanged. A cubic taper (0.5 is about
+   * −18 dB), gliding over a few tens of milliseconds. Clamped; non-finite values are ignored.
+   */
+  setVolume(volume: number): void;
+  /**
    * Apply a preference bias from personalisation (handoff 4). Per dimension (intensity,
    * movement, brightness, density): a lean from −1 to +1, scaled by the Soundscape's
    * `personalisation.maxShift` for that direction and added to the listener's macros (it
@@ -333,6 +342,9 @@ export function createEngineWithDrive(
     modulation.setDepth(movementFor(soundscape), MACRO.smoothingSeconds);
   }
   let tier: QualityTier = isQualityTier(qualityTier) ? qualityTier : DEFAULT_QUALITY_TIER;
+  let volume = DEFAULT_VOLUME;
+  /** Context time the output is silent from (a stop's fade done); Infinity while playing. */
+  let silentFrom = 0;
   /** The density macro as the director takes it, with the tier's event rate applied. */
   const densityFor = (target: Soundscape) => {
     const macro = densityMacro(effectiveMacros(target), target);
@@ -394,6 +406,7 @@ export function createEngineWithDrive(
   function stopOver(fadeSeconds: number): void {
     if (!playing) return;
     playing = false;
+    silentFrom = context.currentTime + fadeSeconds;
     layers.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
     space.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
     bus.silenceBy(context.currentTime + fadeSeconds);
@@ -429,6 +442,7 @@ export function createEngineWithDrive(
     start() {
       if (disposed || playing) return;
       playing = true;
+      silentFrom = Infinity;
       // After a finished wind-down: full level again (the output gate is still closed).
       if (windDown > 0 && !sleepTimer.state(context.currentTime)) {
         sleepTimer.reset();
@@ -517,6 +531,12 @@ export function createEngineWithDrive(
       space.limitReverb(QUALITY_LIMITS[tier].reverbSeconds);
       director.setDensity(densityFor(soundscape));
     },
+    setVolume(next) {
+      if (disposed || !Number.isFinite(next)) return;
+      volume = Math.min(1, Math.max(0, next));
+      // Nothing sounding: the next start begins at the new volume, without a glide into it.
+      bus.setVolume(volume, context.currentTime >= silentFrom);
+    },
     setMacro(id, value) {
       const clamped = clampToRange(MACRO, value);
       if (disposed || !isMacroId(id) || clamped === null) return;
@@ -558,6 +578,7 @@ export function createEngineWithDrive(
         seed: random.seed,
         mode,
         preset: selected.presetId,
+        volume,
         soundscape,
         scene: conductor?.state() ?? null,
         sleepTimer: sleepTimer.state(context.currentTime),

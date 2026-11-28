@@ -1,0 +1,61 @@
+/**
+ * Intensity, texture, movement and master volume (ticket 03). The three sound controls are the
+ * engine's macros: the UI only sets their value, and sound design decides what each moves in
+ * every Mode. Volume is loudness alone. Values are remembered per Mode (volume across Modes).
+ */
+import type { ModeId } from '../../engine/index.ts';
+import { Slider } from '../components/Slider.tsx';
+import { useHostState, useServices } from '../services.ts';
+import styles from './SoundControls.module.css';
+import {
+  LISTENING_MACROS,
+  rememberedMacros,
+  rememberMacro,
+  type ListeningMacro,
+} from './sound-memory.ts';
+
+const CONTROL_COPY: Readonly<Record<ListeningMacro, { label: string; ends: [string, string] }>> = {
+  intensity: { label: 'Intensity', ends: ['Recessive', 'Present'] },
+  texture: { label: 'Texture', ends: ['Smooth', 'Grainy'] },
+  movement: { label: 'Movement', ends: ['Still', 'Evolving'] },
+};
+
+interface SoundControlsProps {
+  readonly mode: ModeId;
+  readonly id?: string;
+}
+
+export function SoundControls({ mode, id }: SoundControlsProps) {
+  const { audio, personalisation, settings } = useServices();
+  const { engine } = useHostState();
+  const remembered = rememberedMacros(settings.load(), mode);
+  const volume = engine?.volume ?? settings.load().volume;
+
+  function setMacro(macro: ListeningMacro, value: number) {
+    const from = audio.getState().engine?.macros[macro] ?? remembered[macro];
+    audio.setMacro(macro, value);
+    rememberMacro(settings, mode, macro, value);
+    // A drag during playback is an adjustment personalisation may learn from, once it settles.
+    if (audio.getState().engine?.playing) personalisation.noteMacro(mode, macro, from, value);
+  }
+
+  function setVolume(value: number) {
+    audio.setVolume(value);
+    settings.save({ ...settings.load(), volume: value });
+  }
+
+  return (
+    <section id={id} className={styles.panel} aria-label="Sound">
+      {LISTENING_MACROS.map((macro) => (
+        <Slider
+          key={macro}
+          label={CONTROL_COPY[macro].label}
+          ends={CONTROL_COPY[macro].ends}
+          value={engine?.macros[macro] ?? remembered[macro]}
+          onChange={(value) => setMacro(macro, value)}
+        />
+      ))}
+      <Slider label="Volume" value={volume} onChange={setVolume} />
+    </section>
+  );
+}

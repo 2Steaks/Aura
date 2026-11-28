@@ -71,12 +71,21 @@
   font-size: var(--text-sm);
   line-height: 1.6;
   color: var(--text-secondary);
-  transition: opacity var(--duration-slow) var(--ease-soft);
 }
 
-/* While sound plays the description steps back; it returns when paused. */
+/* While sound plays the description steps away; it returns, fading in, when paused. */
 .description[data-shown='false'] {
-  opacity: 0;
+  display: none;
+}
+
+.description[data-shown='true'] {
+  animation: appear var(--duration-slow) var(--ease-soft);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
 
 .dock {
@@ -102,4 +111,55 @@
 
 .action {
   color: var(--text-primary);
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.side {
+  display: grid;
+  place-items: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  padding: 0;
+  border: 1px solid var(--border-glass);
+  border-radius: 50%;
+  background: var(--surface-glass);
+  color: var(--text-secondary);
+  transition:
+    color var(--duration-gentle) var(--ease-soft),
+    border-color var(--duration-gentle) var(--ease-soft);
+}
+
+.side:hover,
+.side[aria-expanded='true'] {
+  color: var(--accent);
+  border-color: var(--border-glass-strong);
+}
+
+.side[data-placeholder] {
+  visibility: hidden;
+}
+
+/* Short screens (iPhone SE, landscape phones): everything stays within one screen. */
+@media (max-height: 740px) {
+  .root {
+    padding-top: calc(var(--space-4) + var(--safe-top));
+    padding-bottom: calc(var(--space-4) + var(--safe-bottom));
+  }
+
+  .soundscape {
+    font-size: var(--text-xl);
+  }
+
+  .dock {
+    gap: var(--space-3);
+  }
+
+  .notice {
+    min-height: 0;
+  }
 }
