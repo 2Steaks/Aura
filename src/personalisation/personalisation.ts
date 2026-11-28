@@ -16,7 +16,15 @@ import {
   type PreferenceDimension,
   type TextureSource,
 } from '../engine/index.ts';
-import { anchorsFor, visit, visitFor, type Anchor, type Favourite } from './favourites.ts';
+import {
+  anchorsFor,
+  cleanName,
+  visit,
+  visitFor,
+  type Anchor,
+  type Favourite,
+  type FavouriteDetails,
+} from './favourites.ts';
 import { fingerprintOf, type SoundscapeFingerprint } from './fingerprint.ts';
 import type {
   PersonalisationEvent,
@@ -129,7 +137,9 @@ export interface Personalisation {
    * Save what is playing now as a favourite, from the engine's snapshot: its fingerprint and
    * the state that made it. Saving counts as a positive signal; removing it removes the signal.
    */
-  addFavourite(snapshot: EngineSnapshot): Promise<Favourite>;
+  addFavourite(snapshot: EngineSnapshot, details?: FavouriteDetails): Promise<Favourite>;
+  /** Rename a favourite (an empty name clears it). Unknown ids are ignored. */
+  renameFavourite(id: string, name: string): Promise<void>;
   removeFavourite(id: string): Promise<void>;
   /** Every favourite, newest first. */
   favourites(): Promise<readonly Favourite[]>;
@@ -349,9 +359,12 @@ export function createPersonalisation({
         .reverse();
     },
     deleteSession: (id) => store.deleteSession(id),
-    async addFavourite(snapshot) {
+    async addFavourite(snapshot, details = {}) {
       const savedAt = clock();
+      const name = details.name === undefined ? undefined : cleanName(details.name);
       const favourite: Favourite = {
+        ...(name === undefined ? {} : { name }),
+        ...(details.overrides ? { overrides: details.overrides } : {}),
         id: `favourite-${savedAt}-${(await store.favourites()).length}`,
         savedAt,
         mode: snapshot.mode,
@@ -363,6 +376,14 @@ export function createPersonalisation({
       };
       await store.putFavourite(favourite);
       return favourite;
+    },
+    async renameFavourite(id, name) {
+      const favourite = (await store.favourites()).find((each) => each.id === id);
+      if (!favourite) return;
+      const rest: Favourite = { ...favourite };
+      delete (rest as { name?: string }).name;
+      const clean = cleanName(name);
+      await store.putFavourite(clean === undefined ? rest : { ...rest, name: clean });
     },
     removeFavourite: (id) => store.deleteFavourite(id),
     async favourites() {

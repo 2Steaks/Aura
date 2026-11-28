@@ -23,6 +23,7 @@ import {
 } from '../engine/index.ts';
 import type {
   Favourite,
+  FavouriteDetails,
   ImportCheck,
   ModePreference,
   ModeTexturePreference,
@@ -92,8 +93,10 @@ export interface PersonalisationHost {
    * are not preference dimensions (space, texture) are not learned from here.
    */
   noteMacro(mode: ModeId, id: MacroId, from: number, to: number): void;
-  /** Save what is playing now as a favourite. */
-  addFavourite(snapshot: EngineSnapshot): Promise<Favourite>;
+  /** Save what is playing now as a favourite, with a name and the listener's overrides. */
+  addFavourite(snapshot: EngineSnapshot, details?: FavouriteDetails): Promise<Favourite>;
+  /** Rename a favourite (empty clears the name). */
+  renameFavourite(id: string, name: string): Promise<void>;
   /** Every favourite, newest first. */
   favourites(): Promise<readonly Favourite[]>;
   /** Remove a favourite (and the signal it gave). */
@@ -224,7 +227,8 @@ export function createPersonalisationHost(
       }, ADJUSTMENT_SETTLE_MS);
       drags.set(id, { from: start, to, timer });
     },
-    addFavourite: async (snapshot) => (await facade()).addFavourite(snapshot),
+    addFavourite: async (snapshot, details) => (await facade()).addFavourite(snapshot, details),
+    renameFavourite: async (id, name) => (await facade()).renameFavourite(id, name),
     favourites: async () => (await facade()).favourites(),
     removeFavourite: async (id) => (await facade()).removeFavourite(id),
     profile: async (mode) => (await facade()).profile(mode),

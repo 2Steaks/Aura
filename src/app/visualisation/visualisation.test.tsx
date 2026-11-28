@@ -11,7 +11,7 @@ const surface = () => page.getByTestId('visualisation').element() as HTMLElement
 
 describe('visualisation', () => {
   it('draws behind the Listening view, hidden from assistive technology', async () => {
-    await renderApp();
+    await renderApp({ settings: { visualisation: 'full' } });
     await until(() => surface().dataset.renderer === 'webgl');
     expect(surface().getAttribute('aria-hidden')).toBe('true');
     const canvas = surface().querySelector('canvas');
@@ -26,7 +26,7 @@ describe('visualisation', () => {
   });
 
   it('never takes focus or the taps meant for the controls', async () => {
-    const test = await renderApp();
+    const test = await renderApp({ settings: { visualisation: 'full' } });
     await until(() => surface().dataset.renderer === 'webgl');
     // Tab order: the canvas is never a stop.
     (document.activeElement as HTMLElement | null)?.blur();

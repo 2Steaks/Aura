@@ -4,12 +4,16 @@
 
 **Blocked by:** 03, 08
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Save-current-Soundscape action with a name prompt
-- [ ] Favourite toggle in the explorer
-- [ ] Favourites overlay: list, start, rename, delete
-- [ ] Starting a favourite restores Mode, Preset, macros and overrides through the facade
-- [ ] Persisted through the favourites repository (in-memory now, IndexedDB in handoff 6)
-- [ ] App-root tests: save → list shows it with the right values; start calls the facade with the stored values; rename and delete update the repository
-- [ ] Typecheck, lint, tests and build pass; changelog and development status updated
+- [x] Save-current-Soundscape action with a name prompt
+- [x] Favourite toggle in the explorer
+- [x] Favourites overlay: list, start, rename, delete
+- [x] Starting a favourite restores Mode, Preset, macros and overrides through the facade
+- [x] Persisted through the favourites repository (in-memory now, IndexedDB in handoff 6)
+- [x] App-root tests: save → list shows it with the right values; start calls the facade with the stored values; rename and delete update the repository
+- [x] Typecheck, lint, tests and build pass; changelog and development status updated
+
+## Comments
+
+- 2026-11-28: Implemented on the personalisation facade (the favourites repository, IndexedDB already), which gained a name, `renameFavourite` and the listener's overrides. Starting a favourite uses a fresh Seed as this spec asks, not personalisation 07's exact replay (which stays available in the module): a favourite then keeps its character without opening identically every time. It applies the Mode's current learned bias rather than the one saved. The explorer's favourite action is offered for the Soundscape playing only, because a favourite keeps what was heard (its fingerprint), which a Preset not playing doesn't have. Overrides come from the advanced panel (ticket 10).

@@ -10,6 +10,7 @@ export const OVERLAY_IDS = [
   'settings',
   'explorer',
   'favourites',
+  'save-favourite',
   'history',
   'profile',
   'advanced',

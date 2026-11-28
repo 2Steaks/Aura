@@ -69,7 +69,9 @@ export function createTestServices(options: TestServicesOptions = {}): TestServi
     services: {
       audio,
       personalisation,
-      settings: createMemorySettings(options.settings),
+      // The visualisation is off unless a test asks for it: software WebGL in every test page
+      // would slow the whole suite, and only the visualisation's own tests look at it.
+      settings: createMemorySettings({ visualisation: 'off', ...options.settings }),
       now: clock,
     },
     advance: (ms) => {

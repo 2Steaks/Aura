@@ -40,9 +40,13 @@ export {
   ANCHOR_THRESHOLD,
   ANCHOR_VISIT_EVERY,
   applyFavourite,
+  cleanName,
+  FAVOURITE_NAME_LENGTH,
   MAX_ANCHORS,
   type Anchor,
   type Favourite,
+  type FavouriteDetails,
+  type FavouriteOverrides,
 } from './favourites.ts';
 export {
   DEFAULT_SETTINGS,

@@ -15,6 +15,8 @@
 import {
   PREFERENCE_DIMENSIONS,
   type Engine,
+  type LayerId,
+  type ParameterId,
   type MacroValues,
   type ModeId,
   type PerDimension,
@@ -37,6 +39,33 @@ export interface Favourite {
   readonly bias: PreferenceBias;
   /** False when saved with learning off (ticket 09): kept, but not a signal. Absent: a signal. */
   readonly signal?: boolean;
+  /** The listener's name for it (handoff 5); absent before, when the interface names it. */
+  readonly name?: string;
+  /**
+   * The listener's own advanced settings when saved (handoff 5): only the Layer levels and
+   * Parameters they changed, so the Preset's Scenes still move the rest.
+   */
+  readonly overrides?: FavouriteOverrides;
+}
+
+export interface FavouriteOverrides {
+  readonly layerLevels: Readonly<Partial<Record<LayerId, number>>>;
+  readonly parameters: Readonly<Partial<Record<ParameterId, number>>>;
+}
+
+/** What the listener adds when saving: a name, and their advanced overrides. */
+export interface FavouriteDetails {
+  readonly name?: string;
+  readonly overrides?: FavouriteOverrides;
+}
+
+/** Longest name kept, characters. */
+export const FAVOURITE_NAME_LENGTH = 60;
+
+/** A name as kept: trimmed, single-spaced, at most `FAVOURITE_NAME_LENGTH`; empty is none. */
+export function cleanName(name: string): string | undefined {
+  const clean = name.replace(/\s+/g, ' ').trim().slice(0, FAVOURITE_NAME_LENGTH);
+  return clean === '' ? undefined : clean;
 }
 
 /** Fingerprints this close (Euclidean, in dimension positions −1…1) count as the same state. */
@@ -143,6 +172,12 @@ export function applyFavourite(engine: Engine, favourite: Favourite): void {
   else engine.setMode(favourite.mode, favourite.preset);
   for (const [id, value] of Object.entries(favourite.macros)) {
     engine.setMacro(id as keyof MacroValues, value);
+  }
+  for (const [layer, level] of Object.entries(favourite.overrides?.layerLevels ?? {})) {
+    engine.setLayerLevel(layer as LayerId, level);
+  }
+  for (const [id, value] of Object.entries(favourite.overrides?.parameters ?? {})) {
+    engine.setParameter(id as ParameterId, value);
   }
   engine.setPreferenceBias(favourite.bias);
 }

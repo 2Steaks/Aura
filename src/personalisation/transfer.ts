@@ -5,7 +5,14 @@
  * anything changes, and then replaces everything in one transaction. Nothing ever syncs: a
  * file is the only way data moves between devices, and only when the listener moves it.
  */
-import { MACRO_IDS, MODE_IDS, PREFERENCE_DIMENSIONS, TEXTURE_SOURCES } from '../engine/index.ts';
+import {
+  LAYER_IDS,
+  MACRO_IDS,
+  MODE_IDS,
+  PARAMETERS,
+  PREFERENCE_DIMENSIONS,
+  TEXTURE_SOURCES,
+} from '../engine/index.ts';
 import { SESSION_END_REASONS } from './events.ts';
 import type { StoredData } from './store.ts';
 
@@ -161,6 +168,24 @@ function favourite(value: unknown, index: number): void {
     optional(value.signal, (v) => typeof v === 'boolean'),
     `${what} signal flag`,
   );
+  need(
+    optional(value.name, (v) => typeof v === 'string'),
+    `${what} name`,
+  );
+  if (value.overrides !== undefined) {
+    need(isObject(value.overrides), `${what} overrides`);
+    const { layerLevels, parameters } = value.overrides;
+    need(isObject(layerLevels) && isObject(parameters), `${what} overrides`);
+    for (const [layer, level] of Object.entries(layerLevels)) {
+      need(oneOf(layer, LAYER_IDS) && finite(level), `${what} Layer override`);
+    }
+    for (const [id, parameter] of Object.entries(parameters)) {
+      need(
+        PARAMETERS.some((each) => each.id === id) && finite(parameter),
+        `${what} Parameter override`,
+      );
+    }
+  }
 }
 
 /**

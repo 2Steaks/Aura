@@ -157,3 +157,58 @@ describe('anchors', () => {
     expect(variation.levelChangePerMinuteDb).toBeGreaterThan(0.2);
   }, 120_000);
 });
+
+describe('favourites for the interface (handoff 5)', () => {
+  it('keep a name, renamed or cleared, tidied and limited in length', async () => {
+    const { personalisation } = facade();
+    const saved = await personalisation.addFavourite(state({}), { name: '  Late   rain ' });
+    expect(saved.name).toBe('Late rain');
+    await personalisation.renameFavourite(saved.id, 'Rain, softer');
+    expect((await personalisation.favourites())[0]?.name).toBe('Rain, softer');
+    await personalisation.renameFavourite(saved.id, 'x'.repeat(200));
+    expect((await personalisation.favourites())[0]?.name).toHaveLength(60);
+    await personalisation.renameFavourite(saved.id, '   ');
+    expect((await personalisation.favourites())[0]?.name).toBeUndefined();
+    await personalisation.renameFavourite('no-such', 'ignored');
+    expect(await personalisation.favourites()).toHaveLength(1);
+  });
+
+  it('keep the listener’s advanced overrides and apply only those', async () => {
+    const { personalisation } = facade();
+    const overrides = {
+      layerLevels: { 'organic-noise': 0.2 },
+      parameters: { 'harmonic-pad.brightness': 0.3 },
+    };
+    const saved = await personalisation.addFavourite(state({ movement: 0.3 }), { overrides });
+    expect(saved.overrides).toEqual(overrides);
+    const { engine } = relax({}, 9);
+    const before = engine.getState();
+    applyFavourite(engine, saved);
+    const after = engine.getState();
+    expect(after.layerLevels['organic-noise']).toBe(0.2);
+    expect(after.parameters['harmonic-pad.brightness']).toBe(0.3);
+    expect(after.macros.movement).toBe(0.3);
+    // Everything not overridden stays as the Preset has it.
+    expect(after.layerLevels['harmonic-pad']).toBe(before.layerLevels['harmonic-pad']);
+    expect(after.parameters['organic-noise.brightness']).toBe(
+      before.parameters['organic-noise.brightness'],
+    );
+  });
+
+  it('names and overrides survive export and import', async () => {
+    const { personalisation } = facade();
+    await personalisation.addFavourite(state({}), {
+      name: 'Evening',
+      overrides: { layerLevels: { 'deep-drone': 0.5 }, parameters: {} },
+    });
+    const text = JSON.stringify(await personalisation.exportData());
+    await personalisation.resetAll();
+    expect((await personalisation.importData(text)).ok).toBe(true);
+    const [back] = await personalisation.favourites();
+    expect(back?.name).toBe('Evening');
+    expect(back?.overrides?.layerLevels['deep-drone']).toBe(0.5);
+    // A file with an unknown Parameter in its overrides is refused.
+    const damaged = text.replace('"deep-drone":0.5', '"no-such-layer":0.5');
+    expect((await personalisation.checkImport(damaged)).ok).toBe(false);
+  });
+});

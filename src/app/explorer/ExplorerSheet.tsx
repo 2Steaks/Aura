@@ -10,8 +10,10 @@ import {
   type ModePreset,
 } from '../../engine/index.ts';
 import { MODE_COPY, PRESET_COPY } from '../copy.ts';
+import { useEffect, useState } from 'react';
 import { Sheet } from '../overlays/Sheet.tsx';
-import { useHostState } from '../services.ts';
+import { useOverlays } from '../overlays/overlays.ts';
+import { useHostState, useServices } from '../services.ts';
 import { MODE_PROFILES, type Rgb } from '../visualisation/visual-mapping.ts';
 import styles from './ExplorerSheet.module.css';
 
@@ -34,6 +36,15 @@ interface ExplorerSheetProps {
 
 export function ExplorerSheet({ onSelect }: ExplorerSheetProps) {
   const { engine } = useHostState();
+  const { personalisation } = useServices();
+  const { replace } = useOverlays();
+  /** Presets with at least one favourite. */
+  const [favoured, setFavoured] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => {
+    void personalisation.favourites().then((all) => {
+      setFavoured(new Set(all.flatMap((each) => (each.preset ? [each.preset] : []))));
+    });
+  }, [personalisation]);
   return (
     <Sheet title="Soundscapes">
       {MODE_IDS.map((mode) => {
@@ -61,6 +72,9 @@ export function ExplorerSheet({ onSelect }: ExplorerSheetProps) {
                       <p className={styles.name}>
                         {name}
                         {playing && <span className={styles.now}> · Playing</span>}
+                        {favoured.has(preset.id) && (
+                          <span className={styles.now}> · In favourites</span>
+                        )}
                       </p>
                       <p className={styles.description}>
                         {PRESET_COPY[preset.id] ?? MODE_COPY[mode].description}
@@ -77,6 +91,15 @@ export function ExplorerSheet({ onSelect }: ExplorerSheetProps) {
                       >
                         {playing ? 'Playing' : 'Play'}
                       </button>
+                      {playing && (
+                        <button
+                          type="button"
+                          className={styles.choose}
+                          onClick={() => replace('save-favourite')}
+                        >
+                          Save as favourite
+                        </button>
+                      )}
                     </div>
                   </li>
                 );

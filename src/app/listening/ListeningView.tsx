@@ -7,11 +7,17 @@ import type { ModeId } from '../../engine/index.ts';
 import { MODE_COPY, PROBLEM_COPY } from '../copy.ts';
 import { nowPlaying } from '../now-playing.ts';
 import { useHostState, useServices, useUiSettings } from '../services.ts';
-import { MenuIcon, SlidersIcon } from '../components/icons.tsx';
+import { HeartIcon, MenuIcon, SlidersIcon } from '../components/icons.tsx';
+import { FavouritesSheet } from '../favourites/FavouritesSheet.tsx';
+import { SaveFavouriteSheet } from '../favourites/SaveFavouriteSheet.tsx';
 import { ExplorerSheet } from '../explorer/ExplorerSheet.tsx';
 import { HistorySheet } from '../history/HistorySheet.tsx';
 import { MenuSheet } from '../menu/MenuSheet.tsx';
-import type { SessionSummary } from '../../personalisation/index.ts';
+import {
+  applyFavourite,
+  type Favourite,
+  type SessionSummary,
+} from '../../personalisation/index.ts';
 import { OverlayContext, PlaybackContext, useOverlayStack } from '../overlays/overlays.ts';
 import { SettingsSheet } from '../settings-screen/SettingsSheet.tsx';
 import { useReducedMotion } from '../reduced-motion.ts';
@@ -27,6 +33,11 @@ import { useShortcuts } from './shortcuts.ts';
 import { rememberedMacros, type ListeningMacro } from './sound-memory.ts';
 import { SoundControls } from './SoundControls.tsx';
 import styles from './ListeningView.module.css';
+
+/** A new Seed for a fresh start of a favourite. */
+function freshSeed(): number {
+  return crypto.getRandomValues(new Uint32Array(1))[0] ?? Date.now();
+}
 
 export function ListeningView() {
   const { audio, personalisation, settings } = useServices();
@@ -98,6 +109,31 @@ export function ListeningView() {
     },
     [selectMode, audio],
   );
+  /**
+   * Start a favourite: a new engine (a fresh Seed, so it never opens the same way twice) set up
+   * with its Mode, Soundscape, controls and overrides, cross-fading in if something plays; then
+   * the Mode's current learned preference.
+   */
+  const startFavourite = useCallback(
+    (favourite: Favourite) => {
+      setChosen(favourite.mode);
+      const saved = settings.load();
+      const { intensity, texture, movement } = favourite.macros;
+      settings.save({
+        ...saved,
+        mode: favourite.mode,
+        macros: {
+          ...saved.macros,
+          [favourite.mode]: { ...saved.macros[favourite.mode], intensity, texture, movement },
+        },
+      });
+      audio.reseed(freshSeed(), (engine) => applyFavourite(engine, favourite));
+      if (!audio.getState().engine?.playing) audio.start();
+      void personalisation.bias(favourite.mode).then((bias) => audio.setPreferenceBias(bias));
+    },
+    [audio, personalisation, settings],
+  );
+
   /** A past session's Soundscape again, evolving afresh. */
   const resume = useCallback(
     (past: SessionSummary) => playSoundscape(past.mode, past.preset ?? undefined),
@@ -185,7 +221,15 @@ export function ListeningView() {
                 <SlidersIcon />
               </button>
               <PlayButton sounding={sounding} starting={starting} onToggle={toggle} />
-              <span className={styles.side} aria-hidden="true" data-placeholder />
+              <button
+                type="button"
+                className={styles.side}
+                aria-label="Save as favourite"
+                disabled={!engine}
+                onClick={() => overlays.open('save-favourite')}
+              >
+                <HeartIcon />
+              </button>
             </div>
           </footer>
           {session.ended && (
@@ -202,6 +246,8 @@ export function ListeningView() {
           {overlays.top === 'menu' && <MenuSheet />}
           {overlays.top === 'settings' && <SettingsSheet />}
           {overlays.top === 'history' && <HistorySheet onResume={resume} />}
+          {overlays.top === 'favourites' && <FavouritesSheet onStart={startFavourite} />}
+          {overlays.top === 'save-favourite' && <SaveFavouriteSheet />}
           {overlays.top === 'explorer' && (
             <ExplorerSheet onSelect={(preset) => playSoundscape(preset.mode, preset.id)} />
           )}
