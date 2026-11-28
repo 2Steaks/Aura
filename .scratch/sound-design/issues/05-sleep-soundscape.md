@@ -27,3 +27,5 @@ Still open: the conductor and scene evolution (ticket 04), the session-long dark
 Unticked on purpose: "no excess sub-bass" (sub 20.2% against the 12% target) and the rate comparison with Deep Focus (ticket 08).
 
 **2026-11-28, "excess sub" was a measuring error.** The band checks' 12 Hz FFT bins put Sleep's 65.4 Hz fundamental mostly in the 58.6 Hz bin, so it read as 18–20% sub-bass. Band shares now use a 16384-point FFT (2.9 Hz bins), proven by a 65.41 Hz sine reading under 2% below 60 Hz. Sleep's real share below 60 Hz is 0.4–0.6% on seeds 1–3, inside the ≤ 12% cap; sweeping the drone's `sub` from 0.4 to 0 changes nothing measurable. The frequency-profile item is ticked on that evidence. Open for the ear: low-mid 10–17% and mid ~0.6% sit under their targets.
+
+**2026-11-28, rate of change.** Not yet slower than Deep Focus: equal 30 s level-change rates over 600 s (1.56 / 1.57 dB/min, conductor off). Sleep's slow movement is its pad (soloed 2.12 dB/min, 5 dB spread), and the pad's movement Parameter doesn't fix it; see ticket 08's comments.
