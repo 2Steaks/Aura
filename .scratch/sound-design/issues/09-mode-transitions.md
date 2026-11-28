@@ -4,7 +4,7 @@
 
 **Blocked by:** 05, 06, 07
 
-**Status:** ready-for-agent
+**Status:** ready-for-human (only the listening pass is left)
 
 - [x] Set mode runs the transition internally; the UI never coordinates crossfades
 - [x] Transition length depends on the modes involved

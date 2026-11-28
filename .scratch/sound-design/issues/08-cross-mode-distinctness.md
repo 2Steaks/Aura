@@ -4,7 +4,7 @@
 
 **Blocked by:** 05, 06, 07
 
-**Status:** ready-for-agent
+**Status:** resolved (listening pass PENDING)
 
 - [x] Test: every pair of modes is separated by at least a minimum distance on a combined set of measures (brightness, frequency balance, modulation rate, stereo width, event density)
 - [x] Test: brightness order holds: Creative > Deep Focus ≈ Relax > Sleep

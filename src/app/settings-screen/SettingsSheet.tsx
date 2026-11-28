@@ -11,6 +11,10 @@ import styles from './SettingsSheet.module.css';
 
 /** Auto-hide delays offered, seconds. */
 const AUTO_HIDE_CHOICES = [3, 6, 10, 20, 30] as const;
+/** Sleep timer lengths offered, minutes. */
+const SLEEP_TIMER_CHOICES = [15, 30, 45, 60, 90, 120] as const;
+/** Wind-down lengths offered, minutes (the engine's range). */
+const SLEEP_FADE_CHOICES = [2, 3, 4, 5] as const;
 
 export function SettingsSheet() {
   const { settings } = useServices();
@@ -49,6 +53,49 @@ export function SettingsSheet() {
           <p className={styles.hint}>
             While sound plays, the controls fade back so the screen stays calm. Any touch, mouse
             movement or key brings them back. Sleep hides them sooner.
+          </p>
+        </div>
+      </section>
+      <section className={styles.group} aria-labelledby={`${delayId}-sleep`}>
+        <h3 id={`${delayId}-sleep`} className={styles.heading}>
+          Sleep
+        </h3>
+        <div className={styles.field}>
+          <label htmlFor={`${delayId}-timer`} className={styles.label}>
+            Sleep timer
+          </label>
+          <select
+            id={`${delayId}-timer`}
+            className={styles.select}
+            value={current.sleepTimerMinutes}
+            onChange={(event) => update({ sleepTimerMinutes: Number(event.target.value) })}
+          >
+            {SLEEP_TIMER_CHOICES.map((minutes) => (
+              <option key={minutes} value={minutes}>
+                {minutes} minutes
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className={styles.field}>
+          <label htmlFor={`${delayId}-fade`} className={styles.label}>
+            Wind-down
+          </label>
+          <select
+            id={`${delayId}-fade`}
+            className={styles.select}
+            value={current.sleepFadeMinutes}
+            onChange={(event) => update({ sleepFadeMinutes: Number(event.target.value) })}
+          >
+            {SLEEP_FADE_CHOICES.map((minutes) => (
+              <option key={minutes} value={minutes}>
+                {minutes} minutes
+              </option>
+            ))}
+          </select>
+          <p className={styles.hint}>
+            Over the timer's last minutes the sound grows quieter, darker and slower together, then
+            stops. It never ends abruptly.
           </p>
         </div>
       </section>

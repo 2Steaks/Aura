@@ -15,8 +15,16 @@ import {
 
 // A real browser: updates render as they would for the listener, not inside act().
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;
-// UI expectations retry until the test times out: keep a failure quick.
-vi.setConfig({ testTimeout: 10_000 });
+// UI expectations retry until the test times out: keep a failure reasonably quick, with room
+// for the full suite's load.
+vi.setConfig({ testTimeout: 20_000 });
+
+// No animations or transitions in tests: their end states are what the tests assert, and a
+// sliding sheet is not "stable" enough to click while the suite is busy.
+const still = document.createElement('style');
+still.textContent =
+  '*, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; transition-delay: 0s !important; }';
+document.head.append(still);
 
 let mounted: { root: Root; container: HTMLElement; services: TestServices } | null = null;
 

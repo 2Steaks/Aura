@@ -23,6 +23,8 @@ export interface UiSettings {
   readonly reducedMotion: ReducedMotionSetting;
   /** Default sleep timer, minutes. */
   readonly sleepTimerMinutes: number;
+  /** How long the sound takes to wind down at the timer's end, minutes (the engine's 2–5). */
+  readonly sleepFadeMinutes: number;
   /** Keep the screen awake while playing, where the browser supports it. */
   readonly keepAwake: boolean;
 }
@@ -36,11 +38,13 @@ export const DEFAULT_UI_SETTINGS: UiSettings = {
   visualisation: 'full',
   reducedMotion: 'system',
   sleepTimerMinutes: 45,
+  sleepFadeMinutes: 3,
   keepAwake: false,
 };
 
 export const AUTO_HIDE_SECONDS = { min: 3, max: 30 } as const;
 export const SLEEP_TIMER_MINUTES = { min: 5, max: 240 } as const;
+export const SLEEP_FADE_MINUTES = { min: 2, max: 5 } as const;
 
 export interface SettingsRepository {
   /** The current settings: the same object until the next save, so React can subscribe. */
@@ -99,6 +103,12 @@ export function readSettings(stored: unknown): UiSettings {
       SLEEP_TIMER_MINUTES.min,
       SLEEP_TIMER_MINUTES.max,
       d.sleepTimerMinutes,
+    ),
+    sleepFadeMinutes: clamp(
+      raw.sleepFadeMinutes,
+      SLEEP_FADE_MINUTES.min,
+      SLEEP_FADE_MINUTES.max,
+      d.sleepFadeMinutes,
     ),
     keepAwake: typeof raw.keepAwake === 'boolean' ? raw.keepAwake : d.keepAwake,
   };

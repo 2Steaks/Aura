@@ -128,7 +128,7 @@ The longest and darkest room: enveloping, but with no bright tail to draw attent
 - **Top-end darkening**: high-cut 3.5 kHz → 2.2 kHz and brightness target −0.08 over about
   90 minutes; rate slow enough to be inaudible as it happens.
 - **Sleep timer**: 15, 30, 45, 60 or 90 minutes, set through the facade on the audio clock.
-- **Wind-down**: 20% of the timer, clamped to 2–5 minutes. Level ramps to silence while the
+- **Wind-down**: 20% of the timer, clamped to 2–5 minutes, or the listener's chosen length from Settings (2, 3, 4 or 5 minutes; default 3) within the same clamp (`setSleepTimer(seconds, windDownSeconds)`, handoff 5). Level ramps to silence while the
   high-cut lowers to about 1.5 kHz and modulation slows to about 40% of its rate. It reaches
   true silence, then the engine stops.
 - **Cancelling or extending** mid-wind-down recovers smoothly: the wind-down reverses from its

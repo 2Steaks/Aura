@@ -4,9 +4,9 @@
 
 **Blocked by:** 01
 
-**Status:** implemented (per-Mode cap values: sound design; listening PENDING)
+**Status:** implemented (listening to the extremes PENDING)
 
-- [ ] (contract done; values PENDING from sound design) Each mode's sound-design definition declares, for every continuous preference dimension, its mapping onto parameters and variation ranges and its maximum allowed shift (for example, Sleep tightly caps rising movement and brightness)
+- [x] Each mode's sound-design definition declares, for every continuous preference dimension, its mapping onto parameters and variation ranges and its maximum allowed shift (for example, Sleep tightly caps rising movement and brightness)
 - [x] Preference bias carries a bounded offset and a bounded narrowing factor per continuous dimension
 - [x] Exploration floor: narrowing never reduces a dimension below a documented minimum share of its designed variation range
 - [x] Shell exposes directional feedback for all four dimensions
@@ -29,3 +29,5 @@
   - Listening to `preference-<mode>-less/more`.
   - Tightening caps by ear (sound design).
   - Movement's correlate is only tested in isolation on the bed: in a full Mode the beating dominates short-term movement (audio-engine ticket 13).
+
+**2026-11-28, per-Mode caps set.** Sound design declared `personalisation.maxShift` for every dimension on each flagship in `src/engine/modes/catalogue.ts` (commit 77809b1): Sleep narrowest and nearly one-way, Deep Focus and Relax held back on brightening, Creative widest. Cap item ticked; the listening pass on the extreme renders is still open.

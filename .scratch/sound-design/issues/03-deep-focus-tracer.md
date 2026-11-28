@@ -6,7 +6,7 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** ready-for-human (only the listening pass is left)
 
 - [x] Mode definitions and Soundscape presets exist as typed declarative data; a preset references a Mode definition and narrows its ranges and weights
 - [x] Set mode accepts a mode and an optional Soundscape identifier and applies it, without breaking the existing facade behaviour from handoffs 1 and 2

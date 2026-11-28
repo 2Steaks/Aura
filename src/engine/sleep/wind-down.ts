@@ -31,12 +31,14 @@ export const WIND_DOWN_RATE_SCALE = 0.4;
  */
 export const RECOVERY_SECONDS = 80;
 
-/** How long the wind-down of a timer of `timerSeconds` lasts. */
-export function windDownSeconds(timerSeconds: number): number {
-  const share = Math.min(
-    MAX_WIND_DOWN_SECONDS,
-    Math.max(MIN_WIND_DOWN_SECONDS, timerSeconds * WIND_DOWN_SHARE),
-  );
+/**
+ * How long the wind-down of a timer of `timerSeconds` lasts: 20% of it, or the listener's
+ * `chosen` length (handoff 5), either clamped to 2–5 minutes and never longer than the timer.
+ */
+export function windDownSeconds(timerSeconds: number, chosen?: number): number {
+  const wanted =
+    chosen !== undefined && Number.isFinite(chosen) ? chosen : timerSeconds * WIND_DOWN_SHARE;
+  const share = Math.min(MAX_WIND_DOWN_SECONDS, Math.max(MIN_WIND_DOWN_SECONDS, wanted));
   return Math.max(0, Math.min(timerSeconds, share));
 }
 
@@ -89,8 +91,11 @@ export interface SleepTimerState {
 }
 
 export interface SleepTimer {
-  /** Start (or restart) a timer ending `seconds` from `now`. Non-positive values are ignored. */
-  set(seconds: number, now: number): void;
+  /**
+   * Start (or restart) a timer ending `seconds` from `now`, winding down over `windDown`
+   * seconds if given (see `windDownSeconds`). Non-positive values are ignored.
+   */
+  set(seconds: number, now: number, windDown?: number): void;
   /** Push the end back by `seconds`; with no timer running, start one. */
   extend(seconds: number, now: number): void;
   /** Stop the timer; a wind-down under way recovers smoothly. */
@@ -107,12 +112,12 @@ export interface SleepTimer {
 }
 
 export function createSleepTimer(onEnd: () => void): SleepTimer {
-  let timer: { startedAt: number; endsAt: number } | null = null;
+  let timer: { startedAt: number; endsAt: number; windDown?: number } | null = null;
   let progress = 0;
   let lastTick: number | null = null;
 
-  const length = (t: { startedAt: number; endsAt: number }) =>
-    windDownSeconds(t.endsAt - t.startedAt);
+  const length = (t: { startedAt: number; endsAt: number; windDown?: number }) =>
+    windDownSeconds(t.endsAt - t.startedAt, t.windDown);
   const target = (now: number) => {
     if (!timer) return 0;
     const seconds = length(timer);
@@ -121,9 +126,12 @@ export function createSleepTimer(onEnd: () => void): SleepTimer {
   };
 
   return {
-    set(seconds, now) {
+    set(seconds, now, windDown) {
       if (!(seconds > 0)) return;
-      timer = { startedAt: now, endsAt: now + seconds };
+      timer =
+        windDown === undefined
+          ? { startedAt: now, endsAt: now + seconds }
+          : { startedAt: now, endsAt: now + seconds, windDown };
     },
     extend(seconds, now) {
       if (!(seconds > 0)) return;

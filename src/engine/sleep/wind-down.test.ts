@@ -32,6 +32,28 @@ describe('wind-down length', () => {
     expect(windDownSeconds(90 * 60)).toBe(MAX_WIND_DOWN_SECONDS);
     expect(windDownSeconds(60)).toBe(60);
   });
+
+  it('can be the listener’s own, within the same 2–5 minute clamp', () => {
+    expect(windDownSeconds(45 * 60, 240)).toBe(240);
+    expect(windDownSeconds(45 * 60, 30)).toBe(MIN_WIND_DOWN_SECONDS);
+    expect(windDownSeconds(45 * 60, 3600)).toBe(MAX_WIND_DOWN_SECONDS);
+    expect(windDownSeconds(90, 240)).toBe(90);
+    expect(windDownSeconds(45 * 60, Number.NaN)).toBe(MAX_WIND_DOWN_SECONDS);
+  });
+
+  it('a chosen length moves when the wind-down begins, through the engine', async () => {
+    const { createEngine } = await import('../index.ts');
+    const { offlineContext } = await import('../../testing/render-harness.ts');
+    const engine = createEngine({ context: offlineContext(1) });
+    engine.start();
+    engine.setSleepTimer(30 * 60, 120);
+    const chosen = engine.getState().sleepTimer;
+    expect(chosen ? chosen.endsAt - chosen.windDownFrom : null).toBeCloseTo(120, 6);
+    engine.setSleepTimer(30 * 60);
+    const designed = engine.getState().sleepTimer;
+    expect(designed ? designed.endsAt - designed.windDownFrom : null).toBeCloseTo(300, 6);
+    engine.dispose();
+  });
 });
 
 describe('wind-down targets', () => {

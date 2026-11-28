@@ -70,7 +70,7 @@ export interface EngineHost {
   setPreferenceBias(bias: PreferenceBias): void;
   setQualityTier(tier: QualityTier): void;
   setVolume(volume: number): void;
-  setSleepTimer(seconds: number): void;
+  setSleepTimer(seconds: number, windDownSeconds?: number): void;
   extendSleepTimer(seconds: number): void;
   cancelSleepTimer(): void;
   /**
@@ -224,7 +224,12 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
     setPreferenceBias: (bias) => call('bias', (each) => each.setPreferenceBias(bias)),
     setQualityTier: (tier) => call('tier', (each) => each.setQualityTier(tier)),
     setVolume: (volume) => call('volume', (each) => each.setVolume(volume)),
-    setSleepTimer: (seconds) => call('sleep', (each) => each.setSleepTimer(seconds)),
+    setSleepTimer: (seconds, windDownSeconds) =>
+      call('sleep', (each) =>
+        windDownSeconds === undefined
+          ? each.setSleepTimer(seconds)
+          : each.setSleepTimer(seconds, windDownSeconds),
+      ),
     extendSleepTimer: (seconds) => call('sleep-extend', (each) => each.extendSleepTimer(seconds)),
     cancelSleepTimer: () => {
       pending.delete('sleep');

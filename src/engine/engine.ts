@@ -195,9 +195,11 @@ export interface Engine {
   /**
    * Stop on its own after `seconds`, on the audio clock. The last stretch is a wind-down (20%
    * of the timer, 2–5 minutes): quieter, darker and slower together, then silence and stop.
-   * Replaces any running timer; non-positive or non-finite values are ignored.
+   * With `windDownSeconds`, the listener's own wind-down length, clamped the same way (2–5
+   * minutes, never longer than the timer). Replaces any running timer; non-positive or
+   * non-finite values are ignored.
    */
-  setSleepTimer(seconds: number): void;
+  setSleepTimer(seconds: number, windDownSeconds?: number): void;
   /** Push the timer's end back by `seconds` (starting one if none runs). */
   extendSleepTimer(seconds: number): void;
   /** Cancel the timer; a wind-down under way recovers smoothly. */
@@ -465,8 +467,8 @@ export function createEngineWithDrive(
       // Silent at the output, not just at the layers, by the end of the fade.
       stopOver(Math.min(STOP_FADE_SECONDS.max, Math.max(STOP_FADE_SECONDS.min, requested)));
     },
-    setSleepTimer(seconds) {
-      if (!disposed) sleepTimer.set(seconds, context.currentTime);
+    setSleepTimer(seconds, windDownSeconds) {
+      if (!disposed) sleepTimer.set(seconds, context.currentTime, windDownSeconds);
     },
     extendSleepTimer(seconds) {
       if (!disposed) sleepTimer.extend(seconds, context.currentTime);

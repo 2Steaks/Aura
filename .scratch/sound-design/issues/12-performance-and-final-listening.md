@@ -4,7 +4,7 @@
 
 **Blocked by:** 08, 09, 10, 11
 
-**Status:** ready-for-agent
+**Status:** ready-for-human (only the listening pass is left)
 
 - [x] Render cost per mode measured and recorded against handoff 1's performance budget; anything over budget raised and fixed or recorded as a known issue
 - [x] WAV set rendered: every mode, representative transitions and a sleep wind-down

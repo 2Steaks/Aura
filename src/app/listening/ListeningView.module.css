@@ -195,3 +195,22 @@
   letter-spacing: var(--tracking-label);
   color: var(--text-tertiary);
 }
+
+/* Sleep: everything a step dimmer, so the screen doesn't light the room. */
+.root[data-mode='sleep'] .chrome {
+  opacity: 0.7;
+}
+
+.root[data-mode='sleep'] .centre {
+  opacity: 0.75;
+}
+
+.root[data-mode='sleep'][data-idle='fading'] .chrome,
+.root[data-mode='sleep'][data-idle='hidden'] .chrome {
+  opacity: 0;
+}
+
+.root[data-mode='sleep'][data-idle='fading'] .centre,
+.root[data-mode='sleep'][data-idle='hidden'] .centre {
+  opacity: 0.2;
+}

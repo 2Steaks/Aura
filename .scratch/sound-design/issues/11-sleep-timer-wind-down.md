@@ -4,7 +4,7 @@
 
 **Blocked by:** 05
 
-**Status:** ready-for-agent
+**Status:** ready-for-human (only the listening pass is left)
 
 - [x] Facade: set the sleep timer (duration), cancel it, extend it; scheduled on the audio context clock
 - [x] Wind-down: level ramps to silence while the high-frequency cutoff lowers and modulation slows; the engine then stops

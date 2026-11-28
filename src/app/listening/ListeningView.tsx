@@ -19,6 +19,7 @@ import { useIdle } from './idle.ts';
 import { RatingPrompt } from './RatingPrompt.tsx';
 import { useListeningSession } from './session.ts';
 import { SessionTimer } from './SessionTimer.tsx';
+import { SleepControls } from './SleepControls.tsx';
 import { ModeSelector } from './ModeSelector.tsx';
 import { PlayButton } from './PlayButton.tsx';
 import { useShortcuts } from './shortcuts.ts';
@@ -164,6 +165,7 @@ export function ListeningView() {
               )}
             </div>
             {controlsOpen && <SoundControls id="sound-controls" mode={shown.mode} />}
+            {shown.mode === 'sleep' && <SleepControls />}
             <ModeSelector mode={shown.mode} onSelect={onMode} />
             <div className={styles.transport}>
               <button

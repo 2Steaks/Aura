@@ -4,7 +4,7 @@
 
 **Blocked by:** 05, 06, 07
 
-**Status:** ready-for-agent
+**Status:** resolved (listening pass PENDING)
 
 - [x] Intensity, movement and texture are accepted through set parameter, smoothed and clamped
 - [x] Each Mode definition declares how the three controls map onto its ranges; defaults live in preset data

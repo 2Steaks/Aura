@@ -4,7 +4,7 @@
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** ready-for-human (only the listening pass is left)
 
 - [x] Conductor drives scene changes from weighted choices and dwell-time ranges declared in Mode definition and preset data
 - [x] Recently used scenes are excluded, and dwell times vary within the mode's range
