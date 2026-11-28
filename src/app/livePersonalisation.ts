@@ -8,7 +8,14 @@
  * `REAPPLY_INTERVAL_MS` (feedback in between is learned at once, heard at the next
  * re-application), each change gliding in through the engine's macros.
  */
-import type { ModeId, PreferenceBias, PreferenceDimension } from '../engine/index.ts';
+import {
+  PREFERENCE_DIMENSIONS,
+  type EngineSnapshot,
+  type MacroId,
+  type ModeId,
+  type PreferenceBias,
+  type PreferenceDimension,
+} from '../engine/index.ts';
 import {
   createIndexedDbStore,
   createPersonalisation,
@@ -93,4 +100,43 @@ export async function liveHistory(): Promise<readonly SessionSummary[]> {
 /** Delete a session and its influence. */
 export async function deleteLiveSession(id: string): Promise<void> {
   await (await personalisation()).deleteSession(id);
+}
+
+/**
+ * Like or dislike what is playing now. Learned at once, but deliberately not applied: a rating
+ * never changes the sound at the moment of rating (it is heard from the next re-application).
+ */
+export async function rateLive(snapshot: EngineSnapshot, liked: boolean): Promise<void> {
+  await (await personalisation()).rate(snapshot, liked, session?.id);
+}
+
+/** A drag settles this long after its last movement; then it counts as one adjustment. */
+export const ADJUSTMENT_SETTLE_MS = 1500;
+const drags = new Map<
+  MacroId,
+  { from: number; to: number; timer: ReturnType<typeof setTimeout> }
+>();
+
+const isPreferenceDimension = (id: string): id is PreferenceDimension =>
+  (PREFERENCE_DIMENSIONS as readonly string[]).includes(id);
+
+/**
+ * The listener moved a macro from `from` to `to` during playback. One drag (however many
+ * steps) becomes one adjustment once it settles, in the direction it ended up; macros that
+ * are not preference dimensions (space, texture) are not learned from here.
+ */
+export function noteLiveMacro(mode: ModeId, id: MacroId, from: number, to: number): void {
+  if (!session || !isPreferenceDimension(id)) return;
+  const dimension = id;
+  const drag = drags.get(id);
+  if (drag) clearTimeout(drag.timer);
+  const start = drag?.from ?? from;
+  const timer = setTimeout(() => {
+    drags.delete(id);
+    if (to === start || !session) return;
+    void personalisation().then((facade) =>
+      facade.recordAdjustment(mode, dimension, to > start ? 1 : -1, session?.id),
+    );
+  }, ADJUSTMENT_SETTLE_MS);
+  drags.set(id, { from: start, to, timer });
 }

@@ -7,7 +7,13 @@
  * The fold is the evidence model (`model.ts`): weighted votes that decay, with confidence from
  * volume and agreement and a gentle carry-over between Modes.
  */
-import type { ModeId, PreferenceBias, PreferenceDimension } from '../engine/index.ts';
+import type {
+  EngineSnapshot,
+  ModeId,
+  PreferenceBias,
+  PreferenceDimension,
+} from '../engine/index.ts';
+import { fingerprintOf, type SoundscapeFingerprint } from './fingerprint.ts';
 import type { SessionEndReason, SessionRecord, StoredEvent } from './events.ts';
 import { biasFrom, modePreference, votesFrom, type ModePreference } from './model.ts';
 import type { PersonalisationStore } from './store.ts';
@@ -34,6 +40,26 @@ export interface Personalisation {
     direction: -1 | 1,
     sessionId?: string,
   ): Promise<void>;
+  /**
+   * The listener moved a preference macro during playback: an implicit vote on that dimension,
+   * weaker than a directional tap; repeated adjustments add up.
+   */
+  recordAdjustment(
+    mode: ModeId,
+    dimension: PreferenceDimension,
+    direction: -1 | 1,
+    sessionId?: string,
+  ): Promise<void>;
+  /**
+   * Like or dislike what is playing now, from the engine's snapshot. Stores its fingerprint
+   * and votes along it. Learned at once, but the caller should not re-apply the bias because
+   * of it: a rating never changes the sound at the moment of rating.
+   */
+  rate(
+    snapshot: EngineSnapshot,
+    liked: boolean,
+    sessionId?: string,
+  ): Promise<SoundscapeFingerprint>;
   /** The listener chose a Mode. Kept for history; choosing a Mode is not a preference vote. */
   recordModeSelected(mode: ModeId): Promise<void>;
   /**
@@ -82,6 +108,25 @@ export function createPersonalisation({ store, clock }: PersonalisationOptions):
           : { type: 'directional', mode, dimension, direction, at, sessionId },
       );
     },
+    async recordAdjustment(mode, dimension, direction, sessionId) {
+      const at = clock();
+      await store.append(
+        sessionId === undefined
+          ? { type: 'adjustment', mode, dimension, direction, at }
+          : { type: 'adjustment', mode, dimension, direction, at, sessionId },
+      );
+    },
+    async rate(snapshot, liked, sessionId) {
+      const fingerprint = fingerprintOf(snapshot);
+      const at = clock();
+      const { mode } = fingerprint;
+      await store.append(
+        sessionId === undefined
+          ? { type: 'rating', mode, liked, fingerprint, at }
+          : { type: 'rating', mode, liked, fingerprint, at, sessionId },
+      );
+      return fingerprint;
+    },
     async recordModeSelected(mode) {
       await store.append({ type: 'mode-selected', mode, at: clock() });
     },
@@ -107,7 +152,7 @@ export function createPersonalisation({ store, clock }: PersonalisationOptions):
           ...session,
           durationMs: session.endedAt === undefined ? null : session.endedAt - session.startedAt,
           feedbackCount: events.filter(
-            (event) => event.type === 'directional' && event.sessionId === session.id,
+            (event) => event.type !== 'mode-selected' && event.sessionId === session.id,
           ).length,
         }))
         .reverse();

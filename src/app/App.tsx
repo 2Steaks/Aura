@@ -27,6 +27,8 @@ import {
   endLiveSession,
   liveHistory,
   livePreference,
+  noteLiveMacro,
+  rateLive,
   recordLiveFeedback,
   startLiveSession,
 } from './livePersonalisation.ts';
@@ -122,6 +124,23 @@ export function App() {
           For {engineState?.mode ?? 'this Mode'}; stored on this device only. Lean −1 (less) to +1
           (more).
         </p>
+        <p>
+          <button
+            type="button"
+            disabled={!playing}
+            onClick={() => engineState && void rateLive(engineState, true)}
+          >
+            Like this
+          </button>{' '}
+          <button
+            type="button"
+            disabled={!playing}
+            onClick={() => engineState && void rateLive(engineState, false)}
+          >
+            Dislike this
+          </button>{' '}
+          (learned now, heard from the next session or re-application)
+        </p>
         {PREFERENCE_DIMENSIONS.map((dimension) => (
           <div key={dimension}>
             <button type="button" disabled={!started} onClick={() => feedback(dimension, -1)}>
@@ -193,7 +212,12 @@ export function App() {
             max={MACRO.max}
             value={engineState?.macros[id] ?? MACRO.default}
             disabled={!started}
-            onChange={(value) => setEngineState(setLiveMacro(id, value))}
+            onChange={(value) => {
+              const before = engineState?.macros[id] ?? MACRO.default;
+              const after = setLiveMacro(id, value);
+              setEngineState(after);
+              if (after?.playing) noteLiveMacro(after.mode, id, before, value);
+            }}
           />
         ))}
       </section>

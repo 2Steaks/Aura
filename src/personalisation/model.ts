@@ -26,12 +26,15 @@ import {
 import type { SessionRecord, StoredEvent } from './events.ts';
 
 /**
- * Weight of one vote, by signal. Explicit directional feedback is the strongest; a session's
+ * Weight of one vote, by signal. Explicit directional feedback is the strongest, then a manual
+ * control adjustment, then a like or dislike (which says "this", not which part of it); a session's
  * length is the weakest (a forgotten tab, a phone call), and a short abandoned session weaker
  * still than a long completed one.
  */
 export const SIGNAL_WEIGHTS = {
   directional: 1,
+  adjustment: 0.6,
+  rating: 0.4,
   longSession: 0.3,
   shortSession: 0.15,
 } as const;
@@ -46,6 +49,12 @@ export const SHORT_SESSION_MS = 2 * 60 * 1000;
  */
 export const SESSION_LEAN_THRESHOLD = 0.1;
 
+/**
+ * A rating votes on a dimension only where the fingerprint sat at least this far from the
+ * designed centre: a like of the Mode as designed says nothing about which way to lean.
+ */
+export const RATING_POSITION_THRESHOLD = 0.1;
+
 /** One signed, weighted vote on one dimension in one Mode, at a time. */
 export interface Vote {
   readonly mode: ModeId;
@@ -56,7 +65,8 @@ export interface Vote {
 }
 
 /**
- * Every vote in the log. Directional feedback votes on its dimension. A session votes on each
+ * Every vote in the log. Directional feedback and control adjustments vote on their dimension;
+ * a rating votes along its fingerprint (see above). A session votes on each
  * dimension that was leaned when it started: a long session ended by the listener or the
  * sleep timer confirms the lean, a short one the listener stopped weakly opposes it, and any
  * other ending (the sleep timer early, an interruption, a closed tab) never counts.
@@ -67,9 +77,25 @@ export function votesFrom(
 ): Vote[] {
   const votes: Vote[] = [];
   for (const event of events) {
-    if (event.type !== 'directional') continue;
-    const { mode, dimension, direction, at } = event;
-    votes.push({ mode, dimension, direction, weight: SIGNAL_WEIGHTS.directional, at });
+    if (event.type === 'directional' || event.type === 'adjustment') {
+      const { mode, dimension, direction, at } = event;
+      votes.push({ mode, dimension, direction, weight: SIGNAL_WEIGHTS[event.type], at });
+    } else if (event.type === 'rating') {
+      // Towards where each dimension sat for a like, away from it for a dislike, in
+      // proportion to how far from the designed centre it was.
+      for (const dimension of PREFERENCE_DIMENSIONS) {
+        const position = event.fingerprint.position[dimension];
+        if (Math.abs(position) < RATING_POSITION_THRESHOLD) continue;
+        const towards = Math.sign(position) as -1 | 1;
+        votes.push({
+          mode: event.mode,
+          dimension,
+          direction: event.liked ? towards : (-towards as -1 | 1),
+          weight: SIGNAL_WEIGHTS.rating * Math.min(1, Math.abs(position)),
+          at: event.at,
+        });
+      }
+    }
   }
   for (const session of sessions) {
     const { endedAt, endReason } = session;

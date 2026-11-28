@@ -4,6 +4,7 @@
  * derived. Each kind is added by the ticket that needs it.
  */
 import type { ModeId, PerDimension, PreferenceDimension } from '../engine/index.ts';
+import type { SoundscapeFingerprint } from './fingerprint.ts';
 
 interface EventBase {
   readonly mode: ModeId;
@@ -25,7 +26,24 @@ export interface ModeSelected extends EventBase {
   readonly type: 'mode-selected';
 }
 
-export type PersonalisationEvent = DirectionalFeedback | ModeSelected;
+/**
+ * The listener moved a preference macro during playback (ticket 05): an implicit vote on that
+ * dimension, in the direction they moved it.
+ */
+export interface ControlAdjustment extends EventBase {
+  readonly type: 'adjustment';
+  readonly dimension: PreferenceDimension;
+  readonly direction: -1 | 1;
+}
+
+/** Like or dislike of what was playing (ticket 05), with what was audible then. */
+export interface Rating extends EventBase {
+  readonly type: 'rating';
+  readonly liked: boolean;
+  readonly fingerprint: SoundscapeFingerprint;
+}
+
+export type PersonalisationEvent = DirectionalFeedback | ModeSelected | ControlAdjustment | Rating;
 
 /** An event as stored: with the id the store gave it. */
 export type StoredEvent = PersonalisationEvent & { readonly id: number };

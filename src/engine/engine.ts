@@ -149,6 +149,12 @@ export interface EngineSnapshot {
   /** The preference bias in force (all 0 until personalisation applies one). */
   readonly preferenceBias: PreferenceBias;
   /**
+   * The macros as applied: the listener's, leaned by the preference bias within the
+   * Soundscape's caps. What the listener is actually hearing (a soundscape fingerprint reads
+   * these).
+   */
+  readonly appliedMacros: MacroValues;
+  /**
    * A Soundscape transition under way (a Mode change while playing, ticket 09): when it
    * began, when it will have finished (the pads' transition chord may wait for a change
    * already under way), and how far along it is, 0–1. Null when none is.
@@ -559,6 +565,7 @@ export function createEngineWithDrive(
         events: layers.events(),
         macros,
         preferenceBias: preference,
+        appliedMacros: effectiveMacros(soundscape),
         transition: transitionState(),
       };
     },

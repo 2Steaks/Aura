@@ -21,6 +21,12 @@ Then the global carry-over: the same fold over every Mode's votes adds `GLOBAL_C
 
 The engine receives `lean`, and `narrowing = confidence` (how far the dimension's variation range closes, never below the exploration floor). It scales the lean by the Mode's own `personalisation.maxShift`. The profile is a pure function of the event log and the clock: the same log and time always give the same result, and events stamped after the clock's time don't count yet.
 
+## Ratings, fingerprints and adjustments
+
+A like or dislike stores a soundscape fingerprint from the engine's snapshot: Mode, Seed, each dimension's applied position (the listener's macro leaned by the preference, −1 to +1 from the designed centre), and the texture sources sounding with their levels. A like votes towards each dimension's position and a dislike away from it, weighted by distance. A rating is learned at once but never re-applied at the moment of rating, so rating never changes the sound under the listener. Moving a preference macro (intensity, movement, brightness, density) during a session counts as one adjustment per drag, once it has settled for 1.5 s, in the direction it ended up.
+
+Strength, strongest first: directional feedback (1) > adjustment (0.6) > rating (0.4 × position) > long session (0.3) > short session (0.15).
+
 ## Sessions
 
 A session record is written when playback starts and completed when it stops, with the lean in force at the start and how it ended. A session left open by a closed tab or a crash is closed as `unexpected` the next time a session starts, and never counts. Feedback given during a session belongs to it: deleting the session deletes that feedback, and the profile is then exactly what it would have been without the session.
@@ -38,6 +44,9 @@ A session's votes go to its Mode, on each dimension that was leaned when it star
 | Constant | Value | Reasoning |
 | --- | --- | --- |
 | `SIGNAL_WEIGHTS.directional` | 1 | Explicit "less/more" is the clearest signal the listener can give: the reference weight. Weights for the other signals come with their tickets (adjustments, ratings, favourites, sessions; weaker in that order). |
+| `SIGNAL_WEIGHTS.adjustment` | 0.6 | Moving a macro during playback is a clear but implicit signal: the listener may be adjusting for the room or the moment, not stating a preference. Repeated adjustments add up, so a habit outweighs a single tweak. |
+| `SIGNAL_WEIGHTS.rating` | 0.4 | A like or dislike says "this", not which part of it, so it votes on every dimension that sat away from the design, each weighted by how far (× the position, at most 1). It's weaker than an adjustment, which names its dimension. |
+| `RATING_POSITION_THRESHOLD` | 0.1 | A rating votes only on dimensions that sat at least this far from the designed centre: liking the Mode as designed says nothing about which way to lean. |
 | `SIGNAL_WEIGHTS.longSession` | 0.3 | A long session is a mild positive: a third of a tap. Session length is the noisiest signal (a forgotten tab, a phone call), so it's among the weakest. |
 | `SIGNAL_WEIGHTS.shortSession` | 0.15 | A very short session the listener stopped is a weak negative: half a long session's weight, because stopping quickly has many causes besides disliking the sound. |
 | `LONG_SESSION_MS` | 20 min | Long enough that staying is a choice, short enough to count ordinary focus or relax sessions. Only sessions the listener or the sleep timer ended count. |

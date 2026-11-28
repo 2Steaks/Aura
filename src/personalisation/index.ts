@@ -10,6 +10,7 @@ export {
   EVIDENCE_SCALE,
   GLOBAL_CARRY,
   HALF_LIFE_MS,
+  RATING_POSITION_THRESHOLD,
   LONG_SESSION_MS,
   SESSION_LEAN_THRESHOLD,
   SHORT_SESSION_MS,
@@ -23,6 +24,7 @@ export {
   DATABASE_NAME,
   type PersonalisationStore,
 } from './store.ts';
+export { fingerprintOf, type SoundscapeFingerprint } from './fingerprint.ts';
 export {
   SESSION_END_REASONS,
   type PersonalisationEvent,
