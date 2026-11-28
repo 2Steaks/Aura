@@ -79,7 +79,9 @@ async function render(
   return { rendered: await context.startRendering(), engine, states };
 }
 
-describe('the conductor, through the facade', () => {
+// Each test renders (up to three 40–90 s renders), which can exceed the 15 s default when
+// the full suite renders concurrently.
+describe('the conductor, through the facade', { timeout: 60_000 }, () => {
   it('reports the Preset and moves through several Scenes, never one twice in a row', async () => {
     const { states } = await render();
     const first = states[0];

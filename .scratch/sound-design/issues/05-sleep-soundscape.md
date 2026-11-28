@@ -6,10 +6,10 @@
 
 **Status:** ready-for-agent
 
-- [ ] Sleep Mode definition and flagship preset, with all six aspects distinct from Deep Focus in structure
-- [ ] Test (long render, several minutes or more): peak, click, NaN and silence checks pass
+- [x] Sleep Mode definition and flagship preset, with all six aspects distinct from Deep Focus in structure
+- [x] Test (long render, several minutes or more): peak, click, NaN and silence checks pass
 - [ ] Test: frequency profile is within Sleep bounds, the darkest of all modes; no excess sub-bass despite the low register
-- [ ] Test: no resonances; mono-compatible; loudness within tolerance of the common target
+- [x] Test: no resonances; mono-compatible; loudness within tolerance of the common target
 - [ ] Test: change over time stays below Sleep's maximum rate, which is lower than Deep Focus's; no repetition detected
 - [ ] WAV excerpt and listening notes recorded
 
@@ -22,3 +22,6 @@ Still open: the conductor and scene evolution (ticket 04), the session-long dark
 **2026-11-28, tuning risk from the audio-engine session's measurement.** A tonal Layer's `movement` also sets its detuned pairs' beat rate, so low movement gives slower, *deeper* swells, not stillness. Foundation soloed and dry: about 4.2–4.6 dB level swing over 60 s at movement 0.03–0.12, 2.2 dB at 0.24, 2.4 dB at 0.6. At exactly 0 the pairs phase-lock and sum louder (foundation +2.6 dB, pad +4 dB); the pad shows the same pattern. Sleep's flagship sets `harmonic-pad.movement` to 0.15, inside the restless zone, and 0.3 on the other Layers. Before Sleep's listening pass: re-measure with the pad at about 0.25. Calm in Sleep should come from the modulation depth and rate scales (and, later, the movement macro, which scales route depth only), not from pushing Layer movement towards 0.
 
 **2026-11-28, noise bed under the drone.** `organic-noise` 0.95 → 0.87 (Scenes scaled to keep their ±1 dB): the bed now measures −29.9 LUFS soloed against the drone's −28.4, matching "drone-led, noise bed second". Mix −24.8 LUFS, sub 20.2%, low-mid 11.5%, centroid 140 Hz (`mode-measurements.md`, second pass). Still open: loudness (waiting on a per-Soundscape output trim), sub share, the pad's movement at 0.15, the session curve, the WAV and the listening pass.
+
+**2026-11-28, levelled at −20 LUFS.** `output.gainDb` (audio-engine `29ec275`) is set per flagship Preset: Deep Focus +2.4, Creative +2.7, Relax +2.4, Sleep +4.8 dB. Measured with the conductor, 180 s, seeds 1–3: every Mode is within −20.9 to −19.2 LUFS, with peaks −7.0 to −9.9 dBFS (limiter idle). The Mode tests now assert the design's −20 LUFS ±1.5 instead of the loose placeholder range.
+Unticked on purpose: "no excess sub-bass" (sub 20.2% against the 12% target) and the rate comparison with Deep Focus (ticket 08).

@@ -374,6 +374,8 @@ export const FLAGSHIP_PRESETS = [
           'environmental-texture.delay-send': 0.4,
         },
       },
+      // Levels the Mode at the common −20 LUFS target (measured; see mode-measurements.md).
+      output: { gainDb: 2.4 },
       space: {
         reverbSeconds: 5.5,
         reverbDampingHz: 3500,
@@ -479,6 +481,8 @@ export const FLAGSHIP_PRESETS = [
           'environmental-texture.delay-send': 0.55,
         },
       },
+      // Levels the Mode at the common −20 LUFS target (measured; see mode-measurements.md).
+      output: { gainDb: 2.7 },
       space: {
         reverbSeconds: 6,
         reverbDampingHz: 5500,
@@ -575,6 +579,8 @@ export const FLAGSHIP_PRESETS = [
           'environmental-texture.delay-send': 0.45,
         },
       },
+      // Levels the Mode at the common −20 LUFS target (measured; see mode-measurements.md).
+      output: { gainDb: 2.4 },
       space: {
         reverbSeconds: 7.5,
         reverbDampingHz: 4000,
@@ -665,6 +671,8 @@ export const FLAGSHIP_PRESETS = [
           'environmental-texture.delay-send': 0.25,
         },
       },
+      // Levels the Mode at the common −20 LUFS target (measured; see mode-measurements.md).
+      output: { gainDb: 4.8 },
       space: {
         reverbSeconds: 8,
         reverbDampingHz: 2500,

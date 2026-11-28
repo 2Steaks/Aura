@@ -6,10 +6,10 @@
 
 **Status:** ready-for-agent
 
-- [ ] Relax Mode definition and flagship preset, with all six aspects distinct in structure
-- [ ] Test (long render): peak, click, NaN and silence checks pass
-- [ ] Test: frequency profile is within Relax bounds, warm in the low mids with soft highs
-- [ ] Test: no resonances; mono-compatible; loudness within tolerance of the common target
+- [x] Relax Mode definition and flagship preset, with all six aspects distinct in structure
+- [x] Test (long render): peak, click, NaN and silence checks pass
+- [x] Test: frequency profile is within Relax bounds, warm in the low mids with soft highs
+- [x] Test: no resonances; mono-compatible; loudness within tolerance of the common target
 - [ ] Test: measurable but slow change over time; no repetition detected
 - [ ] WAV excerpt and listening notes recorded
 
@@ -18,3 +18,5 @@
 **2026-11-27, in progress (not resolved).** The Relax Mode definition and flagship Preset exist as data (`src/engine/modes/catalogue.ts`) with added-ninth/major-sixth colour, low-mid warmth, a long room and four scenes. `src/engine/modes/relax.test.ts` passes its initial eight checks on a 180 s seed-1 render: healthy, click-free, no dropouts, warm profile, mono-compatible, noise bed free of resonances, loudness region, no repetition and slow variation. The data tests confirm the structural difference from the other modes.
 
 Still open: the conductor and scene evolution (ticket 04), the WAV excerpt and the human listening pass; the numbers must be re-measured after audio-engine ticket 07 lands because this mode schedules texture events. First balance pass: sub 1.8%, low 66.4%, low-mid 30.5%, mid 1.3%, centroid 246 Hz, loudness −26.5 LUFS. Warmer and lower than the starting targets, with a very gentle top; whether the low-mid weight is warmth or mud is an open listening question.
+
+**2026-11-28, levelled at −20 LUFS.** `output.gainDb` (audio-engine `29ec275`) is set per flagship Preset: Deep Focus +2.4, Creative +2.7, Relax +2.4, Sleep +4.8 dB. Measured with the conductor, 180 s, seeds 1–3: every Mode is within −20.9 to −19.2 LUFS, with peaks −7.0 to −9.9 dBFS (limiter idle). The Mode tests now assert the design's −20 LUFS ±1.5 instead of the loose placeholder range.

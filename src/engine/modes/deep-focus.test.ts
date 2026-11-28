@@ -123,9 +123,9 @@ describe('Deep Focus flagship Soundscape, through the facade', () => {
     assertNoResonance(noiseBed, 10, { from: FADE_IN_SECONDS + 1 });
   });
 
-  it('lands inside the common loudness region', () => {
-    // Loose until the gain-staging pass (ticket 08) and the ear (ticket 12) set the final target.
-    assertIntegratedLoudnessWithin(rendered, { min: -40, max: -10 }, { from: STEADY_FROM });
+  it('lands on the common loudness target, −20 LUFS ±1.5', () => {
+    // The design's tolerance (sound-design-language.md, Loudness); levelled by `output.gainDb`.
+    assertIntegratedLoudnessWithin(rendered, { min: -21.5, max: -18.5 }, { from: STEADY_FROM });
   });
 
   it('reports its Soundscape and a root from the Deep Focus range', () => {

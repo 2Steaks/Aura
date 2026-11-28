@@ -101,3 +101,24 @@ texture events):
 - **The brightness order still holds:** Creative 349 > Relax 257 > Deep Focus 182 > Sleep
   140 Hz. The master tilt shelf darkened every Mode a little; Creative's mid band fell from 9.6%
   to 3.5%.
+
+# Third pass: levelled (2026-11-28)
+
+Per-Preset `output.gainDb` (audio-engine `29ec275`): Deep Focus +2.4, Creative +2.7, Relax
++2.4, Sleep +4.8 dB. With the conductor, 180 s, from the end of the fade:
+
+| Mode       | Seed 1 | Seed 2 | Seed 3 | Peaks (dBFS)  | Short-term max (LUFS) |
+| ---------- | ------ | ------ | ------ | ------------- | --------------------- |
+| Deep Focus | −20.0  | −20.9  | −19.8  | −7.9 to −9.5  | −16.8 to −19.0        |
+| Creative   | −20.0  | −20.6  | −20.3  | −8.9 to −9.0  | −17.7 to −18.2        |
+| Relax      | −20.0  | −20.6  | −19.2  | −7.0 to −9.9  | −15.7 to −18.0        |
+| Sleep      | −20.0  | −20.0  | −19.5  | −8.3 to −8.6  | −16.8 to −17.4        |
+
+All within ±1 LU of the target across Seeds; the Seed spread (up to 1.4 LU, Relax) comes from
+the root and the chord path. Peaks stay under −6 dBFS, so the limiter is idle. The Mode tests
+assert −20 ±1.5 on Seed 1.
+
+Open for the ear: Sleep is now as loud as the waking Modes by measurement, as the design asks.
+Whether a Sleep at −20 LUFS still *feels* quieter (darker, sparser, slower) or needs a lower
+target is a ticket 12 listening question. The language doc's single target would then need an
+exception.

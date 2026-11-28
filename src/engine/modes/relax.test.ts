@@ -115,8 +115,9 @@ describe('Relax flagship Soundscape, through the facade', () => {
     assertNoResonance(noiseBed, 10, { from: FADE_IN_SECONDS + 1 });
   });
 
-  it('lands inside the common loudness region', () => {
-    assertIntegratedLoudnessWithin(rendered, { min: -45, max: -10 }, { from: STEADY_FROM });
+  it('lands on the common loudness target, −20 LUFS ±1.5', () => {
+    // The design's tolerance (sound-design-language.md, Loudness); levelled by `output.gainDb`.
+    assertIntegratedLoudnessWithin(rendered, { min: -21.5, max: -18.5 }, { from: STEADY_FROM });
   });
 
   it('reports its Soundscape and a root from the Relax range', () => {
