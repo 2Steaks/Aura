@@ -18,8 +18,10 @@ low-level movement inside a narrow frame, not from new material.
 
 ## Harmonic vocabulary
 
-- **Roots**: A1 55 Hz, B♭1 58.27 Hz, C2 65.41 Hz, D2 73.42 Hz. Chosen per Session by the Seed.
-  Deep enough to feel grounded, high enough that the drone is pitch, not pressure.
+- **Roots**: E2 82.41 Hz, F2 87.31 Hz, G2 98 Hz, A2 110 Hz. Chosen per Session by the Seed.
+  The drone sounds an octave below the shared root, so these put it at 41–55 Hz: deep enough to
+  feel grounded, high enough that it is pitch rather than inaudible pressure. (Deeper roots
+  were tried first and measured 45% sub-bass with almost no low-mid.)
 - **Pitch set** (within one octave): 1/1, 9/8, 4/3, 3/2. Four tones. The major second is a rare
   colour, never a resting place. No third, no sixth: the harmony is open and unresolved without
   being sad.
@@ -50,13 +52,22 @@ Drone-led and dark, with a clear but soft low-mid presence.
 The band shares overlap deliberately; they are not simultaneous constraints on every window.
 The test uses a windowed average with tolerance.
 
+**First balance pass, measured (seed 1, three minutes, after the start fade):** sub (20–60 Hz)
+2.7%, low (60–250 Hz) 69.8%, low-mid (250–800 Hz) 26.4%, mid (800 Hz–4 kHz) 1.1%, high
+(> 4 kHz) 0.006%; centroid 219 Hz; measured tilt about −10.8 dB/octave; integrated loudness
+−26.2 LUFS. The low end and centroid are in character. The mode is darker than the −2.5
+dB/octave starting target and has very little mid presence; raising the layer brightness
+parameters by ~0.1 moved the mid share only slightly. Whether it needs more low-mid or is
+correctly dark is an open listening question (ticket 12). The common loudness target is met
+by gain staging in ticket 08, not here.
+
 ## Modulation
 
 Slow and shallow, but not still. The sound should breathe; a frozen pad reads as synthetic.
 
 - Modulation rate scale: 0.55–0.70 (the engine's designed rates, slowed).
 - Modulation depth scale: 0.50–0.65.
-- Stereo width: 0.70–0.80. Movement is felt more than heard; the image never swims.
+- Stereo width: 0.75. Movement is felt more than heard; the image never swims.
 - Pad `movement` Parameter: 0.25–0.35.
 - Filter movement: one slow arc per 60–120 s, within the brightness range.
 - No pan movement faster than one full cycle per 45 s.
@@ -91,10 +102,10 @@ Drone and foundation lead; pads are present but soft; noise is a bed; texture ev
 | Layer                | Nominal level (0–1) | Role                              |
 | -------------------- | ------------------- | --------------------------------- |
 | Deep drone/sub-bass  | 1.00                | The floor and the root pedal      |
-| Atmospheric foundation | 0.85              | Sustained body under the pads     |
-| Harmonic pad         | 0.60                | Slow harmonic colour              |
-| Organic noise        | 0.50                | Air and room tone                 |
-| Environmental texture| 0.30 (no events)    | Reserved; effectively silent      |
+| Atmospheric foundation | 0.90              | Sustained body under the pads     |
+| Harmonic pad         | 0.90                | Slow harmonic colour              |
+| Organic noise        | 0.85                | Air and room tone                 |
+| Environmental texture| 0.80 (no events)    | Reserved; effectively silent      |
 
 ## Space
 
@@ -109,7 +120,7 @@ sound becomes distant.
 
 - **Intensity**: low settings thin the pad and lower the noise; high settings fill the low-mid
   and raise density to the top of 0.55. Never raises the high band above target.
-- **Movement**: scales rate/depth ×0.5–×1.3 and stereo width ×0.7–×1.2, within the maximum
+- **Movement**: scales rate/depth ×0.5–×1.3 and moves stereo width between 0.6 and 0.9, within the maximum
   change rate. At 0 the mode still breathes very slowly, but the filter stops wandering.
 - **Texture**: shifts balance towards the noise bed; at 1 the pad drops ~2 dB and the bed rises
   ~2 dB. Events stay off.

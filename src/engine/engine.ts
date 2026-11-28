@@ -1,5 +1,6 @@
 import { afterAudioTime } from './audio-clock.ts';
 import { createControlClock } from './clock/control-clock.ts';
+import { createConductor, type Conductor, type ConductorScene } from './conductor/conductor.ts';
 import { createDirector, type Chord } from './director/director.ts';
 import { createHarmonicCentre } from './harmony/harmonic-centre.ts';
 import { createModulationBank, type MovementState } from './modulation/modulation-bank.ts';
@@ -13,10 +14,11 @@ import {
   type OutputLevel,
 } from './master-bus.ts';
 import { connectSummed } from './mix.ts';
-import { DEFAULT_MODE, isModeId, MODE_IDS, type ModeId } from './modes/mode.ts';
+import { DEFAULT_MODE, isModeId, type ModeId } from './modes/mode.ts';
+import type { ModeDefinition, ModePreset } from './modes/mode-definition.ts';
+import { createPresetSelection, type SelectedPreset } from './modes/preset-selection.ts';
 import { createRandomSource, randomSeed, type RandomSource } from './random/random-source.ts';
 import type { Soundscape, SoundscapeInput } from './soundscape/soundscape.ts';
-import { validateSoundscape } from './soundscape/validate.ts';
 import { createSpaceStage } from './space/space-stage.ts';
 import { noiseWorkletAvailable } from './noise/noise-source.ts';
 
@@ -38,6 +40,16 @@ export interface EngineOptions {
    */
   soundscapes?: Partial<Record<ModeId, SoundscapeInput>>;
   /**
+   * Tuned Presets (sound design, handoff 3). A Mode's first Preset is its default unless
+   * `soundscapes` names one for that Mode; `setMode(mode, presetId)` selects another.
+   */
+  presets?: readonly ModePreset[];
+  /**
+   * The designed behaviour per Mode. A Mode with a definition is evolved by the conductor
+   * through its Scenes (ADR 0011); a Mode without one holds its Soundscape.
+   */
+  modes?: Partial<Record<ModeId, ModeDefinition>>;
+  /**
    * Use native fallbacks even if the engine's AudioWorklet modules are loaded (tests of the
    * fallback path). Default false: worklets are used whenever `loadEngineWorklets` has loaded
    * them on this context (ADR 0008).
@@ -53,8 +65,15 @@ export interface EngineSnapshot {
   /** The Seed of the engine's Random source: with the same calls, the same sound again. */
   readonly seed: number;
   readonly mode: ModeId;
-  /** The loaded Soundscape, as validated: what the Layers actually read. */
+  /** The selected Preset's id, or null when the Soundscape did not come from a Preset. */
+  readonly preset: string | null;
+  /**
+   * The Soundscape the Layers read, as validated: the Preset's, with the current Scene's
+   * changes merged in while the conductor runs.
+   */
   readonly soundscape: Soundscape;
+  /** The Scene the conductor is holding or ramping into, or null for a Mode without Scenes. */
+  readonly scene: ConductorScene | null;
   /** Layer level per Layer, 0–1, as clamped (the target, not the mid-ramp value). */
   readonly layerLevels: Readonly<Record<LayerId, number>>;
   /** Value per Parameter, as clamped to its safe range (the target, not mid-ramp). */
@@ -95,12 +114,14 @@ export interface Engine {
   /** Fade out to silence, then release the sound sources. No-op if not playing. */
   stop(): void;
   /**
-   * Select a Mode, loading its Soundscape: Layer levels and Parameters glide to its starting
-   * values, and its harmonic content is heard from the next start. (A crossfade between
-   * Soundscapes while playing comes with audio-engine ticket 09.) Unknown values (e.g. from a
-   * stale preset) are ignored.
+   * Select a Mode, loading its default Soundscape or, with `presetId`, that Preset of the
+   * Mode: Layer levels and Parameters glide to its starting values, its harmonic content is
+   * heard from the next start, and the conductor begins evolving it through the Mode's
+   * Scenes. (A crossfade between Soundscapes while playing comes with audio-engine ticket
+   * 09.) Unknown values (e.g. from a stale preset), and Preset ids of another Mode, are
+   * ignored.
    */
-  setMode(mode: ModeId): void;
+  setMode(mode: ModeId, presetId?: string): void;
   /** Set a Layer's level, 0–1. Out-of-range values are clamped; the change is smoothed. */
   setLayerLevel(layer: LayerId, level: number): void;
   /** Set a Parameter. Clamped to its safe range; the change is smoothed. */
@@ -138,20 +159,18 @@ export function createEngineWithDrive(
     context,
     random = createRandomSource(randomSeed()),
     soundscapes = {},
+    presets = [],
+    modes = {},
     disableWorklets = false,
   }: EngineOptions,
   drive: number,
   probe?: AudioNode,
 ): Engine {
-  const neutral = validateSoundscape();
-  const soundscapeFor = new Map(
-    MODE_IDS.map((each) => {
-      const input = soundscapes[each];
-      return [each, input ? validateSoundscape(input) : neutral] as const;
-    }),
-  );
+  const selection = createPresetSelection(presets, soundscapes);
   let mode = DEFAULT_MODE;
-  let soundscape = soundscapeFor.get(mode) ?? neutral;
+  let selected: SelectedPreset = selection.defaultFor(mode);
+  /** What the Layers read: the selected Soundscape, or the current Scene's version of it. */
+  let soundscape = selected.soundscape;
   const bus = createMasterBus(context, drive);
   probe?.connect(bus.input);
   const worklets = !disableWorklets && noiseWorkletAvailable(context);
@@ -172,6 +191,43 @@ export function createEngineWithDrive(
   );
   let playing = false;
   let disposed = false;
+  let conductor: Conductor | null = null;
+  /** Conductors started while playing; each draws its own sub-stream. */
+  let conductorLoads = 0;
+
+  /**
+   * Run the conductor for the current Mode, if it has Scenes. `fresh` (nothing playing):
+   * the same sub-stream an engine created in this Mode would use, so the same Seed gives the
+   * same evolution. A Scene changes only what can change without a jump: Layer levels and
+   * Parameters are ramped here, the director and modulation follow the Scene's ranges and
+   * weights from their next decisions, the Layers read it from their next Bloom, and the room
+   * waits until silence. The harmonic centre is left alone: a Scene never moves the root.
+   */
+  function conduct(fresh: boolean): void {
+    conductor?.dispose();
+    conductor = null;
+    const definition = modes[mode];
+    if (!definition || definition.scenes.length === 0) return;
+    conductor = createConductor({
+      definition,
+      base: selected.soundscape,
+      random: random.fork(fresh ? 'conductor' : `conductor-${++conductorLoads}`),
+      clock,
+      now: () => context.currentTime,
+      applySoundscape(next) {
+        soundscape = next;
+        director.load(next, false);
+        modulation.load(next, false);
+        layers.adopt(next);
+        space.load(next.space);
+      },
+      setLayerLevel: (layer, level) => layers.setLevel(layer, level),
+      setParameter: (id, value) => layers.setParameter(id, value),
+      layerLevels: () => layers.levels(),
+      parameters: () => layers.parameters(),
+    });
+  }
+  conduct(true);
 
   return {
     start() {
@@ -189,12 +245,19 @@ export function createEngineWithDrive(
       space.stop(FADE_OUT_SECONDS - MASTER_BUS_LATENCY_SECONDS);
       bus.silenceBy(context.currentTime + FADE_OUT_SECONDS);
     },
-    setMode(next) {
-      if (disposed || !isModeId(next) || next === mode) return;
+    setMode(next, presetId) {
+      if (disposed || !isModeId(next)) return;
+      const nextSelected =
+        presetId === undefined ? selection.defaultFor(next) : selection.byId(next, presetId);
+      if (!nextSelected) return;
+      if (next === mode && nextSelected.presetId === selected.presetId) return;
+      const sameSound =
+        nextSelected.soundscape === selected.soundscape && modes[next] === modes[mode];
       mode = next;
-      const nextSoundscape = soundscapeFor.get(next) ?? neutral;
-      if (nextSoundscape === soundscape) return;
-      soundscape = nextSoundscape;
+      selected = nextSelected;
+      // Same data under another name (e.g. two Modes both neutral): nothing audible changes.
+      if (sameSound) return;
+      soundscape = selected.soundscape;
       // Nothing playing: start the generative state afresh, as an engine created in this Mode
       // would (same Seed, same sound). Playing: carry on from where it is.
       const fresh = !playing;
@@ -203,6 +266,7 @@ export function createEngineWithDrive(
       director.load(soundscape, fresh);
       layers.load(soundscape, fresh);
       space.load(soundscape.space);
+      conduct(fresh);
     },
     setLayerLevel(layer, level) {
       if (!disposed) layers.setLevel(layer, level);
@@ -216,7 +280,9 @@ export function createEngineWithDrive(
         worklets: worklets ? 'active' : 'fallback',
         seed: random.seed,
         mode,
+        preset: selected.presetId,
         soundscape,
+        scene: conductor?.state() ?? null,
         layerLevels: layers.levels(),
         parameters: layers.parameters(),
         harmony: {
@@ -235,6 +301,7 @@ export function createEngineWithDrive(
       if (disposed) return;
       disposed = true;
       playing = false;
+      conductor?.dispose();
       layers.dispose(DISPOSE_FADE_SECONDS);
       space.stop(DISPOSE_FADE_SECONDS);
       space.dispose(DISPOSE_FADE_SECONDS);

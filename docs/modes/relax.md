@@ -46,6 +46,13 @@ Warm in the low-mids with gentle tops; the "body" band is stronger than in any o
 | Spectral tilt                   | about −2.0 dB/octave   |
 | Integrated loudness             | −20 LUFS ±1.5 (test)   |
 
+**First balance pass, measured (seed 1, three minutes, after the start fade):** sub (20–60 Hz)
+1.8%, low (60–250 Hz) 66.4%, low-mid (250–800 Hz) 30.5%, mid (800 Hz–4 kHz) 1.3%, high (> 4 kHz)
+0.016%; centroid 246 Hz; measured tilt about −10.1 dB/octave; integrated loudness −26.5 LUFS.
+The mode is warmer and lower than the starting targets: the low band is above its range and the
+mid below. The centroid and the gentle top are in character. Whether the extra low-mid weight is
+warmth or mud is a listening question (ticket 12).
+
 ## Modulation
 
 Slow breathing, deeper than Deep Focus but much gentler than Creative. The swell is the
@@ -53,7 +60,7 @@ signature: long, smooth, and never periodic.
 
 - Modulation rate scale: 0.65–0.80.
 - Modulation depth scale: 0.75–0.90.
-- Stereo width: 0.95–1.05: present, but not dramatic.
+- Stereo width: 0.95: present, but not dramatic.
 - Pad `movement` Parameter: 0.40–0.55.
 - Filter movement: one slow arc per 45–90 s.
 - Swell: 0.5–1.0 dB peak-to-peak over 40–90 s, varied; never a regular pulse.
@@ -88,11 +95,11 @@ Pads and foundation lead; the drone supports rather than leads.
 
 | Layer                | Nominal level (0–1) | Role                              |
 | -------------------- | ------------------- | --------------------------------- |
-| Harmonic pad         | 0.95                | Warm harmonic body                |
-| Atmospheric foundation | 0.90              | Low-mid support                   |
-| Deep drone/sub-bass  | 0.70                | Floor, not subject                |
-| Organic noise        | 0.55                | Soft air                          |
-| Environmental texture| 0.45                | Sparse, distant events            |
+| Harmonic pad         | 1.00                | Warm harmonic body                |
+| Atmospheric foundation | 0.95              | Low-mid support                   |
+| Deep drone/sub-bass  | 0.90                | Floor, not subject                |
+| Organic noise        | 0.85                | Soft air                          |
+| Environmental texture| 0.85                | Sparse, distant events            |
 
 ## Space
 
@@ -106,7 +113,7 @@ The longest soft room after Sleep: long tails, gentle damping, a sense of enclos
 
 - **Intensity**: adds body rather than brightness; at 1 the low-mid rises ~2 dB and density
   reaches 0.65. Does not raise the high-cut.
-- **Movement**: scales rate/depth ×0.5–×1.3 and stereo width ×0.7–×1.2. At 0 the breathing
+- **Movement**: scales rate/depth ×0.5–×1.3 and moves stereo width between 0.7 and 1.0. At 0 the breathing
   stops but the room and harmony remain.
 - **Texture**: at 1 the noise bed rises ~3 dB and the pad drops ~2 dB; events become slightly
   more frequent, never above 3/min. At 0 the mode is almost pure pad and foundation.

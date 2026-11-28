@@ -1,0 +1,73 @@
+/**
+ * Preset selection for the facade (sound design, handoff 3): resolves a Mode and an optional
+ * Preset id to the Soundscape the engine should load.
+ *
+ * Precedence is deliberate and backwards compatible:
+ * - an explicit `soundscapes[mode]` (the handoff 2 option) always wins for that Mode's default,
+ *   so existing tests and callers see exactly what they asked for;
+ * - otherwise the Mode's first Preset is its default (the flagship);
+ * - otherwise the neutral Soundscape, as before.
+ *
+ * Asking for a Preset id only ever selects a Preset of that Mode. An unknown id, or one from a
+ * different Mode, selects nothing; the caller leaves the current sound alone.
+ */
+import type { Soundscape, SoundscapeInput } from '../soundscape/soundscape.ts';
+import { validateSoundscape } from '../soundscape/validate.ts';
+import type { ModeId } from './mode.ts';
+import type { ModePreset } from './mode-definition.ts';
+
+/** A resolved Soundscape and the Preset it came from, if any. */
+export interface SelectedPreset {
+  readonly soundscape: Soundscape;
+  /** The Preset id, or null when the Soundscape came from the plain `soundscapes` option. */
+  readonly presetId: string | null;
+}
+
+export interface PresetSelection {
+  /** The Mode's default: explicit soundscape, else its first Preset, else neutral. */
+  defaultFor(mode: ModeId): SelectedPreset;
+  /** A specific Preset of this Mode, or null if it does not exist or belongs to another Mode. */
+  byId(mode: ModeId, presetId: string): SelectedPreset | null;
+}
+
+/**
+ * Build the selection from the facade's Preset list and plain `soundscapes` map. Every Preset
+ * is validated once here (clamped to the engine-safe bounds), so selection later is a map
+ * lookup, not work on the audio path. A Preset for an unknown Mode is ignored; for duplicate
+ * ids, the last one wins.
+ */
+export function createPresetSelection(
+  presets: readonly ModePreset[],
+  soundscapes: Partial<Record<ModeId, SoundscapeInput>>,
+): PresetSelection {
+  const neutral = validateSoundscape();
+  const byMode = new Map<ModeId, Map<string, Soundscape>>();
+  for (const preset of presets) {
+    const existing = byMode.get(preset.mode) ?? new Map<string, Soundscape>();
+    existing.set(preset.id, validateSoundscape(preset.soundscape));
+    byMode.set(preset.mode, existing);
+  }
+  const explicit = new Map<ModeId, Soundscape>();
+  for (const [mode, input] of Object.entries(soundscapes) as [
+    ModeId,
+    SoundscapeInput | undefined,
+  ][]) {
+    if (input) explicit.set(mode, validateSoundscape(input));
+  }
+
+  return {
+    defaultFor(mode) {
+      const explicitSoundscape = explicit.get(mode);
+      if (explicitSoundscape) return { soundscape: explicitSoundscape, presetId: null };
+      const first = byMode.get(mode)?.entries().next();
+      if (first && !first.done) {
+        return { soundscape: first.value[1], presetId: first.value[0] };
+      }
+      return { soundscape: neutral, presetId: null };
+    },
+    byId(mode, presetId) {
+      const soundscape = byMode.get(mode)?.get(presetId);
+      return soundscape ? { soundscape, presetId } : null;
+    },
+  };
+}

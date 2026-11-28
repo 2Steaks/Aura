@@ -14,6 +14,14 @@ export {
 } from './layers/registry.ts';
 export { LAYER_LEVEL, type ParameterDefinition, type ParameterUnit } from './params/parameter.ts';
 export { MODE_IDS, type ModeId } from './modes/mode.ts';
+export type {
+  MacroDefaults,
+  ModeDefinition,
+  ModePreset,
+  SceneDefinition,
+} from './modes/mode-definition.ts';
+export { FLAGSHIP_PRESETS, MODE_DEFINITIONS } from './modes/catalogue.ts';
+export type { ConductorScene } from './conductor/conductor.ts';
 export { createRandomSource, type RandomSource } from './random/random-source.ts';
 export type {
   ChordShape,

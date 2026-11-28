@@ -102,8 +102,9 @@ Each Mode is not a fixed patch but a small set of designed **scenes**: states of
 texture mix, filter target, modulation depth and layer balance. The **conductor** moves between
 them:
 
-- choices are weighted, and the last two or three scenes are excluded, so the same sequence
-  never comes back;
+- choices are weighted, and the last two scenes are excluded, so the same sequence never comes
+  back; every Mode therefore has at least four scenes (with three, excluding two would force a
+  repeating cycle);
 - each scene holds for a dwell time inside the mode's range (60 s for Creative up to 10 min for
   Sleep), varied by the seeded Random source;
 - every change is a long ramp, measured in tens of seconds; nothing is triggered rhythmically;
@@ -134,14 +135,20 @@ must not make the listener reach for the volume. The safety limiter stays mostly
 levels are set so the mix peaks well below the ceiling, and loudness is matched by gain staging,
 not by compression.
 
+Layer levels in the mode sheets are **engine values**, not linear balance: the engine applies a
+cubic taper (level 0.9 is about −2.7 dB, not −0.9 dB), and the layers are already gain-staged
+against each other. The sheets therefore keep levels close to 1 and express emphasis by a few
+dB, never by muting a layer.
+
 ## Controls
 
 Three mode-relative **macros** are exposed through the existing Parameter facade:
 
 - **Intensity** (0–1): fuller or sparser. Scales layer levels within ±2 dB, density within the
   mode's range, and event density within ×0.5–×1.5.
-- **Movement** (0–1): scales modulation rate and depth and stereo width, and inversely scales
-  scene dwell, within limits that keep the mode inside its maximum rate of change.
+- **Movement** (0–1): scales modulation rate and depth and moves stereo width within the
+  mode's designed range, and inversely scales scene dwell, within limits that keep the mode
+  inside its maximum rate of change.
 - **Texture** (0–1): shifts the balance between pitched layers and noise/texture within ±3 dB,
   and scales event density within ×0.5–×1.5.
 

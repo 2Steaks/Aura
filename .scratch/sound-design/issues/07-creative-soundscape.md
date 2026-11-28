@@ -12,3 +12,9 @@
 - [ ] Test: no resonances; mono-compatible despite the wider stereo; loudness within tolerance of the common target
 - [ ] Test: the most change over time of any mode, but within its maximum rate; no repetition detected
 - [ ] WAV excerpt and listening notes recorded
+
+## Comments
+
+**2026-11-27, in progress (not resolved).** The Creative Mode definition and flagship Preset exist as data (`src/engine/modes/catalogue.ts`) with an eight-ratio palette, four chord shapes, the widest stereo, richest modulation, the shortest dwell and five scenes with rotating texture mixes. `src/engine/modes/creative.test.ts` passes its initial eight checks on a 180 s seed-1 render: healthy, click-free, no dropouts, measurably brightest mode (centroid 394 Hz), high band far under the shared cap, mono-compatible, noise bed free of resonances, loudness region, no repetition and slow variation.
+
+Still open: the conductor and scene evolution (ticket 04), the WAV excerpt and the human listening pass; re-measure after audio-engine ticket 07 lands because this mode uses texture events. First balance pass: sub 0.12%, low 47.9%, low-mid 42.3%, mid 9.6%, high 0.071%, centroid 394 Hz, loudness −27.0 LUFS. It is the only mode with substantial mid energy and is clearly structurally distinct; absolute brightness is below the starting target, and raising layer brightness by ~0.1 moved the centroid only ~15 Hz.

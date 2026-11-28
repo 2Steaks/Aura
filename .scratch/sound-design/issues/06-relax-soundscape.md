@@ -12,3 +12,9 @@
 - [ ] Test: no resonances; mono-compatible; loudness within tolerance of the common target
 - [ ] Test: measurable but slow change over time; no repetition detected
 - [ ] WAV excerpt and listening notes recorded
+
+## Comments
+
+**2026-11-27, in progress (not resolved).** The Relax Mode definition and flagship Preset exist as data (`src/engine/modes/catalogue.ts`) with added-ninth/major-sixth colour, low-mid warmth, a long room and four scenes. `src/engine/modes/relax.test.ts` passes its initial eight checks on a 180 s seed-1 render: healthy, click-free, no dropouts, warm profile, mono-compatible, noise bed free of resonances, loudness region, no repetition and slow variation. The data tests confirm the structural difference from the other modes.
+
+Still open: the conductor and scene evolution (ticket 04), the WAV excerpt and the human listening pass; the numbers must be re-measured after audio-engine ticket 07 lands because this mode schedules texture events. First balance pass: sub 1.8%, low 66.4%, low-mid 30.5%, mid 1.3%, centroid 246 Hz, loudness −26.5 LUFS. Warmer and lower than the starting targets, with a very gentle top; whether the low-mid weight is warmth or mud is an open listening question.

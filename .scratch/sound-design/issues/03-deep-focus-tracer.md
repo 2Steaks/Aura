@@ -8,12 +8,16 @@
 
 **Status:** ready-for-agent
 
-- [ ] Mode definitions and Soundscape presets exist as typed declarative data; a preset references a Mode definition and narrows its ranges and weights
-- [ ] Set mode accepts a mode and an optional Soundscape identifier and applies it, without breaking the existing facade behaviour from handoffs 1 and 2
-- [ ] Pitched material uses just intonation relative to a root drawn from the mode's root range by the seeded random source
-- [ ] The state snapshot reports the current Soundscape
-- [ ] Test (long render, fixed seed): peak, click, NaN and silence checks pass
-- [ ] Test: frequency profile is within Deep Focus bounds; no harsh highs above the shared cap; no excess sub-bass
-- [ ] Test: no narrow resonances; mono-compatible; integrated loudness within tolerance of the common target
+- [x] Mode definitions and Soundscape presets exist as typed declarative data; a preset references a Mode definition and narrows its ranges and weights
+- [x] Set mode accepts a mode and an optional Soundscape identifier and applies it, without breaking the existing facade behaviour from handoffs 1 and 2
+- [x] Pitched material uses just intonation relative to a root drawn from the mode's root range by the seeded random source
+- [x] The state snapshot reports the current Soundscape
+- [x] Test (long render, fixed seed): peak, click, NaN and silence checks pass
+- [x] Test: frequency profile is within Deep Focus bounds; no harsh highs above the shared cap; no excess sub-bass
+- [x] Test: no narrow resonances; mono-compatible; integrated loudness within tolerance of the common target
 - [ ] WAV excerpt rendered; critical listening notes recorded in the development-status document
-- [ ] The app shell plays Deep Focus live
+- [x] The app shell plays Deep Focus live
+
+## Comments
+
+**2026-11-28, all but the listening item done (not resolved).** `createEngine` takes `presets` and `modes`; `setMode(mode, presetId?)` selects a Preset of that Mode (an unknown id or another Mode's is ignored); the snapshot reports `preset`, the `soundscape` the Layers read and the conductor's `scene`. Evidence: `src/engine/modes/deep-focus.test.ts` (180 s seed 1: healthy, profile, mono, resonance, loudness, root in range, no texture events, no repetition), `src/engine/conductor/conductor-engine.test.ts` (Preset selection) and `src/app/liveEngine.test.ts` (the app's live engine, a real AudioContext in headless Chromium, reports `deep-focus.flagship` and a Scene). The app passes `FLAGSHIP_PRESETS` and `MODE_DEFINITIONS`. **Not yet heard by a person in a browser.** WAV renders: `deep-focus-seed-1-180s`, `deep-focus-evolving-seed-1-900s` (`npm run test:renders`). Critical listening: PENDING.

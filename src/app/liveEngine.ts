@@ -2,7 +2,9 @@ import {
   createEngine,
   createRandomSource,
   FADE_OUT_SECONDS,
+  FLAGSHIP_PRESETS,
   loadEngineWorklets,
+  MODE_DEFINITIONS,
   type Engine,
   type EngineSnapshot,
   type LayerId,
@@ -37,8 +39,13 @@ interface AudioSessionNavigator {
 function makeEngine(audio: AudioContext): Engine {
   const seed = nextSeed;
   nextSeed = null;
+  // The designed Modes and their flagship Presets: Deep Focus (the default Mode) plays its
+  // flagship Soundscape and evolves through its Scenes.
+  const library = { presets: FLAGSHIP_PRESETS, modes: MODE_DEFINITIONS };
   return createEngine(
-    seed === null ? { context: audio } : { context: audio, random: createRandomSource(seed) },
+    seed === null
+      ? { context: audio, ...library }
+      : { context: audio, random: createRandomSource(seed), ...library },
   );
 }
 

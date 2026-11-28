@@ -32,8 +32,8 @@ states rather than a sequence of events.
 ## Considered options
 
 - **Weighted scenes with non-repeating memory and long ramps (chosen).** Every state is
-  designed; the order is unpredictable; the last two or three scenes are excluded so a cycle
-  cannot establish; dwell times vary; changes are slow enough to be noticed only in hindsight.
+  designed; the order is unpredictable; the last two scenes are excluded so a cycle cannot
+  establish; dwell times vary; changes are slow enough to be noticed only in hindsight.
 - **Random walks inside a single state.** Rejected as the primary mechanism: no designed
   contrast between states, and drift can accumulate outside the intended character. (The
   engine's modulation bank retains bounded walks for fine movement inside a scene.)
@@ -48,9 +48,10 @@ states rather than a sequence of events.
   without engine changes.
 - The conductor is separate from the generative director. The director owns chord choice and
   timing; the conductor owns scene-level change. The glossary records both terms.
-- The last two or three scenes are excluded from selection, and dwell times are jittered, so no
-  fixed cycle can form. The no-repetition check and long-render listening verify this at the
-  output.
+- The last two scenes are excluded from selection, and dwell times are jittered, so no fixed
+  cycle can form. Every Mode therefore has at least four Scenes; with three, excluding two
+  would force a repeating three-scene cycle. The no-repetition check and long-render
+  listening verify this at the output.
 - Scene changes are ramps, not switches; every change is long relative to its audible effect
   (20–90 s depending on mode). No scene change may produce a click, a loudness jump or a
   momentary harmonic clash.

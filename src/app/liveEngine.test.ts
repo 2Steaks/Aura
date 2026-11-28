@@ -23,6 +23,10 @@ describe('live engine adapter', () => {
     expect(liveState()).toEqual(started);
     // The engine's AudioWorklet module loaded on the live context.
     expect(started.worklets).toBe('active');
+    // The app plays Deep Focus's flagship Preset, evolved by its conductor.
+    expect(started.mode).toBe('deep-focus');
+    expect(started.preset).toBe('deep-focus.flagship');
+    expect(started.scene).not.toBeNull();
 
     const stopped = stopLive();
     expect(stopped?.playing).toBe(false);

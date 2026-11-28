@@ -49,6 +49,14 @@ harmonics and texture, not from high-frequency hiss.
 | Spectral tilt                   | about −1.2 dB/octave   |
 | Integrated loudness             | −20 LUFS ±1.5 (test)   |
 
+**First balance pass, measured (seed 1, three minutes, after the start fade):** sub (20–60 Hz)
+0.12%, low (60–250 Hz) 47.9%, low-mid (250–800 Hz) 42.3%, mid (800 Hz–4 kHz) 9.6%, high
+(> 4 kHz) 0.071%; centroid 394 Hz; measured tilt about −8.5 dB/octave; integrated loudness
+−27.0 LUFS. It is measurably the brightest mode, but darker in absolute terms than the starting
+targets. Raising the layer brightness parameters by about 0.1 moved the centroid only ~15 Hz,
+so the ceiling is the engine's harmonic and noise design, not the preset alone. Whether it needs
+more air is a listening question (ticket 12).
+
 ## Modulation
 
 The richest modulation of the four modes: a wide but slow-moving image, more filter movement,
@@ -56,7 +64,7 @@ and slightly faster LFO rates. Still no tremolo, no vibrato and no rhythmic move
 
 - Modulation rate scale: 1.15–1.35.
 - Modulation depth scale: 1.05–1.20.
-- Stereo width: 1.15–1.30; the widest mode.
+- Stereo width: 1.00 (the engine's widest setting); the widest mode.
 - Pad `movement` Parameter: 0.65–0.80.
 - Filter movement: one slow arc per 30–75 s, within the brightness range.
 - Pan movement no faster than one cycle per 30 s.
@@ -94,10 +102,10 @@ Pads and texture lead; the drone is a floor, not the subject.
 | Layer                | Nominal level (0–1) | Role                              |
 | -------------------- | ------------------- | --------------------------------- |
 | Harmonic pad         | 1.00                | The harmonic colour               |
-| Environmental texture| 0.80                | Glints, grains, distant resonance |
-| Atmospheric foundation | 0.75              | Body under the pads               |
-| Organic noise        | 0.70                | Air and movement                  |
-| Deep drone/sub-bass  | 0.55                | The floor                         |
+| Environmental texture| 0.95                | Glints, grains, distant resonance |
+| Atmospheric foundation | 0.90              | Body under the pads               |
+| Organic noise        | 0.90                | Air and movement                  |
+| Deep drone/sub-bass  | 0.80                | The floor                         |
 
 ## Space
 
@@ -112,7 +120,7 @@ Long and open, with a brighter tail than the other modes.
 
 - **Intensity**: raises density and event rate towards the top of the range, adds ~2 dB to pads
   and texture. The high band must stay under target even at 1.
-- **Movement**: scales rate/depth ×0.5–×1.3 and stereo width ×0.7–×1.2. At 0 the mode becomes
+- **Movement**: scales rate/depth ×0.5–×1.3 and moves stereo width between 0.7 and 1.0. At 0 the mode becomes
   a still, wide chord wash; at 1 it is as mobile as Creative ever gets.
 - **Texture**: at 1 the pad drops ~3 dB and events/noise rise ~3 dB; events may become
   frequent but never faster than 6/min. At 0 the mode is almost entirely pitched.

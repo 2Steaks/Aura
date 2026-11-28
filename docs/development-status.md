@@ -2,7 +2,7 @@
 
 The honest state of the project. An area moves to **Verified** only with recorded evidence: named tests, a measurement, or a listening-log entry. "Implemented" means the code exists but hasn't been fully verified yet. The UI existing is never evidence.
 
-Last updated: 2026-11-27 (sound-design tickets 01–02; engine work in M2 is in progress in a parallel session).
+Last updated: 2026-11-28 (sound-design tickets 03–04 in progress; engine work in M2 is in progress in a parallel session).
 
 ## Current milestone
 
@@ -40,7 +40,10 @@ documents will be tuned by the M2 listening passes and by M3's own listening (ti
 | --- | --- | --- | --- |
 | 01 | Sound design language, mode design sheets, ADRs, glossary | Done (documents; no audio change) | `docs/sound-design-language.md`; `docs/modes/deep-focus.md`, `creative.md`, `relax.md`, `sleep.md`; ADRs 0009–0011; glossary terms Conductor, Scene, Macro, Transition, Sleep timer, Wind-down, Mode definition. Numeric targets are starting points, refined by listening in ticket 12 |
 | 02 | Extend the audio-checks library | Done | `src/testing/audio-assertions.ts` + `.test.ts`: 71 passing tests, including band-profile targets, windowed centroid/tilt, K-weighted short-term and integrated loudness with gating, stereo width/correlation, variation rates and a long-range repetition detector. Each new check is proven against a synthetic defect and on clean signals; `tsc -b` and ESLint pass. The full suite's only failures are in the parallel engine session's in-progress `src/engine/environmental-texture.test.ts` |
-| 03–12 | Mode Soundscapes, conductor, transitions, macros, sleep timer, sign-off | Not started | Tickets 03–12 |
+| 03 | Deep Focus end to end | Implemented; **listening pass PENDING** | `src/engine/modes/deep-focus.test.ts`, `src/engine/conductor/conductor-engine.test.ts` (Preset selection), `src/app/liveEngine.test.ts` (app plays `deep-focus.flagship` with a Scene). See ticket 03's comments |
+| 04 | Conductor: Scene evolution | Implemented and wired; **one criterion failing**: a Deep Focus chord change can move all three voices (needs a director limit); listening PENDING | `src/engine/conductor/conductor.test.ts`, `conductor-engine.test.ts`, `src/engine/modes/deep-focus-evolution.test.ts` (900 s, two Seeds). Numbers and findings in ticket 04's comments |
+| 05–07 | Sleep, Relax, Creative | Data and first measurements; conductor now runs them; listening PENDING | `src/engine/modes/{sleep,relax,creative}.test.ts`; `.scratch/sound-design/mode-measurements.md` |
+| 08–12 | Distinctness, transitions, macros, sleep timer, sign-off | Not started | Tickets 08–12 |
 
 ## Areas
 

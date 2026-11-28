@@ -18,8 +18,9 @@ not an add-on.
 
 ## Harmonic vocabulary
 
-- **Roots**: F1 43.65 Hz, G1 49 Hz, A1 55 Hz, B♭1 58.27 Hz. Very low, but the drone is filtered
-  so it remains pitch rather than rumble.
+- **Roots**: C2 65.41 Hz, D2 73.42 Hz, E2 82.41 Hz, F2 87.31 Hz. Very low, but the drone is an
+  octave below (32.7–43.7 Hz), which keeps it pitch rather than inaudible pressure; the body
+  harmonics carry it on small speakers.
 - **Pitch set** (within one octave): 1/1, 3/2. Root and fifth only. The octave is available as a
   doubling, not as a moving pitch.
 - **Chord shapes**:
@@ -49,6 +50,15 @@ The darkest mode, with no aggressive sub-bass despite the low register.
 The 25 Hz master high-pass and the mode's low-cut keep the bottom from becoming pressure. A
 phone speaker should still convey the mode through its low-mid harmonics.
 
+**First balance pass, measured (seed 1, three minutes, after the start fade):** sub (20–60 Hz)
+18.3%, low (60–250 Hz) 65.8%, low-mid (250–800 Hz) 14.9%, mid (800 Hz–4 kHz) 0.94%, high
+(> 4 kHz) 0.002%; centroid 157 Hz; measured tilt about −11.6 dB/octave; integrated loudness
+−27.8 LUFS. The centroid and darkness are in character, and the mode is the darkest of the
+four. The 30–60 Hz share is above the 12% starting target despite lowering the drone's sub
+parameter; whether it is pressure or a warm floor is a listening question. Low-mid and mid are
+at or below the low end of their targets. Both are recorded for the ear (ticket 12), not
+papered over.
+
 ## Modulation
 
 The slowest and shallowest modulation of the four modes, and it slows further across the
@@ -56,7 +66,7 @@ session.
 
 - Modulation rate scale: 0.35–0.45; drifts towards 0.30 over ~90 minutes.
 - Modulation depth scale: 0.30–0.40; drifts towards 0.25 over the session.
-- Stereo width: 0.50–0.60: narrow, centred, mono-safe.
+- Stereo width: 0.55: narrow, centred, mono-safe.
 - Pad `movement` Parameter: 0.10–0.20.
 - Filter movement: one slow arc per 90–180 s.
 - Swell: at most 0.8 dB peak-to-peak, over 60–150 s.
@@ -72,11 +82,12 @@ A soft low noise bed only. No events.
 
 ## Movement and scene evolution
 
-Three scenes, the smallest scene set:
+Four scenes, the smallest set that can avoid a short cycle while excluding the last two:
 
 1. **Low pedal** — drone and foundation at their fullest, pad root + fifth.
 2. **Soft octave** — the octave rises slightly; everything else holds.
 3. **Night air** — noise bed up ~1 dB, brightness target at its minimum, pad almost gone.
+4. **Low tide** — the pad comes back a little, the noise recedes; the darkest sustained state.
 
 - Dwell time: 240–600 s.
 - Scene ramps: 45–90 s.
@@ -92,10 +103,10 @@ Drone-led, with the noise bed as the second presence; pads are sparse and low.
 | Layer                | Nominal level (0–1) | Role                              |
 | -------------------- | ------------------- | --------------------------------- |
 | Deep drone/sub-bass  | 1.00                | Root pedal and body               |
-| Atmospheric foundation | 0.70              | Octave and fifth support          |
-| Organic noise        | 0.65                | Soft low bed                      |
-| Harmonic pad         | 0.40                | Sparse, low colour                |
-| Environmental texture| 0.15 (no events)    | Reserved; effectively silent      |
+| Organic noise        | 0.95                | Soft low bed                      |
+| Atmospheric foundation | 0.85              | Octave and fifth support          |
+| Harmonic pad         | 0.75                | Sparse, low colour                |
+| Environmental texture| 0.50 (no events)    | Reserved; effectively silent      |
 
 ## Space
 
@@ -124,7 +135,7 @@ particular); this is a documented limitation owned by handoff 6 and is not promi
 
 - **Intensity**: upward adds a little octave and noise presence, not brightness; at 1 density
   reaches 0.40 and the pad returns to about 0.50. Never raises the high-cut.
-- **Movement**: scales rate/depth ×0.5–×1.2 and stereo width ×0.7–×1.15. At 0 the mode is
+- **Movement**: scales rate/depth ×0.5–×1.2 and moves stereo width between 0.45 and 0.8. At 0 the mode is
   almost completely still; even at 1 it stays the calmest mode.
 - **Texture**: at 1 the noise bed rises ~2 dB and the pad drops ~1 dB; events stay off. At 0 the
   mode is drone and foundation alone.

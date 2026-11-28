@@ -1,0 +1,92 @@
+/**
+ * The Mode definition and Preset types (sound design, handoff 3).
+ *
+ * A Mode definition is the designed behaviour of one Mode: how long it takes to transition
+ * into, how long its Scenes hold and ramp, the hard ceiling on how fast it may change, its
+ * Scene set, its listener-control defaults and (for Sleep) the session-long curve. It is
+ * shared by every Preset of that Mode.
+ *
+ * A Preset is one tuned starting point inside a Mode: the Soundscape configuration the engine
+ * actually loads. The flagship Preset of each Mode ships with this phase; the format allows
+ * more later. All of this is data; the behaviour lives in the engine.
+ *
+ * See docs/sound-design-language.md and docs/modes/ for the design these implement.
+ */
+import type { Range } from '../range.ts';
+import type { SoundscapeInput } from '../soundscape/soundscape.ts';
+import type { ModeId } from './mode.ts';
+
+/** One designed state the conductor can hold. Scenes are close neighbours, not sections. */
+export interface SceneDefinition {
+  /** Stable id, for logs and the snapshot. */
+  readonly id: string;
+  /** Display name; describes character only. */
+  readonly name: string;
+  /** Relative likelihood. 0 disables the scene. */
+  readonly weight: number;
+  /**
+   * Partial changes applied on top of the Preset's Soundscape while the scene holds. Validated
+   * like any other Soundscape input, so a scene can never leave the engine-safe bounds.
+   */
+  readonly overrides: SoundscapeInput;
+}
+
+/** The mode-relative listener controls' starting positions. */
+export interface MacroDefaults {
+  /** 0–1; fuller or sparser within the mode's ranges. */
+  readonly intensity: number;
+  /** 0–1; more or less movement and evolution within the mode's maximum rate. */
+  readonly movement: number;
+  /** 0–1; more pitched or more textural. */
+  readonly texture: number;
+}
+
+/** The designed behaviour shared by every Preset of one Mode. */
+export interface ModeDefinition {
+  readonly id: ModeId;
+  /** Display name, exactly one of the four Mode names. */
+  readonly name: string;
+  /** Short character description, never a claimed effect. */
+  readonly character: string;
+  /** Seconds a transition into this Mode takes. Must be within 10–20. */
+  readonly transitionSeconds: number;
+  /** How long a Scene holds, seconds. */
+  readonly sceneDwellSeconds: Range;
+  /** How long a change into a Scene takes, seconds. */
+  readonly sceneRampSeconds: Range;
+  /** Hard ceiling on how fast the conductor may move, per minute. */
+  readonly maxChangePerMinute: {
+    readonly brightness: number;
+    readonly density: number;
+    readonly swellDb: number;
+  };
+  /** Designed states, chosen by weight without recent repeats. */
+  readonly scenes: readonly SceneDefinition[];
+  /** Starting positions of Intensity, Movement and Texture. */
+  readonly macroDefaults: MacroDefaults;
+  /**
+   * Optional session-long curve (Sleep): the top end darkens and movement slows across a long
+   * session without a step. Absent for the other Modes.
+   */
+  readonly sessionCurve?: {
+    /** Nominal duration the curve is designed against, seconds. */
+    readonly seconds: number;
+    /** High-cut target at the end, Hz. The Preset's value is the start. */
+    readonly highCutHz: number;
+    /** Brightness-range target offset at the end (negative darkens). */
+    readonly brightnessDelta: number;
+    /** Multipliers applied to the Preset's modulation scales at the end. */
+    readonly rateScale: number;
+    readonly depthScale: number;
+  };
+}
+
+/** One tuned starting point inside a Mode. */
+export interface ModePreset {
+  /** Globally unique id, e.g. `deep-focus.flagship`. */
+  readonly id: string;
+  readonly mode: ModeId;
+  readonly name: string;
+  /** The Soundscape configuration loaded when this Preset is selected. */
+  readonly soundscape: SoundscapeInput;
+}

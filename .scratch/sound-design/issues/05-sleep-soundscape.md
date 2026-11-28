@@ -12,3 +12,11 @@
 - [ ] Test: no resonances; mono-compatible; loudness within tolerance of the common target
 - [ ] Test: change over time stays below Sleep's maximum rate, which is lower than Deep Focus's; no repetition detected
 - [ ] WAV excerpt and listening notes recorded
+
+## Comments
+
+**2026-11-27, in progress (not resolved).** The Sleep Mode definition and flagship Preset exist as data (`src/engine/modes/catalogue.ts`) with root/fifth/octave harmony, a brown-dominant steady noise bed, no texture events, the slowest modulation, a session-curve field and three scenes. `src/engine/modes/sleep.test.ts` passes its initial eight checks on a 180 s seed-1 render: healthy, click-free, no dropouts, darkest centroid (157 Hz), high band ≤0.02%, mono-compatible, noise bed free of resonances, loudness region, no repetition and slow variation. The data tests confirm Sleep's structural distinctness (narrowest pitch set, darkest high-cut, slowest chord changes, drone-led levels).
+
+Still open: the conductor and scene evolution (ticket 04), the session-long darkening behaviour, the WAV excerpt and the human listening pass. Measured on the first balance pass: sub 18.3%, low 65.8%, low-mid 14.9%, mid 0.94%, centroid 157 Hz, loudness −27.8 LUFS. The sub share is above the 12% starting target and low-mid is below its range; both are recorded for the ear, not papered over.
+
+**2026-11-28, tuning risk from the audio-engine session's measurement.** A tonal Layer's `movement` also sets its detuned pairs' beat rate, so low movement gives slower, *deeper* swells, not stillness. Foundation soloed and dry: about 4.2–4.6 dB level swing over 60 s at movement 0.03–0.12, 2.2 dB at 0.24, 2.4 dB at 0.6. At exactly 0 the pairs phase-lock and sum louder (foundation +2.6 dB, pad +4 dB); the pad shows the same pattern. Sleep's flagship sets `harmonic-pad.movement` to 0.15, inside the restless zone, and 0.3 on the other Layers. Before Sleep's listening pass: re-measure with the pad at about 0.25. Calm in Sleep should come from the modulation depth and rate scales (and, later, the movement macro, which scales route depth only), not from pushing Layer movement towards 0.

@@ -904,7 +904,7 @@ function loudnessFrames(
   buffer: AudioBuffer,
   frameSeconds: number,
   window?: TimeWindow,
-): { readonly means: number[]; readonly frameSeconds: number; readonly from: number } {
+): { readonly means: number[]; readonly frameSeconds: number; readonly fromSeconds: number } {
   const [from, to] = sampleRange(buffer, window);
   const samplesPerFrame = Math.max(1, Math.round(frameSeconds * buffer.sampleRate));
   const data = channels(buffer);
@@ -928,7 +928,11 @@ function loudnessFrames(
     }
     means.push(energy / samplesPerFrame);
   }
-  return { means, frameSeconds: samplesPerFrame / buffer.sampleRate, from };
+  return {
+    means,
+    frameSeconds: samplesPerFrame / buffer.sampleRate,
+    fromSeconds: from / buffer.sampleRate,
+  };
 }
 
 /** Loudness in LUFS for a channel-summed mean square (BS.1770's offset included). */
@@ -959,8 +963,8 @@ export function shortTermLoudness(
     let sum = 0;
     for (let j = i; j < i + framesPerWindow; j++) sum += frames.means[j] ?? 0;
     series.push({
-      from: frames.from + i * frames.frameSeconds,
-      to: frames.from + (i + framesPerWindow) * frames.frameSeconds,
+      from: frames.fromSeconds + i * frames.frameSeconds,
+      to: frames.fromSeconds + (i + framesPerWindow) * frames.frameSeconds,
       lufs: loudnessOf(sum / framesPerWindow),
     });
   }

@@ -38,6 +38,11 @@ export interface LayerBank {
    * would have them). Its harmonic content is heard from each Layer's next Bloom.
    */
   load(soundscape: Soundscape, fresh: boolean): void;
+  /**
+   * Make `soundscape` the one Layers read from their next Bloom, leaving every Layer level and
+   * Parameter where it is. The conductor uses this for a Scene, and ramps levels itself.
+   */
+  adopt(soundscape: Soundscape): void;
   levels(): Record<LayerId, number>;
   /**
    * How much each Layer is sounding, 0–1: its level (through the taper, so a muted Layer is
@@ -216,6 +221,9 @@ export function createLayerBank(
           setNow(gain.gain, levelToGain(values[`${id}.${send}`]));
         }
       }
+    },
+    adopt(next) {
+      soundscape = next;
     },
     setLevel,
     setParameter,
