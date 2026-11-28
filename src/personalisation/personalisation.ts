@@ -17,9 +17,11 @@ import type {
 import { anchorsFor, visit, visitFor, type Anchor, type Favourite } from './favourites.ts';
 import { fingerprintOf, type SoundscapeFingerprint } from './fingerprint.ts';
 import type { SessionEndReason, SessionRecord, StoredEvent } from './events.ts';
+import { profileView, type ProfileView } from './profile.ts';
 import {
   biasFrom,
   modePreference,
+  overridesFor,
   texturePreference,
   votesFrom,
   type ModePreference,
@@ -101,6 +103,18 @@ export interface Personalisation {
   favourites(): Promise<readonly Favourite[]>;
   /** The anchors for a Mode: highly rated states a session occasionally visits. */
   anchors(mode: ModeId): Promise<readonly Anchor[]>;
+  /**
+   * The personal sound profile for a Mode: per dimension, the direction, confidence, whether
+   * locked, the evidence by kind and since when, and a plain-language explanation.
+   */
+  profile(mode: ModeId): Promise<ProfileView>;
+  /**
+   * Undo what has been learned for one dimension in a Mode, up to now: its bias returns to the
+   * designed sound, and later feedback learns afresh.
+   */
+  undo(mode: ModeId, dimension: PreferenceDimension): Promise<void>;
+  /** Lock a dimension at its current bias (new feedback is not learned), or unlock it. */
+  setLocked(mode: ModeId, dimension: PreferenceDimension, locked: boolean): Promise<void>;
   /** The preference bias for a Mode now: all 0 for a new profile (the designed sound). */
   bias(mode: ModeId): Promise<PreferenceBias>;
   /** What the model concludes for a Mode now, per dimension: lean, confidence, evidence. */
@@ -108,12 +122,10 @@ export interface Personalisation {
 }
 
 export function createPersonalisation({ store, clock }: PersonalisationOptions): Personalisation {
+  const votes = async () =>
+    votesFrom(await store.events(), await store.sessions(), await store.favourites());
   const preference = async (mode: ModeId) =>
-    modePreference(
-      votesFrom(await store.events(), await store.sessions(), await store.favourites()),
-      mode,
-      clock(),
-    );
+    modePreference(await votes(), mode, clock(), overridesFor(await store.events(), mode, clock()));
 
   const biasFor = async (mode: ModeId) =>
     biasFrom(
@@ -210,6 +222,8 @@ export function createPersonalisation({ store, clock }: PersonalisationOptions):
             (event) =>
               event.type !== 'mode-selected' &&
               event.type !== 'texture-ban' &&
+              event.type !== 'undo' &&
+              event.type !== 'lock' &&
               event.sessionId === session.id,
           ).length,
         }))
@@ -235,6 +249,23 @@ export function createPersonalisation({ store, clock }: PersonalisationOptions):
       return [...(await store.favourites())].reverse();
     },
     anchors,
+    async profile(mode) {
+      const now = clock();
+      const events = await store.events();
+      return profileView(
+        await votes(),
+        overridesFor(events, mode, now),
+        await preference(mode),
+        mode,
+        now,
+      );
+    },
+    async undo(mode, dimension) {
+      await store.append({ type: 'undo', mode, dimension, at: clock() });
+    },
+    async setLocked(mode, dimension, locked) {
+      await store.append({ type: 'lock', mode, dimension, locked, at: clock() });
+    },
     bias: biasFor,
     preference,
   };

@@ -56,6 +56,13 @@ Why visit at the start of a session rather than drift within one: a drift during
 | `ANCHOR_VISIT_EVERY` | 4 |
 | `ANCHOR_PULL` | 0.5 |
 
+## Profile view, undo and lock
+
+For each Mode and dimension the profile shows the direction (none below a lean of 0.05), the confidence, whether it's locked, the counted signals by kind (taps, adjustments, ratings, favourites, sessions) and since when, and an explanation. For example: "Less movement in Sleep, based on 3 taps, 2 adjustments and 1 rating over the last 2 weeks (confidence 61%)." When a direction comes only from other Modes, it says "carried over from your other Modes". Wording describes sound only ("darker", "fewer voices and events"), never effects on the listener, and a test sweeps every explanation for claim words.
+
+- **Undo** stores an override event. Every vote up to it, for that Mode and dimension, stops counting, including the carry-over from other Modes. The bias returns to the designed sound, and feedback afterwards learns afresh.
+- **Lock** freezes the dimension at its value when locked: no new votes, no decay. Votes recorded while locked are ignored, also after unlocking. Undo and lock are ordered against votes by their position in the event log, so a lock in the same millisecond as a tap is still exact.
+
 ## Sessions
 
 A session record is written when playback starts and completed when it stops, with the lean in force at the start and how it ended. A session left open by a closed tab or a crash is closed as `unexpected` the next time a session starts, and never counts. Feedback given during a session belongs to it: deleting the session deletes that feedback, and the profile is then exactly what it would have been without the session.

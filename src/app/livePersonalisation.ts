@@ -24,6 +24,7 @@ import {
   type ModePreference,
   type ModeTexturePreference,
   type Personalisation,
+  type ProfileView,
   type SessionSummary,
 } from '../personalisation/index.ts';
 
@@ -193,4 +194,29 @@ export async function liveFavourites(): Promise<readonly Favourite[]> {
 /** Remove a favourite (and the signal it gave). */
 export async function removeLiveFavourite(id: string): Promise<void> {
   await (await personalisation()).removeFavourite(id);
+}
+
+/** The personal sound profile for a Mode, with explanations. */
+export async function liveProfile(mode: ModeId): Promise<ProfileView> {
+  return (await personalisation()).profile(mode);
+}
+
+/** Undo a dimension's learned bias in a Mode: an explicit correction, applied at once. */
+export async function undoLive(
+  mode: ModeId,
+  dimension: PreferenceDimension,
+): Promise<PreferenceBias> {
+  const facade = await personalisation();
+  await facade.undo(mode, dimension);
+  lastApplied = Date.now();
+  return facade.bias(mode);
+}
+
+/** Lock or unlock a dimension in a Mode (the bias itself doesn't change). */
+export async function setLiveLocked(
+  mode: ModeId,
+  dimension: PreferenceDimension,
+  locked: boolean,
+): Promise<void> {
+  await (await personalisation()).setLocked(mode, dimension, locked);
 }

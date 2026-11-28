@@ -56,8 +56,28 @@ export interface TextureBan extends EventBase {
   readonly banned: boolean;
 }
 
+/** Cancel what has been learned for one dimension in a Mode, up to now (ticket 08). */
+export interface UndoBias extends EventBase {
+  readonly type: 'undo';
+  readonly dimension: PreferenceDimension;
+}
+
+/** Lock (freeze) or unlock a dimension's learned bias in a Mode (ticket 08). */
+export interface LockDimension extends EventBase {
+  readonly type: 'lock';
+  readonly dimension: PreferenceDimension;
+  readonly locked: boolean;
+}
+
 export type PersonalisationEvent =
-  DirectionalFeedback | ModeSelected | ControlAdjustment | Rating | TextureDistracting | TextureBan;
+  | DirectionalFeedback
+  | ModeSelected
+  | ControlAdjustment
+  | Rating
+  | TextureDistracting
+  | TextureBan
+  | UndoBias
+  | LockDimension;
 
 /** An event as stored: with the id the store gave it. */
 export type StoredEvent = PersonalisationEvent & { readonly id: number };

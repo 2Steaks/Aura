@@ -65,7 +65,16 @@ export const SESSION_LEAN_THRESHOLD = 0.1;
 export const RATING_POSITION_THRESHOLD = 0.1;
 
 /** One signed, weighted vote on one dimension in one Mode, at a time. */
+/** Where a vote came from, for the profile view's evidence summary. */
+export type VoteSource = 'directional' | 'adjustment' | 'rating' | 'favourite' | 'session';
+
 export interface Vote {
+  readonly source: VoteSource;
+  /**
+   * Position in the event log (the event's id) for votes from events, 0 for sessions and
+   * favourites: orders votes against an undo or a lock recorded in the same millisecond.
+   */
+  readonly order: number;
   readonly mode: ModeId;
   readonly dimension: PreferenceDimension;
   readonly direction: -1 | 1;
@@ -88,16 +97,20 @@ export function votesFrom(
   const votes: Vote[] = [];
   /** Votes towards (like) or away from (dislike) where each dimension sat. */
   const alongFingerprint = (
+    source: 'rating' | 'favourite',
     fingerprint: SoundscapeFingerprint,
     liked: boolean,
     weight: number,
     at: number,
+    order: number,
   ) => {
     for (const dimension of PREFERENCE_DIMENSIONS) {
       const position = fingerprint.position[dimension];
       if (Math.abs(position) < RATING_POSITION_THRESHOLD) continue;
       const towards = Math.sign(position) as -1 | 1;
       votes.push({
+        source,
+        order,
         mode: fingerprint.mode,
         dimension,
         direction: liked ? towards : (-towards as -1 | 1),
@@ -107,16 +120,39 @@ export function votesFrom(
     }
   };
   for (const favourite of favourites) {
-    alongFingerprint(favourite.fingerprint, true, SIGNAL_WEIGHTS.favourite, favourite.savedAt);
+    alongFingerprint(
+      'favourite',
+      favourite.fingerprint,
+      true,
+      SIGNAL_WEIGHTS.favourite,
+      favourite.savedAt,
+      0,
+    );
   }
   for (const event of events) {
     if (event.type === 'directional' || event.type === 'adjustment') {
       const { mode, dimension, direction, at } = event;
-      votes.push({ mode, dimension, direction, weight: SIGNAL_WEIGHTS[event.type], at });
+      const source = event.type;
+      votes.push({
+        source,
+        order: event.id,
+        mode,
+        dimension,
+        direction,
+        weight: SIGNAL_WEIGHTS[source],
+        at,
+      });
     } else if (event.type === 'rating') {
       // Towards where each dimension sat for a like, away from it for a dislike, in
       // proportion to how far from the designed centre it was.
-      alongFingerprint(event.fingerprint, event.liked, SIGNAL_WEIGHTS.rating, event.at);
+      alongFingerprint(
+        'rating',
+        event.fingerprint,
+        event.liked,
+        SIGNAL_WEIGHTS.rating,
+        event.at,
+        event.id,
+      );
     }
   }
   for (const session of sessions) {
@@ -132,6 +168,8 @@ export function votesFrom(
       if (Math.abs(lean) < SESSION_LEAN_THRESHOLD) continue;
       const confirms = Math.sign(lean) as -1 | 1;
       votes.push({
+        source: 'session',
+        order: 0,
         mode: session.mode,
         dimension,
         direction: long ? confirms : (-confirms as -1 | 1),
@@ -207,12 +245,86 @@ function tally(votes: readonly Vote[], dimension: PreferenceDimension, now: numb
 }
 
 /** The preference for `mode` as of `now`: a pure function of the log and the clock. */
-export function modePreference(votes: readonly Vote[], mode: ModeId, now: number): ModePreference {
-  const own = votes.filter((vote) => vote.mode === mode);
+/**
+ * The listener's corrections to one Mode's dimension (ticket 08): an undo cancels every vote
+ * up to its time (including the carry-over from other Modes); a lock freezes the dimension at
+ * its value when locked, and votes recorded while locked are ignored, also after unlocking.
+ */
+/** A moment in the log: its time, and its position among events of the same time. */
+export interface LogMoment {
+  readonly at: number;
+  readonly order: number;
+}
+
+export interface DimensionOverrides {
+  /** Votes at or before this moment don't count. */
+  readonly undoneUntil: LogMoment | null;
+  /** Periods whose votes don't count: after `from`, up to `to`. */
+  readonly ignored: readonly { readonly from: LogMoment; readonly to: LogMoment }[];
+  /** While locked: the moment it was locked, at which the value is frozen. */
+  readonly lockedAt: LogMoment | null;
+}
+
+const NO_OVERRIDES: DimensionOverrides = { undoneUntil: null, ignored: [], lockedAt: null };
+
+/** Whether a vote comes after a moment in the log. */
+const after = (vote: Vote, moment: LogMoment) =>
+  vote.at > moment.at || (vote.at === moment.at && vote.order > moment.order);
+
+/** Undo and lock overrides per dimension for `mode`, from the events up to `now`. */
+export function overridesFor(
+  events: readonly StoredEvent[],
+  mode: ModeId,
+  now: number,
+): Readonly<Record<PreferenceDimension, DimensionOverrides>> {
+  const result = {} as Record<PreferenceDimension, DimensionOverrides>;
+  for (const dimension of PREFERENCE_DIMENSIONS) {
+    let undoneUntil: LogMoment | null = null;
+    const ignored: { from: LogMoment; to: LogMoment }[] = [];
+    let lockedAt: LogMoment | null = null;
+    for (const event of events) {
+      if (event.mode !== mode || event.at > now) continue;
+      const moment = { at: event.at, order: event.id };
+      if (event.type === 'undo' && event.dimension === dimension) {
+        undoneUntil = moment;
+      } else if (event.type === 'lock' && event.dimension === dimension) {
+        if (event.locked && lockedAt === null) lockedAt = moment;
+        else if (!event.locked && lockedAt !== null) {
+          ignored.push({ from: lockedAt, to: moment });
+          lockedAt = null;
+        }
+      }
+    }
+    result[dimension] = { undoneUntil, ignored, lockedAt };
+  }
+  return result;
+}
+
+/** Whether a vote still counts under a dimension's overrides. */
+export function counts(vote: Vote, overrides: DimensionOverrides): boolean {
+  if (overrides.undoneUntil && !after(vote, overrides.undoneUntil)) return false;
+  if (overrides.lockedAt && after(vote, overrides.lockedAt)) return false;
+  return !overrides.ignored.some(({ from, to }) => after(vote, from) && !after(vote, to));
+}
+
+export function modePreference(
+  votes: readonly Vote[],
+  mode: ModeId,
+  now: number,
+  overrides: Partial<Readonly<Record<PreferenceDimension, DimensionOverrides>>> = {},
+): ModePreference {
   const result = {} as Record<PreferenceDimension, DimensionPreference>;
   for (const dimension of PREFERENCE_DIMENSIONS) {
-    const local = tally(own, dimension, now);
-    const global = tally(votes, dimension, now);
+    const rules = overrides[dimension] ?? NO_OVERRIDES;
+    const counted = votes.filter((vote) => counts(vote, rules));
+    // A locked dimension holds the value it had when locked: no new votes, no further decay.
+    const at = rules.lockedAt?.at ?? now;
+    const local = tally(
+      counted.filter((vote) => vote.mode === mode),
+      dimension,
+      at,
+    );
+    const global = tally(counted, dimension, at);
     const carry = GLOBAL_CARRY * (1 - local.certainty);
     const cap = DIMENSION_CAP[dimension];
     result[dimension] = {

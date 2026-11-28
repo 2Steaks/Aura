@@ -7,6 +7,7 @@ import {
   PARAMETERS,
   PREFERENCE_DIMENSIONS,
   QUALITY_TIERS,
+  type ModeId,
   type PreferenceDimension,
   type TextureSource,
   type OutputLevel,
@@ -30,6 +31,9 @@ import {
   liveFavourites,
   liveHistory,
   livePreference,
+  liveProfile,
+  setLiveLocked,
+  undoLive,
   removeLiveFavourite,
   liveTextures,
   markLiveTextureDistracting,
@@ -45,6 +49,7 @@ import {
   type Favourite,
   type ModePreference,
   type ModeTexturePreference,
+  type ProfileView,
   type SessionSummary,
 } from '../personalisation/index.ts';
 
@@ -66,6 +71,8 @@ export function App() {
   const [history, setHistory] = useState<readonly SessionSummary[]>([]);
   const [textures, setTextures] = useState<ModeTexturePreference | null>(null);
   const [favourites, setFavourites] = useState<readonly Favourite[]>([]);
+  const [profile, setProfile] = useState<ProfileView | null>(null);
+  const refreshProfile = (mode: ModeId) => void liveProfile(mode).then(setProfile);
 
   useEffect(() => {
     void liveHistory().then(setHistory);
@@ -93,6 +100,7 @@ export function App() {
         setEngineState(setLivePreferenceBias(await startLiveSession(state.mode)));
         setPreference(await livePreference(state.mode));
         setTextures(await liveTextures(state.mode));
+        refreshProfile(state.mode);
         setHistory(await liveHistory());
       });
     }
@@ -103,7 +111,10 @@ export function App() {
     const { mode } = engineState;
     void recordLiveFeedback(mode, dimension, direction, (bias) =>
       setEngineState(setLivePreferenceBias(bias)),
-    ).then(async () => setPreference(await livePreference(mode)));
+    ).then(async () => {
+      setPreference(await livePreference(mode));
+      refreshProfile(mode);
+    });
   }
 
   function applySeed() {
@@ -211,6 +222,47 @@ export function App() {
             <output>{Math.round((preference?.[dimension].confidence ?? 0) * 100)}%</output>
           </div>
         ))}
+      </section>
+
+      <section aria-labelledby="profile-heading">
+        <h2 id="profile-heading">Your sound profile</h2>
+        {profile && engineState ? (
+          <ul>
+            {PREFERENCE_DIMENSIONS.map((dimension) => {
+              const entry = profile[dimension];
+              const { mode } = engineState;
+              return (
+                <li key={dimension}>
+                  {entry.explanation}{' '}
+                  <button
+                    type="button"
+                    disabled={entry.direction === 'none'}
+                    onClick={() =>
+                      void undoLive(mode, dimension).then((bias) => {
+                        setEngineState(setLivePreferenceBias(bias));
+                        refreshProfile(mode);
+                      })
+                    }
+                  >
+                    Undo
+                  </button>{' '}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void setLiveLocked(mode, dimension, !entry.locked).then(() =>
+                        refreshProfile(mode),
+                      )
+                    }
+                  >
+                    {entry.locked ? 'Unlock' : 'Lock'}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p>Start playback to see the profile for the Mode playing.</p>
+        )}
       </section>
 
       <section aria-labelledby="favourites-heading">
