@@ -8,6 +8,7 @@ import { MODE_COPY, PROBLEM_COPY } from '../copy.ts';
 import { nowPlaying } from '../now-playing.ts';
 import { useHostState, useServices, useUiSettings } from '../services.ts';
 import { MenuIcon, SlidersIcon } from '../components/icons.tsx';
+import { ExplorerSheet } from '../explorer/ExplorerSheet.tsx';
 import { HistorySheet } from '../history/HistorySheet.tsx';
 import { MenuSheet } from '../menu/MenuSheet.tsx';
 import type { SessionSummary } from '../../personalisation/index.ts';
@@ -89,13 +90,18 @@ export function ListeningView() {
   const onMode = useCallback((next: ModeId) => selectMode(next), [selectMode]);
   useShortcuts({ onToggle: toggle, onMode });
 
-  /** Play a past session's Soundscape again: its Mode and Preset, evolving afresh. */
-  const resume = useCallback(
-    (past: SessionSummary) => {
-      selectMode(past.mode, past.preset ?? undefined);
+  /** Play a Soundscape: its Mode and Preset (cross-fading if playing), starting the sound. */
+  const playSoundscape = useCallback(
+    (mode: ModeId, preset?: string) => {
+      selectMode(mode, preset);
       if (!audio.getState().engine?.playing) audio.start();
     },
     [selectMode, audio],
+  );
+  /** A past session's Soundscape again, evolving afresh. */
+  const resume = useCallback(
+    (past: SessionSummary) => playSoundscape(past.mode, past.preset ?? undefined),
+    [playSoundscape],
   );
 
   const shown = nowPlaying(engine, chosen);
@@ -196,6 +202,9 @@ export function ListeningView() {
           {overlays.top === 'menu' && <MenuSheet />}
           {overlays.top === 'settings' && <SettingsSheet />}
           {overlays.top === 'history' && <HistorySheet onResume={resume} />}
+          {overlays.top === 'explorer' && (
+            <ExplorerSheet onSelect={(preset) => playSoundscape(preset.mode, preset.id)} />
+          )}
         </div>
       </PlaybackContext.Provider>
     </OverlayContext.Provider>

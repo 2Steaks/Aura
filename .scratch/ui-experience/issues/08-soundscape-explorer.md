@@ -4,11 +4,15 @@
 
 **Blocked by:** 05
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Explorer overlay grouped or filterable by Mode
-- [ ] Each Preset shows name, Mode, description and a swatch
-- [ ] Selecting a Preset applies it through the facade, and the Listening view updates from the snapshot
-- [ ] Descriptions follow the copy rules (sonic character only)
-- [ ] App-root tests: opening the explorer lists Presets from the engine/sound-design source; selecting one calls the facade with its id
-- [ ] Typecheck, lint, tests and build pass; changelog and development status updated
+- [x] Explorer overlay grouped or filterable by Mode
+- [x] Each Preset shows name, Mode, description and a swatch
+- [x] Selecting a Preset applies it through the facade, and the Listening view updates from the snapshot
+- [x] Descriptions follow the copy rules (sonic character only)
+- [x] App-root tests: opening the explorer lists Presets from the engine/sound-design source; selecting one calls the facade with its id
+- [x] Typecheck, lint, tests and build pass; changelog and development status updated
+
+## Comments
+
+- 2026-11-28: Implemented. The catalogue has one flagship Preset per Mode, so the explorer lists four, each also naming the Scenes it moves through (what actually varies). Swatches are CSS gradients from the visual mapping's per-Mode palette, not live renders: no extra GPU work in a list. Preset descriptions live in `PRESET_COPY` and are checked for claim words.

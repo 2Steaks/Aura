@@ -40,6 +40,21 @@ export const MODE_COPY: Readonly<Record<ModeId, ModeCopy>> = {
   },
 };
 
+/**
+ * The curated Presets' own words, by Preset id (the explorer). Character only; a Preset without
+ * an entry shows its Mode's description.
+ */
+export const PRESET_COPY: Readonly<Record<string, string>> = {
+  'deep-focus.flagship':
+    'A held low pedal under open fifths and fourths. Long, even chords that change rarely and never pull at your attention.',
+  'creative.flagship':
+    'Wider harmony with sixths, ninths and the odd seventh, grainy textures and a brighter, more open sky that keeps shifting.',
+  'relax.flagship':
+    'Warm ninths and sixths in the low mids, a soft breath of noise and long tails in a generous room.',
+  'sleep.flagship':
+    'A soft low pedal and a bed of quiet noise. Very little moves, and over a long session the top end slowly closes.',
+};
+
 export interface ProblemCopy {
   readonly message: string;
   /** What to do about it, if the listener can do anything. */

@@ -14,6 +14,7 @@ interface MenuEntry {
 
 /** The screens built so far; each ticket adds its own. */
 const ENTRIES: readonly MenuEntry[] = [
+  { id: 'explorer', label: 'Soundscapes', hint: 'Every curated Soundscape, by Mode' },
   { id: 'history', label: 'History', hint: 'Your past sessions' },
   { id: 'settings', label: 'Settings', hint: 'How AURA looks and behaves' },
 ];

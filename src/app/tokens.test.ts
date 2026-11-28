@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import './styles/global.css';
-import { CLAIM_WORDS, MODE_COPY, PROBLEM_COPY } from './copy.ts';
+import { CLAIM_WORDS, MODE_COPY, PRESET_COPY, PROBLEM_COPY } from './copy.ts';
 
 const AA_BODY = 4.5;
 
@@ -72,6 +72,7 @@ describe('interface copy', () => {
     const copy = [
       ...Object.values(MODE_COPY).flatMap((each) => [each.name, each.tagline, each.description]),
       ...Object.values(PROBLEM_COPY).flatMap((each) => [each.message, each.action]),
+      ...Object.values(PRESET_COPY),
     ];
     for (const text of copy) {
       for (const word of CLAIM_WORDS) expect(text.toLowerCase()).not.toContain(word);

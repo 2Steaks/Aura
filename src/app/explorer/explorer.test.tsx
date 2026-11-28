@@ -1,0 +1,54 @@
+/**
+ * The Soundscape explorer through the whole App (ticket 08): it lists the curated Presets from
+ * the sound-design catalogue, grouped by Mode, with character and Scenes; choosing one calls
+ * the facade with its id and the Listening view follows the snapshot.
+ */
+import { describe, expect, it } from 'vitest';
+import { page } from 'vitest/browser';
+import { FLAGSHIP_PRESETS, MODE_DEFINITIONS } from '../../engine/index.ts';
+import { renderApp, until } from '../testing/render-app.tsx';
+
+async function openExplorer() {
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('button', { name: /^Soundscapes/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Soundscapes' });
+  await expect.element(dialog).toBeVisible();
+  return dialog;
+}
+
+describe('Soundscape explorer', () => {
+  it('lists every curated Preset, grouped by Mode, with character and Scenes', async () => {
+    await renderApp();
+    const dialog = await openExplorer();
+    for (const name of ['Deep Focus', 'Creative', 'Relax', 'Sleep']) {
+      await expect.element(dialog.getByRole('region', { name })).toBeVisible();
+    }
+    expect(dialog.getByRole('listitem').elements()).toHaveLength(FLAGSHIP_PRESETS.length);
+    const relax = dialog.getByRole('region', { name: 'Relax' });
+    await expect.element(relax).toMatchTextContent(/Warm ninths and sixths/);
+    for (const scene of MODE_DEFINITIONS.relax.scenes) {
+      await expect.element(relax).toMatchTextContent(new RegExp(scene.name));
+    }
+  });
+
+  it('choosing a Preset plays it through the facade, and the view follows', async () => {
+    const test = await renderApp();
+    await page.getByRole('button', { name: 'Play' }).click();
+    await until(() => test.engine()?.getState().playing === true);
+    const dialog = await openExplorer();
+    await dialog.getByRole('button', { name: /^Play Relax/ }).click();
+    expect(test.engine()?.callsTo('setMode')).toContainEqual(['relax', 'relax.flagship']);
+    await expect
+      .element(dialog.getByRole('button', { name: /^Play Relax/ }))
+      .toHaveAttribute('aria-current', 'true');
+    await expect.element(page.getByRole('radio', { name: 'Relax' })).toBeChecked();
+  });
+
+  it('choosing one while paused starts the sound in it', async () => {
+    const test = await renderApp();
+    const dialog = await openExplorer();
+    await dialog.getByRole('button', { name: /^Play Sleep/ }).click();
+    await until(() => test.engine()?.getState().playing === true);
+    expect(test.engine()?.getState().preset).toBe('sleep.flagship');
+  });
+});
