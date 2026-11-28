@@ -67,6 +67,8 @@ export interface EngineHost {
   setMacro(id: MacroId, value: number): void;
   setLayerLevel(layer: LayerId, level: number): void;
   setParameter(id: ParameterId, value: number): void;
+  /** Hand the listener's Layer levels and Parameters back to the design. */
+  resetOverrides(): void;
   setPreferenceBias(bias: PreferenceBias): void;
   setQualityTier(tier: QualityTier): void;
   setVolume(volume: number): void;
@@ -222,6 +224,14 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
       call(`layer:${layer}`, (each) => each.setLayerLevel(layer, level)),
     setParameter: (id, value) => call(`parameter:${id}`, (each) => each.setParameter(id, value)),
     setPreferenceBias: (bias) => call('bias', (each) => each.setPreferenceBias(bias)),
+    resetOverrides: () => {
+      // Pending overrides for an engine not yet made are simply dropped.
+      for (const key of [...pending.keys()]) {
+        if (key.startsWith('layer:') || key.startsWith('parameter:')) pending.delete(key);
+      }
+      if (engine) engine.resetOverrides();
+      refresh();
+    },
     setQualityTier: (tier) => call('tier', (each) => each.setQualityTier(tier)),
     setVolume: (volume) => call('volume', (each) => each.setVolume(volume)),
     setSleepTimer: (seconds, windDownSeconds) =>

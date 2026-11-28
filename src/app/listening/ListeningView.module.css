@@ -215,3 +215,11 @@
 .root[data-mode='sleep'][data-idle='hidden'] .centre {
   opacity: 0.2;
 }
+
+/* Wide: with a panel open, the view centres in the space beside it. */
+@media (min-width: 768px) {
+  .root:has([role='dialog']) {
+    padding-right: calc(min(420px, 40vw) + var(--space-5));
+    transition: padding-right var(--duration-gentle) var(--ease-soft);
+  }
+}

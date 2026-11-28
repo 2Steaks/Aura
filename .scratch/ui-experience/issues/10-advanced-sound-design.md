@@ -4,13 +4,17 @@
 
 **Blocked by:** 03, 05
 
-**Status:** ready-for-agent
+**Status:** done (manual check pending)
 
-- [ ] Wide: collapsible side panel, with its collapsed state remembered; compact: bottom sheet with grouped sections
-- [ ] Per-Layer level and mute through set layer level; Layer Parameters through set parameter, limited to the ranges the facade reports
-- [ ] Modulation and space controls
-- [ ] Precise value display with units; marking of settings that differ from defaults; reset to Mode defaults
-- [ ] All values come from the state snapshot (no UI-side mapping of macros)
-- [ ] App-root tests: changing a Layer level calls the facade; a fake snapshot change after a macro move updates the displayed Parameters; reset calls the facade and clears the marking; panel in wide vs sheet in compact
+- [x] Wide: collapsible side panel, with its collapsed state remembered; compact: bottom sheet with grouped sections
+- [x] Per-Layer level and mute through set layer level; Layer Parameters through set parameter, limited to the ranges the facade reports
+- [x] Modulation and space controls
+- [x] Precise value display with units; marking of settings that differ from defaults; reset to Mode defaults
+- [x] All values come from the state snapshot (no UI-side mapping of macros)
+- [x] App-root tests: changing a Layer level calls the facade; a fake snapshot change after a macro move updates the displayed Parameters; reset calls the facade and clears the marking; panel in wide vs sheet in compact
 - [ ] Manually verified: sweeping every Parameter across its range produces no harsh or clicking sound
-- [ ] Typecheck, lint, tests and build pass; changelog and development status updated
+- [x] Typecheck, lint, tests and build pass; changelog and development status updated
+
+## Comments
+
+- 2026-11-28: Implemented. The conductor's Scenes called the same `setLayerLevel`/`setParameter`, so a listener's change would have been undone at the next Scene, and the UI couldn't tell a Scene's value from a listener's. The engine now keeps facade calls as overrides (held against Scenes, cleared by `setMode`, shown in the snapshot) and has `resetOverrides`; the marking comes from the snapshot. Macros act on top of Parameters in this engine rather than rewriting them, so story 64's consistency shows through the panel's six macros (the three from the Listening view read from the same snapshot), not through Parameter values moving.

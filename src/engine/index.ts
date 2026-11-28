@@ -2,7 +2,13 @@
  * The audio engine's public surface (architecture §2): the only file other modules import.
  * A pure re-export; the facade is implemented in `engine.ts`.
  */
-export { createEngine, type Engine, type EngineOptions, type EngineSnapshot } from './engine.ts';
+export {
+  createEngine,
+  type Engine,
+  type EngineOptions,
+  type EngineSnapshot,
+  type Overrides,
+} from './engine.ts';
 export { MASTER_GAIN_DB, OUTPUT_METER_FRAMES, type OutputLevel } from './master-bus.ts';
 export { FADE_IN_SECONDS, FADE_OUT_SECONDS } from './fade-envelope.ts';
 export {

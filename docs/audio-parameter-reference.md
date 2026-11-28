@@ -22,6 +22,7 @@ Conventions:
 | `setParameter(id, value)` | `<layer>.<parameter>`; see §2 | One Layer Parameter. |
 | `setMacro(id, value)` | Macro id; 0–1, 0.5 neutral | One Macro, gliding over 4 s. See §3. |
 | `setQualityTier(tier)` | `full` · `reduced` | How much the engine may spend. See §4. |
+| `resetOverrides()` | — | Hands every Layer level and Parameter the listener set back to the design: each glides to what the current Soundscape and Scene ask for, and Scenes move them again. `setLayerLevel` and `setParameter` through the facade are the listener's overrides: they hold against the conductor's Scenes until this or the next `setMode`. In the snapshot as `overrides`. |
 | `setVolume(volume)` | 0–1, default 1 | The listener's master volume (handoff 5): after the limiter and backstop, so it changes loudness only, never the sound's character or any guardrail. Cubic taper (0.5 ≈ −18 dB, 0.8 ≈ −6 dB, 0 silent). Glides with a 60 ms time constant while sounding; applies at once when nothing is. Clamped; non-finite ignored. In the snapshot as `volume`. |
 | `getState()` | — | The snapshot (§6). |
 | `getOutputLevel()` | — | Sample peak and RMS of the last 2048 output frames, in dBFS. |

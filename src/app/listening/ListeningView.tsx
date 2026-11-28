@@ -3,13 +3,14 @@
  * engine's snapshot through the host; everything done goes through the host's facade calls.
  */
 import { useCallback, useEffect, useMemo, useState, type FocusEvent } from 'react';
-import type { ModeId } from '../../engine/index.ts';
+import type { EngineSnapshot, ModeId } from '../../engine/index.ts';
 import { MODE_COPY, PROBLEM_COPY } from '../copy.ts';
 import { nowPlaying } from '../now-playing.ts';
 import { useHostState, useServices, useUiSettings } from '../services.ts';
 import { HeartIcon, MenuIcon, SlidersIcon } from '../components/icons.tsx';
 import { FavouritesSheet } from '../favourites/FavouritesSheet.tsx';
 import { SaveFavouriteSheet } from '../favourites/SaveFavouriteSheet.tsx';
+import { AdvancedSheet } from '../advanced/AdvancedSheet.tsx';
 import { ExplorerSheet } from '../explorer/ExplorerSheet.tsx';
 import { HistorySheet } from '../history/HistorySheet.tsx';
 import { MenuSheet } from '../menu/MenuSheet.tsx';
@@ -33,6 +34,18 @@ import { useShortcuts } from './shortcuts.ts';
 import { rememberedMacros, type ListeningMacro } from './sound-memory.ts';
 import { SoundControls } from './SoundControls.tsx';
 import styles from './ListeningView.module.css';
+
+/** The listener's advanced overrides playing now, for a favourite to keep (none: undefined). */
+function overridesOf(engine: EngineSnapshot | null) {
+  if (!engine) return undefined;
+  const { layerLevels, parameters } = engine.overrides;
+  return Object.keys(layerLevels).length + Object.keys(parameters).length > 0
+    ? engine.overrides
+    : undefined;
+}
+
+/** Where the layout turns from a phone's sheets to a wide screen's panels (as in the CSS). */
+const WIDE = '(min-width: 768px)';
 
 /** A new Seed for a fresh start of a favourite. */
 function freshSeed(): number {
@@ -97,6 +110,21 @@ export function ListeningView() {
     },
     [audio, chosen, personalisation, settings],
   );
+
+  // Wide screens keep the sound design panel as the listener left it, across visits.
+  const wide = () => window.matchMedia(WIDE).matches;
+  useEffect(() => {
+    if (initial.advancedOpen && wide()) overlays.open('advanced');
+    // Once, on opening the app.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const advancedOpen = overlays.stack.includes('advanced');
+  useEffect(() => {
+    if (!wide() || settings.load().advancedOpen === advancedOpen) return;
+    settings.save({ ...settings.load(), advancedOpen });
+  }, [advancedOpen, settings]);
+
+  const currentOverrides = useCallback(() => overridesOf(audio.getState().engine), [audio]);
 
   const onMode = useCallback((next: ModeId) => selectMode(next), [selectMode]);
   useShortcuts({ onToggle: toggle, onMode });
@@ -247,7 +275,8 @@ export function ListeningView() {
           {overlays.top === 'settings' && <SettingsSheet />}
           {overlays.top === 'history' && <HistorySheet onResume={resume} />}
           {overlays.top === 'favourites' && <FavouritesSheet onStart={startFavourite} />}
-          {overlays.top === 'save-favourite' && <SaveFavouriteSheet />}
+          {overlays.top === 'save-favourite' && <SaveFavouriteSheet overrides={currentOverrides} />}
+          {overlays.top === 'advanced' && <AdvancedSheet />}
           {overlays.top === 'explorer' && (
             <ExplorerSheet onSelect={(preset) => playSoundscape(preset.mode, preset.id)} />
           )}

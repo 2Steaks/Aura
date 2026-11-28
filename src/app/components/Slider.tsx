@@ -13,6 +13,17 @@ interface SliderProps {
   readonly onChange: (value: number) => void;
   /** Words for the two ends, shown small under the track. */
   readonly ends?: readonly [string, string];
+  /**
+   * Show the value precisely beside the label (the advanced panel), as this formats it; it is
+   * also what a screen reader hears. Without it the value is a fill only, read as a percentage.
+   */
+  readonly format?: (value: number) => string;
+  /** Marked as changed from the design (the advanced panel). */
+  readonly changed?: boolean;
+  /** Label and value above the track rather than beside it (narrow panels). */
+  readonly stacked?: boolean;
+  /** The accessible name, when the visible label leans on its section ("Brightness"). */
+  readonly name?: string;
 }
 
 const STEP = 0.05;
@@ -22,7 +33,16 @@ const WHEEL_TRAVEL = 1200;
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const percent = (value: number) => `${Math.round(value * 100)}%`;
 
-export function Slider({ label, value, onChange, ends }: SliderProps) {
+export function Slider({
+  label,
+  value,
+  onChange,
+  ends,
+  format,
+  changed = false,
+  stacked = false,
+  name,
+}: SliderProps) {
   const track = useRef<HTMLDivElement>(null);
   /** The value while the listener holds the control; the given value otherwise. */
   const [held, setHeld] = useState<number | null>(null);
@@ -149,20 +169,23 @@ export function Slider({ label, value, onChange, ends }: SliderProps) {
   }, []);
 
   return (
-    <div className={styles.field}>
+    <div className={styles.field} data-stacked={stacked}>
       <span className={styles.label} aria-hidden="true">
         {label}
+        {changed && <span className={styles.changed} title="Changed from the design" />}
+        {format && <span className={styles.value}>{format(shown)}</span>}
       </span>
       <div
         ref={track}
         className={styles.track}
         role="slider"
         tabIndex={0}
-        aria-label={label}
+        aria-label={name ?? label}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(shown * 100)}
-        aria-valuetext={percent(shown)}
+        aria-valuetext={format ? format(shown) : percent(shown)}
+        aria-description={changed ? 'Changed from the design' : undefined}
         aria-orientation="horizontal"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}

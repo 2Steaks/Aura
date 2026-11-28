@@ -1,5 +1,5 @@
 /** The Listening view's sound controls remembered per Mode (ticket 03), in the UI settings. */
-import type { MacroId, ModeId } from '../../engine/index.ts';
+import { MACRO_IDS, type MacroId, type ModeId } from '../../engine/index.ts';
 import type { SettingsRepository, UiSettings } from '../settings.ts';
 
 /** The macros the Listening view offers; the others belong to the advanced panel. */
@@ -9,18 +9,19 @@ export type ListeningMacro = (typeof LISTENING_MACROS)[number];
 /** The neutral macro position: the Mode exactly as designed. */
 const DESIGNED = 0.5;
 
-/** A Mode's remembered sound controls, the design's own where none are saved. */
-export function rememberedMacros(
-  settings: UiSettings,
-  mode: ModeId,
-): Record<ListeningMacro, number> {
+/**
+ * A Mode's remembered macros, the design's own (0.5) where none are saved: the three on the
+ * Listening view and the three in the advanced panel.
+ */
+export function rememberedMacros(settings: UiSettings, mode: ModeId): Record<MacroId, number> {
   const saved = settings.macros[mode] ?? {};
-  return {
-    intensity: saved.intensity ?? DESIGNED,
-    texture: saved.texture ?? DESIGNED,
-    movement: saved.movement ?? DESIGNED,
-  };
+  return Object.fromEntries(MACRO_IDS.map((id) => [id, saved[id] ?? DESIGNED])) as Record<
+    MacroId,
+    number
+  >;
 }
+
+export { DESIGNED as DESIGNED_MACRO };
 
 export function rememberMacro(
   repository: SettingsRepository,

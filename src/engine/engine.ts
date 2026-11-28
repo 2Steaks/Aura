@@ -6,7 +6,7 @@ import { createHarmonicCentre } from './harmony/harmonic-centre.ts';
 import { createModulationBank, type MovementState } from './modulation/modulation-bank.ts';
 import { FADE_OUT_SECONDS } from './fade-envelope.ts';
 import { createLayerBank } from './layers/layer-bank.ts';
-import type { LayerId, ParameterId } from './layers/registry.ts';
+import { isLayerId, parseParameterId, type LayerId, type ParameterId } from './layers/registry.ts';
 import {
   createMasterBus,
   DISPOSE_FADE_SECONDS,
@@ -102,6 +102,11 @@ export interface EngineSnapshot {
   /** The listener's master volume, 0–1 (handoff 5), separate from intensity. */
   readonly volume: number;
   /**
+   * Layer levels and Parameters the listener set through the facade (handoff 5): they hold
+   * against the conductor's Scenes until `resetOverrides` or a Mode change.
+   */
+  readonly overrides: Overrides;
+  /**
    * The Soundscape the Layers read, as validated: the Preset's, with the current Scene's
    * changes merged in while the conductor runs.
    */
@@ -183,6 +188,12 @@ function transitionSeconds(
   return times.length > 0 ? Math.max(...times) : DEFAULT_TRANSITION_SECONDS;
 }
 
+/** The listener's own Layer levels and Parameters, by id. */
+export interface Overrides {
+  readonly layerLevels: Readonly<Partial<Record<LayerId, number>>>;
+  readonly parameters: Readonly<Partial<Record<ParameterId, number>>>;
+}
+
 export interface Engine {
   /** Begin playback with a fade-in. No-op if already playing. */
   start(): void;
@@ -216,10 +227,19 @@ export interface Engine {
    * ignored.
    */
   setMode(mode: ModeId, presetId?: string): void;
-  /** Set a Layer's level, 0–1. Out-of-range values are clamped; the change is smoothed. */
+  /**
+   * Set a Layer's level, 0–1. Out-of-range values are clamped; the change is smoothed. It is
+   * the listener's override: the conductor's Scenes leave it alone until `resetOverrides` or
+   * the next `setMode`.
+   */
   setLayerLevel(layer: LayerId, level: number): void;
-  /** Set a Parameter. Clamped to its safe range; the change is smoothed. */
+  /** Set a Parameter. Clamped to its safe range; the change is smoothed. An override too. */
   setParameter(id: ParameterId, value: number): void;
+  /**
+   * Hand every overridden Layer level and Parameter back to the design: each glides to what
+   * the current Soundscape (and Scene) asks for, and Scenes move them again.
+   */
+  resetOverrides(): void;
   /**
    * Set a Macro, 0–1 (0.5 is the Soundscape as designed). Clamped; it glides over about four
    * seconds and acts on top of the Layer levels and Parameters, which keep the values set.
@@ -345,6 +365,7 @@ export function createEngineWithDrive(
   }
   let tier: QualityTier = isQualityTier(qualityTier) ? qualityTier : DEFAULT_QUALITY_TIER;
   let volume = DEFAULT_VOLUME;
+  let overrides: Overrides = { layerLevels: {}, parameters: {} };
   /** Context time the output is silent from (a stop's fade done); Infinity while playing. */
   let silentFrom = 0;
   /** The density macro as the director takes it, with the tier's event rate applied. */
@@ -396,8 +417,13 @@ export function createEngineWithDrive(
         space.load(next.space);
         bus.follow(audible(next), false);
       },
-      setLayerLevel: (layer, level) => layers.setLevel(layer, level),
-      setParameter: (id, value) => layers.setParameter(id, value),
+      // The listener's overrides hold against Scenes.
+      setLayerLevel: (layer, level) => {
+        if (!(layer in overrides.layerLevels)) layers.setLevel(layer, level);
+      },
+      setParameter: (id, value) => {
+        if (!(id in overrides.parameters)) layers.setParameter(id, value);
+      },
       layerLevels: () => layers.levels(),
       parameters: () => layers.parameters(),
     });
@@ -490,6 +516,8 @@ export function createEngineWithDrive(
       // Same data under another name (e.g. two Modes both neutral): nothing audible changes.
       if (sameSound) return;
       soundscape = selected.soundscape;
+      // A new Soundscape: the listener's overrides were for the last one.
+      overrides = { layerLevels: {}, parameters: {} };
       // Nothing playing: start the generative state afresh, as an engine created in this Mode
       // would (same Seed, same sound). Playing: carry on from where it is.
       const fresh = !playing;
@@ -522,10 +550,32 @@ export function createEngineWithDrive(
       conduct(fresh, transition?.endsAt);
     },
     setLayerLevel(layer, level) {
-      if (!disposed) layers.setLevel(layer, level);
+      if (disposed || !isLayerId(layer) || !Number.isFinite(level)) return;
+      layers.setLevel(layer, level);
+      overrides = {
+        ...overrides,
+        layerLevels: { ...overrides.layerLevels, [layer]: layers.levels()[layer] },
+      };
     },
     setParameter(id, value) {
-      if (!disposed) layers.setParameter(id, value);
+      const target = parseParameterId(id);
+      if (disposed || !target || !Number.isFinite(value)) return;
+      layers.setParameter(target.id, value);
+      overrides = {
+        ...overrides,
+        parameters: { ...overrides.parameters, [target.id]: layers.parameters()[target.id] },
+      };
+    },
+    resetOverrides() {
+      if (disposed) return;
+      const designed = soundscape.layers;
+      for (const layer of Object.keys(overrides.layerLevels) as LayerId[]) {
+        layers.setLevel(layer, designed.levels[layer]);
+      }
+      for (const id of Object.keys(overrides.parameters) as ParameterId[]) {
+        layers.setParameter(id, designed.parameters[id]);
+      }
+      overrides = { layerLevels: {}, parameters: {} };
     },
     setQualityTier(next) {
       if (disposed || !isQualityTier(next) || next === tier) return;
@@ -581,6 +631,7 @@ export function createEngineWithDrive(
         mode,
         preset: selected.presetId,
         volume,
+        overrides,
         soundscape,
         scene: conductor?.state() ?? null,
         sleepTimer: sleepTimer.state(context.currentTime),
