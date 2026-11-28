@@ -17,3 +17,5 @@
 - **Gain-match the noise bed across Modes.** Brown-heavy colour mixes measure about 9 dB louder than the neutral mix (audio-engine ticket 09). Deep Focus (brown 0.6) and Sleep (0.7) need their `organic-noise` levels matched against Relax (0.25) and Creative (0.15). Otherwise mode transitions surge.
 - **Voice-leading check per Mode.** Add a "≤ 2 voices per chord change" check for Sleep, Relax and Creative, as Deep Focus has in `deep-focus-evolution.test.ts`.
 - **Re-measure everything after ticket 08's +4 dB trim and top cut.** Update `mode-measurements.md`.
+
+**2026-11-28, voice-leading checked per Mode.** `src/engine/modes/voice-leading.test.ts`: Creative (360 s), Relax (600 s) and Sleep (900 s), seed 1, with the conductor running. Every chord change moves at most two voices, over at least four changes per Mode. Deep Focus is covered by `deep-focus-evolution.test.ts`.
