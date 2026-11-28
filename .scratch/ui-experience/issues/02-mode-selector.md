@@ -4,13 +4,17 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done (manual check pending)
 
-- [ ] Mode selector shows all four Modes and highlights the active one from the state snapshot
-- [ ] Selecting a Mode calls set mode on the facade
-- [ ] Mode descriptions describe sonic character only, with no scientific or cognitive claims
-- [ ] Keyboard: 1–4 select Modes, space toggles play/pause, and neither fires while a text input has focus
-- [ ] Mode selector is keyboard-navigable with correct roles and accessible names
-- [ ] App-root tests cover selection by tap and by keyboard, and the shortcut behaviour
+- [x] Mode selector shows all four Modes and highlights the active one from the state snapshot
+- [x] Selecting a Mode calls set mode on the facade
+- [x] Mode descriptions describe sonic character only, with no scientific or cognitive claims
+- [x] Keyboard: 1–4 select Modes, space toggles play/pause, and neither fires while a text input has focus
+- [x] Mode selector is keyboard-navigable with correct roles and accessible names
+- [x] App-root tests cover selection by tap and by keyboard, and the shortcut behaviour
 - [ ] Manually verified: switching Mode while playing has no audible jolt
-- [ ] Typecheck, lint, tests and build pass; changelog and development status updated
+- [x] Typecheck, lint, tests and build pass; changelog and development status updated
+
+## Comments
+
+- 2026-11-28: Implemented. Choosing a Mode also records `mode-selected` (history only) and, during a session, applies the new Mode's bias. The description shows while paused and fades back while playing.

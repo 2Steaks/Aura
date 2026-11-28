@@ -2,17 +2,22 @@
  * The Listening view (handoff 5): the one permanent screen. Everything shown comes from the
  * engine's snapshot through the host; everything done goes through the host's facade calls.
  */
-import { useEffect, useRef, useState } from 'react';
-import { PROBLEM_COPY } from '../copy.ts';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ModeId } from '../../engine/index.ts';
+import { MODE_COPY, PROBLEM_COPY } from '../copy.ts';
 import { nowPlaying } from '../now-playing.ts';
 import { useHostState, useServices } from '../services.ts';
+import { ModeSelector } from './ModeSelector.tsx';
 import { PlayButton } from './PlayButton.tsx';
+import { useShortcuts } from './shortcuts.ts';
 import styles from './ListeningView.module.css';
 
 export function ListeningView() {
   const { audio, personalisation, settings } = useServices();
   const { engine, problem, starting } = useHostState();
   const [initial] = useState(() => settings.load());
+  /** The Mode chosen before the engine exists; afterwards the snapshot says. */
+  const [chosen, setChosen] = useState(initial.mode);
   const playing = engine?.playing ?? false;
   /** The listener asked to stop: anything else ending playback was the sleep timer. */
   const stopRequested = useRef(false);
@@ -23,7 +28,7 @@ export function ListeningView() {
   }, [audio, initial.mode]);
 
   // A session follows actual playback: it opens once sound starts and closes when it stops.
-  const mode = engine?.mode ?? initial.mode;
+  const mode = engine?.mode ?? chosen;
   useEffect(() => {
     if (playing && personalisation.sessionId() === null) {
       void personalisation.startSession(mode).then((bias) => audio.setPreferenceBias(bias));
@@ -36,7 +41,7 @@ export function ListeningView() {
 
   const sounding = (playing && problem !== 'interrupted') || starting;
 
-  function toggle() {
+  const toggle = useCallback(() => {
     if (sounding) {
       stopRequested.current = true;
       audio.stop();
@@ -44,9 +49,27 @@ export function ListeningView() {
       stopRequested.current = false;
       audio.start();
     }
-  }
+  }, [sounding, audio]);
 
-  const shown = nowPlaying(engine, initial.mode);
+  const selectMode = useCallback(
+    (next: ModeId) => {
+      if (next === (audio.getState().engine?.mode ?? chosen)) return;
+      setChosen(next);
+      // Playing: the engine cross-fades into the new Mode over its transition time.
+      audio.setMode(next);
+      settings.save({ ...settings.load(), mode: next });
+      void personalisation.open().then((facade) => facade.recordModeSelected(next));
+      // The new Mode's own learned preference, gliding in with the transition.
+      if (personalisation.sessionId() !== null) {
+        void personalisation.bias(next).then((bias) => audio.setPreferenceBias(bias));
+      }
+    },
+    [audio, chosen, personalisation, settings],
+  );
+
+  useShortcuts({ onToggle: toggle, onMode: selectMode });
+
+  const shown = nowPlaying(engine, chosen);
   const trouble = problem ? PROBLEM_COPY[problem] : null;
 
   return (
@@ -58,6 +81,9 @@ export function ListeningView() {
       <section className={styles.centre} aria-label="Now playing">
         <p className={styles.mode}>{shown.modeName}</p>
         <p className={styles.soundscape}>{shown.soundscape}</p>
+        <p className={styles.description} data-shown={!sounding}>
+          {MODE_COPY[shown.mode].description}
+        </p>
       </section>
       <footer className={styles.dock}>
         <div className={styles.notice} role="status" aria-live="polite">
@@ -67,6 +93,7 @@ export function ListeningView() {
             </p>
           )}
         </div>
+        <ModeSelector mode={shown.mode} onSelect={selectMode} />
         <PlayButton sounding={sounding} starting={starting} onToggle={toggle} />
       </footer>
     </div>

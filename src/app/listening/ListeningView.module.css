@@ -65,6 +65,20 @@
   color: var(--text-primary);
 }
 
+.description {
+  max-width: 26rem;
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  transition: opacity var(--duration-slow) var(--ease-soft);
+}
+
+/* While sound plays the description steps back; it returns when paused. */
+.description[data-shown='false'] {
+  opacity: 0;
+}
+
 .dock {
   display: flex;
   flex-direction: column;

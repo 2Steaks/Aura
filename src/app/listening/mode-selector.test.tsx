@@ -1,0 +1,103 @@
+/**
+ * The Mode selector and desktop shortcuts through the whole App (ticket 02): selecting a Mode
+ * reaches the engine through `setMode`, the selector follows the engine's snapshot, and the
+ * keys never fire while typing.
+ */
+import { describe, expect, it } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
+import { renderApp, until } from '../testing/render-app.tsx';
+
+const radio = (name: string) => page.getByRole('radio', { name });
+
+describe('Mode selector', () => {
+  it('shows the four Modes, the active one checked, each described by its character', async () => {
+    await renderApp();
+    for (const name of ['Deep Focus', 'Creative', 'Relax', 'Sleep']) {
+      await expect.element(radio(name)).toBeVisible();
+    }
+    await expect.element(radio('Deep Focus')).toBeChecked();
+    await expect.element(radio('Relax')).toHaveAccessibleDescription(/Warm|warm|Rounded/);
+  });
+
+  it('a tap selects a Mode: the engine is asked, and the selector follows its snapshot', async () => {
+    const test = await renderApp();
+    await page.getByRole('button', { name: 'Play' }).click();
+    await until(() => test.engine()?.getState().playing === true);
+    await radio('Relax').click();
+    expect(test.engine()?.callsTo('setMode')).toContainEqual(['relax']);
+    await expect.element(radio('Relax')).toBeChecked();
+    await expect.element(radio('Deep Focus')).not.toBeChecked();
+    await expect
+      .element(page.getByRole('region', { name: 'Now playing' }))
+      .toMatchTextContent(/Relax/);
+  });
+
+  it('a Mode chosen before playing is the one the engine starts in, and is remembered', async () => {
+    const test = await renderApp();
+    await radio('Sleep').click();
+    await page.getByRole('button', { name: 'Play' }).click();
+    await until(() => test.engine()?.getState().playing === true);
+    expect(test.engine()?.getState().mode).toBe('sleep');
+    expect(test.services.settings.load().mode).toBe('sleep');
+  });
+
+  it('arrow keys move through the group, selecting as they go', async () => {
+    const test = await renderApp();
+    await page.getByRole('button', { name: 'Play' }).click();
+    await until(() => test.engine() !== null);
+    (radio('Deep Focus').element() as HTMLElement).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(radio('Creative')).toBeChecked();
+    await expect.element(radio('Creative')).toHaveFocus();
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
+    await expect.element(radio('Sleep')).toBeChecked();
+  });
+});
+
+describe('desktop shortcuts', () => {
+  it('1–4 select Modes', async () => {
+    const test = await renderApp();
+    await page.getByRole('button', { name: 'Play' }).click();
+    await until(() => test.engine() !== null);
+    (document.activeElement as HTMLElement | null)?.blur();
+    await userEvent.keyboard('3');
+    await expect.element(radio('Relax')).toBeChecked();
+    await userEvent.keyboard('2');
+    await expect.element(radio('Creative')).toBeChecked();
+    expect(test.engine()?.callsTo('setMode')).toEqual(
+      expect.arrayContaining([['relax'], ['creative']]),
+    );
+  });
+
+  it('space plays and pauses, once per press', async () => {
+    const test = await renderApp();
+    (document.activeElement as HTMLElement | null)?.blur();
+    await userEvent.keyboard(' ');
+    await until(() => test.engine()?.getState().playing === true);
+    await userEvent.keyboard(' ');
+    await expect.element(page.getByRole('button', { name: 'Play' })).toBeVisible();
+    expect(test.engine()?.callsTo('start')).toHaveLength(1);
+    expect(test.engine()?.callsTo('stop')).toHaveLength(1);
+  });
+
+  it('space on the focused play button acts once, not twice', async () => {
+    const test = await renderApp();
+    (page.getByRole('button', { name: 'Play' }).element() as HTMLElement).focus();
+    await userEvent.keyboard(' ');
+    await until(() => test.engine()?.getState().playing === true);
+    await expect.element(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+    expect(test.engine()?.callsTo('stop')).toHaveLength(0);
+  });
+
+  it('neither fires while typing in a text field', async () => {
+    const test = await renderApp();
+    const field = document.createElement('input');
+    document.body.append(field);
+    field.focus();
+    await userEvent.keyboard(' 3');
+    expect(field.value).toBe(' 3');
+    expect(test.engine()).toBeNull();
+    await expect.element(radio('Deep Focus')).toBeChecked();
+    field.remove();
+  });
+});
