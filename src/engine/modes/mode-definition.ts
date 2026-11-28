@@ -50,6 +50,11 @@ export interface ModeDefinition {
   readonly character: string;
   /** Seconds a transition into this Mode takes. Must be within 10–20. */
   readonly transitionSeconds: number;
+  /**
+   * Fade-out when stop is pressed without a duration, seconds (default: the engine's short
+   * fade). Sleep's is long, so stopping never wakes anyone.
+   */
+  readonly stopFadeSeconds?: number;
   /** How long a Scene holds, seconds. */
   readonly sceneDwellSeconds: Range;
   /** How long a change into a Scene takes, seconds. */

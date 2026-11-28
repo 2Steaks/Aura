@@ -1,5 +1,5 @@
 import { afterAudioTime } from './audio-clock.ts';
-import { createControlClock } from './clock/control-clock.ts';
+import { CONTROL_TICK_SECONDS, createControlClock } from './clock/control-clock.ts';
 import { createConductor, type Conductor, type ConductorScene } from './conductor/conductor.ts';
 import { createDirector, type Chord } from './director/director.ts';
 import { createHarmonicCentre } from './harmony/harmonic-centre.ts';
@@ -28,6 +28,12 @@ import {
   type MacroValues,
 } from './macros/macros.ts';
 import { connectSummed } from './mix.ts';
+import {
+  createSleepTimer,
+  windDownSoundscape,
+  windDownTargets,
+  type SleepTimerState,
+} from './sleep/wind-down.ts';
 import { clampToRange } from './params/parameter.ts';
 import { DEFAULT_MODE, isModeId, type ModeId } from './modes/mode.ts';
 import type { ModeDefinition, ModePreset } from './modes/mode-definition.ts';
@@ -99,6 +105,13 @@ export interface EngineSnapshot {
   readonly soundscape: Soundscape;
   /** The Scene the conductor is holding or ramping into, or null for a Mode without Scenes. */
   readonly scene: ConductorScene | null;
+  /** The sleep timer, or null when none runs (ticket 11). */
+  readonly sleepTimer: SleepTimerState | null;
+  /**
+   * How far the wind-down has gone, 0–1: 0 at full, 1 at its end. Falls back smoothly after a
+   * cancel or extend.
+   */
+  readonly windDown: number;
   /** Layer level per Layer, 0–1, as clamped (the target, not the mid-ramp value). */
   readonly layerLevels: Readonly<Record<LayerId, number>>;
   /** Value per Parameter, as clamped to its safe range (the target, not mid-ramp). */
@@ -164,8 +177,22 @@ function transitionSeconds(
 export interface Engine {
   /** Begin playback with a fade-in. No-op if already playing. */
   start(): void;
-  /** Fade out to silence, then release the sound sources. No-op if not playing. */
-  stop(): void;
+  /**
+   * Fade out to silence, then release the sound sources. No-op if not playing. The fade lasts
+   * `fadeSeconds` (clamped to `STOP_FADE_SECONDS`), or the Mode's own stop fade (Sleep's is
+   * 20 s), or the engine's short default.
+   */
+  stop(fadeSeconds?: number): void;
+  /**
+   * Stop on its own after `seconds`, on the audio clock. The last stretch is a wind-down (20%
+   * of the timer, 2–5 minutes): quieter, darker and slower together, then silence and stop.
+   * Replaces any running timer; non-positive or non-finite values are ignored.
+   */
+  setSleepTimer(seconds: number): void;
+  /** Push the timer's end back by `seconds` (starting one if none runs). */
+  extendSleepTimer(seconds: number): void;
+  /** Cancel the timer; a wind-down under way recovers smoothly. */
+  cancelSleepTimer(): void;
   /**
    * Select a Mode, loading its default Soundscape or, with `presetId`, that Preset of the
    * Mode, and start the conductor evolving it through the Mode's Scenes. Not playing: the
@@ -221,6 +248,11 @@ export interface Engine {
   dispose(): void;
 }
 
+/** The range a stop's fade-out is clamped to, seconds. */
+export const STOP_FADE_SECONDS = { min: FADE_OUT_SECONDS, max: 120 } as const;
+/** The wind-down reloads the modulation walks when their rate has moved this share. */
+const RATE_RELOAD_STEP = 0.05;
+
 export function createEngine(options: EngineOptions): Engine {
   return createEngineWithDrive(options, 1);
 }
@@ -261,7 +293,10 @@ export function createEngineWithDrive(
   const space = createSpaceStage(context, random.fork('space-stage'), soundscape.space);
   const dry = new GainNode(context);
   // Dry mix and wet return meet in a fixed order (see mix.ts).
-  const returnNodes = connectSummed(context, [dry, space.output], bus.input);
+  // The sleep timer's wind-down gain, after the dry/wet sum (exactly 1 unless winding down).
+  const windDownGain = new GainNode(context);
+  windDownGain.connect(bus.input);
+  const returnNodes = connectSummed(context, [dry, space.output], windDownGain);
   const layers = createLayerBank(
     context,
     random,
@@ -277,7 +312,13 @@ export function createEngineWithDrive(
   const effectiveMacros = (target: Soundscape) => applyPreference(macros, preference, target);
   const movementFor = (target: Soundscape) => movementDepth(effectiveMacros(target), target);
   /** A Soundscape's variation ranges as the preference narrows them (itself when it doesn't). */
-  const audible = (target: Soundscape) => narrowVariation(target, preference);
+  let windDown = 0;
+  /**
+   * A Soundscape as heard now: its variation ranges as the preference narrows them, its
+   * high-cut and modulation rate as a wind-down takes them (itself when neither applies).
+   */
+  const audible = (target: Soundscape) =>
+    windDownSoundscape(narrowVariation(target, preference), windDown);
   /** Glide everything the macros drive to the current macros and preference. */
   function applyMacros(): void {
     layers.setMacros(effectiveMacros(soundscape));
@@ -332,7 +373,7 @@ export function createEngineWithDrive(
         modulation.setDepth(movementFor(next), MACRO.smoothingSeconds);
         layers.adopt(next);
         space.load(next.space);
-        bus.follow(next, false);
+        bus.follow(audible(next), false);
       },
       setLayerLevel: (layer, level) => layers.setLevel(layer, level),
       setParameter: (id, value) => layers.setParameter(id, value),
@@ -342,21 +383,75 @@ export function createEngineWithDrive(
   }
   conduct(true);
 
+  /** Fade to silence over `fadeSeconds`, at the output as well as the Layers. */
+  function stopOver(fadeSeconds: number): void {
+    if (!playing) return;
+    playing = false;
+    layers.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
+    space.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
+    bus.silenceBy(context.currentTime + fadeSeconds);
+  }
+
+  // The sleep timer (ticket 11): a wind-down that ends in a stop. At its end the mix is at the
+  // floor, so a short fade takes it to exact silence.
+  const sleepTimer = createSleepTimer(() => stopOver(FADE_OUT_SECONDS));
+  /** The rate scale the modulation bank last loaded, so the walks reload only on a real step. */
+  let loadedRateScale = audible(soundscape).modulation.rateScale;
+  clock.every(() => {
+    if (disposed) return;
+    const now = context.currentTime;
+    const progress = sleepTimer.tick(now);
+    if (progress === windDown) return;
+    windDown = progress;
+    const heard = audible(soundscape);
+    // Each target glides over about one tick, so the fall is smooth between decisions.
+    windDownGain.gain.setTargetAtTime(
+      windDownTargets(progress, soundscape).gain,
+      now,
+      CONTROL_TICK_SECONDS / 3,
+    );
+    bus.follow(heard, false, CONTROL_TICK_SECONDS);
+    const rate = heard.modulation.rateScale;
+    if (Math.abs(rate - loadedRateScale) > RATE_RELOAD_STEP * loadedRateScale || progress === 0) {
+      loadedRateScale = rate;
+      modulation.load(heard, false);
+    }
+  });
+
   return {
     start() {
       if (disposed || playing) return;
       playing = true;
+      // After a finished wind-down: full level again (the output gate is still closed).
+      if (windDown > 0 && !sleepTimer.state(context.currentTime)) {
+        sleepTimer.reset();
+        windDown = 0;
+        windDownGain.gain.cancelScheduledValues(0);
+        windDownGain.gain.setValueAtTime(1, context.currentTime);
+        bus.follow(audible(soundscape), true);
+        loadedRateScale = audible(soundscape).modulation.rateScale;
+        modulation.load(audible(soundscape), false);
+      }
       bus.open();
       layers.start();
       space.start();
     },
-    stop() {
-      if (!playing) return;
-      playing = false;
-      // Silent at the output, not just at the layers, within the documented fade-out time.
-      layers.stop(FADE_OUT_SECONDS - MASTER_BUS_LATENCY_SECONDS);
-      space.stop(FADE_OUT_SECONDS - MASTER_BUS_LATENCY_SECONDS);
-      bus.silenceBy(context.currentTime + FADE_OUT_SECONDS);
+    stop(fadeSeconds) {
+      const requested =
+        fadeSeconds !== undefined && Number.isFinite(fadeSeconds)
+          ? fadeSeconds
+          : (modes[mode]?.stopFadeSeconds ?? FADE_OUT_SECONDS);
+      // Silent at the output, not just at the layers, by the end of the fade.
+      stopOver(Math.min(STOP_FADE_SECONDS.max, Math.max(STOP_FADE_SECONDS.min, requested)));
+    },
+    setSleepTimer(seconds) {
+      if (!disposed) sleepTimer.set(seconds, context.currentTime);
+    },
+    extendSleepTimer(seconds) {
+      if (!disposed) sleepTimer.extend(seconds, context.currentTime);
+    },
+    cancelSleepTimer() {
+      sleepTimer.cancel();
     },
     setMode(next, presetId) {
       if (disposed || !isModeId(next)) return;
@@ -398,7 +493,7 @@ export function createEngineWithDrive(
       // The preference lean is scaled by this Soundscape's own caps.
       layers.setMacros(effectiveMacros(soundscape));
       space.load(soundscape.space);
-      bus.follow(soundscape, fresh, transitionSeconds(modes[previous], modes[next]));
+      bus.follow(audible(soundscape), fresh, transitionSeconds(modes[previous], modes[next]));
       // A transition's conductor waits for it to end: its first Scene must not cut short the
       // transition's glides of levels, Parameters and the master spectrum.
       conduct(fresh, transition?.endsAt);
@@ -451,6 +546,8 @@ export function createEngineWithDrive(
         preset: selected.presetId,
         soundscape,
         scene: conductor?.state() ?? null,
+        sleepTimer: sleepTimer.state(context.currentTime),
+        windDown,
         layerLevels: layers.levels(),
         parameters: layers.parameters(),
         harmony: {
@@ -480,7 +577,7 @@ export function createEngineWithDrive(
       clock.dispose();
       bus.dispose();
       afterAudioTime(context, DISPOSE_FADE_SECONDS, () => {
-        for (const node of [dry, ...returnNodes]) node.disconnect();
+        for (const node of [dry, ...returnNodes, windDownGain]) node.disconnect();
       });
     },
   };

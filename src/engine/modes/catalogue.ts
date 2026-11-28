@@ -217,6 +217,8 @@ export const MODE_DEFINITIONS = {
     name: 'Sleep',
     character: 'Minimal, deep, low; a low pedal and a soft noise bed, slowly darkening.',
     transitionSeconds: 20,
+    // docs/modes/sleep.md: "Sleep defaults to a 20 s fade-out when stop is pressed."
+    stopFadeSeconds: 20,
     sceneDwellSeconds: { min: 240, max: 600 },
     sceneRampSeconds: { min: 45, max: 90 },
     maxChangePerMinute: { brightness: 0.03, density: 0.03, swellDb: 0.5 },

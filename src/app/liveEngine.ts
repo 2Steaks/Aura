@@ -106,7 +106,8 @@ export function setLiveSeed(seed: number): EngineSnapshot | null {
   // The worklet module is already loaded on this context: a new engine can be made at once.
   const old = engine;
   const wasPlaying = old.getState().playing;
-  old.stop();
+  // The short fade, whatever the Mode's own stop fade: this is a cross-fade, not an ending.
+  old.stop(FADE_OUT_SECONDS);
   setTimeout(() => old.dispose(), (FADE_OUT_SECONDS + 0.2) * 1000);
   engine = makeEngine(context);
   if (wasPlaying) engine.start();
