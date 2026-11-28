@@ -122,3 +122,12 @@ Open for the ear: Sleep is now as loud as the waking Modes by measurement, as th
 Whether a Sleep at −20 LUFS still *feels* quieter (darker, sparser, slower) or needs a lower
 target is a ticket 12 listening question. The language doc's single target would then need an
 exception.
+
+# Correction: low-band shares (2026-11-28)
+
+The first two passes measured band shares with 12 Hz FFT bins. A fundamental between 60 and 70 Hz
+lands largely in the 58.6 Hz bin, so **"sub" was overstated whenever a Seed picked a root near
+65 Hz** (Sleep's 65.41 Hz root on Seed 1: 18–20% reported, 0.4% real). Band shares now use 2.9 Hz
+bins (`BAND_FFT_SIZE` in `src/testing/audio-assertions.ts`). Sleep, seeds 1–3, with the
+corrected resolution: below 60 Hz 0.4 / 0.6 / 0.5%; low 88.6 / 82.0 / 85.5%; low-mid
+10.4 / 16.7 / 13.5%. The centroid and tilt use the original resolution and are unaffected.

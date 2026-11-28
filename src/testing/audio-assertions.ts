@@ -270,6 +270,12 @@ export const MAX_HIGH_BAND_SHARE = 0.25;
 
 /** Analysis frame: 4096 samples gives ~12 Hz resolution at 48 kHz, ample for three bands. */
 const FFT_SIZE = 4096;
+/**
+ * Analysis frame for named band shares: 16384 samples, ~2.9 Hz bins at 48 kHz. At 12 Hz a
+ * 65 Hz fundamental lands largely in the 58.6 Hz bin and reads as sub-bass below a 60 Hz edge
+ * (Sleep measured "18% sub" that way with under 1% below 50 Hz).
+ */
+const BAND_FFT_SIZE = 16384;
 
 /** Share of total energy (0..1, summing to 1) in each band. */
 export interface SpectralBalance {
@@ -314,24 +320,24 @@ function fft(re: Float64Array, im: Float64Array): void {
  * signal, from Hann-windowed, half-overlapping frames. Bin 0 (DC) is zeroed: an offset is not
  * part of any audible band.
  */
-function powerSpectrum(buffer: AudioBuffer, window?: TimeWindow): Float64Array {
+function powerSpectrum(buffer: AudioBuffer, window?: TimeWindow, size = FFT_SIZE): Float64Array {
   const [from, to] = sampleRange(buffer, window);
   const data = channels(buffer);
   const hann = Float64Array.from(
-    { length: FFT_SIZE },
-    (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / FFT_SIZE),
+    { length: size },
+    (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / size),
   );
-  const power = new Float64Array(FFT_SIZE / 2 + 1);
-  for (let start = from; start < to; start += FFT_SIZE / 2) {
-    const re = new Float64Array(FFT_SIZE);
-    const im = new Float64Array(FFT_SIZE);
-    for (let i = 0; i < FFT_SIZE && start + i < to; i++) {
+  const power = new Float64Array(size / 2 + 1);
+  for (let start = from; start < to; start += size / 2) {
+    const re = new Float64Array(size);
+    const im = new Float64Array(size);
+    for (let i = 0; i < size && start + i < to; i++) {
       let mono = 0;
       for (const channel of data) mono += channel[start + i] ?? 0;
       re[i] = (mono / data.length) * (hann[i] ?? 0);
     }
     fft(re, im);
-    for (let k = 1; k <= FFT_SIZE / 2; k++) {
+    for (let k = 1; k <= size / 2; k++) {
       power[k] = (power[k] ?? 0) + (re[k] ?? 0) ** 2 + (im[k] ?? 0) ** 2;
     }
   }
@@ -361,7 +367,11 @@ function shareOf(
 
 /** Share of total energy (0..1) in `band` ([fromHz, toHz)) of the channel-averaged signal. */
 export function bandShare(buffer: AudioBuffer, band: Band, window?: TimeWindow): number {
-  return shareOf(powerSpectrum(buffer, window), buffer.sampleRate / FFT_SIZE, band);
+  return shareOf(
+    powerSpectrum(buffer, window, BAND_FFT_SIZE),
+    buffer.sampleRate / BAND_FFT_SIZE,
+    band,
+  );
 }
 
 /** Power-weighted mean frequency (Hz) of a power spectrum; 0 when it has no energy. */
@@ -695,8 +705,8 @@ export function bandProfile(
   bands: readonly NamedBand[],
   window?: TimeWindow,
 ): BandProfile {
-  const power = powerSpectrum(buffer, window);
-  const binHz = buffer.sampleRate / FFT_SIZE;
+  const power = powerSpectrum(buffer, window, BAND_FFT_SIZE);
+  const binHz = buffer.sampleRate / BAND_FFT_SIZE;
   const profile: Record<string, number> = {};
   for (const band of bands) profile[band.name] = shareOf(power, binHz, band);
   return profile;

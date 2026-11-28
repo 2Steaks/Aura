@@ -236,6 +236,8 @@ describe('bandShare', () => {
   it('puts a 40 Hz tone below 60 Hz and a 220 Hz tone above it', () => {
     expect(bandShare(signal(2, sine(40, 0.1)), { toHz: 60 })).toBeGreaterThan(0.95);
     expect(bandShare(clean(), { toHz: 60 })).toBeLessThan(0.01);
+    // A fundamental just above the edge stays out of it (12 Hz bins put 65 Hz in the 58.6 Hz bin).
+    expect(bandShare(signal(2, sine(65.41, 0.1)), { toHz: 60 })).toBeLessThan(0.02);
   });
 
   it('splits two equal-power tones evenly', () => {

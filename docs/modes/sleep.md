@@ -59,6 +59,13 @@ parameter; whether it is pressure or a warm floor is a listening question. Low-m
 at or below the low end of their targets. Both are recorded for the ear (ticket 12), not
 papered over.
 
+**Correction, 2026-11-28: the sub figure was a measurement artifact.** The band checks used
+12 Hz FFT bins, so a 65.4 Hz fundamental (Sleep's lowest root) landed largely in the 58.6 Hz bin
+and counted as sub. With 2.9 Hz bins, seeds 1–3: below 60 Hz 0.4–0.6%, below 50 Hz under 0.5%,
+within the ≤ 12% cap. The drone's sub sine is nearly inaudible at `sub` 0.4. The real open
+questions are the other way round: low-mid 10–17% (target 15–25%) and mid about 0.6%
+(target 2–5%) are thin.
+
 ## Modulation
 
 The slowest and shallowest modulation of the four modes, and it slows further across the

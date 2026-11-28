@@ -8,7 +8,7 @@
 
 - [x] Sleep Mode definition and flagship preset, with all six aspects distinct from Deep Focus in structure
 - [x] Test (long render, several minutes or more): peak, click, NaN and silence checks pass
-- [ ] Test: frequency profile is within Sleep bounds, the darkest of all modes; no excess sub-bass despite the low register
+- [x] Test: frequency profile is within Sleep bounds, the darkest of all modes; no excess sub-bass despite the low register
 - [x] Test: no resonances; mono-compatible; loudness within tolerance of the common target
 - [ ] Test: change over time stays below Sleep's maximum rate, which is lower than Deep Focus's; no repetition detected
 - [ ] WAV excerpt and listening notes recorded
@@ -25,3 +25,5 @@ Still open: the conductor and scene evolution (ticket 04), the session-long dark
 
 **2026-11-28, levelled at −20 LUFS.** `output.gainDb` (audio-engine `29ec275`) is set per flagship Preset: Deep Focus +2.4, Creative +2.7, Relax +2.4, Sleep +4.8 dB. Measured with the conductor, 180 s, seeds 1–3: every Mode is within −20.9 to −19.2 LUFS, with peaks −7.0 to −9.9 dBFS (limiter idle). The Mode tests now assert the design's −20 LUFS ±1.5 instead of the loose placeholder range.
 Unticked on purpose: "no excess sub-bass" (sub 20.2% against the 12% target) and the rate comparison with Deep Focus (ticket 08).
+
+**2026-11-28, "excess sub" was a measuring error.** The band checks' 12 Hz FFT bins put Sleep's 65.4 Hz fundamental mostly in the 58.6 Hz bin, so it read as 18–20% sub-bass. Band shares now use a 16384-point FFT (2.9 Hz bins), proven by a 65.41 Hz sine reading under 2% below 60 Hz. Sleep's real share below 60 Hz is 0.4–0.6% on seeds 1–3, inside the ≤ 12% cap; sweeping the drone's `sub` from 0.4 to 0 changes nothing measurable. The frequency-profile item is ticked on that evidence. Open for the ear: low-mid 10–17% and mid ~0.6% sit under their targets.
