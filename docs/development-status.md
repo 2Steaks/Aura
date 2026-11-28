@@ -2,7 +2,7 @@
 
 The honest state of the project. An area moves to **Verified** only with recorded evidence: named tests, a measurement, or a listening-log entry. "Implemented" means the code exists but hasn't been fully verified yet. The UI existing is never evidence.
 
-Last updated: 2026-11-28 (sound-design tickets 03–04 in progress; engine work in M2 is in progress in a parallel session).
+Last updated: 2026-11-28 (UI ticket 01 implemented; listening and manual browser checks for M2–M4 pending).
 
 ## Current milestone
 
@@ -85,6 +85,18 @@ Measured with every dimension at full lean and full narrowing (flagship Presets,
 
 So a full preference moves a Mode by about −2.6 to +1.7 LU and −24% to +6% in centroid. "Less" moves further than "more" because the macros' reaches are asymmetric, and sound design has already narrowed Sleep's. Air above 4 kHz stays at or under 0.11%. Renders `preference-<mode>-less` and `-more`. Each Mode's caps are data for sound design to tighten wherever listening finds a lean that makes the Mode worse.
 
+## Milestone M5: UI and product experience (handoff 5)
+
+Started 2026-11-28, with M2–M4 implemented and their listening and browser checks still pending (they are listed in each milestone above). Each screen counts as done only when its App-level tests pass and its manual check is recorded here.
+
+| Ticket | Scope | State | Evidence |
+| --- | --- | --- | --- |
+| 01 | App root, Listening view, play/pause | Implemented; the user reported on 2026-11-28 that the app and its sound work (browser not stated); **first-tap unlock on iOS Safari still PENDING unless that was the device** | `src/app/listening/listening-view.test.tsx` (whole App, recording engine, memory stores: wordmark, Mode and Play shown; tap starts the engine and the control becomes Pause, tap again stops it; the last-chosen Mode reaches the engine before it starts and the Scene playing is shown; a session opens with the sound and ends as `user-stop`; no Web Audio, sound held back, engine failing and the device pausing each show their calm message, and Play resumes after a pause); `src/app/testing/fake-engine.test.ts` (the recording engine reports what a real engine reports for the same calls); `src/app/liveEngine.test.ts` (the production host on a live AudioContext: no context before the first tap, controls set before the first start reach the engine); `src/app/tokens.test.ts` (every text colour token at WCAG AA on every surface; copy free of claim words). Headless Chromium against the dev server: the page plays (Scene "Deep pedal" shown), no page errors, at 390 × 844 and 1440 × 900; `?dev` still starts sound |
+
+**How the UI is assembled (ticket 01).** `App` takes three services: the engine host (`src/app/engine-host.ts`), the personalisation host (`src/app/personalisation-host.ts`) and the UI settings repository (`src/app/settings.ts`). Production wires the live AudioContext, IndexedDB and localStorage (`src/app/production.ts`); tests wire a recording engine and memory (`src/app/testing/test-services.ts`). The host unlocks audio inside the tap, keeps controls set before the first start for the engine it creates, polls the snapshot four times a second, and reports what stands in the way of sound (`unsupported`, `blocked`, `interrupted`, `failed`). The spec's favourites, session-history, profile and data-management repositories are the personalisation facade itself, which already has an IndexedDB store (built early in handoff 4) and an in-memory one; there is no second copy.
+
+**The recording engine is a real engine.** Rather than re-implement the snapshot, the UI tests' fake delegates to a real engine on an OfflineAudioContext that is never rendered, recording every call and letting a test override snapshot fields. It can't drift from the facade's shape or clamping; the contract test guards the delegation.
+
 ## Areas
 
 | Area | State | Evidence / notes |
@@ -98,7 +110,7 @@ So a full preference moves a Mode by about −2.6 to +1.7 LU and −24% to +6% i
 | Offline render harness and audio assertions | Implemented | Tickets 02, 03 |
 | Sound design (four modes) | Not started | Handoff 3 |
 | Personalisation | Not started | Handoff 4 |
-| UI | Not started | Ticket 02 bare shell: start/stop plays the harmonic pad and reads playing state from the engine snapshot through the adapter (`src/app/liveEngine.test.ts`, real AudioContext in headless Chromium). **Not yet exercised by a person in a browser (desktop Chrome or iOS Safari): PENDING.** Handoff 5 |
+| UI | In progress (M5) | See M5 above. Before handoff 5: ticket 02 bare shell: start/stop plays the harmonic pad and reads playing state from the engine snapshot through the adapter (`src/app/liveEngine.test.ts`, real AudioContext in headless Chromium). **Not yet exercised by a person in a browser (desktop Chrome or iOS Safari): PENDING.** Handoff 5 |
 | Storage, PWA, audio lifecycle | Not started | Handoff 6 (gesture unlock only in ticket 02) |
 
 ## Open investigation

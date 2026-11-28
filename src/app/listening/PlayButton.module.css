@@ -1,0 +1,66 @@
+.play {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--touch-play);
+  height: var(--touch-play);
+  padding: 0;
+  border: 1px solid var(--border-glass-strong);
+  border-radius: 50%;
+  background: var(--surface-glass);
+  color: var(--text-primary);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow:
+    0 0 0 0 var(--accent-glow),
+    0 12px 40px rgb(0 0 0 / 0.35);
+  transition:
+    border-color var(--duration-gentle) var(--ease-soft),
+    box-shadow var(--duration-slow) var(--ease-soft),
+    transform var(--duration-quick) var(--ease-soft);
+}
+
+.play:hover {
+  border-color: var(--accent);
+}
+
+.play:active {
+  transform: scale(0.96);
+}
+
+.play[data-sounding='true'] {
+  box-shadow:
+    0 0 0 10px var(--accent-glow),
+    0 12px 40px rgb(0 0 0 / 0.35);
+}
+
+.icon {
+  width: 30px;
+  height: 30px;
+}
+
+.ring {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  border-top-color: var(--accent);
+  opacity: 0;
+}
+
+.play[data-starting='true'] .ring {
+  opacity: 1;
+  animation: turn 1.4s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play[data-starting='true'] .ring {
+    animation: none;
+  }
+}

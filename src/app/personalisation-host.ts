@@ -1,0 +1,255 @@
+/**
+ * The UI's personalisation host (handoff 4, made injectable in handoff 5): one personalisation
+ * facade, opened on first use. A session opens when playback starts and closes when it ends;
+ * feedback is recorded in the session, and the Mode's bias is handed back for the UI to give
+ * the engine through its host. The UI never computes a bias itself.
+ *
+ * The personalisation facade is also the favourites, session-history, profile and
+ * data-management interface the UI reads: production opens it on IndexedDB, tests on the
+ * in-memory store, with nothing else different.
+ *
+ * When the bias is applied: at the start of a session, and during it at most once every
+ * `REAPPLY_INTERVAL_MS` (feedback in between is learned at once, heard at the next
+ * re-application), each change gliding in through the engine's macros.
+ */
+import {
+  PREFERENCE_DIMENSIONS,
+  type EngineSnapshot,
+  type MacroId,
+  type ModeId,
+  type PreferenceBias,
+  type PreferenceDimension,
+  type TextureSource,
+} from '../engine/index.ts';
+import type {
+  Favourite,
+  ImportCheck,
+  ModePreference,
+  ModeTexturePreference,
+  Personalisation,
+  PersonalisationSettings,
+  ProfileView,
+  SessionEndReason,
+  SessionSummary,
+} from '../personalisation/index.ts';
+
+/** During a session, the bias changes audibly at most this often. */
+export const REAPPLY_INTERVAL_MS = 60_000;
+/** A drag settles this long after its last movement; then it counts as one adjustment. */
+export const ADJUSTMENT_SETTLE_MS = 1500;
+
+type Apply = (bias: PreferenceBias) => void;
+
+export interface PersonalisationHost {
+  /** The facade itself, once open. */
+  open(): Promise<Personalisation>;
+  /** The current bias for a Mode (all 0 for a new profile). */
+  bias(mode: ModeId): Promise<PreferenceBias>;
+  /** What the model concludes for a Mode (per dimension: lean, confidence, evidence). */
+  preference(mode: ModeId): Promise<ModePreference>;
+  /** Open a session (ending any left open); resolves with the bias to apply now. */
+  startSession(mode: ModeId): Promise<PreferenceBias>;
+  /** End the session playing, if any, and say why. */
+  endSession(reason?: SessionEndReason): Promise<void>;
+  /** The id of the session playing, or null. */
+  sessionId(): string | null;
+  /**
+   * Record "less" or "more" of a dimension in the Mode playing. `apply` receives the new bias
+   * now if it hasn't changed audibly for `REAPPLY_INTERVAL_MS`, otherwise when that has passed.
+   */
+  recordFeedback(
+    mode: ModeId,
+    dimension: PreferenceDimension,
+    direction: -1 | 1,
+    apply: Apply,
+  ): Promise<void>;
+  /** "This texture is distracting" in the Mode playing; heard as other feedback is. */
+  markTextureDistracting(mode: ModeId, texture: TextureSource, apply: Apply): Promise<void>;
+  /** Ban or unban a texture in a Mode: an explicit choice, applied at once. */
+  setTextureBanned(mode: ModeId, texture: TextureSource, banned: boolean): Promise<PreferenceBias>;
+  /** Per texture in a Mode: weight, ban and evidence. */
+  textures(mode: ModeId): Promise<ModeTexturePreference>;
+  /** The session history, newest first. */
+  history(): Promise<readonly SessionSummary[]>;
+  /** Delete a session and its influence. */
+  deleteSession(id: string): Promise<void>;
+  /**
+   * Like or dislike what is playing now (or, with `sessionId`, a past session). Learned at
+   * once, but deliberately not applied: a rating never changes the sound at the moment of
+   * rating (it is heard from the next re-application).
+   */
+  rate(snapshot: EngineSnapshot, liked: boolean, sessionId?: string): Promise<void>;
+  /**
+   * The listener moved a macro from `from` to `to` during playback. One drag (however many
+   * steps) becomes one adjustment once it settles, in the direction it ended up; macros that
+   * are not preference dimensions (space, texture) are not learned from here.
+   */
+  noteMacro(mode: ModeId, id: MacroId, from: number, to: number): void;
+  /** Save what is playing now as a favourite. */
+  addFavourite(snapshot: EngineSnapshot): Promise<Favourite>;
+  /** Every favourite, newest first. */
+  favourites(): Promise<readonly Favourite[]>;
+  /** Remove a favourite (and the signal it gave). */
+  removeFavourite(id: string): Promise<void>;
+  /** The personal sound profile for a Mode, with explanations. */
+  profile(mode: ModeId): Promise<ProfileView>;
+  /** Undo a dimension's learned bias in a Mode: an explicit correction, applied at once. */
+  undo(mode: ModeId, dimension: PreferenceDimension): Promise<PreferenceBias>;
+  /** Lock or unlock a dimension in a Mode (the bias itself doesn't change). */
+  setLocked(mode: ModeId, dimension: PreferenceDimension, locked: boolean): Promise<void>;
+  /** The learning controls. */
+  settings(): Promise<PersonalisationSettings>;
+  setLearning(learning: boolean): Promise<void>;
+  /** Personalisation on or off; resolves with the bias to play now. */
+  setApplied(mode: ModeId, applied: boolean): Promise<PreferenceBias>;
+  /** "Don't learn from this session", for the session playing. */
+  excludeSession(): Promise<void>;
+  /** Delete one Mode's personal data; resolves with the bias to play now (the designed sound). */
+  resetMode(mode: ModeId): Promise<PreferenceBias>;
+  /** Delete all personal data and settings; the session playing is no longer recorded. */
+  resetAll(mode: ModeId): Promise<PreferenceBias>;
+  /** All personal data as a readable JSON file's text, and a file name for it. */
+  exportData(): Promise<{ name: string; text: string }>;
+  /** Check an import file without changing anything. */
+  checkImport(text: string): Promise<ImportCheck>;
+  /** Replace all personal data with the file's (after the listener confirmed). */
+  importData(text: string): Promise<ImportCheck>;
+}
+
+const isPreferenceDimension = (id: string): id is PreferenceDimension =>
+  (PREFERENCE_DIMENSIONS as readonly string[]).includes(id);
+
+export function createPersonalisationHost(
+  open: () => Promise<Personalisation>,
+  now: () => number = () => Date.now(),
+): PersonalisationHost {
+  let ready: Promise<Personalisation> | null = null;
+  let session: { id: string; mode: ModeId } | null = null;
+  let lastApplied = 0;
+  let pending: ReturnType<typeof setTimeout> | null = null;
+  const drags = new Map<
+    MacroId,
+    { from: number; to: number; timer: ReturnType<typeof setTimeout> }
+  >();
+
+  const facade = (): Promise<Personalisation> => (ready ??= open());
+
+  async function scheduleReapply(
+    personalisation: Personalisation,
+    mode: ModeId,
+    apply: Apply,
+  ): Promise<void> {
+    const reapply = async () => {
+      pending = null;
+      lastApplied = now();
+      apply(await personalisation.bias(mode));
+    };
+    const wait = lastApplied + REAPPLY_INTERVAL_MS - now();
+    if (pending) clearTimeout(pending);
+    if (wait <= 0) await reapply();
+    else pending = setTimeout(() => void reapply(), wait);
+  }
+
+  /** An explicit change, heard at once: the re-application clock restarts. */
+  async function appliedNow(mode: ModeId): Promise<PreferenceBias> {
+    lastApplied = now();
+    return (await facade()).bias(mode);
+  }
+
+  return {
+    open: facade,
+    bias: async (mode) => (await facade()).bias(mode),
+    preference: async (mode) => (await facade()).preference(mode),
+    async startSession(mode) {
+      const personalisation = await facade();
+      if (session) await personalisation.endSession(session.id, 'user-stop');
+      const started = await personalisation.startSession(mode);
+      session = { id: started.id, mode };
+      lastApplied = now();
+      return started.bias;
+    },
+    async endSession(reason = 'user-stop') {
+      if (pending) clearTimeout(pending);
+      pending = null;
+      if (!session) return;
+      const { id } = session;
+      session = null;
+      await (await facade()).endSession(id, reason);
+    },
+    sessionId: () => session?.id ?? null,
+    async recordFeedback(mode, dimension, direction, apply) {
+      const personalisation = await facade();
+      await personalisation.recordFeedback(mode, dimension, direction, session?.id);
+      await scheduleReapply(personalisation, mode, apply);
+    },
+    async markTextureDistracting(mode, texture, apply) {
+      const personalisation = await facade();
+      await personalisation.recordTextureDistracting(mode, texture, session?.id);
+      await scheduleReapply(personalisation, mode, apply);
+    },
+    async setTextureBanned(mode, texture, banned) {
+      await (await facade()).setTextureBanned(mode, texture, banned);
+      return appliedNow(mode);
+    },
+    textures: async (mode) => (await facade()).textures(mode),
+    history: async () => (await facade()).history(),
+    deleteSession: async (id) => (await facade()).deleteSession(id),
+    async rate(snapshot, liked, sessionId) {
+      await (await facade()).rate(snapshot, liked, sessionId ?? session?.id);
+    },
+    noteMacro(mode, id, from, to) {
+      if (!session || !isPreferenceDimension(id)) return;
+      const dimension = id;
+      const drag = drags.get(id);
+      if (drag) clearTimeout(drag.timer);
+      const start = drag?.from ?? from;
+      const timer = setTimeout(() => {
+        drags.delete(id);
+        if (to === start || !session) return;
+        void facade().then((personalisation) =>
+          personalisation.recordAdjustment(mode, dimension, to > start ? 1 : -1, session?.id),
+        );
+      }, ADJUSTMENT_SETTLE_MS);
+      drags.set(id, { from: start, to, timer });
+    },
+    addFavourite: async (snapshot) => (await facade()).addFavourite(snapshot),
+    favourites: async () => (await facade()).favourites(),
+    removeFavourite: async (id) => (await facade()).removeFavourite(id),
+    profile: async (mode) => (await facade()).profile(mode),
+    async undo(mode, dimension) {
+      await (await facade()).undo(mode, dimension);
+      return appliedNow(mode);
+    },
+    setLocked: async (mode, dimension, locked) =>
+      (await facade()).setLocked(mode, dimension, locked),
+    settings: async () => (await facade()).settings(),
+    setLearning: async (learning) => (await facade()).setLearning(learning),
+    async setApplied(mode, applied) {
+      await (await facade()).setApplied(applied);
+      return appliedNow(mode);
+    },
+    async excludeSession() {
+      if (session) await (await facade()).excludeSession(session.id);
+    },
+    async resetMode(mode) {
+      await (await facade()).resetMode(mode);
+      return appliedNow(mode);
+    },
+    async resetAll(mode) {
+      await (await facade()).resetAll();
+      session = null;
+      return appliedNow(mode);
+    },
+    async exportData() {
+      const document = await (await facade()).exportData();
+      const day = new Date(document.exportedAt).toISOString().slice(0, 10);
+      return { name: `aura-personal-data-${day}.json`, text: JSON.stringify(document, null, 2) };
+    },
+    checkImport: async (text) => (await facade()).checkImport(text),
+    async importData(text) {
+      const result = await (await facade()).importData(text);
+      if (result.ok) session = null;
+      return result;
+    },
+  };
+}

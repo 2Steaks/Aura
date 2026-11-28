@@ -34,7 +34,7 @@ export default defineConfig({
   plugins: [react()],
   define: { __APP_VERSION__: JSON.stringify(version) },
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
     // Long offline renders take well over the defaults (30 s for hooks, 15 s for tests) when
     // the whole suite renders concurrently; files that need more set their own.
     hookTimeout: 120_000,

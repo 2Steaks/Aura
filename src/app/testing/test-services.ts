@@ -1,0 +1,70 @@
+/**
+ * The App's test wiring: the recording engine behind the real engine host, personalisation on
+ * the in-memory store, and in-memory settings. Only the factories differ from production.
+ */
+import { createMemoryStore, createPersonalisation } from '../../personalisation/index.ts';
+import { createEngineHost, type HostContext } from '../engine-host.ts';
+import { createPersonalisationHost } from '../personalisation-host.ts';
+import type { AppServices } from '../services.ts';
+import { createMemorySettings, type UiSettings } from '../settings.ts';
+import { createFakeEngine, type FakeEngine } from './fake-engine.ts';
+
+export interface TestServicesOptions {
+  /** Throw on creating the context, as a browser without Web Audio would. */
+  readonly noWebAudio?: boolean;
+  /** The context never reaches `running` (the browser hasn't allowed sound). */
+  readonly blocked?: boolean;
+  /** Loading the engine's worklet module fails outright. */
+  readonly failPrepare?: boolean;
+  readonly settings?: Partial<UiSettings>;
+  /** Wall-clock time for personalisation, ms. */
+  readonly clock?: () => number;
+}
+
+export interface TestServices {
+  readonly services: AppServices;
+  /** The engine created last (null before the first start). */
+  engine(): FakeEngine | null;
+  readonly engines: readonly FakeEngine[];
+  /** The stand-in context: set its state to simulate the system pausing audio. */
+  readonly context: { state: string; resume(): Promise<void> };
+}
+
+/** Short enough for tests to wait on. */
+export const TEST_POLL_MS = 20;
+export const TEST_BLOCKED_AFTER_MS = 150;
+
+export function createTestServices(options: TestServicesOptions = {}): TestServices {
+  const engines: FakeEngine[] = [];
+  const context = {
+    state: options.blocked ? 'suspended' : 'running',
+    resume: () => Promise.resolve(),
+  };
+  const audio = createEngineHost<HostContext>({
+    openContext() {
+      if (options.noWebAudio) throw new Error('AudioContext is not defined');
+      return context;
+    },
+    prepare: () =>
+      options.failPrepare ? Promise.reject(new Error('module failed')) : Promise.resolve(),
+    createEngine(_context, seed) {
+      const engine = createFakeEngine(seed ?? 1);
+      engines.push(engine);
+      return engine;
+    },
+    pollMs: TEST_POLL_MS,
+    blockedAfterMs: TEST_BLOCKED_AFTER_MS,
+  });
+  const store = createMemoryStore();
+  const clock = options.clock ?? (() => Date.now());
+  const personalisation = createPersonalisationHost(
+    () => Promise.resolve(createPersonalisation({ store, clock, appVersion: 'test' })),
+    clock,
+  );
+  return {
+    services: { audio, personalisation, settings: createMemorySettings(options.settings) },
+    engine: () => engines.at(-1) ?? null,
+    engines,
+    context,
+  };
+}

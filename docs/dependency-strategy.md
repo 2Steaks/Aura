@@ -38,8 +38,9 @@ This is the most consequential dependency decision in AURA, so it gets an explic
 | Package | Purpose | Why it's justified | Rejected alternatives |
 | --- | --- | --- | --- |
 | `react`, `react-dom` | UI rendering | Chosen stack. Mature, well understood, and `useSyncExternalStore` fits the engine-snapshot model exactly | Preact (smaller, but compat-layer edge cases for a modest saving; can be reconsidered if bundle size ever matters); Svelte/Solid (off-stack) |
+| `@fontsource-variable/manrope` | The interface's one typeface (handoff 5), as locally bundled `woff2` files: Vite copies them into the build, so nothing loads from the network | One variable font covers every weight in a single file per script subset (the browser loads only the subsets a page uses, Latin here). Manrope's open, slightly geometric forms stay legible at small sizes on a dark background and read calm at light weights. OFL licensed | Google Fonts (network, breaks offline); committing the files by hand (same files, but loses the package's licence and update trail); the system font (fine, but no consistent identity across iPhone and desktop) |
 
-That is the complete runtime list for the foundation. Everything below is either dev-only or deferred to a later phase.
+That is the complete runtime list (the font added in handoff 5). Everything below is either dev-only or deferred to a later phase.
 
 ### Development and build (never shipped)
 

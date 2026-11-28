@@ -1,0 +1,125 @@
+/*
+ * AURA design tokens (handoff 5): defined once, used everywhere. Dark navy, deep blue, muted
+ * violet and a subtle cyan accent; each Mode shifts the accent. Text tokens are checked against
+ * WCAG AA on the surfaces they sit on (src/app/tokens.test.ts).
+ */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces, darkest first. */
+  --color-night: #060914;
+  --color-navy: #0a1022;
+  --color-deep-blue: #121c3d;
+  --color-blue: #1b2a57;
+  --color-violet: #4b3f72;
+  --color-violet-soft: #8a7cb8;
+  --color-cyan: #7fd4e6;
+
+  /* Glass: controls float over the visualisation. */
+  --surface-glass: rgb(16 24 52 / 0.55);
+  --surface-glass-strong: rgb(12 18 40 / 0.86);
+  --surface-sheet: #0d1430;
+  --border-glass: rgb(170 185 235 / 0.16);
+  --border-glass-strong: rgb(170 185 235 / 0.3);
+
+  /* Text. */
+  --text-primary: #e6eaf7;
+  --text-secondary: #aab3d0;
+  --text-tertiary: #8790b0;
+  --text-accent: var(--accent);
+
+  /* Per-Mode accent slots; `data-mode` on the app root picks one. */
+  --accent-deep-focus: #7fc6e6;
+  --accent-creative: #a5a8f2;
+  --accent-relax: #c7a9dc;
+  --accent-sleep: #8f97cc;
+  --accent: var(--accent-deep-focus);
+  --accent-glow: rgb(127 198 230 / 0.22);
+
+  /* Status. */
+  --color-warning: #e7c58a;
+
+  /* Type: one locally bundled variable font. */
+  --font-sans: 'Manrope Variable', system-ui, -apple-system, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-display: clamp(1.9rem, 6vw, 2.75rem);
+  --weight-light: 300;
+  --weight-regular: 420;
+  --weight-medium: 560;
+  --tracking-wide: 0.32em;
+  --tracking-label: 0.08em;
+
+  /* Spacing, on a 4 px grid. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* Radii. */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.5rem;
+  --radius-pill: 999px;
+
+  /* Touch: never below 44 × 44 pt. */
+  --touch-min: 44px;
+  --touch-play: 76px;
+
+  /* Motion: slow and soft, like the sound. */
+  --ease-soft: cubic-bezier(0.32, 0.08, 0.24, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-quick: 180ms;
+  --duration-gentle: 420ms;
+  --duration-slow: 900ms;
+  --duration-fade: 1600ms;
+
+  /* Layers. */
+  --z-visual: 0;
+  --z-controls: 10;
+  --z-panel: 20;
+  --z-sheet: 30;
+  --z-toast: 40;
+
+  /* Safe areas (notch, home indicator). */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+[data-mode='deep-focus'] {
+  --accent: var(--accent-deep-focus);
+  --accent-glow: rgb(127 198 230 / 0.22);
+}
+
+[data-mode='creative'] {
+  --accent: var(--accent-creative);
+  --accent-glow: rgb(165 168 242 / 0.22);
+}
+
+[data-mode='relax'] {
+  --accent: var(--accent-relax);
+  --accent-glow: rgb(199 169 220 / 0.22);
+}
+
+[data-mode='sleep'] {
+  --accent: var(--accent-sleep);
+  --accent-glow: rgb(143 151 204 / 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-quick: 1ms;
+    --duration-gentle: 1ms;
+    --duration-slow: 1ms;
+    --duration-fade: 1ms;
+  }
+}

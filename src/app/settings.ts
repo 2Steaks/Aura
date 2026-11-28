@@ -1,0 +1,148 @@
+/**
+ * The UI's own settings (handoff 5): small, non-sensitive preferences about how the interface
+ * behaves, kept on this device. Personal sound data (feedback, sessions, favourites, the
+ * profile) is personalisation's, never here. Behind a repository so tests use memory and the
+ * app uses localStorage, which the architecture allows for exactly this kind of setting.
+ */
+import { MACRO_IDS, MODE_IDS, type MacroId, type ModeId } from '../engine/index.ts';
+
+export type VisualisationSetting = 'full' | 'dim' | 'off';
+export type ReducedMotionSetting = 'system' | 'on' | 'off';
+
+export interface UiSettings {
+  /** The Mode the listener last chose: the one the app opens in. */
+  readonly mode: ModeId;
+  /** Last-used macro positions per Mode (0–1), restored on returning to a Mode. */
+  readonly macros: Readonly<Partial<Record<ModeId, Partial<Record<MacroId, number>>>>>;
+  /** Master volume, 0–1, separate from intensity. */
+  readonly volume: number;
+  readonly sessionTimerVisible: boolean;
+  /** Seconds of inactivity before the controls fade back (Sleep uses less). */
+  readonly autoHideSeconds: number;
+  readonly visualisation: VisualisationSetting;
+  readonly reducedMotion: ReducedMotionSetting;
+  /** Default sleep timer, minutes. */
+  readonly sleepTimerMinutes: number;
+  /** Keep the screen awake while playing, where the browser supports it. */
+  readonly keepAwake: boolean;
+}
+
+export const DEFAULT_UI_SETTINGS: UiSettings = {
+  mode: 'deep-focus',
+  macros: {},
+  volume: 0.8,
+  sessionTimerVisible: true,
+  autoHideSeconds: 6,
+  visualisation: 'full',
+  reducedMotion: 'system',
+  sleepTimerMinutes: 45,
+  keepAwake: false,
+};
+
+export const AUTO_HIDE_SECONDS = { min: 3, max: 30 } as const;
+export const SLEEP_TIMER_MINUTES = { min: 5, max: 240 } as const;
+
+export interface SettingsRepository {
+  load(): UiSettings;
+  save(settings: UiSettings): void;
+}
+
+const clamp = (value: unknown, min: number, max: number, fallback: number): number =>
+  typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(max, Math.max(min, value))
+    : fallback;
+
+const pick = <T extends string>(value: unknown, options: readonly T[], fallback: T): T =>
+  options.includes(value as T) ? (value as T) : fallback;
+
+/** Anything stored, made safe: unknown or out-of-range values fall back to the defaults. */
+export function readSettings(stored: unknown): UiSettings {
+  const raw = (typeof stored === 'object' && stored !== null ? stored : {}) as Record<
+    string,
+    unknown
+  >;
+  const d = DEFAULT_UI_SETTINGS;
+  const macros: Partial<Record<ModeId, Partial<Record<MacroId, number>>>> = {};
+  const rawMacros = (typeof raw.macros === 'object' && raw.macros !== null ? raw.macros : {}) as
+    Record<string, unknown> | undefined;
+  for (const mode of MODE_IDS) {
+    const each = rawMacros?.[mode];
+    if (typeof each !== 'object' || each === null) continue;
+    const values: Partial<Record<MacroId, number>> = {};
+    for (const id of MACRO_IDS) {
+      const value = (each as Record<string, unknown>)[id];
+      if (typeof value === 'number' && Number.isFinite(value)) values[id] = clamp(value, 0, 1, 0.5);
+    }
+    macros[mode] = values;
+  }
+  return {
+    mode: pick(raw.mode, MODE_IDS, d.mode),
+    macros,
+    volume: clamp(raw.volume, 0, 1, d.volume),
+    sessionTimerVisible:
+      typeof raw.sessionTimerVisible === 'boolean'
+        ? raw.sessionTimerVisible
+        : d.sessionTimerVisible,
+    autoHideSeconds: clamp(
+      raw.autoHideSeconds,
+      AUTO_HIDE_SECONDS.min,
+      AUTO_HIDE_SECONDS.max,
+      d.autoHideSeconds,
+    ),
+    visualisation: pick(raw.visualisation, ['full', 'dim', 'off'], d.visualisation),
+    reducedMotion: pick(raw.reducedMotion, ['system', 'on', 'off'], d.reducedMotion),
+    sleepTimerMinutes: clamp(
+      raw.sleepTimerMinutes,
+      SLEEP_TIMER_MINUTES.min,
+      SLEEP_TIMER_MINUTES.max,
+      d.sleepTimerMinutes,
+    ),
+    keepAwake: typeof raw.keepAwake === 'boolean' ? raw.keepAwake : d.keepAwake,
+  };
+}
+
+export function createMemorySettings(initial: Partial<UiSettings> = {}): SettingsRepository {
+  let settings = readSettings({ ...DEFAULT_UI_SETTINGS, ...initial });
+  return {
+    load: () => settings,
+    save: (next) => {
+      settings = readSettings(next);
+    },
+  };
+}
+
+export const SETTINGS_KEY = 'aura.ui-settings';
+
+/** localStorage, falling back to memory where it is unavailable (private modes, blocked). */
+export function createLocalSettings(
+  storage: Storage | null = safeLocalStorage(),
+): SettingsRepository {
+  const memory = createMemorySettings();
+  if (!storage) return memory;
+  return {
+    load() {
+      try {
+        const text = storage.getItem(SETTINGS_KEY);
+        return text === null ? DEFAULT_UI_SETTINGS : readSettings(JSON.parse(text));
+      } catch {
+        return memory.load();
+      }
+    },
+    save(settings) {
+      memory.save(settings);
+      try {
+        storage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      } catch {
+        // Full or blocked: the settings still hold for this visit.
+      }
+    },
+  };
+}
+
+function safeLocalStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
