@@ -139,6 +139,21 @@ export interface Soundscape {
    */
   readonly output: { readonly gainDb: number };
 
+  /**
+   * How far personalisation (handoff 4) may lean each preference dimension: the most a full
+   * preference bias moves its macro, in macro units (0–0.5). Each Mode declares its own, so
+   * no amount of feedback can push it out of character (Sleep keeps movement and brightness
+   * close).
+   */
+  readonly personalisation: {
+    readonly maxShift: {
+      readonly intensity: number;
+      readonly movement: number;
+      readonly brightness: number;
+      readonly density: number;
+    };
+  };
+
   /** The shared acoustic space (ticket 02). */
   readonly space: {
     /** Reverb decay time (RT60), seconds. */

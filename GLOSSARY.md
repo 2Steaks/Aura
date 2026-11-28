@@ -37,8 +37,38 @@ The final phase of a Sleep timer: several minutes, scaled to the timer's length,
 _Avoid_: Fade-out (a Wind-down changes the sound, not just its level), shutdown
 
 **Profile**:
-The listener's locally stored, inspectable record of learned preferences (texture, tonal character, movement, intensity, Mode choices) that biases how Soundscapes are generated.
+Short for Personal sound profile (see Personalisation): the listener's locally stored, inspectable record of learned preferences that biases how Soundscapes are generated.
 _Avoid_: Account, user model, personalisation data
+
+## Personalisation
+
+**Preference dimension**:
+One of the characteristics personalisation can learn: intensity, movement, brightness and density (continuous, each learned as a direction from less to more), plus a weight per texture. A fixed vocabulary shared with sound design.
+_Avoid_: Setting, attribute, feature
+
+**Preference bias**:
+What personalisation hands the engine for one Mode: a bounded lean per preference dimension (and, later, texture weights and anchors). The engine scales it by the Mode's own caps and applies it through the macros' slow glides. A zero bias is the designed sound exactly.
+_Avoid_: Recommendation, adjustment, user settings
+
+**Personal sound profile**:
+The listener's learned preferences per Mode, derived as a deterministic fold over the stored event log at a given time. It can always be recomputed, inspected, exported or reset.
+_Avoid_: User model, AI profile, taste graph
+
+**Soundscape fingerprint**:
+A compact snapshot of the audible state at a moment: Mode, Seed, the position of each preference dimension, and the active textures with their levels. Ratings, favourites and anchors store fingerprints, never engine internals.
+_Avoid_: Snapshot (the engine's full read-only state), preset
+
+**Anchor**:
+The fingerprint of a soundscape the listener rated highly, which the generator drifts back towards only occasionally, so a liked combination is preserved without the sound collapsing into one repeated state.
+_Avoid_: Favourite (a favourite is saved explicitly), bookmark
+
+**Signal**:
+One stored piece of evidence about the listener's preferences (directional feedback, a control adjustment, a rating, a favourite, a session's length), each with a documented weight.
+_Avoid_: Event (the stored record; a signal is what it means), metric
+
+**Exploration floor**:
+The minimum share of a Mode's designed variation that personalisation always leaves open, so learning can narrow how a Mode wanders but never stop it wandering.
+_Avoid_: Minimum, randomness
 
 ## Audio engine
 

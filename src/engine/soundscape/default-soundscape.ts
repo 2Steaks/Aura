@@ -74,6 +74,10 @@ export const NEUTRAL_SOUNDSCAPE = {
     spaceDb: { min: -12, max: 4 },
     textureDb: { min: -6, max: 6 },
   },
+  // A full preference bias moves a macro a quarter of its travel: clearly heard, never far.
+  personalisation: {
+    maxShift: { intensity: 0.25, movement: 0.25, brightness: 0.25, density: 0.25 },
+  },
   // The master trim is set on this Soundscape: no trim of its own.
   output: { gainDb: 0 },
   space: {

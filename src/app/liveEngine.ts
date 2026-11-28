@@ -10,6 +10,7 @@ import {
   type LayerId,
   type MacroId,
   type OutputLevel,
+  type PreferenceBias,
   type QualityTier,
   type ParameterId,
 } from '../engine/index.ts';
@@ -129,5 +130,10 @@ export function setLiveMacro(id: MacroId, value: number): EngineSnapshot | null 
 
 export function setLiveQualityTier(tier: QualityTier): EngineSnapshot | null {
   engine?.setQualityTier(tier);
+  return liveState();
+}
+
+export function setLivePreferenceBias(bias: PreferenceBias): EngineSnapshot | null {
+  engine?.setPreferenceBias(bias);
   return liveState();
 }

@@ -103,6 +103,10 @@ export const SOUNDSCAPE_BOUNDS = {
     textureDbLow: { min: -12, max: 0 },
     textureDbHigh: { min: 0, max: 9 },
   },
+  personalisation: {
+    /** Half a macro's travel at most: personalisation refines a Mode, never redesigns it. */
+    maxShift: { min: 0, max: 0.5 },
+  },
   output: {
     /** ±6 dB: enough to level a dark Mode; more would hide a gain-staging fault. */
     gainDb: { min: -6, max: 6 },
@@ -310,6 +314,30 @@ export function validateSoundscape(input: SoundscapeInput = {}): Soundscape {
     },
     layers: validateLayers(input.layers ?? d.layers),
     output: { gainDb: clamp(input.output?.gainDb, b.output.gainDb, d.output.gainDb) },
+    personalisation: {
+      maxShift: {
+        intensity: clamp(
+          input.personalisation?.maxShift?.intensity,
+          b.personalisation.maxShift,
+          d.personalisation.maxShift.intensity,
+        ),
+        movement: clamp(
+          input.personalisation?.maxShift?.movement,
+          b.personalisation.maxShift,
+          d.personalisation.maxShift.movement,
+        ),
+        brightness: clamp(
+          input.personalisation?.maxShift?.brightness,
+          b.personalisation.maxShift,
+          d.personalisation.maxShift.brightness,
+        ),
+        density: clamp(
+          input.personalisation?.maxShift?.density,
+          b.personalisation.maxShift,
+          d.personalisation.maxShift.density,
+        ),
+      },
+    },
     macros: {
       intensityDb: clampReach(
         input.macros?.intensityDb,

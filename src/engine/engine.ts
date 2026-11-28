@@ -19,7 +19,11 @@ import {
   MACRO,
   movementDepth,
   NEUTRAL_MACROS,
+  NEUTRAL_PREFERENCE,
+  PREFERENCE_DIMENSIONS,
+  applyPreference,
   type MacroId,
+  type PreferenceBias,
   type MacroValues,
 } from './macros/macros.ts';
 import { connectSummed } from './mix.ts';
@@ -128,6 +132,8 @@ export interface EngineSnapshot {
   readonly events: { readonly active: number; readonly scheduled: number; readonly nodes: number };
   /** Each Macro's value, 0–1 (0.5 neutral), as clamped: the target, not mid-glide. */
   readonly macros: MacroValues;
+  /** The preference bias in force (all 0 until personalisation applies one). */
+  readonly preferenceBias: PreferenceBias;
   /**
    * A Soundscape transition under way (a Mode change while playing, ticket 09): when it
    * began, when it will have finished (the pads' transition chord may wait for a change
@@ -188,6 +194,14 @@ export interface Engine {
    * from the next start after silence. Unknown values are ignored.
    */
   setQualityTier(tier: QualityTier): void;
+  /**
+   * Apply a preference bias from personalisation (handoff 4): per dimension (intensity,
+   * movement, brightness, density) a lean from −1 to +1, scaled by the Soundscape's
+   * `personalisation.maxShift` and added to the listener's macros. It glides like a macro
+   * change; neutral (all 0) is the designed sound exactly. Values are clamped; non-finite
+   * ones count as 0. The engine knows nothing of how the bias was learned.
+   */
+  setPreferenceBias(bias: PreferenceBias): void;
   getState(): EngineSnapshot;
   /**
    * Sample peak and RMS of the engine's actual output over its most recent
@@ -254,10 +268,21 @@ export function createEngineWithDrive(
     NEUTRAL_MACROS,
   );
   let macros = NEUTRAL_MACROS;
+  /** The personalisation lean on the macros (handoff 4); neutral until one is applied. */
+  let preference: PreferenceBias = NEUTRAL_PREFERENCE;
+  /** The macros as applied to a Soundscape: the listener's, leaned by the preference. */
+  const effectiveMacros = (target: Soundscape) => applyPreference(macros, preference, target);
+  const movementFor = (target: Soundscape) => movementDepth(effectiveMacros(target), target);
+  /** Glide everything the macros drive to the current macros and preference. */
+  function applyMacros(): void {
+    layers.setMacros(effectiveMacros(soundscape));
+    director.setDensity(densityFor(soundscape));
+    modulation.setDepth(movementFor(soundscape), MACRO.smoothingSeconds);
+  }
   let tier: QualityTier = isQualityTier(qualityTier) ? qualityTier : DEFAULT_QUALITY_TIER;
   /** The density macro as the director takes it, with the tier's event rate applied. */
   const densityFor = (target: Soundscape) => {
-    const macro = densityMacro(macros, target);
+    const macro = densityMacro(effectiveMacros(target), target);
     return { ...macro, eventRate: macro.eventRate * QUALITY_LIMITS[tier].eventRate };
   };
   space.limitReverb(QUALITY_LIMITS[tier].reverbSeconds);
@@ -299,7 +324,7 @@ export function createEngineWithDrive(
         // These glide over their own few seconds, not the Scene's ramp: no Scene changes its
         // modulation depth or frequency profile yet; one that does needs a ramp here.
         director.setDensity(densityFor(next));
-        modulation.setDepth(movementDepth(macros, next), MACRO.smoothingSeconds);
+        modulation.setDepth(movementFor(next), MACRO.smoothingSeconds);
         layers.adopt(next);
         space.load(next.space);
         bus.follow(next, false);
@@ -364,7 +389,9 @@ export function createEngineWithDrive(
         transition = { startsAt: now, endsAt: Math.max(now, chordAt) + seconds };
       }
       director.setDensity(densityFor(soundscape));
-      modulation.setDepth(movementDepth(macros, soundscape), MACRO.smoothingSeconds);
+      modulation.setDepth(movementFor(soundscape), MACRO.smoothingSeconds);
+      // The preference lean is scaled by this Soundscape's own caps.
+      layers.setMacros(effectiveMacros(soundscape));
       space.load(soundscape.space);
       bus.follow(soundscape, fresh, transitionSeconds(modes[previous], modes[next]));
       // A transition's conductor waits for it to end: its first Scene must not cut short the
@@ -387,9 +414,18 @@ export function createEngineWithDrive(
       const clamped = clampToRange(MACRO, value);
       if (disposed || !isMacroId(id) || clamped === null) return;
       macros = { ...macros, [id]: clamped };
-      layers.setMacros(macros);
-      director.setDensity(densityFor(soundscape));
-      modulation.setDepth(movementDepth(macros, soundscape), MACRO.smoothingSeconds);
+      applyMacros();
+    },
+    setPreferenceBias(bias) {
+      if (disposed) return;
+      const next = { ...NEUTRAL_PREFERENCE };
+      for (const dimension of PREFERENCE_DIMENSIONS) {
+        const value = bias[dimension];
+        // A non-finite lean (a corrupt profile) is no lean at all.
+        next[dimension] = Number.isFinite(value) ? Math.min(1, Math.max(-1, value)) : 0;
+      }
+      preference = next;
+      applyMacros();
     },
     getState() {
       const transitionState = () => {
@@ -417,6 +453,7 @@ export function createEngineWithDrive(
         activity: layers.activity(),
         events: layers.events(),
         macros,
+        preferenceBias: preference,
         transition: transitionState(),
       };
     },

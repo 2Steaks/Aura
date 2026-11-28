@@ -8,6 +8,7 @@ import {
   setLiveLayerLevel,
   setLiveMacro,
   setLiveParameter,
+  setLivePreferenceBias,
   setLiveQualityTier,
   setLiveSeed,
   startLive,
@@ -45,6 +46,8 @@ describe('live engine adapter controls', () => {
     ).toBe(0.2);
     expect(setLiveMacro('intensity', 0.8)?.macros.intensity).toBe(0.8);
     expect(setLiveQualityTier('reduced')?.qualityTier).toBe('reduced');
+    const lean = { intensity: 0, movement: -0.4, brightness: 0, density: 0 };
+    expect(setLivePreferenceBias(lean)?.preferenceBias).toEqual(lean);
 
     const swapped = setLiveSeed(4242);
     expect(swapped?.seed).toBe(4242);

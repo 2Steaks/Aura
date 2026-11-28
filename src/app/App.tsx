@@ -15,10 +15,12 @@ import {
   setLiveMacro,
   setLiveParameter,
   setLiveQualityTier,
+  setLivePreferenceBias,
   setLiveSeed,
   startLive,
   stopLive,
 } from './liveEngine.ts';
+import { liveBias, recordLiveFeedback } from './livePersonalisation.ts';
 
 /** How often the readout re-reads the snapshot and meter. A developer view, not the visualisation. */
 const READOUT_INTERVAL_MS = 250;
@@ -48,7 +50,19 @@ export function App() {
 
   function toggle() {
     if (playing) setEngineState(stopLive());
-    else void startLive().then(setEngineState);
+    else {
+      // Start inside the tap (autoplay rules), then apply the stored profile for the Mode.
+      void startLive()
+        .then((state) => liveBias(state.mode))
+        .then((bias) => setEngineState(setLivePreferenceBias(bias)));
+    }
+  }
+
+  function feedback(direction: -1 | 1) {
+    if (!engineState) return;
+    void recordLiveFeedback(engineState.mode, 'movement', direction).then((bias) =>
+      setEngineState(setLivePreferenceBias(bias)),
+    );
   }
 
   function applySeed() {
@@ -79,6 +93,21 @@ export function App() {
         <button type="button" onClick={applySeed}>
           Apply seed
         </button>
+      </section>
+
+      <section aria-labelledby="feedback-heading">
+        <h2 id="feedback-heading">Personalisation</h2>
+        <button type="button" disabled={!started} onClick={() => feedback(-1)}>
+          Less movement
+        </button>{' '}
+        <button type="button" disabled={!started} onClick={() => feedback(1)}>
+          More movement
+        </button>
+        <p>
+          Movement bias for {engineState?.mode ?? 'this Mode'}:{' '}
+          <output>{(engineState?.preferenceBias.movement ?? 0).toFixed(2)}</output> (−1 less, +1
+          more; stored on this device only)
+        </p>
       </section>
 
       <section aria-labelledby="quality-heading">

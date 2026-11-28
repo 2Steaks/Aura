@@ -165,3 +165,40 @@ export function densityMacro(macros: MacroValues, soundscape: Soundscape): Densi
 }
 
 export const NEUTRAL_DENSITY: DensityMacro = { densityOffset: 0, eventRate: 1 };
+
+/**
+ * The preference dimensions personalisation learns (handoff 4), each a macro it can lean.
+ * Texture weights are a separate part of personalisation, not a macro.
+ */
+export const PREFERENCE_DIMENSIONS = ['intensity', 'movement', 'brightness', 'density'] as const;
+export type PreferenceDimension = (typeof PREFERENCE_DIMENSIONS)[number];
+
+/**
+ * A preference bias (personalisation, ticket 01): per dimension, a learned lean from −1 (less)
+ * to +1 (more). The engine scales it by the Soundscape's `personalisation.maxShift` and adds
+ * it to the listener's macro position, so a bias moves the sound only as far as the Mode
+ * allows, through the macros' slow glides, and zero bias is the designed sound exactly.
+ */
+export type PreferenceBias = Readonly<Record<PreferenceDimension, number>>;
+
+export const NEUTRAL_PREFERENCE: PreferenceBias = {
+  intensity: 0,
+  movement: 0,
+  brightness: 0,
+  density: 0,
+};
+
+/** The macros as the engine applies them: the listener's, leaned by the preference bias. */
+export function applyPreference(
+  macros: MacroValues,
+  bias: PreferenceBias,
+  soundscape: Soundscape,
+): MacroValues {
+  const leaned = { ...macros };
+  for (const dimension of PREFERENCE_DIMENSIONS) {
+    const lean = Math.min(1, Math.max(-1, bias[dimension]));
+    const shift = lean * soundscape.personalisation.maxShift[dimension];
+    leaned[dimension] = Math.min(1, Math.max(0, macros[dimension] + shift));
+  }
+  return leaned;
+}

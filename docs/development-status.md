@@ -49,6 +49,17 @@ documents will be tuned by the M2 listening passes and by M3's own listening (ti
 | 05–07 | Sleep, Relax, Creative | Data and first measurements; conductor now runs them; listening PENDING | `src/engine/modes/{sleep,relax,creative}.test.ts`; `.scratch/sound-design/mode-measurements.md` |
 | 08–12 | Distinctness, transitions, macros, sleep timer, sign-off | Not started | Tickets 08–12 |
 
+## Milestone M4: Personalisation (handoff 4)
+
+Being built in parallel with sound design's remaining tickets (M3), by agreement between the two sessions.
+
+| Ticket | Scope | State | Evidence |
+| --- | --- | --- | --- |
+| 01 | Tracer: directional feedback changes the sound | Implemented; **manual check in desktop Chrome PENDING** | `src/personalisation/personalisation.test.ts` (real IndexedDB, fixed clock: new profile neutral; "less movement" leans that Mode only; bounded; survives re-creating the facade; a fold at the clock's time); `src/engine/preference.test.ts` (neutral bias sample-identical to none; a low-movement bias stills the bed's drift, stays clean and under the ceiling, clamps and ignores non-finite values; a full bias applied mid-render glides without clicks); `src/app/liveEngine.test.ts` (adapter applies a bias). ADRs 0012, 0013 |
+| 02–10 | Dimensions and caps, evidence model, sessions, ratings, textures, favourites, profile view, learning controls, export/import | Not started | Tickets 02–10 |
+
+**How a bias reaches the sound (ticket 01).** Personalisation's fold over the stored events gives a lean per dimension (−1 to +1). The engine scales it by the Soundscape's `personalisation.maxShift` (0.25 of a macro's travel in the neutral Soundscape, at most 0.5; sound design sets each Mode's) and adds it to the listener's macro position. So "less movement" at full lean takes the movement macro from 0.5 to 0.25, which halves every modulation route's depth (the movement macro's reach is 0 to 1.5×), gliding over 4 s. The tracer's fold is a plain sum (0.2 per tap, so five taps reach a full lean), with no weighting, decay or confidence yet: that's ticket 03.
+
 ## Areas
 
 | Area | State | Evidence / notes |
