@@ -21,11 +21,28 @@ Then the global carry-over: the same fold over every Mode's votes adds `GLOBAL_C
 
 The engine receives `lean`, and `narrowing = confidence` (how far the dimension's variation range closes, never below the exploration floor). It scales the lean by the Mode's own `personalisation.maxShift`. The profile is a pure function of the event log and the clock: the same log and time always give the same result, and events stamped after the clock's time don't count yet.
 
+## Sessions
+
+A session record is written when playback starts and completed when it stops, with the lean in force at the start and how it ended. A session left open by a closed tab or a crash is closed as `unexpected` the next time a session starts, and never counts. Feedback given during a session belongs to it: deleting the session deletes that feedback, and the profile is then exactly what it would have been without the session.
+
+A session's votes go to its Mode, on each dimension that was leaned when it started:
+
+| Ending | Length | Vote |
+| --- | --- | --- |
+| Listener stop or sleep timer | ≥ 20 min | Confirms the lean (weight 0.3) |
+| Listener stop | < 2 min | Against the lean (weight 0.15) |
+| Anything else (sleep timer early, interruption, unexpected, or in between) | — | None |
+
 ## Constants
 
 | Constant | Value | Reasoning |
 | --- | --- | --- |
 | `SIGNAL_WEIGHTS.directional` | 1 | Explicit "less/more" is the clearest signal the listener can give: the reference weight. Weights for the other signals come with their tickets (adjustments, ratings, favourites, sessions; weaker in that order). |
+| `SIGNAL_WEIGHTS.longSession` | 0.3 | A long session is a mild positive: a third of a tap. Session length is the noisiest signal (a forgotten tab, a phone call), so it's among the weakest. |
+| `SIGNAL_WEIGHTS.shortSession` | 0.15 | A very short session the listener stopped is a weak negative: half a long session's weight, because stopping quickly has many causes besides disliking the sound. |
+| `LONG_SESSION_MS` | 20 min | Long enough that staying is a choice, short enough to count ordinary focus or relax sessions. Only sessions the listener or the sleep timer ended count. |
+| `SHORT_SESSION_MS` | 2 min | Under two minutes, stopping is plausibly "not this". Only sessions the listener stopped count; a sleep timer, an interruption or a closed tab never counts against a soundscape. |
+| `SESSION_LEAN_THRESHOLD` | 0.1 | A session votes for or against the lean that was playing, on each dimension leaned at least this much. A session of the designed sound has no direction to confirm or reject. |
 | `HALF_LIFE_MS` | 21 days | Tastes drift over weeks, not days. A preference expressed a month ago still counts for about 37%, and one from three months ago for about 5%, so a change of taste wins within a few weeks of new feedback without old evidence vanishing overnight. |
 | `EVIDENCE_SCALE` | 5 votes | Certainty reaches 63% after five consistent taps and 86% after ten. One tap is 18% certain, which the Mode's cap (at most a quarter of a macro's travel by default) turns into a barely audible nudge: no single tap redesigns a Mode. |
 | `DIMENSION_CAP` | 1 per dimension | The module's own ceiling. The Mode's `maxShift` is the real, per-Mode limit (sound design's data), so this stays at 1 unless listening shows a dimension should never reach its Mode's full cap. |

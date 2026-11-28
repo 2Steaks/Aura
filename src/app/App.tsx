@@ -22,8 +22,15 @@ import {
   startLive,
   stopLive,
 } from './liveEngine.ts';
-import { liveBias, livePreference, recordLiveFeedback } from './livePersonalisation.ts';
-import type { ModePreference } from '../personalisation/index.ts';
+import {
+  deleteLiveSession,
+  endLiveSession,
+  liveHistory,
+  livePreference,
+  recordLiveFeedback,
+  startLiveSession,
+} from './livePersonalisation.ts';
+import type { ModePreference, SessionSummary } from '../personalisation/index.ts';
 
 /** How often the readout re-reads the snapshot and meter. A developer view, not the visualisation. */
 const READOUT_INTERVAL_MS = 250;
@@ -40,6 +47,11 @@ export function App() {
   const [level, setLevel] = useState<OutputLevel | null>(liveOutputLevel);
   const [seedText, setSeedText] = useState('');
   const [preference, setPreference] = useState<ModePreference | null>(null);
+  const [history, setHistory] = useState<readonly SessionSummary[]>([]);
+
+  useEffect(() => {
+    void liveHistory().then(setHistory);
+  }, []);
   const playing = engineState?.playing ?? false;
   const started = engineState !== null;
 
@@ -53,12 +65,15 @@ export function App() {
   }, [started]);
 
   function toggle() {
-    if (playing) setEngineState(stopLive());
-    else {
-      // Start inside the tap (autoplay rules), then apply the stored profile for the Mode.
+    if (playing) {
+      setEngineState(stopLive());
+      void endLiveSession().then(() => liveHistory().then(setHistory));
+    } else {
+      // Start inside the tap (autoplay rules), then open a session and apply the profile.
       void startLive().then(async (state) => {
-        setEngineState(setLivePreferenceBias(await liveBias(state.mode)));
+        setEngineState(setLivePreferenceBias(await startLiveSession(state.mode)));
         setPreference(await livePreference(state.mode));
+        setHistory(await liveHistory());
       });
     }
   }
@@ -66,10 +81,9 @@ export function App() {
   function feedback(dimension: PreferenceDimension, direction: -1 | 1) {
     if (!engineState) return;
     const { mode } = engineState;
-    void recordLiveFeedback(mode, dimension, direction).then(async (bias) => {
-      setEngineState(setLivePreferenceBias(bias));
-      setPreference(await livePreference(mode));
-    });
+    void recordLiveFeedback(mode, dimension, direction, (bias) =>
+      setEngineState(setLivePreferenceBias(bias)),
+    ).then(async () => setPreference(await livePreference(mode)));
   }
 
   function applySeed() {
@@ -121,6 +135,34 @@ export function App() {
             <output>{Math.round((preference?.[dimension].confidence ?? 0) * 100)}%</output>
           </div>
         ))}
+      </section>
+
+      <section aria-labelledby="history-heading">
+        <h2 id="history-heading">Session history</h2>
+        <p>Deleting a session also removes what AURA learned from it.</p>
+        {history.length === 0 ? (
+          <p>No sessions yet.</p>
+        ) : (
+          <ul>
+            {history.map((session) => (
+              <li key={session.id}>
+                {new Date(session.startedAt).toLocaleString()}, {session.mode},{' '}
+                {session.durationMs === null
+                  ? 'playing'
+                  : `${Math.round(session.durationMs / 60_000)} min, ${session.endReason ?? ''}`}
+                , feedback {session.feedbackCount}{' '}
+                <button
+                  type="button"
+                  onClick={() =>
+                    void deleteLiveSession(session.id).then(() => liveHistory().then(setHistory))
+                  }
+                >
+                  Delete
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section aria-labelledby="quality-heading">

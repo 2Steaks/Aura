@@ -150,6 +150,31 @@ describe('preference bias, neutral Soundscape', () => {
   }, 60_000);
 });
 
+describe('re-applying a bias during a session', () => {
+  it('steps of learning arrive as glides: no click, no level step beyond the music’s own', async () => {
+    // Learning moves the bias a little at a time; the app re-applies it at most occasionally.
+    const steps = [0.2, 0.4, 0.55, 0.7, 0.8];
+    const run = (learning: boolean) =>
+      render(SETTLED + 80, (engine, context) => {
+        if (!learning) return;
+        steps.forEach((lean, i) => {
+          at(context, SETTLED + 11 + i * 12, () =>
+            engine.setPreferenceBias({ lean: every(-lean), narrowing: every(lean) }),
+          );
+        });
+      });
+    const [learning, steady] = [await run(true), await run(false)];
+    assertNumericallyClean(learning.rendered);
+    assertNoClicks(learning.rendered);
+    assertPeakBelow(learning.rendered, CEILING);
+    const largestStep = (rendered: AudioBuffer) => {
+      const levels = levelOverTime(rendered, 1, SPAN).map(({ rms }) => db(rms));
+      return Math.max(...levels.slice(1).map((level, i) => Math.abs(level - (levels[i] ?? level))));
+    };
+    expect(largestStep(learning.rendered)).toBeLessThan(largestStep(steady.rendered) + 1);
+  }, 60_000);
+});
+
 describe('preference bias in every Mode', () => {
   for (const mode of MODE_IDS) {
     it(`${mode}: the extremes stay healthy, and lean the intended ways`, async () => {

@@ -23,12 +23,77 @@ import {
   type PreferenceBias,
   type PreferenceDimension,
 } from '../engine/index.ts';
-import type { StoredEvent } from './events.ts';
+import type { SessionRecord, StoredEvent } from './events.ts';
 
-/** Weight of one vote, by signal. Explicit directional feedback is the strongest signal. */
+/**
+ * Weight of one vote, by signal. Explicit directional feedback is the strongest; a session's
+ * length is the weakest (a forgotten tab, a phone call), and a short abandoned session weaker
+ * still than a long completed one.
+ */
 export const SIGNAL_WEIGHTS = {
   directional: 1,
+  longSession: 0.3,
+  shortSession: 0.15,
 } as const;
+
+/** A session at least this long, ended by the listener or the sleep timer, mildly confirms what played. */
+export const LONG_SESSION_MS = 20 * 60 * 1000;
+/** A session the listener stopped within this weakly counts against what played. */
+export const SHORT_SESSION_MS = 2 * 60 * 1000;
+/**
+ * A session votes only on dimensions that were leaned at least this much when it started: a
+ * session of the designed sound has no direction to confirm or reject.
+ */
+export const SESSION_LEAN_THRESHOLD = 0.1;
+
+/** One signed, weighted vote on one dimension in one Mode, at a time. */
+export interface Vote {
+  readonly mode: ModeId;
+  readonly dimension: PreferenceDimension;
+  readonly direction: -1 | 1;
+  readonly weight: number;
+  readonly at: number;
+}
+
+/**
+ * Every vote in the log. Directional feedback votes on its dimension. A session votes on each
+ * dimension that was leaned when it started: a long session ended by the listener or the
+ * sleep timer confirms the lean, a short one the listener stopped weakly opposes it, and any
+ * other ending (the sleep timer early, an interruption, a closed tab) never counts.
+ */
+export function votesFrom(
+  events: readonly StoredEvent[],
+  sessions: readonly SessionRecord[],
+): Vote[] {
+  const votes: Vote[] = [];
+  for (const event of events) {
+    if (event.type !== 'directional') continue;
+    const { mode, dimension, direction, at } = event;
+    votes.push({ mode, dimension, direction, weight: SIGNAL_WEIGHTS.directional, at });
+  }
+  for (const session of sessions) {
+    const { endedAt, endReason } = session;
+    if (endedAt === undefined) continue;
+    const length = endedAt - session.startedAt;
+    const long =
+      length >= LONG_SESSION_MS && (endReason === 'user-stop' || endReason === 'sleep-timer');
+    const short = length < SHORT_SESSION_MS && endReason === 'user-stop';
+    if (!long && !short) continue;
+    for (const dimension of PREFERENCE_DIMENSIONS) {
+      const lean = session.lean[dimension];
+      if (Math.abs(lean) < SESSION_LEAN_THRESHOLD) continue;
+      const confirms = Math.sign(lean) as -1 | 1;
+      votes.push({
+        mode: session.mode,
+        dimension,
+        direction: long ? confirms : (-confirms as -1 | 1),
+        weight: long ? SIGNAL_WEIGHTS.longSession : SIGNAL_WEIGHTS.shortSession,
+        at: endedAt,
+      });
+    }
+  }
+  return votes;
+}
 
 /** A vote's weight halves every three weeks of wall-clock time: tastes may change. */
 export const HALF_LIFE_MS = 21 * 24 * 60 * 60 * 1000;
@@ -70,14 +135,14 @@ interface Tally {
   readonly volume: number;
 }
 
-/** Decayed votes for one dimension, from `events` (already filtered), as of `now`. */
-function tally(events: readonly StoredEvent[], dimension: PreferenceDimension, now: number): Tally {
+/** Decayed votes for one dimension, from `votes` (already filtered), as of `now`. */
+function tally(votes: readonly Vote[], dimension: PreferenceDimension, now: number): Tally {
   let up = 0;
   let down = 0;
-  for (const event of events) {
-    if (event.at > now || event.dimension !== dimension) continue;
-    const weight = SIGNAL_WEIGHTS[event.type] * 0.5 ** ((now - event.at) / HALF_LIFE_MS);
-    if (event.direction > 0) up += weight;
+  for (const vote of votes) {
+    if (vote.at > now || vote.dimension !== dimension) continue;
+    const weight = vote.weight * 0.5 ** ((now - vote.at) / HALF_LIFE_MS);
+    if (vote.direction > 0) up += weight;
     else down += weight;
   }
   const volume = up + down;
@@ -94,16 +159,12 @@ function tally(events: readonly StoredEvent[], dimension: PreferenceDimension, n
 }
 
 /** The preference for `mode` as of `now`: a pure function of the log and the clock. */
-export function modePreference(
-  events: readonly StoredEvent[],
-  mode: ModeId,
-  now: number,
-): ModePreference {
-  const own = events.filter((event) => event.mode === mode);
+export function modePreference(votes: readonly Vote[], mode: ModeId, now: number): ModePreference {
+  const own = votes.filter((vote) => vote.mode === mode);
   const result = {} as Record<PreferenceDimension, DimensionPreference>;
   for (const dimension of PREFERENCE_DIMENSIONS) {
     const local = tally(own, dimension, now);
-    const global = tally(events, dimension, now);
+    const global = tally(votes, dimension, now);
     const carry = GLOBAL_CARRY * (1 - local.certainty);
     const cap = DIMENSION_CAP[dimension];
     result[dimension] = {

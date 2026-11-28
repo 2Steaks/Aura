@@ -1,14 +1,15 @@
 /**
- * The personalisation engine's facade (handoff 4): records what the listener tells AURA and
- * turns it into a preference bias per Mode. No React, DOM or Web Audio: it is created with an
- * injected store and clock, and the bias is a pure fold over the stored event log at the
- * clock's time, so the same log and time always give the same bias.
+ * The personalisation engine's facade (handoff 4): records what the listener tells AURA and how
+ * they listen, and turns it into a preference bias per Mode. No React, DOM or Web Audio: it is
+ * created with an injected store and clock, and every query is a pure fold over the stored
+ * events and sessions at the clock's time, so the same log and time always give the same result.
  *
- * The fold is the evidence model (`model.ts`, ticket 03): weighted votes that decay, with
- * confidence from volume and agreement and a gentle carry-over between Modes.
+ * The fold is the evidence model (`model.ts`): weighted votes that decay, with confidence from
+ * volume and agreement and a gentle carry-over between Modes.
  */
 import type { ModeId, PreferenceBias, PreferenceDimension } from '../engine/index.ts';
-import { biasFrom, modePreference, type ModePreference } from './model.ts';
+import type { SessionEndReason, SessionRecord, StoredEvent } from './events.ts';
+import { biasFrom, modePreference, votesFrom, type ModePreference } from './model.ts';
 import type { PersonalisationStore } from './store.ts';
 
 export interface PersonalisationOptions {
@@ -17,9 +18,38 @@ export interface PersonalisationOptions {
   readonly clock: () => number;
 }
 
+/** A session as the history shows it. */
+export interface SessionSummary extends SessionRecord {
+  /** Listening time, ms; null while the session is open. */
+  readonly durationMs: number | null;
+  /** Feedback given during the session. */
+  readonly feedbackCount: number;
+}
+
 export interface Personalisation {
-  /** The listener asked for less (−1) or more (+1) of a dimension in a Mode. */
-  recordFeedback(mode: ModeId, dimension: PreferenceDimension, direction: -1 | 1): Promise<void>;
+  /** The listener asked for less (−1) or more (+1) of a dimension, in a session if given. */
+  recordFeedback(
+    mode: ModeId,
+    dimension: PreferenceDimension,
+    direction: -1 | 1,
+    sessionId?: string,
+  ): Promise<void>;
+  /** The listener chose a Mode. Kept for history; choosing a Mode is not a preference vote. */
+  recordModeSelected(mode: ModeId): Promise<void>;
+  /**
+   * A session begins: first any session left open (a closed tab, a crash) is recovered as
+   * ended unexpectedly, which never counts against anything. Resolves with the new session's
+   * id and the bias to apply now; the record notes the lean the listener is about to hear.
+   */
+  startSession(mode: ModeId): Promise<{ readonly id: string; readonly bias: PreferenceBias }>;
+  /** A session ends, and why. Unknown or already-ended sessions are ignored. */
+  endSession(id: string, reason: SessionEndReason): Promise<void>;
+  /** Close any session left open as ended unexpectedly. */
+  recoverSessions(): Promise<void>;
+  /** Every session, newest first, with its length and how much feedback it had. */
+  history(): Promise<readonly SessionSummary[]>;
+  /** Delete a session and everything recorded in it: as if it had never happened. */
+  deleteSession(id: string): Promise<void>;
   /** The preference bias for a Mode now: all 0 for a new profile (the designed sound). */
   bias(mode: ModeId): Promise<PreferenceBias>;
   /** What the model concludes for a Mode now, per dimension: lean, confidence, evidence. */
@@ -27,15 +57,72 @@ export interface Personalisation {
 }
 
 export function createPersonalisation({ store, clock }: PersonalisationOptions): Personalisation {
+  const preference = async (mode: ModeId) =>
+    modePreference(votesFrom(await store.events(), await store.sessions()), mode, clock());
+
+  /** Close open sessions as `unexpected`, ending them at their last recorded moment. */
+  async function recover(): Promise<void> {
+    const [sessions, events] = [await store.sessions(), await store.events()];
+    for (const session of sessions) {
+      if (session.endedAt !== undefined) continue;
+      await store.putSession({
+        ...session,
+        endedAt: lastMoment(session, events),
+        endReason: 'unexpected',
+      });
+    }
+  }
+
   return {
-    async recordFeedback(mode, dimension, direction) {
-      await store.append({ type: 'directional', mode, dimension, direction, at: clock() });
+    async recordFeedback(mode, dimension, direction, sessionId) {
+      const at = clock();
+      await store.append(
+        sessionId === undefined
+          ? { type: 'directional', mode, dimension, direction, at }
+          : { type: 'directional', mode, dimension, direction, at, sessionId },
+      );
     },
+    async recordModeSelected(mode) {
+      await store.append({ type: 'mode-selected', mode, at: clock() });
+    },
+    async startSession(mode) {
+      await recover();
+      const startedAt = clock();
+      const bias = biasFrom(await preference(mode));
+      // Unique on this device: the start time, and how many sessions there have been.
+      const id = `session-${startedAt}-${(await store.sessions()).length}`;
+      await store.putSession({ id, mode, startedAt, lean: bias.lean });
+      return { id, bias };
+    },
+    async endSession(id, reason) {
+      const session = (await store.sessions()).find((each) => each.id === id);
+      if (!session || session.endedAt !== undefined) return;
+      await store.putSession({ ...session, endedAt: clock(), endReason: reason });
+    },
+    recoverSessions: recover,
+    async history() {
+      const [sessions, events] = [await store.sessions(), await store.events()];
+      return sessions
+        .map((session) => ({
+          ...session,
+          durationMs: session.endedAt === undefined ? null : session.endedAt - session.startedAt,
+          feedbackCount: events.filter(
+            (event) => event.type === 'directional' && event.sessionId === session.id,
+          ).length,
+        }))
+        .reverse();
+    },
+    deleteSession: (id) => store.deleteSession(id),
     async bias(mode) {
-      return biasFrom(modePreference(await store.events(), mode, clock()));
+      return biasFrom(await preference(mode));
     },
-    async preference(mode) {
-      return modePreference(await store.events(), mode, clock());
-    },
+    preference,
   };
+}
+
+/** The last moment a session is known to have been running: its last event, or its start. */
+function lastMoment(session: SessionRecord, events: readonly StoredEvent[]): number {
+  let last = session.startedAt;
+  for (const event of events) if (event.sessionId === session.id) last = Math.max(last, event.at);
+  return last;
 }

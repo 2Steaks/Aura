@@ -3,12 +3,16 @@ export {
   createPersonalisation,
   type Personalisation,
   type PersonalisationOptions,
+  type SessionSummary,
 } from './personalisation.ts';
 export {
   DIMENSION_CAP,
   EVIDENCE_SCALE,
   GLOBAL_CARRY,
   HALF_LIFE_MS,
+  LONG_SESSION_MS,
+  SESSION_LEAN_THRESHOLD,
+  SHORT_SESSION_MS,
   SIGNAL_WEIGHTS,
   type DimensionPreference,
   type ModePreference,
@@ -19,4 +23,10 @@ export {
   DATABASE_NAME,
   type PersonalisationStore,
 } from './store.ts';
-export type { PersonalisationEvent, StoredEvent } from './events.ts';
+export {
+  SESSION_END_REASONS,
+  type PersonalisationEvent,
+  type SessionEndReason,
+  type SessionRecord,
+  type StoredEvent,
+} from './events.ts';

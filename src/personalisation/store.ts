@@ -3,14 +3,20 @@
  * purpose: the profile is derived from the event log, so the store only appends, reads and
  * deletes. Handoff 6 builds migrations and other stores on top of this adapter.
  */
-import type { PersonalisationEvent, StoredEvent } from './events.ts';
+import type { PersonalisationEvent, SessionRecord, StoredEvent } from './events.ts';
 
 export interface PersonalisationStore {
   /** Store an event; resolves once it is durable. */
   append(event: PersonalisationEvent): Promise<void>;
   /** Every stored event, oldest first. */
   events(): Promise<readonly StoredEvent[]>;
-  /** Delete every event. */
+  /** Write a session record, replacing any with the same id. */
+  putSession(session: SessionRecord): Promise<void>;
+  /** Every session record, oldest first. */
+  sessions(): Promise<readonly SessionRecord[]>;
+  /** Delete a session and every event recorded in it, together. */
+  deleteSession(id: string): Promise<void>;
+  /** Delete every event and session. */
   deleteAll(): Promise<void>;
   /** Close the connection (tests, and before deleting the database). */
   close(): void;
@@ -18,8 +24,10 @@ export interface PersonalisationStore {
 
 /** The database AURA keeps personal data in, on this device only. */
 export const DATABASE_NAME = 'aura-personalisation';
-const DATABASE_VERSION = 1;
+/** 2: sessions (personalisation ticket 04). */
+const DATABASE_VERSION = 2;
 const EVENTS = 'events';
+const SESSIONS = 'sessions';
 
 const request = <T>(req: IDBRequest<T>) =>
   new Promise<T>((resolve, reject) => {
@@ -45,14 +53,18 @@ export async function createIndexedDbStore(
     if (!db.objectStoreNames.contains(EVENTS)) {
       db.createObjectStore(EVENTS, { keyPath: 'id', autoIncrement: true });
     }
+    if (!db.objectStoreNames.contains(SESSIONS)) {
+      db.createObjectStore(SESSIONS, { keyPath: 'id' });
+    }
   };
   const db = await request(open);
   const run = async <T>(
     mode: IDBTransactionMode,
     work: (store: IDBObjectStore) => IDBRequest<T>,
+    storeName: string = EVENTS,
   ): Promise<T> => {
-    const transaction = db.transaction(EVENTS, mode);
-    const result = request(work(transaction.objectStore(EVENTS)));
+    const transaction = db.transaction(storeName, mode);
+    const result = request(work(transaction.objectStore(storeName)));
     await transactionDone(transaction);
     return result;
   };
@@ -64,8 +76,31 @@ export async function createIndexedDbStore(
       const all = await run('readonly', (store) => store.getAll() as IDBRequest<StoredEvent[]>);
       return all.sort((a, b) => a.id - b.id);
     },
+    async putSession(session) {
+      await run('readwrite', (store) => store.put(session), SESSIONS);
+    },
+    async sessions() {
+      const all = await run(
+        'readonly',
+        (store) => store.getAll() as IDBRequest<SessionRecord[]>,
+        SESSIONS,
+      );
+      return all.sort((a, b) => a.startedAt - b.startedAt);
+    },
+    async deleteSession(id) {
+      // One transaction over both stores: the session and its events go together or not at all.
+      const transaction = db.transaction([EVENTS, SESSIONS], 'readwrite');
+      const events = transaction.objectStore(EVENTS);
+      const all = (await request(events.getAll())) as StoredEvent[];
+      for (const event of all) if (event.sessionId === id) events.delete(event.id);
+      transaction.objectStore(SESSIONS).delete(id);
+      await transactionDone(transaction);
+    },
     async deleteAll() {
-      await run('readwrite', (store) => store.clear());
+      const transaction = db.transaction([EVENTS, SESSIONS], 'readwrite');
+      transaction.objectStore(EVENTS).clear();
+      transaction.objectStore(SESSIONS).clear();
+      await transactionDone(transaction);
     },
     close() {
       db.close();
@@ -79,6 +114,7 @@ export async function createIndexedDbStore(
  */
 export function createMemoryStore(): PersonalisationStore {
   let events: StoredEvent[] = [];
+  let sessions = new Map<string, SessionRecord>();
   let next = 1;
   return {
     append(event) {
@@ -88,8 +124,21 @@ export function createMemoryStore(): PersonalisationStore {
     events() {
       return Promise.resolve([...events]);
     },
+    putSession(session) {
+      sessions.set(session.id, session);
+      return Promise.resolve();
+    },
+    sessions() {
+      return Promise.resolve([...sessions.values()].sort((a, b) => a.startedAt - b.startedAt));
+    },
+    deleteSession(id) {
+      events = events.filter((event) => event.sessionId !== id);
+      sessions.delete(id);
+      return Promise.resolve();
+    },
     deleteAll() {
       events = [];
+      sessions = new Map();
       return Promise.resolve();
     },
     close() {},

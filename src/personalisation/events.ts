@@ -1,21 +1,56 @@
 /**
- * Personalisation events (handoff 4): the stored log the personal sound profile is folded
- * from. Events are the source of truth; everything else is derived. Each kind is added by the
- * ticket that needs it (ticket 01: directional feedback).
+ * Personalisation events and session records (handoff 4): the stored log the personal sound
+ * profile is folded from. Events and sessions are the source of truth; everything else is
+ * derived. Each kind is added by the ticket that needs it.
  */
-import type { ModeId, PreferenceDimension } from '../engine/index.ts';
+import type { ModeId, PerDimension, PreferenceDimension } from '../engine/index.ts';
 
-/** "Less" or "more" of a preference dimension, tapped by the listener. */
-export interface DirectionalFeedback {
-  readonly type: 'directional';
+interface EventBase {
   readonly mode: ModeId;
-  readonly dimension: PreferenceDimension;
-  readonly direction: -1 | 1;
   /** Wall-clock time, ms since the epoch, from the injected clock. */
   readonly at: number;
+  /** The session it happened in, if any: deleting the session deletes the event. */
+  readonly sessionId?: string;
 }
 
-export type PersonalisationEvent = DirectionalFeedback;
+/** "Less" or "more" of a preference dimension, tapped by the listener (ticket 01). */
+export interface DirectionalFeedback extends EventBase {
+  readonly type: 'directional';
+  readonly dimension: PreferenceDimension;
+  readonly direction: -1 | 1;
+}
+
+/** The listener chose a Mode (ticket 04). History only: choosing a Mode is not a vote. */
+export interface ModeSelected extends EventBase {
+  readonly type: 'mode-selected';
+}
+
+export type PersonalisationEvent = DirectionalFeedback | ModeSelected;
 
 /** An event as stored: with the id the store gave it. */
 export type StoredEvent = PersonalisationEvent & { readonly id: number };
+
+/**
+ * How a session ended (ticket 04). Only `user-stop` can count against a soundscape: a sleep
+ * timer, an interruption (a call, the system suspending audio) or a closed tab says nothing
+ * about whether the listener liked what they heard.
+ */
+export type SessionEndReason = 'user-stop' | 'sleep-timer' | 'interruption' | 'unexpected';
+
+export const SESSION_END_REASONS: readonly SessionEndReason[] = [
+  'user-stop',
+  'sleep-timer',
+  'interruption',
+  'unexpected',
+];
+
+/** One listening session: written when it starts, completed when it ends. */
+export interface SessionRecord {
+  readonly id: string;
+  readonly mode: ModeId;
+  readonly startedAt: number;
+  /** The preference lean in force when it started: what the listener heard. */
+  readonly lean: PerDimension;
+  readonly endedAt?: number;
+  readonly endReason?: SessionEndReason;
+}
