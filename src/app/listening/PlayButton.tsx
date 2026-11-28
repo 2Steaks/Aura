@@ -6,16 +6,19 @@ interface PlayButtonProps {
   readonly sounding: boolean;
   readonly starting: boolean;
   readonly onToggle: () => void;
+  /** `small` in an overlay's header; the Listening view's own is large. */
+  readonly size?: 'large' | 'small';
 }
 
 /** The one play/pause control. Its name says what a tap will do. */
-export function PlayButton({ sounding, starting, onToggle }: PlayButtonProps) {
+export function PlayButton({ sounding, starting, onToggle, size = 'large' }: PlayButtonProps) {
   return (
     <button
       type="button"
       className={styles.play}
       data-sounding={sounding}
       data-starting={starting}
+      data-size={size}
       aria-label={sounding ? 'Pause' : 'Play'}
       onClick={onToggle}
     >

@@ -163,3 +163,27 @@
     min-height: 0;
   }
 }
+
+/* Auto-hide: the controls fade back while sound plays and nothing is touched. */
+.chrome {
+  transition: opacity var(--duration-fade) var(--ease-soft);
+}
+
+.root[data-idle='fading'] .chrome,
+.root[data-idle='hidden'] .chrome {
+  opacity: 0;
+}
+
+/* Hidden: the first tap only wakes the controls, it doesn't press one unseen. */
+.root[data-idle='hidden'] .chrome {
+  pointer-events: none;
+}
+
+.centre {
+  transition: opacity var(--duration-fade) var(--ease-soft);
+}
+
+.root[data-idle='fading'] .centre,
+.root[data-idle='hidden'] .centre {
+  opacity: 0.35;
+}

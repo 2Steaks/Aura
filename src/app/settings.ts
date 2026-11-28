@@ -43,8 +43,11 @@ export const AUTO_HIDE_SECONDS = { min: 3, max: 30 } as const;
 export const SLEEP_TIMER_MINUTES = { min: 5, max: 240 } as const;
 
 export interface SettingsRepository {
+  /** The current settings: the same object until the next save, so React can subscribe. */
   load(): UiSettings;
   save(settings: UiSettings): void;
+  /** Called after every save. */
+  subscribe(listener: () => void): () => void;
 }
 
 const clamp = (value: unknown, min: number, max: number, fallback: number): number =>
@@ -101,14 +104,32 @@ export function readSettings(stored: unknown): UiSettings {
   };
 }
 
-export function createMemorySettings(initial: Partial<UiSettings> = {}): SettingsRepository {
-  let settings = readSettings({ ...DEFAULT_UI_SETTINGS, ...initial });
+/**
+ * Settings held in memory, optionally written through to `persist` after each save. Reads come
+ * from memory, so `load` is cheap and stable between saves.
+ */
+function createSettings(
+  initial: UiSettings,
+  persist: (settings: UiSettings) => void = () => {},
+): SettingsRepository {
+  let settings = initial;
+  const listeners = new Set<() => void>();
   return {
     load: () => settings,
-    save: (next) => {
+    save(next) {
       settings = readSettings(next);
+      persist(settings);
+      for (const listener of listeners) listener();
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
     },
   };
+}
+
+export function createMemorySettings(initial: Partial<UiSettings> = {}): SettingsRepository {
+  return createSettings(readSettings({ ...DEFAULT_UI_SETTINGS, ...initial }));
 }
 
 export const SETTINGS_KEY = 'aura.ui-settings';
@@ -117,26 +138,20 @@ export const SETTINGS_KEY = 'aura.ui-settings';
 export function createLocalSettings(
   storage: Storage | null = safeLocalStorage(),
 ): SettingsRepository {
-  const memory = createMemorySettings();
-  if (!storage) return memory;
-  return {
-    load() {
-      try {
-        const text = storage.getItem(SETTINGS_KEY);
-        return text === null ? DEFAULT_UI_SETTINGS : readSettings(JSON.parse(text));
-      } catch {
-        return memory.load();
-      }
-    },
-    save(settings) {
-      memory.save(settings);
-      try {
-        storage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-      } catch {
-        // Full or blocked: the settings still hold for this visit.
-      }
-    },
-  };
+  let stored: UiSettings = DEFAULT_UI_SETTINGS;
+  try {
+    const text = storage?.getItem(SETTINGS_KEY) ?? null;
+    if (text !== null) stored = readSettings(JSON.parse(text));
+  } catch {
+    // Unreadable or damaged: start from the defaults.
+  }
+  return createSettings(stored, (settings) => {
+    try {
+      storage?.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch {
+      // Full or blocked: the settings still hold for this visit.
+    }
+  });
 }
 
 function safeLocalStorage(): Storage | null {

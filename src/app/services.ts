@@ -6,7 +6,7 @@
 import { createContext, useContext, useSyncExternalStore } from 'react';
 import type { EngineHost, HostState } from './engine-host.ts';
 import type { PersonalisationHost } from './personalisation-host.ts';
-import type { SettingsRepository } from './settings.ts';
+import type { SettingsRepository, UiSettings } from './settings.ts';
 
 export interface AppServices {
   readonly audio: EngineHost;
@@ -26,4 +26,10 @@ export function useServices(): AppServices {
 export function useHostState(): HostState {
   const { audio } = useServices();
   return useSyncExternalStore(audio.subscribe, audio.getState);
+}
+
+/** The UI settings, live: components re-render when any is saved. */
+export function useUiSettings(): UiSettings {
+  const { settings } = useServices();
+  return useSyncExternalStore(settings.subscribe, settings.load);
 }

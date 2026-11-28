@@ -1,0 +1,150 @@
+/*
+ * Compact (phones in portrait): a bottom sheet over a soft scrim, full width, up to most of the
+ * screen. Wide (from 768 px): a panel on the right, full height, the Listening view still
+ * visible beside it.
+ */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(4 6 16 / 0.45);
+  animation: fade-in var(--duration-gentle) var(--ease-soft);
+}
+
+.sheet {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 88dvh;
+  padding-bottom: var(--safe-bottom);
+  border: 1px solid var(--border-glass);
+  border-bottom: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--surface-sheet);
+  box-shadow: 0 -20px 60px rgb(0 0 0 / 0.45);
+  animation: rise var(--duration-slow) var(--ease-out);
+  transition: transform var(--duration-gentle) var(--ease-out);
+}
+
+.sheet[data-dragging='true'] {
+  transition: none;
+}
+
+.header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-5) var(--space-3);
+  touch-action: none;
+}
+
+.grabber {
+  position: absolute;
+  top: var(--space-2);
+  left: 50%;
+  width: 40px;
+  height: 4px;
+  transform: translateX(-50%);
+  border-radius: var(--radius-pill);
+  background: var(--border-glass-strong);
+}
+
+.title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-regular);
+  color: var(--text-primary);
+}
+
+.title:focus {
+  outline: none;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.close:hover {
+  color: var(--text-primary);
+}
+
+.body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--space-5) var(--space-6);
+}
+
+@media (min-width: 768px) {
+  .scrim {
+    justify-content: flex-end;
+    align-items: stretch;
+    background: transparent;
+    /* Wide: the Listening view beside the panel stays usable. */
+    pointer-events: none;
+  }
+
+  .sheet {
+    width: min(420px, 40vw);
+    max-height: none;
+    height: 100dvh;
+    padding-bottom: 0;
+    border: 0;
+    border-left: 1px solid var(--border-glass);
+    border-radius: 0;
+    box-shadow: -20px 0 60px rgb(0 0 0 / 0.4);
+    animation-name: slide-in;
+  }
+
+  .sheet[data-dragging='true'] {
+    transform: none !important;
+  }
+
+  .grabber {
+    display: none;
+  }
+
+  .header {
+    padding-top: calc(var(--space-5) + var(--safe-top));
+    touch-action: auto;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}

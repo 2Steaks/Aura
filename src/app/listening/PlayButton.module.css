@@ -64,3 +64,14 @@
     animation: none;
   }
 }
+
+.play[data-size='small'] {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  box-shadow: none;
+}
+
+.play[data-size='small'] .icon {
+  width: 20px;
+  height: 20px;
+}
