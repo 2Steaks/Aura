@@ -12,7 +12,9 @@
  * - **What**: a weighted choice over every chord the vocabulary allows (each root in
  *   `harmony.pitchSet` × each of `harmony.chordShapes`), never one of the last two chords.
  *   Weights favour shared pitches (smooth voice-leading), root moves by a fourth or fifth,
- *   and a gentle pull back to the home root, so the harmony wanders but stays rooted.
+ *   and a gentle pull back to the home root, so the harmony wanders but stays rooted. Only
+ *   candidates whose voicing moves at most `MAX_MOVING_VOICES` voices are considered, when
+ *   any exist (sound design language: a change moves one or two voices, the rest are held).
  * - **How dense**: a bounded walk within `variation.density` sets how many of the shape's
  *   tones sound (the quietest drop out first, never below three).
  * - **Texture cues**: jittered gaps from `texture.eventsPerMinute` (never closer to a fixed
@@ -148,6 +150,21 @@ function motionWeight(fromRatio: number, toRatio: number): number {
 }
 /** Extra weight for coming home to the pitch set's first root. */
 const HOME_WEIGHT = 1.4;
+/**
+ * A chord change sounds at most this many new tones; every other tone is held. A preference
+ * for shared pitches alone still let changes through that moved every voice.
+ */
+export const MAX_MOVING_VOICES = 2;
+
+/** Tones of `next` not already sounding in `previous` (within `COMMON_TONE_CENTS`). */
+export function movedVoices(previous: readonly VoicedTone[], next: readonly VoicedTone[]): number {
+  return next.filter(
+    ({ frequencyHz }) =>
+      !previous.some(
+        (held) => Math.abs(1200 * Math.log2(frequencyHz / held.frequencyHz)) < COMMON_TONE_CENTS,
+      ),
+  ).length;
+}
 
 /** Pitch classes (cents within the octave) of a chord shape on a root ratio. */
 function pitchClasses(ratio: number, shape: Soundscape['harmony']['chordShapes'][number]) {
@@ -301,15 +318,27 @@ export function createDirector(
               .map((spec, shape) => ({ ratio, shape, weight: spec.weight || 1 }))
               .filter((c) => !(c.ratio === previous.ratio && c.shape === previous.shape)),
           );
-    const chosen = pool[pick(pool.map(({ weight }) => weight))] ?? { ratio: home, shape: 0 };
     density?.step();
+    // Voice every candidate from the chord sounding now and keep those that hold all but
+    // MAX_MOVING_VOICES of their tones. When the vocabulary allows none (a single open shape
+    // on an unrelated root, say), keep the ones that move the fewest: the memory rule above is
+    // never broken for voice-leading, because returning to a recent chord sounds like a loop.
+    const voicings = pool.map((candidate) => {
+      const tones = voiced(candidate.ratio, candidate.shape, previous.tones);
+      return { ...candidate, tones, moved: movedVoices(previous.tones, tones) };
+    });
+    const limit = Math.max(MAX_MOVING_VOICES, Math.min(...voicings.map(({ moved }) => moved)));
+    const smooth = voicings.filter(({ moved }) => moved <= limit);
+    const chosen = smooth[pick(smooth.map(({ weight }) => weight))] ?? smooth[0];
+    // Nothing but the current chord is possible (one root, one shape): hold it.
+    if (!chosen) return { ...previous, index: previous.index + 1, at };
     return {
       index: previous.index + 1,
       at,
       rootHz: harmony.rootHz * chosen.ratio,
       ratio: chosen.ratio,
       shape: chosen.shape,
-      tones: voiced(chosen.ratio, chosen.shape, previous.tones),
+      tones: chosen.tones,
     };
   }
 

@@ -43,6 +43,7 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 - Architecture decision records in `docs/adr/`: engine/UI separation, injected audio context, Vitest browser mode over a Node Web Audio polyfill, and the Tone.js policy.
 
 ### Changed
+- Chord changes move at most two voices (sound-design ticket 04). The director voices each candidate chord from the one sounding and keeps only those that hold every other tone. When the vocabulary allows none, it takes the smoothest. It still never returns to one of the last two chords. Every Soundscape's progressions sound smoother; Deep Focus's bass no longer leaps a fifth under two moving upper voices.
 - The output is 4 dB louder (ticket 08). The master trim, measured on the full five-Layer mix, brings the neutral Soundscape to about −20 LUFS (−18.5 to −21.3 over three Seeds), the common loudness target, with peaks 6 dB or more under the limiter.
 - The live-node sanity cap goes from 250 to 275 (ticket 08's macro gains and master filters; the engine uses 220, at most 255 with texture events). The oscillator, LFO, convolver and worklet caps don't change.
 - The control clock runs one tick chain shared by every subscriber. Previously the modulation bank and the director each ran their own, and offline both competed for the same suspend slot, which made the second chain's retries race the render.

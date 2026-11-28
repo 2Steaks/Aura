@@ -168,10 +168,7 @@ describe('Deep Focus over a fifteen-minute session', () => {
     }
   });
 
-  // KNOWN FAILURE (sound design ticket 04): the director only prefers shared tones, so a
-  // change can move all three voices (82.4 164.8 439.5 → 123.6 185.4 494.5 Hz). `it.fails`
-  // turns red the moment the director's voice limit makes this pass: then make it `it`.
-  it.fails('moves at most two voices at each chord change, holding the rest', () => {
+  it('moves at most two voices at each chord change, holding the rest', () => {
     for (const { chords } of [one, two]) {
       // At least a few changes over fifteen minutes, so the check means something.
       expect(chords.length).toBeGreaterThanOrEqual(4);

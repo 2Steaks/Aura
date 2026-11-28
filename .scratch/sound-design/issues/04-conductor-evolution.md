@@ -8,7 +8,7 @@
 
 - [x] Conductor drives scene changes from weighted choices and dwell-time ranges declared in Mode definition and preset data
 - [x] Recently used scenes are excluded, and dwell times vary within the mode's range
-- [ ] Harmonic changes move at most one or two voices at a time, on long glides or crossfades
+- [x] Harmonic changes move at most one or two voices at a time, on long glides or crossfades
 - [x] Test (multi-minute render): measurable change over time, kept below the mode's maximum rate
 - [x] Test: the repetition detector finds no loop across the render
 - [x] Test: scene changes produce no clicks and no loudness jumps beyond tolerance
@@ -42,3 +42,7 @@ Listening notes for an evolving Deep Focus: PENDING (render `deep-focus-evolving
 3. Re-measure all four modes after ticket 08's +4 dB master trim and the darker modes' top cut; update `mode-measurements.md`.
 
 The voice-leading test is committed as `it.fails` (a declared known failure, so `npm run verify` stays usable for both sessions). When the director fix lands it turns red; change it back to `it`.
+
+**2026-11-28, voice-leading limit landed.** The director now voices every candidate from the sounding chord and keeps only those that sound at most `MAX_MOVING_VOICES` (2) new tones; the rest are held. When a vocabulary allows none, it takes the candidates moving the fewest. The never-one-of-the-last-two rule always wins: a variant that reused a recent chord to voice-lead broke it, and an A–B–A return sounds like a loop. The Deep Focus test is a normal `it` again and passes over 900 s on both Seeds. The Scene hook now also applies the macros' reach (`setDensity`, `setDepth`) and the master spectrum (`bus.setSpectrum`). No Scene changes those yet, and they glide over their own few seconds rather than the Scene's ramp.
+
+Known limit: the **neutral** Soundscape (one open-fifth shape, thinned to 3–5 tones, five roots) can't always meet the limit. From 130.67 Hz the best change moves three voices. It's a test fixture, not a designed Mode, so no test asserts the limit on it. Each flagship vocabulary needs its own check; Deep Focus has one. Sleep, Relax and Creative get theirs in ticket 08 (cross-mode distinctness).

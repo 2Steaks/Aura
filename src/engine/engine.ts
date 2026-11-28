@@ -238,8 +238,15 @@ export function createEngineWithDrive(
         soundscape = next;
         director.load(next, false);
         modulation.load(next, false);
+        // The macros reach as far as this Scene's Soundscape allows, and the master spectrum
+        // follows its frequency profile, so a Scene that changes either is never half applied.
+        // These glide over their own few seconds, not the Scene's ramp: no Scene changes its
+        // modulation depth or frequency profile yet; one that does needs a ramp here.
+        director.setDensity(densityMacro(macros, next));
+        modulation.setDepth(movementDepth(macros, next), MACRO.smoothingSeconds);
         layers.adopt(next);
         space.load(next.space);
+        bus.setSpectrum(next.frequency, false);
       },
       setLayerLevel: (layer, level) => layers.setLevel(layer, level),
       setParameter: (id, value) => layers.setParameter(id, value),
