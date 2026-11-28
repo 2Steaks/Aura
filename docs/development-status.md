@@ -22,6 +22,7 @@ Last updated: 2026-11-28 (sound-design tickets 03–04 in progress; engine work 
 
 | Ticket | Scope | State | Evidence |
 | --- | --- | --- | --- |
+| 11 | Parameter reference and listening sign-off | Reference, reference renders and numeric critique done; **engine not signed off: the human listening pass is PENDING**; follow-ups logged as tickets 12–15 | `docs/audio-parameter-reference.md`; `src/engine/reference-renders.test.ts` (with `npm run test:renders`: 5 min full mix and each Layer soloed for 3 min, each clean, click-free and peaking under −6 dBFS); glossary and ADRs reviewed; see "Engine sign-off" below |
 | 10 | Quality tiers and performance measurement | Implemented; benchmark recorded; **live CPU (desktop Chrome, iPhone Safari) PENDING: needs a person and the devices**; listening PENDING | `src/engine/quality.test.ts` (tier reported, unknown ignored; reduced tier over 120 s: healthy, peaks under −6 dBFS, under 7% above 4 kHz and 15% below 60 Hz, within 2 LU of the full tier; switching full → reduced → full while playing: no clicks, no step beyond the unswitched render + 1 dB; the reduced room built no longer than 2.5 s and the full one rebuilt at silence; a minute renders faster than 2× real time at either tier); `src/engine/performance.test.ts` (reduced tier ≤ 24 sounding oscillators through 300 s of chord changes and busy texture); `src/app/liveEngine.test.ts` (demo tier control); see the quality tier findings below |
 | 09 | Soundscape cross-fade and long-run quality | Implemented; numeric inspection done; **listening pass PENDING** | `src/engine/transition.test.ts` (a switch while playing: clean, under the ceiling, no 1 s step beyond the same Seed's unswitched render + 1 dB, overlap peak ≤ 1.5 dB over the louder side, arrives darker and on the new vocabulary, keeps the root it can, snapshot progress; 50 switches in 20 s clean and under the ceiling; same Seed identical; smallest root move when the root isn't offered); `src/engine/long-run.test.ts` (10 min default mix: healthy, peaks under −6 dBFS, −23 to −17 LUFS, 10 s levels within 6 dB and no step over 3.5 dB, evolution 0.3–3 dB/min and 15–120 Hz/min with centroid spread > 50 Hz, no repeat a minute or more apart); `src/engine/performance.test.ts` (transition ≤ 42 oscillators, back within 32 after); the shared non-repetition and variation checks from sound-design ticket 02; see the transition findings below |
 | 08 | Macros, gain staging and spectral guardrails | Implemented; numeric inspection done; **listening pass PENDING** | `src/engine/macros.test.ts` (each macro moves its measure the intended way: intensity 4–10 dB, brightness centroid ≥ 1.2×, movement stills and deepens the bed's drift without moving its loudness by 1 LU, density raises event energy ≥ 3× and chord tones with ≤ 4 events sounding, space widens the image, texture tilts noise 12 dB against the pad's 4 dB; an instant full-scale change of all six glides, no half second carrying over 40% of the jump, no clicks; nominal mix −23 to −17 LUFS with peaks under −6 dBFS over three Seeds; everything at maximum stays under −1 dBFS and clean; 30 s of changes every 50 ms clean and bounded; default Soundscape under 7% above 4 kHz and 15% below 60 Hz, no resonance on the noise bed at nominal or fully open; a darker tilt or high-cut takes the top end down at the master; every filter's Q within its type's cap); `src/engine/director/cues.test.ts` (busiest rate equals the Soundscape bound); `src/app/liveEngine.test.ts` (demo macro control); see the macro findings below |
@@ -129,6 +130,38 @@ Expected character from the numbers, not from listening: dark and warm, and quie
 - The brightness test measures spectral centroid (dark vs bright at least 1.3× apart) instead of RMS, because a filter's job is tone colour. Movement got clamping, still-versus-moving and click-free jump tests.
 
 **Determinism finding.** Chromium sums three or more connections into one node input in a run-dependent order. Float addition isn't associative, so same-Seed renders differed by about 2e-7 (−134 dB). With two inputs the sum is exact. `src/engine/mix.ts` (`connectSummed`) sums through a chain of two-input unity gains. The pad uses it for its partials, and the layer bank uses it for Layers, so handoff 2's extra Layers stay sample-identical. Rule for new graph code: never connect three or more sources directly into one input or AudioParam.
+
+## Engine sign-off (audio-engine ticket 11)
+
+**Verdict: implemented and numerically verified, but not signed off.** `instruction.md` asks for the quality of the finished listening experience, and no person has yet listened to any of the engine's audio. Every claim below is a measurement. The engine phase is finished when a human listening pass, of at least 30 minutes, on headphones, a phone speaker in mono and at low night-time volume, confirms or corrects these findings. Its results go in the listening log, and defects become tickets.
+
+**What exists.** Five Layers (foundation, drone, pads, noise, texture) in one procedural room. A generative director and modulation bank evolve them within Soundscape ranges. Six macros, quality tiers, Soundscape transitions, a master bus with trim, guardrails and a safety limiter that sits idle on normal programme. Every control is documented in [the parameter reference](./audio-parameter-reference.md). 30 test files and ~300 tests judge the output itself (peak, clicks, NaN and denormals, silence, spectrum, loudness, stereo, variation, repetition), not just the code.
+
+**Reference renders** (`npm run test:renders`, then `renders/reference-*-seed-1-*.wav`; 2.9 Hz band resolution since sound design's 87f4f76):
+
+| Render | Peak | Loudness | Centroid | Width | Below 60 / 60–250 / 250–800 / 800–4k / above 4k Hz |
+| --- | --- | --- | --- | --- | --- |
+| Full mix, 300 s | −9.5 dBFS | −21.1 LUFS | 262 Hz | −6.1 dB | 3.9 / 63.7 / 29.6 / 2.8 / 0.04% |
+| Foundation, 180 s | −18.4 | −28.4 | 171 | −5.2 | 0 / 83.5 / 16.5 / 0.1 / 0% |
+| Drone, 180 s | −18.1 | −27.8 | 149 | −9.4 | 14.3 / 79.5 / 6.3 / 0 / 0% |
+| Pads, 180 s | −14.3 | −25.1 | 323 | −5.4 | 0 / 40.8 / 57.0 / 2.2 / 0% |
+| Noise, 180 s | −18.5 | −30.5 | 643 | −2.4 | 0.6 / 27.5 / 47.9 / 23.5 / 0.5% |
+| Texture, 180 s | −22.8 | −39.1 | 1112 | −0.1 | 0 / 0.6 / 43.8 / 55.5 / 0.06% |
+
+**Critical reading of the numbers, against `instruction.md`**: what a listener is most likely to object to, in order.
+
+1. **Muddy or dull is the biggest risk.** The mix puts 64% of its energy at 60–250 Hz and under 3% above 800 Hz. The foundation and drone both sit at about 80% in the same band, under the pads' lower half. "Dark and warm" is the design, but this is the shape of a closed, muffled sound, worst on headphones at low volume. Logged as ticket 12.
+2. **Low movement settings are restless, not calm** (beat-rate coupling). It affects any Mode that sets movement low, and Sleep does. Logged as ticket 13.
+3. **The texture may be inaudible in the mix.** It's 18 LU under the mix on average (events are sparse; their loudest moments are 10–14 dB under the mix, ticket 07). That suits "detail, never a lead", but whether the space reads as inhabited can only be judged by ear.
+4. **Transitions:** the room doesn't move, and the pads can arrive up to ~28 s late. Logged as ticket 15.
+5. **Synthetic risk:** every sound is synthesised (ADR 0010). The places most likely to sound synthetic are the steady detuned pairs (foundation, drone) and the glint sines. Judge them soloed (`reference-atmospheric-foundation`, `reference-environmental-texture`).
+6. **Fatigue risk:** low. There's almost no energy above 4 kHz, peaks are 9.5 dB under full scale, and nothing repeats a minute or more apart over 10 minutes. The fallback noise's 8 s loop (ticket 05) is the one known periodic element; it's used only when the worklet can't load.
+
+**Logged as tickets, not fixed here:** 12 (low-band crowding and dull top), 13 (movement and beat-rate coupling), 14 (loaded-run reproducibility), 15 (transition room and late pads). Live CPU on real devices is still to be done (ticket 10). Each needs either listening or hardware first, so fixing them blind in this ticket would be guessing.
+
+**Glossary and ADRs reviewed:** Soundscape configuration, Generative director, Macro, Space stage, Voice, Texture event, Variation range and Quality tier are all defined. The four ADRs from the spec exist: soundscape loading through the facade (0005), procedural reverb IR (0006), audio-clock lookahead scheduling (0007), and native first with a worklet for noise and a fallback (0008).
+
+**Claims sweep:** no scientific or cognitive-benefit claims in `src/`, `docs/`, the glossary, the changelog or the tickets, apart from the rules that forbid them.
 
 ## Quality tier findings (audio-engine ticket 10)
 
@@ -382,6 +415,7 @@ Each audio change gets an entry (see the [development checklist](./development-c
 
 | Date | Change | Seed | Devices | Duration | Findings | Action |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-28 | **Engine sign-off pass: reference renders (5 min full mix, each Layer 3 min)** | 1 | None (numeric critique only) | — | **PENDING: this is the pass that signs the engine off.** Renders `reference-*-seed-1-*`. Numbers and the ranked critique in "Engine sign-off" | ≥ 30 min on headphones, a phone speaker in mono and at low night-time volume; judge muddiness (ticket 12), synthetic edges, fatigue, texture audibility; log results here and file defects |
 | 2026-11-28 | Quality tiers (reduced: 6 pad voices, half the texture events, room ≤ 2.5 s) | 1 | None (numeric inspection only) | — | **PENDING**. Render `reduced-tier-seed-1-120s`. Live CPU on desktop Chrome and iPhone Safari also PENDING | Same soundscape, slightly thinner and drier; fast releases in pad changes not audible as steps |
 | 2026-11-28 | Soundscape transitions (root kept, pads voice-led, Blooms cross-fade); long-run checks | 1 | None (numeric inspection only) | — | **PENDING**. Renders `transition-neutral-to-contrast-seed-1`, `transition-rapid-seed-1`, `long-run-seed-1-600s`. Numbers in the transition findings | 10 s a move, not a lurch; late pad chord against a moved bed; beating between old and new Blooms; 10 minutes never drawing attention, never looping |
 | 2026-11-28 | Macros (intensity, brightness, movement, density, space, texture); +4 dB master trim; master guardrail low-pass and tilt shelf | 1 | None (numeric inspection only) | — | **PENDING**. Renders `macros-jump-seed-1`, `everything-max-seed-1`. Numbers in the macro findings | Each macro's full travel in character; 4 s glide organic, not sluggish; −20 LUFS comfortable at normal volume and at night; darker tilts not muffled |
