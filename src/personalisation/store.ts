@@ -72,3 +72,26 @@ export async function createIndexedDbStore(
     },
   };
 }
+
+/**
+ * An in-memory store with the same contract, for tests that need many events quickly. Not
+ * persistent: the app always uses the IndexedDB store.
+ */
+export function createMemoryStore(): PersonalisationStore {
+  let events: StoredEvent[] = [];
+  let next = 1;
+  return {
+    append(event) {
+      events.push({ ...event, id: next++ });
+      return Promise.resolve();
+    },
+    events() {
+      return Promise.resolve([...events]);
+    },
+    deleteAll() {
+      events = [];
+      return Promise.resolve();
+    },
+    close() {},
+  };
+}

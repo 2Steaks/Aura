@@ -7,6 +7,7 @@ import type { ModeId, PreferenceBias, PreferenceDimension } from '../engine/inde
 import {
   createIndexedDbStore,
   createPersonalisation,
+  type ModePreference,
   type Personalisation,
 } from '../personalisation/index.ts';
 
@@ -33,4 +34,9 @@ export async function recordLiveFeedback(
   const facade = await personalisation();
   await facade.recordFeedback(mode, dimension, direction);
   return facade.bias(mode);
+}
+
+/** What the model concludes for a Mode (per dimension: lean, confidence, evidence). */
+export async function livePreference(mode: ModeId): Promise<ModePreference> {
+  return (await personalisation()).preference(mode);
 }

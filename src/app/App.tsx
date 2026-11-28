@@ -22,7 +22,8 @@ import {
   startLive,
   stopLive,
 } from './liveEngine.ts';
-import { liveBias, recordLiveFeedback } from './livePersonalisation.ts';
+import { liveBias, livePreference, recordLiveFeedback } from './livePersonalisation.ts';
+import type { ModePreference } from '../personalisation/index.ts';
 
 /** How often the readout re-reads the snapshot and meter. A developer view, not the visualisation. */
 const READOUT_INTERVAL_MS = 250;
@@ -38,6 +39,7 @@ export function App() {
   const [engineState, setEngineState] = useState(liveState);
   const [level, setLevel] = useState<OutputLevel | null>(liveOutputLevel);
   const [seedText, setSeedText] = useState('');
+  const [preference, setPreference] = useState<ModePreference | null>(null);
   const playing = engineState?.playing ?? false;
   const started = engineState !== null;
 
@@ -54,17 +56,20 @@ export function App() {
     if (playing) setEngineState(stopLive());
     else {
       // Start inside the tap (autoplay rules), then apply the stored profile for the Mode.
-      void startLive()
-        .then((state) => liveBias(state.mode))
-        .then((bias) => setEngineState(setLivePreferenceBias(bias)));
+      void startLive().then(async (state) => {
+        setEngineState(setLivePreferenceBias(await liveBias(state.mode)));
+        setPreference(await livePreference(state.mode));
+      });
     }
   }
 
   function feedback(dimension: PreferenceDimension, direction: -1 | 1) {
     if (!engineState) return;
-    void recordLiveFeedback(engineState.mode, dimension, direction).then((bias) =>
-      setEngineState(setLivePreferenceBias(bias)),
-    );
+    const { mode } = engineState;
+    void recordLiveFeedback(mode, dimension, direction).then(async (bias) => {
+      setEngineState(setLivePreferenceBias(bias));
+      setPreference(await livePreference(mode));
+    });
   }
 
   function applySeed() {
@@ -112,6 +117,8 @@ export function App() {
               More {dimension}
             </button>{' '}
             <output>{(engineState?.preferenceBias.lean[dimension] ?? 0).toFixed(2)}</output>
+            {', confidence '}
+            <output>{Math.round((preference?.[dimension].confidence ?? 0) * 100)}%</output>
           </div>
         ))}
       </section>

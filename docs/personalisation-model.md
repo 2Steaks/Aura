@@ -1,0 +1,44 @@
+# Personalisation model
+
+How AURA turns what the listener tells it into a preference, and why each number is what it is. The code is `src/personalisation/model.ts`; if this page and the code disagree, the code is right. Every value is a starting point, tuned by listening over real multi-day use and recorded in the development status when it changes. The decisions behind the model are in [ADR 0012](./adr/0012-event-sourced-explainable-preference-model.md) and [ADR 0013](./adr/0013-personalisation-bounded-by-mode-design.md).
+
+## The fold
+
+For one Mode and one preference dimension (intensity, movement, brightness, density), every stored signal is a signed vote. Its weight decays with age:
+
+    weight = SIGNAL_WEIGHT × 0.5 ^ (age / HALF_LIFE)
+
+With `for` and `against` the decayed votes each way, and `volume = for + against`:
+
+| Quantity | Formula | Meaning |
+| --- | --- | --- |
+| agreement | `abs(for − against) / volume` | 1 when every vote agrees, 0 when they cancel |
+| certainty | `1 − e^(−volume / EVIDENCE_SCALE)` | How much evidence there is |
+| confidence | `agreement × certainty` | How sure AURA is |
+| lean | `sign(for − against) × confidence × DIMENSION_CAP` | Direction × confidence × cap |
+
+Then the global carry-over: the same fold over every Mode's votes adds `GLOBAL_CARRY × (1 − the Mode's own certainty)` of its lean and confidence. The lean is clamped to the cap.
+
+The engine receives `lean`, and `narrowing = confidence` (how far the dimension's variation range closes, never below the exploration floor). It scales the lean by the Mode's own `personalisation.maxShift`. The profile is a pure function of the event log and the clock: the same log and time always give the same result, and events stamped after the clock's time don't count yet.
+
+## Constants
+
+| Constant | Value | Reasoning |
+| --- | --- | --- |
+| `SIGNAL_WEIGHTS.directional` | 1 | Explicit "less/more" is the clearest signal the listener can give: the reference weight. Weights for the other signals come with their tickets (adjustments, ratings, favourites, sessions; weaker in that order). |
+| `HALF_LIFE_MS` | 21 days | Tastes drift over weeks, not days. A preference expressed a month ago still counts for about 37%, and one from three months ago for about 5%, so a change of taste wins within a few weeks of new feedback without old evidence vanishing overnight. |
+| `EVIDENCE_SCALE` | 5 votes | Certainty reaches 63% after five consistent taps and 86% after ten. One tap is 18% certain, which the Mode's cap (at most a quarter of a macro's travel by default) turns into a barely audible nudge: no single tap redesigns a Mode. |
+| `DIMENSION_CAP` | 1 per dimension | The module's own ceiling. The Mode's `maxShift` is the real, per-Mode limit (sound design's data), so this stays at 1 unless listening shows a dimension should never reach its Mode's full cap. |
+| `GLOBAL_CARRY` | 0.3 | A broad tendency (for example "less brightness" everywhere) carries to a Mode with no evidence of its own at under a third of its strength, and fades as that Mode gathers its own evidence. Personal taste often differs by Mode, so the Mode's own evidence always dominates. |
+| `EXPLORATION_FLOOR` (engine) | 0.5 | However confident, a dimension's variation range keeps at least half its designed width: learning can make a Mode wander less, never stop it wandering. |
+
+## Worked values (directional taps only, same day)
+
+| Taps the same way | Certainty | Lean (before the Mode's cap) |
+| --- | --- | --- |
+| 1 | 0.18 | 0.18 |
+| 3 | 0.45 | 0.45 |
+| 5 | 0.63 | 0.63 |
+| 10 | 0.86 | 0.86 |
+| 4 one way, then 4 the other | 0.80 | 0 (agreement 0) |
+| 5 taps, 21 days later | 0.39 | 0.39 |
