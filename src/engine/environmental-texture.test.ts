@@ -160,7 +160,8 @@ describe('environmental texture kinds', () => {
 describe('environmental texture at the busiest rate, over a long render', () => {
   it(
     'keeps its live events and nodes bounded, and dispose leaves none behind',
-    { timeout: 120_000 },
+    // Ten minutes of audio: about 40 s alone, past 120 s when the full suite renders at once.
+    { timeout: 300_000 },
     async () => {
       const seconds = 600;
       const disposeAt = 590;

@@ -388,6 +388,17 @@ export const FLAGSHIP_PRESETS = [
         spaceDb: { min: -12, max: 3 },
         textureDb: { min: -6, max: 4 },
       },
+      // How far listening history may lean this Mode, in macro units each way (personalisation
+      // handoff 4). Deep Focus may get quieter, stiller or darker freely, but only a little
+      // brighter or busier: it must stay restrained.
+      personalisation: {
+        maxShift: {
+          intensity: { less: 0.25, more: 0.25 },
+          movement: { less: 0.25, more: 0.15 },
+          brightness: { less: 0.25, more: 0.15 },
+          density: { less: 0.25, more: 0.2 },
+        },
+      },
       // Levels the Mode at the common −20 LUFS target (measured; see mode-measurements.md).
       output: { gainDb: 2.4 },
       space: {
@@ -508,6 +519,16 @@ export const FLAGSHIP_PRESETS = [
         spaceDb: { min: -12, max: 4 },
         textureDb: { min: -9, max: 4.5 },
       },
+      // How far listening history may lean this Mode, in macro units each way (personalisation
+      // handoff 4). The widest: Creative is meant to be shaped.
+      personalisation: {
+        maxShift: {
+          intensity: { less: 0.25, more: 0.25 },
+          movement: { less: 0.25, more: 0.25 },
+          brightness: { less: 0.25, more: 0.25 },
+          density: { less: 0.25, more: 0.3 },
+        },
+      },
       // Levels the Mode at the common −20 LUFS target (measured; see mode-measurements.md).
       output: { gainDb: 2.7 },
       space: {
@@ -618,6 +639,16 @@ export const FLAGSHIP_PRESETS = [
         spaceDb: { min: -12, max: 4 },
         textureDb: { min: -9, max: 5 },
       },
+      // How far listening history may lean this Mode, in macro units each way (personalisation
+      // handoff 4). Body rather than brightness: brightening is held back.
+      personalisation: {
+        maxShift: {
+          intensity: { less: 0.25, more: 0.25 },
+          movement: { less: 0.25, more: 0.25 },
+          brightness: { less: 0.25, more: 0.15 },
+          density: { less: 0.25, more: 0.25 },
+        },
+      },
       // Levels the Mode at the common −20 LUFS target (measured; see mode-measurements.md).
       output: { gainDb: 2.4 },
       space: {
@@ -721,6 +752,17 @@ export const FLAGSHIP_PRESETS = [
         eventRate: { min: 1, max: 1 },
         spaceDb: { min: -12, max: 2 },
         textureDb: { min: -9, max: 2.5 },
+      },
+      // How far listening history may lean this Mode, in macro units each way (personalisation
+      // handoff 4). The narrowest, and nearly one-way: Sleep may get quieter, stiller, darker or
+      // sparser, but barely louder, livelier, brighter or busier.
+      personalisation: {
+        maxShift: {
+          intensity: { less: 0.25, more: 0.1 },
+          movement: { less: 0.25, more: 0.05 },
+          brightness: { less: 0.2, more: 0.05 },
+          density: { less: 0.2, more: 0.1 },
+        },
       },
       // Levels the Mode at the common −20 LUFS target (measured; see mode-measurements.md).
       output: { gainDb: 4.8 },
