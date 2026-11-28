@@ -153,7 +153,7 @@ export interface MasterBus {
    * Follow a Soundscape's spectrum (guardrail cutoff and tilt): gliding while playing, at
    * once when `fresh` (nothing playing).
    */
-  setSpectrum(frequency: Soundscape['frequency'], fresh: boolean): void;
+  setSpectrum(frequency: Soundscape['frequency'], fresh: boolean, glideSeconds?: number): void;
 }
 
 export function createMasterBus(
@@ -271,7 +271,7 @@ export function createMasterBus(
           node.disconnect();
       });
     },
-    setSpectrum(next, fresh) {
+    setSpectrum(next, fresh, glideSeconds = SPECTRUM_GLIDE_SECONDS) {
       if (disposed) return;
       const now = context.currentTime;
       const targets: [AudioParam, number][] = [
@@ -283,7 +283,7 @@ export function createMasterBus(
           param.cancelScheduledValues(0);
           param.setValueAtTime(value, now);
         } else {
-          param.setTargetAtTime(value, now, SPECTRUM_GLIDE_SECONDS / 3);
+          param.setTargetAtTime(value, now, glideSeconds / 3);
         }
       }
     },

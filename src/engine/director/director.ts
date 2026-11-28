@@ -55,6 +55,11 @@ export interface Chord {
   readonly shape: number;
   /** The voiced tones, low to high. */
   readonly tones: readonly VoicedTone[];
+  /**
+   * How long the change into this chord cross-fades, when it differs from the director's
+   * `crossfadeSeconds`: a Soundscape transition's chord (ticket 09) takes the transition's.
+   */
+  readonly crossfadeSeconds?: number;
 }
 
 export type TextureEventKind = 'glint' | 'grain' | 'resonance';
@@ -95,6 +100,16 @@ export interface Director {
    * event rate, heard from the next decisions on (never the ones already announced).
    */
   setDensity(macro: DensityMacro): void;
+  /**
+   * Move into a newly loaded Soundscape while playing (ticket 09): adopt it as `load` does,
+   * and voice-lead into its vocabulary with a transition chord cross-fading over `seconds`.
+   * The chord comes as soon as no change is under way: now, or when the change in progress
+   * (or one already announced) has finished, since announced chords stand. A transition
+   * while one is still waiting to begin doesn't add another: the change after it uses the
+   * newest Soundscape and the transition's cross-fade. Returns when the transition chord
+   * begins.
+   */
+  transition(soundscape: Soundscape, seconds: number): number;
 }
 
 /** How far ahead chords are decided and announced. */
@@ -205,6 +220,8 @@ export function createDirector(
   /** The Soundscape's own cue gaps, which `cueIntervals` draws within. */
   let baseCueGap: Range | null = null;
   let densityMacro = NEUTRAL_DENSITY;
+  /** A transition's cross-fade, for the next decided chord when one was waiting (above). */
+  let pendingTransitionSeconds: number | null = null;
   let cueKinds: WeightedChooser | null = null;
   let cues: TextureCue[] = [];
   let nextCueAt = Infinity;
@@ -396,7 +413,12 @@ export function createDirector(
 
   function extend(): void {
     while (nextAt <= context.currentTime + HORIZON_SECONDS) {
-      const chord = decide(nextAt, chords[chords.length - 1]);
+      const decided = decide(nextAt, chords[chords.length - 1]);
+      const chord =
+        pendingTransitionSeconds === null
+          ? decided
+          : { ...decided, crossfadeSeconds: pendingTransitionSeconds };
+      pendingTransitionSeconds = null;
       chords.push(chord);
       // Keep the history short: the current chord and the memory are all that matter.
       if (chords.length > MEMORY + 8) chords.splice(0, chords.length - (MEMORY + 8));
@@ -451,6 +473,32 @@ export function createDirector(
     },
     setDensity(macro) {
       densityMacro = macro;
+    },
+    transition(next, seconds) {
+      const now = context.currentTime;
+      const last = chords[chords.length - 1];
+      // When the latest change has finished (the first chord has none: it came with a fade-in).
+      const lastEnds =
+        last && last.index > 0 ? last.at + (last.crossfadeSeconds ?? crossfadeSeconds) : now;
+      soundscape = next;
+      const wasCueing = cueIntervals !== null;
+      settings(next);
+      if (!cueIntervals) nextCueAt = Infinity;
+      else if (!wasCueing) nextCueAt = now + nextCueGap(cueIntervals);
+      if (last && last.at > now) {
+        // Announced and waiting: it stands; the change after it is the transition.
+        nextAt = lastEnds;
+        pendingTransitionSeconds = seconds;
+        return nextAt;
+      }
+      const at = Math.max(now, lastEnds);
+      const chord = { ...decide(at, last), crossfadeSeconds: seconds };
+      chords.push(chord);
+      if (chords.length > MEMORY + 8) chords.splice(0, chords.length - (MEMORY + 8));
+      nextAt = at + seconds + intervals.next();
+      pendingTransitionSeconds = null;
+      for (const listener of listeners) listener(chord);
+      return at;
     },
   };
 }

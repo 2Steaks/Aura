@@ -46,6 +46,12 @@ export interface LayerBank {
    */
   load(soundscape: Soundscape, fresh: boolean): void;
   /**
+   * Move into `soundscape` while playing (ticket 09): every Layer level, Parameter and macro
+   * reach glides to it over `seconds`, and every Layer that can cross-fades into it (a new
+   * Bloom built from it) over the same time.
+   */
+  transition(soundscape: Soundscape, seconds: number): void;
+  /**
    * Make `soundscape` the one Layers read from their next Bloom, leaving every Layer level and
    * Parameter where it is. The conductor uses this for a Scene, and ramps levels itself.
    */
@@ -206,16 +212,22 @@ export function createLayerBank(
     }
   }
 
-  function setLevel(id: LayerId, level: number): void {
+  /** `smoothingSeconds`: a transition's glide instead of the level's own (ticket 09). */
+  function setLevel(id: LayerId, level: number, smoothingSeconds?: number): void {
     const layer = lookUpLayer(id);
     const clamped = accept(layer ? LAYER_LEVEL : undefined, level);
     if (!layer || clamped === null) return;
     levels[layer] = clamped;
     const { gain } = entries[layer].levelGain;
-    smoothGainTo(gain, levelToGain(clamped), context, LAYER_LEVEL.smoothingSeconds);
+    smoothGainTo(
+      gain,
+      levelToGain(clamped),
+      context,
+      smoothingSeconds ?? LAYER_LEVEL.smoothingSeconds,
+    );
   }
 
-  function setParameter(id: ParameterId, value: number): void {
+  function setParameter(id: ParameterId, value: number, smoothingSeconds?: number): void {
     const target = parseParameterId(id);
     const clamped = accept(target?.definition, value);
     if (!target || clamped === null) return;
@@ -226,10 +238,10 @@ export function createLayerBank(
         entry.sends[target.send].gain,
         levelToGain(clamped),
         context,
-        target.definition.smoothingSeconds,
+        smoothingSeconds ?? target.definition.smoothingSeconds,
       );
     } else {
-      entry.layer.setParameter(target.name, composed(target.name, clamped));
+      entry.layer.setParameter(target.name, composed(target.name, clamped), smoothingSeconds);
     }
   }
 
@@ -278,6 +290,13 @@ export function createLayerBank(
       }
       for (const gain of Object.values(spaceGains))
         setNow(gain.gain, spaceGain(macros, soundscape));
+    },
+    transition(next, seconds) {
+      soundscape = next;
+      for (const id of LAYER_IDS) setLevel(id, next.layers.levels[id], seconds);
+      for (const { id } of PARAMETERS) setParameter(id, next.layers.parameters[id], seconds);
+      applyMacros(seconds);
+      for (const { layer } of all) layer.transition?.(seconds);
     },
     adopt(next) {
       soundscape = next;

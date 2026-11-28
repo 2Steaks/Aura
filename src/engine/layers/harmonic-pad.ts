@@ -383,10 +383,13 @@ function buildBloom(
   // already announced, and every later one, cross-fade on the director's schedule.
   follow(director.chordAt(startAt), 0);
   const catchUp = (after: number) => {
-    for (const chord of director.upcoming(after)) follow(chord, director.crossfadeSeconds);
+    for (const chord of director.upcoming(after))
+      follow(chord, chord.crossfadeSeconds ?? director.crossfadeSeconds);
   };
   catchUp(startAt);
-  let unsubscribe = director.subscribe((chord) => follow(chord, director.crossfadeSeconds));
+  let unsubscribe = director.subscribe((chord) =>
+    follow(chord, chord.crossfadeSeconds ?? director.crossfadeSeconds),
+  );
 
   /**
    * Stop every voice at `time` unless it already ends sooner. `stop` replaces an earlier
@@ -416,7 +419,9 @@ function buildBloom(
           oscillator.stop(voice.endsAt === Infinity ? Number.MAX_VALUE : voice.endsAt);
         }
       }
-      unsubscribe = director.subscribe((chord) => follow(chord, director.crossfadeSeconds));
+      unsubscribe = director.subscribe((chord) =>
+        follow(chord, chord.crossfadeSeconds ?? director.crossfadeSeconds),
+      );
       catchUp(Math.max(startAt, director.chordAt(context.currentTime).at - 1e-9));
     },
     nodes,

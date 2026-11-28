@@ -30,7 +30,16 @@ export interface FadeEnvelope {
   fadeOut(seconds?: number): number;
   /** The envelope's level (0–1) at `time` (default now), computed from its own schedule. */
   level(time?: number): number;
+  /**
+   * One half of a cross-fade between Blooms (audio-engine ticket 09): from the level at `at`
+   * to `target` (1 in, 0 out) over `seconds`, on an equal-power curve, so two uncorrelated
+   * Blooms cross-fading together keep a constant power. Returns the time it arrives.
+   */
+  crossfade(target: 0 | 1, at: number, seconds: number): number;
 }
+
+/** Linear segments approximating an equal-power curve: within 0.2% of the true curve. */
+const CROSSFADE_SEGMENTS = 24;
 
 export function createFadeEnvelope(context: BaseAudioContext): FadeEnvelope {
   const node = new GainNode(context, { gain: 0 });
@@ -72,6 +81,36 @@ export function createFadeEnvelope(context: BaseAudioContext): FadeEnvelope {
     },
     level(time = context.currentTime) {
       return levelAt(time);
+    },
+    crossfade(target, at, seconds) {
+      const from = Math.max(at, context.currentTime);
+      const start = levelAt(from);
+      const endsAt = from + Math.max(seconds, 0.01);
+      // Equal power: sin in, cos out, scaled from wherever the level is. The schedule is the
+      // same piecewise-linear curve `levelAt` reads back, so a later change starts exactly
+      // where this one is.
+      const points = Array.from({ length: CROSSFADE_SEGMENTS + 1 }, (_, i) => {
+        const p = i / CROSSFADE_SEGMENTS;
+        const shape = target === 1 ? Math.sin((Math.PI / 2) * p) : Math.cos((Math.PI / 2) * p);
+        const level = target === 1 ? start + (1 - start) * shape : start * shape;
+        return { time: from + (endsAt - from) * p, level };
+      });
+      gain.cancelScheduledValues(from);
+      gain.setValueAtTime(start, from);
+      for (const { time, level } of points.slice(1)) gain.linearRampToValueAtTime(level, time);
+      const before = levelAt;
+      levelAt = (time) => {
+        if (time < from) return before(time);
+        if (time >= endsAt) return target;
+        const k = Math.min(
+          CROSSFADE_SEGMENTS - 1,
+          Math.floor(((time - from) / (endsAt - from)) * CROSSFADE_SEGMENTS),
+        );
+        const a = points[k] ?? { time: from, level: start };
+        const b = points[k + 1] ?? { time: endsAt, level: target };
+        return a.level + ((b.level - a.level) * (time - a.time)) / (b.time - a.time);
+      };
+      return endsAt;
     },
   };
 }

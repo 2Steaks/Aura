@@ -1,7 +1,9 @@
 /**
  * Bloom lifecycle, shared by every Layer built from Blooms (see the glossary): one start's
  * worth of sound that fades in, lives, and on stop fades out and releases itself. A start
- * during a fade-out reverses that Bloom's fade, so a Layer never sounds two Blooms at once.
+ * during a fade-out reverses that Bloom's fade, so a Layer never sounds two Blooms at once,
+ * except on purpose: a cross-fade into a new Soundscape (audio-engine ticket 09) fades the
+ * current Bloom out while a new one, built from the new Soundscape, fades in.
  */
 import { createFadeEnvelope, type FadeEnvelope } from '../fade-envelope.ts';
 
@@ -17,6 +19,13 @@ const REVIVE_MARGIN_SECONDS = 0.05;
  * spec, AudioScheduledSourceNode), and `stop()` takes no Infinity. Far beyond any session.
  */
 const NEVER = Number.MAX_VALUE;
+
+/**
+ * A cross-fade arriving while an earlier one is still fading out hurries that older Bloom to
+ * silence over at most this long, so rapid switching never stacks up sounding Blooms: at most
+ * the two cross-fading, plus ones finishing within this time.
+ */
+const HURRY_SECONDS = 1;
 
 /** What a Layer's Bloom builder gets: where to connect, when to start, and its envelope. */
 export interface BloomShell {
@@ -52,6 +61,8 @@ export interface Bloom<C> {
    * fade if that ends sooner; otherwise the fade restarts, shorter, from the current level.
    */
   release(fadeSeconds: number): void;
+  /** Fade out on the equal-power cross-fade curve over `seconds`, then stop (ticket 09). */
+  crossfadeOut(seconds: number): void;
   /** Reverse a fade-out; false if too near its end (see `REVIVE_MARGIN_SECONDS`). */
   revive(): boolean;
   level(): number;
@@ -63,12 +74,15 @@ function startBloom<C>(
   startAt: number,
   build: (shell: BloomShell) => BloomGraph<C>,
   onSilent: () => void,
+  /** Fade in on the cross-fade curve over this long, instead of the start fade-in. */
+  crossfadeSeconds?: number,
 ): Bloom<C> {
   const envelope = createFadeEnvelope(context);
   envelope.node.connect(destination);
   const { sources, nodes, controls, onRelease, onRevive } = build({ envelope, startAt });
   for (const source of sources) source.start(startAt);
-  envelope.fadeIn(startAt);
+  if (crossfadeSeconds === undefined) envelope.fadeIn(startAt);
+  else envelope.crossfade(1, startAt, crossfadeSeconds);
 
   const [first] = sources;
   if (first) {
@@ -93,6 +107,12 @@ function startBloom<C>(
       for (const source of sources) source.stop(silentAt);
       onRelease?.(silentAt);
     },
+    crossfadeOut(seconds) {
+      if (context.currentTime + seconds >= silentAt) return;
+      silentAt = envelope.crossfade(0, context.currentTime, seconds);
+      for (const source of sources) source.stop(silentAt);
+      onRelease?.(silentAt);
+    },
     revive() {
       if (silentAt === Infinity) return true;
       if (context.currentTime + REVIVE_MARGIN_SECONDS >= silentAt) return false;
@@ -112,6 +132,13 @@ export interface BloomLifecycle<C> {
   stop(fadeSeconds: number): void;
   dispose(): void;
   activity(): number;
+  /**
+   * While playing, cross-fade over `seconds` into a new Bloom built now (so it reads the
+   * newly loaded Soundscape): the current Bloom fades out as the new one fades in, both on
+   * equal-power curves. Any older Bloom still fading is hurried out. No-op when not playing
+   * (the next start builds from the new Soundscape anyway).
+   */
+  crossfade(seconds: number): void;
   /** Every Bloom still making sound (the current one, and one finishing silently). */
   readonly live: ReadonlySet<Bloom<C>>;
 }
@@ -153,7 +180,26 @@ export function createBloomLifecycle<C>(
     stop(fadeSeconds) {
       if (!playing) return;
       playing = false;
-      bloom?.release(fadeSeconds);
+      for (const each of live) each.release(fadeSeconds);
+    },
+    crossfade(seconds) {
+      if (!playing || disposed) return;
+      for (const each of live) if (each !== bloom) each.release(HURRY_SECONDS);
+      bloom?.crossfadeOut(seconds);
+      const next = startBloom(
+        context,
+        output,
+        context.currentTime,
+        build,
+        () => {
+          live.delete(next);
+          if (bloom === next) bloom = null;
+          if (disposed && live.size === 0) output.disconnect();
+        },
+        seconds,
+      );
+      live.add(next);
+      bloom = next;
     },
     dispose() {
       if (disposed) return;

@@ -345,6 +345,7 @@ Richness costs CPU, and CPU costs battery. AURA plays for hours, often on a phon
 | Simultaneous sounding oscillator voices | ≤ **32**, including during restarts | Pads get richness from detuning and filtering, not voice count. |
 | LFO oscillators (sub-audio `OscillatorNode`s) | ≤ **16**, including during restarts | A native oscillator costs about the same per quantum at 0.01 Hz as at 100 Hz, so modulation sources are budgeted too. Share LFOs between targets (separate depth gains, opposite directions) rather than giving every parameter its own. |
 | Restart overlap | **None**: one Bloom per Layer at any instant | A start during a fade-out reverses that Bloom's fade (section 4.1), so a restart costs nothing extra and two chords never overlap. In the last 50 ms of a fade the next Bloom waits for silence instead. |
+| Sounding oscillators during a Soundscape transition | ≤ **42** for the transition's length (ticket 09) | The foundation's and drone's outgoing Blooms overlap their successors (measured 37 against 21 steady). Back within 32 once they end |
 | `ConvolverNode`s | **1** shared reverb send, impulse response ≤ ~5 s | Convolution is the most expensive common node, and cost scales with IR length. Per-layer reverbs are rejected. |
 | AudioWorklet processors | ≤ **4** active | Each adds a JS processing callback on the audio thread. |
 | Control-clock ticks | ≤ **4 Hz**, ≤ **2 ms** of JS per tick | Generative decisions are slow by design. More frequent ticks buy nothing audible. |

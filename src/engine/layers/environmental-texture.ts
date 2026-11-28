@@ -310,11 +310,13 @@ function buildBloom(
   return {
     sources: [lifetime],
     onRelease(silentAt) {
-      // No new events for a Bloom on its way out, and none outlive its silence.
-      releasedAt = silentAt;
+      // No new events for a Bloom on its way out, and none outlive its silence. Events cued
+      // but not yet begun never begin: in a cross-fade the new Bloom plays those cues, so
+      // none sounds twice.
+      releasedAt = context.currentTime;
       unsubscribe();
       for (const event of live) {
-        event.endsAt = Math.min(event.endsAt, silentAt);
+        event.endsAt = event.at > context.currentTime ? event.at : Math.min(event.endsAt, silentAt);
         event.source.stop(event.endsAt);
       }
     },
@@ -377,6 +379,7 @@ function createTexture(layerContext: LayerContext): Layer<TextureParameter> {
     output,
     start: blooms.start,
     stop: blooms.stop,
+    transition: blooms.crossfade,
     dispose: blooms.dispose,
     activity: blooms.activity,
     setParameter(name, value, smoothingSeconds = PARAMETERS[name].smoothingSeconds) {

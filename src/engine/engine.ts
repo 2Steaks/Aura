@@ -118,6 +118,30 @@ export interface EngineSnapshot {
   readonly events: { readonly active: number; readonly scheduled: number; readonly nodes: number };
   /** Each Macro's value, 0–1 (0.5 neutral), as clamped: the target, not mid-glide. */
   readonly macros: MacroValues;
+  /**
+   * A Soundscape transition under way (a Mode change while playing, ticket 09): when it
+   * began, when it will have finished (the pads' transition chord may wait for a change
+   * already under way), and how far along it is, 0–1. Null when none is.
+   */
+  readonly transition: {
+    readonly startsAt: number;
+    readonly endsAt: number;
+    readonly progress: number;
+  } | null;
+}
+
+/** A transition's length without Mode definitions: several seconds, never a cut. */
+export const DEFAULT_TRANSITION_SECONDS = 10;
+
+/** The longer of the two Modes' transition times (sound design), or the default. */
+function transitionSeconds(
+  from: ModeDefinition | undefined,
+  to: ModeDefinition | undefined,
+): number {
+  const times = [from?.transitionSeconds, to?.transitionSeconds].filter(
+    (seconds): seconds is number => seconds !== undefined,
+  );
+  return times.length > 0 ? Math.max(...times) : DEFAULT_TRANSITION_SECONDS;
 }
 
 export interface Engine {
@@ -127,10 +151,13 @@ export interface Engine {
   stop(): void;
   /**
    * Select a Mode, loading its default Soundscape or, with `presetId`, that Preset of the
-   * Mode: Layer levels and Parameters glide to its starting values, its harmonic content is
-   * heard from the next start, and the conductor begins evolving it through the Mode's
-   * Scenes. (A crossfade between Soundscapes while playing comes with audio-engine ticket
-   * 09.) Unknown values (e.g. from a stale preset), and Preset ids of another Mode, are
+   * Mode, and start the conductor evolving it through the Mode's Scenes. Not playing: the
+   * next start sounds as an engine created in that Mode would. Playing: a transition
+   * (ticket 09) over the longer of the two Modes' transition times (default
+   * `DEFAULT_TRANSITION_SECONDS`): the root stays if the new Soundscape offers it, the pads
+   * voice-lead into its vocabulary, the other Layers cross-fade into new Blooms, and levels,
+   * Parameters, macro reach and the master spectrum glide. The room follows from the next
+   * start. Unknown values (e.g. from a stale preset), and Preset ids of another Mode, are
    * ignored.
    */
   setMode(mode: ModeId, presetId?: string): void;
@@ -209,6 +236,8 @@ export function createEngineWithDrive(
     NEUTRAL_MACROS,
   );
   let macros = NEUTRAL_MACROS;
+  /** The Soundscape transition under way, if any (ticket 09). */
+  let transition: { readonly startsAt: number; readonly endsAt: number } | null = null;
   let playing = false;
   let disposed = false;
   let conductor: Conductor | null = null;
@@ -280,6 +309,7 @@ export function createEngineWithDrive(
       if (next === mode && nextSelected.presetId === selected.presetId) return;
       const sameSound =
         nextSelected.soundscape === selected.soundscape && modes[next] === modes[mode];
+      const previous = mode;
       mode = next;
       selected = nextSelected;
       // Same data under another name (e.g. two Modes both neutral): nothing audible changes.
@@ -288,14 +318,28 @@ export function createEngineWithDrive(
       // Nothing playing: start the generative state afresh, as an engine created in this Mode
       // would (same Seed, same sound). Playing: carry on from where it is.
       const fresh = !playing;
-      harmony.load(soundscape, fresh);
-      modulation.load(soundscape, fresh);
-      director.load(soundscape, fresh);
-      layers.load(soundscape, fresh);
+      if (fresh) {
+        harmony.load(soundscape, true);
+        modulation.load(soundscape, true);
+        director.load(soundscape, true);
+        layers.load(soundscape, true);
+        transition = null;
+      } else {
+        // A transition (ticket 09): the root stays if it can, the pads voice-lead into the
+        // new vocabulary, every other Layer cross-fades into a new Bloom, and levels,
+        // Parameters, macro reach and the master spectrum glide, all over the same time.
+        const seconds = transitionSeconds(modes[previous], modes[next]);
+        harmony.transition(soundscape);
+        modulation.load(soundscape, false);
+        const chordAt = director.transition(soundscape, seconds);
+        layers.transition(soundscape, seconds);
+        const now = context.currentTime;
+        transition = { startsAt: now, endsAt: Math.max(now, chordAt) + seconds };
+      }
       director.setDensity(densityMacro(macros, soundscape));
       modulation.setDepth(movementDepth(macros, soundscape), MACRO.smoothingSeconds);
       space.load(soundscape.space);
-      bus.setSpectrum(soundscape.frequency, fresh);
+      bus.setSpectrum(soundscape.frequency, fresh, transitionSeconds(modes[previous], modes[next]));
       conduct(fresh);
     },
     setLayerLevel(layer, level) {
@@ -313,6 +357,12 @@ export function createEngineWithDrive(
       modulation.setDepth(movementDepth(macros, soundscape), MACRO.smoothingSeconds);
     },
     getState() {
+      const transitionState = () => {
+        const now = context.currentTime;
+        if (!transition || now >= transition.endsAt) return null;
+        const { startsAt, endsAt } = transition;
+        return { startsAt, endsAt, progress: (now - startsAt) / (endsAt - startsAt) };
+      };
       return {
         playing,
         worklets: worklets ? 'active' : 'fallback',
@@ -331,6 +381,7 @@ export function createEngineWithDrive(
         activity: layers.activity(),
         events: layers.events(),
         macros,
+        transition: transitionState(),
       };
     },
     getOutputLevel() {

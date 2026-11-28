@@ -64,6 +64,13 @@ export interface Layer<P extends string = string> {
    */
   dispose(): void;
   /**
+   * Cross-fade into the Soundscape just loaded, over `seconds`, while playing (ticket 09).
+   * Layers built from Blooms cross-fade into a new Bloom; a Layer without this follows the
+   * new Soundscape another way (the pads: the director's transition chord) or from its next
+   * start.
+   */
+  transition?(seconds: number): void;
+  /**
    * For Layers made of short-lived events (the texture): how many are sounding and the nodes
    * they hold right now, so a snapshot can show they are released as they end.
    */

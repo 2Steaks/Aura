@@ -214,6 +214,7 @@ function createNoise(layerContext: LayerContext): Layer<NoiseParameter> {
     output,
     start: blooms.start,
     stop: blooms.stop,
+    transition: blooms.crossfade,
     dispose: blooms.dispose,
     activity: blooms.activity,
     setParameter(name, value, smoothingSeconds = PARAMETERS[name].smoothingSeconds) {

@@ -6,6 +6,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { at, offlineContext } from '../testing/render-harness.ts';
+import { DEFAULT_TRANSITION_SECONDS } from './engine.ts';
 import { createEngine, createRandomSource, FADE_IN_SECONDS, FADE_OUT_SECONDS } from './index.ts';
 
 /** From the budget table in architecture §11. */
@@ -13,6 +14,11 @@ const MAX_LIVE_NODES = 275;
 const MAX_SOUNDING_OSCILLATORS = 32;
 const MAX_LFO_OSCILLATORS = 16;
 const MAX_CONVOLVERS = 1;
+/**
+ * During a Soundscape transition only (ticket 09): the steady budget plus the foundation's
+ * and drone's outgoing Blooms (6 + 4), for the transition's length.
+ */
+const MAX_TRANSITION_OSCILLATORS = MAX_SOUNDING_OSCILLATORS + 10;
 
 /** Oscillators below this rate are LFOs (the slowest audible pad partial is ~98 Hz). */
 const LFO_MAX_HZ = 1;
@@ -155,6 +161,29 @@ describe('performance budget', () => {
       expect(oscillatorsAt(seconds - 1).sounding).toBeLessThan(started);
     },
   );
+
+  it('bounds a Soundscape transition: at most the cross-fading Blooms, and they are released', async () => {
+    const switchAt = 20;
+    const seconds = 40;
+    const context = offlineContext(seconds);
+    const engine = createEngine({
+      context,
+      random: createRandomSource(1),
+      soundscapes: { relax: { harmony: { rootsHz: [146.83] }, id: 'other' } },
+    });
+    engine.start();
+    at(context, switchAt, () => engine.setMode('relax'));
+    await context.startRendering();
+    const liveAfter = oscillatorsAt(seconds - 1).sounding;
+    const during = peakOscillators(switchAt, switchAt + DEFAULT_TRANSITION_SECONDS + 1);
+    // The foundation, drone and texture Blooms overlap their successors for the transition
+    // (the pads voice-lead in one pool): the steady count plus those Blooms' oscillators.
+    // Measured 37, against 21 just before (Seed 1).
+    expect(during.sounding).toBeLessThanOrEqual(MAX_TRANSITION_OSCILLATORS);
+    expect(during.lfos).toBeLessThanOrEqual(MAX_LFO_OSCILLATORS + 2);
+    // Afterwards, back within the steady budget: the old Blooms are gone.
+    expect(liveAfter).toBeLessThanOrEqual(MAX_SOUNDING_OSCILLATORS);
+  });
 
   it('costs no more while restarting than while playing: a restart never doubles the graph', async () => {
     /** Peak oscillators over the render, with or without the restarts. */
