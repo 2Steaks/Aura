@@ -47,7 +47,10 @@ documents will be tuned by the M2 listening passes and by M3's own listening (ti
 | 03 | Deep Focus end to end | Implemented; **listening pass PENDING** | `src/engine/modes/deep-focus.test.ts`, `src/engine/conductor/conductor-engine.test.ts` (Preset selection), `src/app/liveEngine.test.ts` (app plays `deep-focus.flagship` with a Scene). See ticket 03's comments |
 | 04 | Conductor: Scene evolution | Implemented and wired, including the director's two-voice limit; **listening pass PENDING** | `src/engine/conductor/conductor.test.ts`, `conductor-engine.test.ts`, `src/engine/modes/deep-focus-evolution.test.ts` (900 s, two Seeds, at most two voices per chord change). Numbers and findings in ticket 04's comments |
 | 05–07 | Sleep, Relax, Creative | Data and first measurements; conductor now runs them; listening PENDING | `src/engine/modes/{sleep,relax,creative}.test.ts`; `.scratch/sound-design/mode-measurements.md` |
-| 08–12 | Distinctness, transitions, macros, sleep timer, sign-off | Not started | Tickets 08–12 |
+| 08 | Cross-mode distinctness and matched loudness | Done in tests; **listening PENDING** | `src/engine/modes/distinctness.test.ts`, `voice-leading.test.ts`, per-Preset `output.gainDb`. Open: Deep Focus vs Relax brightness, rate-of-change order (ticket 08 comments) |
+| 09 | Mode transitions | Done in tests; **listening PENDING** | `src/engine/modes/transitions.test.ts` (12 pairs, change of mind), `roughness()`. Open: +1.5 LU bump Deep Focus → Creative (audio-engine ticket 15) |
+| 10 | Intensity, movement and texture | Done in tests; **listening PENDING** | `src/engine/modes/macros-by-mode.test.ts`, per-Preset `macros` reach, `src/engine/macros.test.ts` |
+| 11–12 | Sleep timer and wind-down, sign-off | Not started | Tickets 11–12 |
 
 ## Milestone M4: Personalisation (handoff 4)
 

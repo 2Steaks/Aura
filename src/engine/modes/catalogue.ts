@@ -21,7 +21,7 @@ export const MODE_DEFINITIONS = {
     sceneDwellSeconds: { min: 150, max: 360 },
     sceneRampSeconds: { min: 30, max: 60 },
     maxChangePerMinute: { brightness: 0.04, density: 0.04, swellDb: 0.8 },
-    macroDefaults: { intensity: 0.45, movement: 0.4, texture: 0.35 },
+    macroDefaults: { intensity: 0.5, movement: 0.5, texture: 0.5 },
     scenes: [
       {
         id: 'deep-pedal',
@@ -87,7 +87,7 @@ export const MODE_DEFINITIONS = {
     sceneDwellSeconds: { min: 60, max: 180 },
     sceneRampSeconds: { min: 20, max: 45 },
     maxChangePerMinute: { brightness: 0.12, density: 0.12, swellDb: 1.5 },
-    macroDefaults: { intensity: 0.55, movement: 0.6, texture: 0.6 },
+    macroDefaults: { intensity: 0.5, movement: 0.5, texture: 0.5 },
     scenes: [
       {
         id: 'open-sky',
@@ -160,7 +160,7 @@ export const MODE_DEFINITIONS = {
     sceneDwellSeconds: { min: 120, max: 300 },
     sceneRampSeconds: { min: 30, max: 60 },
     maxChangePerMinute: { brightness: 0.06, density: 0.06, swellDb: 1 },
-    macroDefaults: { intensity: 0.5, movement: 0.45, texture: 0.45 },
+    macroDefaults: { intensity: 0.5, movement: 0.5, texture: 0.5 },
     scenes: [
       {
         id: 'warm-ninth',
@@ -220,7 +220,7 @@ export const MODE_DEFINITIONS = {
     sceneDwellSeconds: { min: 240, max: 600 },
     sceneRampSeconds: { min: 45, max: 90 },
     maxChangePerMinute: { brightness: 0.03, density: 0.03, swellDb: 0.5 },
-    macroDefaults: { intensity: 0.35, movement: 0.3, texture: 0.25 },
+    macroDefaults: { intensity: 0.5, movement: 0.5, texture: 0.5 },
     sessionCurve: {
       seconds: 5400,
       highCutHz: 2200,
@@ -374,6 +374,18 @@ export const FLAGSHIP_PRESETS = [
           'environmental-texture.delay-send': 0.4,
         },
       },
+      // Mode-relative macro reach (docs/modes/deep-focus.md, Macros). Texture: the bed +4 dB and
+      // the tonal Layers −1.3 dB at 1 (the sheet's pad −2 / bed +2, within the engine's fixed
+      // shares). Brightness and density stay near the top of the design; no events to rate.
+      macros: {
+        intensityDb: { min: -6, max: 3 },
+        brightness: { min: -0.2, max: 0.1 },
+        movement: { min: 0.4, max: 1.3 },
+        density: { min: -0.2, max: 0.15 },
+        eventRate: { min: 1, max: 1 },
+        spaceDb: { min: -12, max: 3 },
+        textureDb: { min: -6, max: 4 },
+      },
       // Levels the Mode at the common −20 LUFS target (measured; see mode-measurements.md).
       output: { gainDb: 2.4 },
       space: {
@@ -481,6 +493,19 @@ export const FLAGSHIP_PRESETS = [
           'environmental-texture.delay-send': 0.55,
         },
       },
+      // Mode-relative macro reach (docs/modes/creative.md, Macros): the widest of any Mode.
+      // Movement at 0 is a still chord wash; events never faster than 6/min (×1.33 of 4.5).
+      // Texture tops out at +4.5 dB (the sheet asks ~+3 for events/noise): at +6 the glints
+      // lifted the centroid 0.6 octave and peaks to −5 dBFS.
+      macros: {
+        intensityDb: { min: -6, max: 3 },
+        brightness: { min: -0.3, max: 0.3 },
+        movement: { min: 0.15, max: 1.3 },
+        density: { min: -0.35, max: 0.35 },
+        eventRate: { min: 0.5, max: 1.33 },
+        spaceDb: { min: -12, max: 4 },
+        textureDb: { min: -9, max: 4.5 },
+      },
       // Levels the Mode at the common −20 LUFS target (measured; see mode-measurements.md).
       output: { gainDb: 2.7 },
       space: {
@@ -579,6 +604,18 @@ export const FLAGSHIP_PRESETS = [
           'environmental-texture.delay-send': 0.45,
         },
       },
+      // Mode-relative macro reach (docs/modes/relax.md, Macros): body rather than brightness;
+      // texture at 1 puts the bed +5 dB and the pad −1.7 dB; events never above 3/min (×1.2 of
+      // 2.5); at 0 almost pure pad and foundation.
+      macros: {
+        intensityDb: { min: -6, max: 3 },
+        brightness: { min: -0.25, max: 0.1 },
+        movement: { min: 0.25, max: 1.3 },
+        density: { min: -0.25, max: 0.15 },
+        eventRate: { min: 0.5, max: 1.2 },
+        spaceDb: { min: -12, max: 4 },
+        textureDb: { min: -9, max: 5 },
+      },
       // Levels the Mode at the common −20 LUFS target (measured; see mode-measurements.md).
       output: { gainDb: 2.4 },
       space: {
@@ -670,6 +707,18 @@ export const FLAGSHIP_PRESETS = [
           'environmental-texture.reverb-send': 0.8,
           'environmental-texture.delay-send': 0.25,
         },
+      },
+      // Mode-relative macro reach (docs/modes/sleep.md, Macros): the narrowest of any Mode.
+      // Brightness can barely rise; movement stays the calmest even at 1; texture at 1 puts the
+      // bed +2.5 dB and the tonal Layers −0.8 dB; at 0 drone and foundation dominate.
+      macros: {
+        intensityDb: { min: -6, max: 2 },
+        brightness: { min: -0.2, max: 0.05 },
+        movement: { min: 0.25, max: 1.2 },
+        density: { min: -0.2, max: 0.1 },
+        eventRate: { min: 1, max: 1 },
+        spaceDb: { min: -12, max: 2 },
+        textureDb: { min: -9, max: 2.5 },
       },
       // Levels the Mode at the common −20 LUFS target (measured; see mode-measurements.md).
       output: { gainDb: 4.8 },

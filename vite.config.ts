@@ -26,9 +26,10 @@ export default defineConfig({
   plugins: [react()],
   test: {
     include: ['src/**/*.test.ts'],
-    // Long offline renders in beforeAll take well over the 30 s default when the whole suite
-    // renders concurrently; files that need more set their own.
+    // Long offline renders take well over the defaults (30 s for hooks, 15 s for tests) when
+    // the whole suite renders concurrently; files that need more set their own.
     hookTimeout: 120_000,
+    testTimeout: 60_000,
     // Opt-in WAV export of test renders (see src/testing/wav.ts and `npm run test:renders`).
     provide: { writeRenders: process.env.AURA_WRITE_RENDERS === '1' },
     browser: {

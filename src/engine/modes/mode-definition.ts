@@ -62,7 +62,11 @@ export interface ModeDefinition {
   };
   /** Designed states, chosen by weight without recent repeats. */
   readonly scenes: readonly SceneDefinition[];
-  /** Starting positions of Intensity, Movement and Texture. */
+  /**
+   * Starting positions of Intensity, Movement and Texture. 0.5 means the Preset exactly as
+   * designed (the engine's macro neutral), which is what every flagship ships with: a
+   * Preset's character is tuned in its data, not by starting a macro off-centre.
+   */
   readonly macroDefaults: MacroDefaults;
   /**
    * Optional session-long curve (Sleep): the top end darkens and movement slows across a long
