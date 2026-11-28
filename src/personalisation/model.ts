@@ -27,6 +27,8 @@ import {
   type TextureSource,
 } from '../engine/index.ts';
 import type { SessionRecord, StoredEvent } from './events.ts';
+import type { Favourite } from './favourites.ts';
+import type { SoundscapeFingerprint } from './fingerprint.ts';
 
 /**
  * Weight of one vote, by signal. Explicit directional feedback is the strongest, then a manual
@@ -40,6 +42,8 @@ export const SIGNAL_WEIGHTS = {
   textureDistracting: 1,
   adjustment: 0.6,
   rating: 0.4,
+  /** Saving a favourite: a like that is kept, just weaker than a rating per vote. */
+  favourite: 0.3,
   longSession: 0.3,
   shortSession: 0.15,
 } as const;
@@ -79,8 +83,32 @@ export interface Vote {
 export function votesFrom(
   events: readonly StoredEvent[],
   sessions: readonly SessionRecord[],
+  favourites: readonly Favourite[] = [],
 ): Vote[] {
   const votes: Vote[] = [];
+  /** Votes towards (like) or away from (dislike) where each dimension sat. */
+  const alongFingerprint = (
+    fingerprint: SoundscapeFingerprint,
+    liked: boolean,
+    weight: number,
+    at: number,
+  ) => {
+    for (const dimension of PREFERENCE_DIMENSIONS) {
+      const position = fingerprint.position[dimension];
+      if (Math.abs(position) < RATING_POSITION_THRESHOLD) continue;
+      const towards = Math.sign(position) as -1 | 1;
+      votes.push({
+        mode: fingerprint.mode,
+        dimension,
+        direction: liked ? towards : (-towards as -1 | 1),
+        weight: weight * Math.min(1, Math.abs(position)),
+        at,
+      });
+    }
+  };
+  for (const favourite of favourites) {
+    alongFingerprint(favourite.fingerprint, true, SIGNAL_WEIGHTS.favourite, favourite.savedAt);
+  }
   for (const event of events) {
     if (event.type === 'directional' || event.type === 'adjustment') {
       const { mode, dimension, direction, at } = event;
@@ -88,18 +116,7 @@ export function votesFrom(
     } else if (event.type === 'rating') {
       // Towards where each dimension sat for a like, away from it for a dislike, in
       // proportion to how far from the designed centre it was.
-      for (const dimension of PREFERENCE_DIMENSIONS) {
-        const position = event.fingerprint.position[dimension];
-        if (Math.abs(position) < RATING_POSITION_THRESHOLD) continue;
-        const towards = Math.sign(position) as -1 | 1;
-        votes.push({
-          mode: event.mode,
-          dimension,
-          direction: event.liked ? towards : (-towards as -1 | 1),
-          weight: SIGNAL_WEIGHTS.rating * Math.min(1, Math.abs(position)),
-          at: event.at,
-        });
-      }
+      alongFingerprint(event.fingerprint, event.liked, SIGNAL_WEIGHTS.rating, event.at);
     }
   }
   for (const session of sessions) {
@@ -229,6 +246,7 @@ export function texturePreference(
   events: readonly StoredEvent[],
   mode: ModeId,
   now: number,
+  favourites: readonly Favourite[] = [],
 ): ModeTexturePreference {
   const up: Record<string, number> = {};
   const down: Record<string, number> = {};
@@ -236,6 +254,12 @@ export function texturePreference(
   const add = (into: Record<string, number>, texture: string, weight: number, at: number) => {
     into[texture] = (into[texture] ?? 0) + weight * 0.5 ** ((now - at) / HALF_LIFE_MS);
   };
+  for (const favourite of favourites) {
+    if (favourite.mode !== mode || favourite.savedAt > now) continue;
+    for (const [texture, level] of Object.entries(favourite.fingerprint.textures)) {
+      add(up, texture, SIGNAL_WEIGHTS.favourite * Math.min(1, level), favourite.savedAt);
+    }
+  }
   for (const event of events) {
     if (event.mode !== mode || event.at > now) continue;
     if (event.type === 'texture-distracting') {

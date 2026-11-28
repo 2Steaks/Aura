@@ -14,6 +14,7 @@ import type {
   PreferenceDimension,
   TextureSource,
 } from '../engine/index.ts';
+import { anchorsFor, visit, visitFor, type Anchor, type Favourite } from './favourites.ts';
 import { fingerprintOf, type SoundscapeFingerprint } from './fingerprint.ts';
 import type { SessionEndReason, SessionRecord, StoredEvent } from './events.ts';
 import {
@@ -90,6 +91,16 @@ export interface Personalisation {
   history(): Promise<readonly SessionSummary[]>;
   /** Delete a session and everything recorded in it: as if it had never happened. */
   deleteSession(id: string): Promise<void>;
+  /**
+   * Save what is playing now as a favourite, from the engine's snapshot: its fingerprint and
+   * the state that made it. Saving counts as a positive signal; removing it removes the signal.
+   */
+  addFavourite(snapshot: EngineSnapshot): Promise<Favourite>;
+  removeFavourite(id: string): Promise<void>;
+  /** Every favourite, newest first. */
+  favourites(): Promise<readonly Favourite[]>;
+  /** The anchors for a Mode: highly rated states a session occasionally visits. */
+  anchors(mode: ModeId): Promise<readonly Anchor[]>;
   /** The preference bias for a Mode now: all 0 for a new profile (the designed sound). */
   bias(mode: ModeId): Promise<PreferenceBias>;
   /** What the model concludes for a Mode now, per dimension: lean, confidence, evidence. */
@@ -98,10 +109,19 @@ export interface Personalisation {
 
 export function createPersonalisation({ store, clock }: PersonalisationOptions): Personalisation {
   const preference = async (mode: ModeId) =>
-    modePreference(votesFrom(await store.events(), await store.sessions()), mode, clock());
+    modePreference(
+      votesFrom(await store.events(), await store.sessions(), await store.favourites()),
+      mode,
+      clock(),
+    );
 
   const biasFor = async (mode: ModeId) =>
-    biasFrom(await preference(mode), texturePreference(await store.events(), mode, clock()));
+    biasFrom(
+      await preference(mode),
+      texturePreference(await store.events(), mode, clock(), await store.favourites()),
+    );
+  const anchors = async (mode: ModeId) =>
+    anchorsFor(await store.events(), await store.favourites(), mode);
 
   /** Close open sessions as `unexpected`, ending them at their last recorded moment. */
   async function recover(): Promise<void> {
@@ -165,9 +185,12 @@ export function createPersonalisation({ store, clock }: PersonalisationOptions):
     async startSession(mode) {
       await recover();
       const startedAt = clock();
-      const bias = await biasFor(mode);
       // Unique on this device: the start time, and how many sessions there have been.
       const id = `session-${startedAt}-${(await store.sessions()).length}`;
+      // Occasionally a session begins by visiting an anchor (a state rated highly).
+      const learned = await biasFor(mode);
+      const anchor = visitFor(id, await anchors(mode));
+      const bias = anchor ? visit(learned, anchor) : learned;
       await store.putSession({ id, mode, startedAt, lean: bias.lean });
       return { id, bias };
     },
@@ -193,6 +216,25 @@ export function createPersonalisation({ store, clock }: PersonalisationOptions):
         .reverse();
     },
     deleteSession: (id) => store.deleteSession(id),
+    async addFavourite(snapshot) {
+      const savedAt = clock();
+      const favourite: Favourite = {
+        id: `favourite-${savedAt}-${(await store.favourites()).length}`,
+        savedAt,
+        mode: snapshot.mode,
+        preset: snapshot.preset,
+        fingerprint: fingerprintOf(snapshot),
+        macros: snapshot.macros,
+        bias: snapshot.preferenceBias,
+      };
+      await store.putFavourite(favourite);
+      return favourite;
+    },
+    removeFavourite: (id) => store.deleteFavourite(id),
+    async favourites() {
+      return [...(await store.favourites())].reverse();
+    },
+    anchors,
     bias: biasFor,
     preference,
   };

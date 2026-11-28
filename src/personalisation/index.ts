@@ -28,6 +28,16 @@ export {
 } from './store.ts';
 export { fingerprintOf, type SoundscapeFingerprint } from './fingerprint.ts';
 export {
+  ANCHOR_PULL,
+  ANCHOR_RADIUS,
+  ANCHOR_THRESHOLD,
+  ANCHOR_VISIT_EVERY,
+  applyFavourite,
+  MAX_ANCHORS,
+  type Anchor,
+  type Favourite,
+} from './favourites.ts';
+export {
   SESSION_END_REASONS,
   type PersonalisationEvent,
   type SessionEndReason,

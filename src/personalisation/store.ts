@@ -4,6 +4,7 @@
  * deletes. Handoff 6 builds migrations and other stores on top of this adapter.
  */
 import type { PersonalisationEvent, SessionRecord, StoredEvent } from './events.ts';
+import type { Favourite } from './favourites.ts';
 
 export interface PersonalisationStore {
   /** Store an event; resolves once it is durable. */
@@ -16,7 +17,12 @@ export interface PersonalisationStore {
   sessions(): Promise<readonly SessionRecord[]>;
   /** Delete a session and every event recorded in it, together. */
   deleteSession(id: string): Promise<void>;
-  /** Delete every event and session. */
+  /** Save a favourite, replacing any with the same id. */
+  putFavourite(favourite: Favourite): Promise<void>;
+  /** Every favourite, oldest first. */
+  favourites(): Promise<readonly Favourite[]>;
+  deleteFavourite(id: string): Promise<void>;
+  /** Delete every event, session and favourite. */
   deleteAll(): Promise<void>;
   /** Close the connection (tests, and before deleting the database). */
   close(): void;
@@ -24,10 +30,11 @@ export interface PersonalisationStore {
 
 /** The database AURA keeps personal data in, on this device only. */
 export const DATABASE_NAME = 'aura-personalisation';
-/** 2: sessions (personalisation ticket 04). */
-const DATABASE_VERSION = 2;
+/** 2: sessions (personalisation ticket 04). 3: favourites (ticket 07). */
+const DATABASE_VERSION = 3;
 const EVENTS = 'events';
 const SESSIONS = 'sessions';
+const FAVOURITES = 'favourites';
 
 const request = <T>(req: IDBRequest<T>) =>
   new Promise<T>((resolve, reject) => {
@@ -55,6 +62,9 @@ export async function createIndexedDbStore(
     }
     if (!db.objectStoreNames.contains(SESSIONS)) {
       db.createObjectStore(SESSIONS, { keyPath: 'id' });
+    }
+    if (!db.objectStoreNames.contains(FAVOURITES)) {
+      db.createObjectStore(FAVOURITES, { keyPath: 'id' });
     }
   };
   const db = await request(open);
@@ -96,10 +106,25 @@ export async function createIndexedDbStore(
       transaction.objectStore(SESSIONS).delete(id);
       await transactionDone(transaction);
     },
+    async putFavourite(favourite) {
+      await run('readwrite', (store) => store.put(favourite), FAVOURITES);
+    },
+    async favourites() {
+      const all = await run(
+        'readonly',
+        (store) => store.getAll() as IDBRequest<Favourite[]>,
+        FAVOURITES,
+      );
+      return all.sort((a, b) => a.savedAt - b.savedAt);
+    },
+    async deleteFavourite(id) {
+      await run('readwrite', (store) => store.delete(id), FAVOURITES);
+    },
     async deleteAll() {
-      const transaction = db.transaction([EVENTS, SESSIONS], 'readwrite');
+      const transaction = db.transaction([EVENTS, SESSIONS, FAVOURITES], 'readwrite');
       transaction.objectStore(EVENTS).clear();
       transaction.objectStore(SESSIONS).clear();
+      transaction.objectStore(FAVOURITES).clear();
       await transactionDone(transaction);
     },
     close() {
@@ -115,6 +140,7 @@ export async function createIndexedDbStore(
 export function createMemoryStore(): PersonalisationStore {
   let events: StoredEvent[] = [];
   let sessions = new Map<string, SessionRecord>();
+  let favourites = new Map<string, Favourite>();
   let next = 1;
   return {
     append(event) {
@@ -136,9 +162,21 @@ export function createMemoryStore(): PersonalisationStore {
       sessions.delete(id);
       return Promise.resolve();
     },
+    putFavourite(favourite) {
+      favourites.set(favourite.id, favourite);
+      return Promise.resolve();
+    },
+    favourites() {
+      return Promise.resolve([...favourites.values()].sort((a, b) => a.savedAt - b.savedAt));
+    },
+    deleteFavourite(id) {
+      favourites.delete(id);
+      return Promise.resolve();
+    },
     deleteAll() {
       events = [];
       sessions = new Map();
+      favourites = new Map();
       return Promise.resolve();
     },
     close() {},

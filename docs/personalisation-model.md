@@ -39,6 +39,23 @@ Each texture source (the noise colours pink, brown and air; the event kinds glin
 
 A ban gives exactly 0 and is the only way a texture disappears. The latest ban or unban stands, and unbanning returns to the learned weight. Bans aren't tied to sessions: deleting a session never lifts or re-imposes one. Each Mode lists the textures a learned weight may touch (`personalisation.textures`); a ban applies to any texture, because it's the listener's explicit choice. In the engine, event weights take effect from the next cue, and noise colours from the noise Layer's next Bloom (the next start, or a transition).
 
+## Favourites and anchors
+
+A favourite keeps the fingerprint of what was playing and the state that made it: Mode, Preset, Seed, the listener's macros and the preference bias. Replaying creates an engine with the saved Seed and applies the rest through the facade before it starts, so it begins exactly as saved (tested: same fingerprint, same samples) and then evolves naturally. Saving a favourite votes along its fingerprint like a like, at weight 0.3 (and for its textures); removing it removes those votes.
+
+An anchor is a liked or favourited state with enough support nearby (within 0.3 in the space of dimension positions): a favourite counts 2, a like 1, a dislike −1, and an anchor needs 3. That's a favourite liked once more, or three likes of much the same state. At most 3 anchors per Mode are kept, never two within 0.3. About one session in four, drawn from the session's id so the same history gives the same visits, starts by pulling the lean halfway towards an anchor (a position of ±0.5 maps to a full lean). The pull stays within −1…1 and the Mode's caps, and leaves the narrowing alone, so the exploration floor holds.
+
+Why visit at the start of a session rather than drift within one: a drift during a session would have to be timed from the audio thread to stay deterministic, and the engine's macro glides are applied from the main thread. A visit at the start is exact and explainable ("this session began closer to a state you liked"), and the conductor still moves the session through its Scenes.
+
+| Constant | Value |
+| --- | --- |
+| `SIGNAL_WEIGHTS.favourite` | 0.3 |
+| `ANCHOR_RADIUS` | 0.3 |
+| `ANCHOR_THRESHOLD` | 3 |
+| `MAX_ANCHORS` | 3 |
+| `ANCHOR_VISIT_EVERY` | 4 |
+| `ANCHOR_PULL` | 0.5 |
+
 ## Sessions
 
 A session record is written when playback starts and completed when it stops, with the lean in force at the start and how it ended. A session left open by a closed tab or a crash is closed as `unexpected` the next time a session starts, and never counts. Feedback given during a session belongs to it: deleting the session deletes that feedback, and the profile is then exactly what it would have been without the session.

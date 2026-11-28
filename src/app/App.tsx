@@ -26,8 +26,11 @@ import {
 import {
   deleteLiveSession,
   endLiveSession,
+  addLiveFavourite,
+  liveFavourites,
   liveHistory,
   livePreference,
+  removeLiveFavourite,
   liveTextures,
   markLiveTextureDistracting,
   setLiveTextureBanned,
@@ -37,7 +40,9 @@ import {
   startLiveSession,
 } from './livePersonalisation.ts';
 import {
+  applyFavourite,
   fingerprintOf,
+  type Favourite,
   type ModePreference,
   type ModeTexturePreference,
   type SessionSummary,
@@ -60,9 +65,11 @@ export function App() {
   const [preference, setPreference] = useState<ModePreference | null>(null);
   const [history, setHistory] = useState<readonly SessionSummary[]>([]);
   const [textures, setTextures] = useState<ModeTexturePreference | null>(null);
+  const [favourites, setFavourites] = useState<readonly Favourite[]>([]);
 
   useEffect(() => {
     void liveHistory().then(setHistory);
+    void liveFavourites().then(setFavourites);
   }, []);
   const playing = engineState?.playing ?? false;
   const started = engineState !== null;
@@ -204,6 +211,55 @@ export function App() {
             <output>{Math.round((preference?.[dimension].confidence ?? 0) * 100)}%</output>
           </div>
         ))}
+      </section>
+
+      <section aria-labelledby="favourites-heading">
+        <h2 id="favourites-heading">Favourites</h2>
+        <button
+          type="button"
+          disabled={!playing}
+          onClick={() =>
+            engineState &&
+            void addLiveFavourite(engineState).then(() => liveFavourites().then(setFavourites))
+          }
+        >
+          Save as favourite
+        </button>
+        {favourites.length === 0 ? (
+          <p>No favourites yet.</p>
+        ) : (
+          <ul>
+            {favourites.map((favourite) => (
+              <li key={favourite.id}>
+                {new Date(favourite.savedAt).toLocaleString()}, {favourite.mode} (Seed{' '}
+                {favourite.fingerprint.seed}){' '}
+                <button
+                  type="button"
+                  disabled={!started}
+                  onClick={() =>
+                    setEngineState(
+                      setLiveSeed(favourite.fingerprint.seed, (engine) =>
+                        applyFavourite(engine, favourite),
+                      ),
+                    )
+                  }
+                >
+                  Replay
+                </button>{' '}
+                <button
+                  type="button"
+                  onClick={() =>
+                    void removeLiveFavourite(favourite.id).then(() =>
+                      liveFavourites().then(setFavourites),
+                    )
+                  }
+                >
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section aria-labelledby="history-heading">

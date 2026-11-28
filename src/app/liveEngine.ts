@@ -99,8 +99,12 @@ export function stopLive(): EngineSnapshot | null {
  * Play from `seed` instead. Before the first start, the first engine uses it. Afterwards the
  * current engine fades out while a new one with the new Seed fades in (if it was playing),
  * and the old one is disposed once silent. Must be called from a user gesture, like start.
+ * `configure` sets the new engine up before it starts (a favourite's Mode, macros and bias).
  */
-export function setLiveSeed(seed: number): EngineSnapshot | null {
+export function setLiveSeed(
+  seed: number,
+  configure?: (engine: Engine) => void,
+): EngineSnapshot | null {
   nextSeed = seed >>> 0;
   if (!context || !engine) return null;
   // The worklet module is already loaded on this context: a new engine can be made at once.
@@ -110,6 +114,7 @@ export function setLiveSeed(seed: number): EngineSnapshot | null {
   old.stop(FADE_OUT_SECONDS);
   setTimeout(() => old.dispose(), (FADE_OUT_SECONDS + 0.2) * 1000);
   engine = makeEngine(context);
+  configure?.(engine);
   if (wasPlaying) engine.start();
   return engine.getState();
 }

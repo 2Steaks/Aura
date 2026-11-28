@@ -20,6 +20,7 @@ import {
 import {
   createIndexedDbStore,
   createPersonalisation,
+  type Favourite,
   type ModePreference,
   type ModeTexturePreference,
   type Personalisation,
@@ -177,4 +178,19 @@ export function noteLiveMacro(mode: ModeId, id: MacroId, from: number, to: numbe
     );
   }, ADJUSTMENT_SETTLE_MS);
   drags.set(id, { from: start, to, timer });
+}
+
+/** Save what is playing now as a favourite. */
+export async function addLiveFavourite(snapshot: EngineSnapshot): Promise<Favourite> {
+  return (await personalisation()).addFavourite(snapshot);
+}
+
+/** Every favourite, newest first. */
+export async function liveFavourites(): Promise<readonly Favourite[]> {
+  return (await personalisation()).favourites();
+}
+
+/** Remove a favourite (and the signal it gave). */
+export async function removeLiveFavourite(id: string): Promise<void> {
+  await (await personalisation()).removeFavourite(id);
 }
