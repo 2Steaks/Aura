@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   liveState,
   setLiveLayerLevel,
+  setLiveMacro,
   setLiveParameter,
   setLiveSeed,
   startLive,
@@ -41,6 +42,7 @@ describe('live engine adapter controls', () => {
     expect(
       setLiveParameter('harmonic-pad.brightness', 0.2)?.parameters['harmonic-pad.brightness'],
     ).toBe(0.2);
+    expect(setLiveMacro('intensity', 0.8)?.macros.intensity).toBe(0.8);
 
     const swapped = setLiveSeed(4242);
     expect(swapped?.seed).toBe(4242);

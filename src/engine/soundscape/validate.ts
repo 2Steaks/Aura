@@ -81,6 +81,28 @@ export const SOUNDSCAPE_BOUNDS = {
     /** Never self-oscillating. */
     delayFeedback: { min: 0, max: 0.6 },
   },
+  /**
+   * Macro reach: `low` bounds the effect at macro 0, `high` at macro 1; each side includes
+   * neutral, so a macro never reverses direction. Kept inside what the limiter never has to
+   * catch (+6 dB at most) and what the filters and modulation stay musical at.
+   */
+  macros: {
+    intensityDbLow: { min: -12, max: 0 },
+    intensityDbHigh: { min: 0, max: 4 },
+    brightnessLow: { min: -0.5, max: 0 },
+    brightnessHigh: { min: 0, max: 0.5 },
+    movementLow: { min: 0, max: 1 },
+    /** With the depth scale, never past 1.5× the designed depths (`MAX_TOTAL_DEPTH`). */
+    movementHigh: { min: 1, max: 1.5 },
+    densityLow: { min: -0.5, max: 0 },
+    densityHigh: { min: 0, max: 0.5 },
+    eventRateLow: { min: 0.1, max: 1 },
+    eventRateHigh: { min: 1, max: 3 },
+    spaceDbLow: { min: -24, max: 0 },
+    spaceDbHigh: { min: 0, max: 6 },
+    textureDbLow: { min: -12, max: 0 },
+    textureDbHigh: { min: 0, max: 9 },
+  },
 } as const satisfies Record<string, Record<string, Range | ListBounds>>;
 
 const DEFAULT = NEUTRAL_SOUNDSCAPE;
@@ -96,6 +118,16 @@ function clampRange(value: Partial<Range> | undefined, bounds: Range, fallback: 
   const a = clamp(value?.min, bounds, fallback.min);
   const b = clamp(value?.max, bounds, fallback.max);
   return { min: Math.min(a, b), max: Math.max(a, b) };
+}
+
+/** A macro's reach: its macro-0 end clamped into `low`, its macro-1 end into `high`. */
+function clampReach(
+  value: Partial<Range> | undefined,
+  low: Range,
+  high: Range,
+  fallback: Range,
+): Range {
+  return { min: clamp(value?.min, low, fallback.min), max: clamp(value?.max, high, fallback.max) };
 }
 
 function clampVariation(
@@ -273,6 +305,50 @@ export function validateSoundscape(input: SoundscapeInput = {}): Soundscape {
       ),
     },
     layers: validateLayers(input.layers ?? d.layers),
+    macros: {
+      intensityDb: clampReach(
+        input.macros?.intensityDb,
+        b.macros.intensityDbLow,
+        b.macros.intensityDbHigh,
+        d.macros.intensityDb,
+      ),
+      brightness: clampReach(
+        input.macros?.brightness,
+        b.macros.brightnessLow,
+        b.macros.brightnessHigh,
+        d.macros.brightness,
+      ),
+      movement: clampReach(
+        input.macros?.movement,
+        b.macros.movementLow,
+        b.macros.movementHigh,
+        d.macros.movement,
+      ),
+      density: clampReach(
+        input.macros?.density,
+        b.macros.densityLow,
+        b.macros.densityHigh,
+        d.macros.density,
+      ),
+      eventRate: clampReach(
+        input.macros?.eventRate,
+        b.macros.eventRateLow,
+        b.macros.eventRateHigh,
+        d.macros.eventRate,
+      ),
+      spaceDb: clampReach(
+        input.macros?.spaceDb,
+        b.macros.spaceDbLow,
+        b.macros.spaceDbHigh,
+        d.macros.spaceDb,
+      ),
+      textureDb: clampReach(
+        input.macros?.textureDb,
+        b.macros.textureDbLow,
+        b.macros.textureDbHigh,
+        d.macros.textureDb,
+      ),
+    },
     space: {
       reverbSeconds: clamp(space?.reverbSeconds, b.space.reverbSeconds, d.space.reverbSeconds),
       reverbDampingHz: clamp(

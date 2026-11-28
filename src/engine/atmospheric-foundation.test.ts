@@ -18,7 +18,7 @@ import {
   MAX_HIGH_BAND_SHARE,
   spectralCentroid,
 } from '../testing/audio-assertions.ts';
-import { dry, solo } from '../testing/engine-helpers.ts';
+import { beforeTrim, dry, solo } from '../testing/engine-helpers.ts';
 import { at, offlineContext, onQuantum } from '../testing/render-harness.ts';
 import { saveRender } from '../testing/wav.ts';
 import {
@@ -73,9 +73,9 @@ describe('atmospheric foundation, soloed for three minutes', () => {
     assertNumericallyClean(rendered);
     assertNoClicks(rendered);
     assertNoSilence(rendered, { from: 0.1 });
-    // A bed, not a lead: no louder than the pad's −20 dBFS peaks (measured −22 to −26 dBFS
-    // over five Seeds).
-    assertPeakBelow(rendered, 10 ** (-20 / 20));
+    // A bed, not a lead: no louder than the pad's −20 dBFS peaks before the master trim
+    // (measured −22 to −26 dBFS over five Seeds).
+    assertPeakBelow(rendered, beforeTrim(-20));
   });
 
   it('is dark and warm: no harsh highs, little sub-bass', () => {

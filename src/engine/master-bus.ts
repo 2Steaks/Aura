@@ -1,29 +1,67 @@
 /**
- * Master bus: master gain (trim) → sub-sonic high-pass → safety limiter → soft-clip backstop →
- * dispose gate → destination, with a meter tap (a splitter into one AnalyserNode per channel)
- * on the final output.
+ * Master bus: master gain (trim) → sub-sonic high-pass → guardrail low-pass → tilt shelf →
+ * safety limiter → soft-clip backstop → dispose gate → destination, with a meter tap (a
+ * splitter into one AnalyserNode per channel) on the final output.
  *
- * Gain staging (architecture §5.1), measured in Chromium: Layers carry their own headroom and
- * peak around −20 dBFS before the bus (the harmonic pad: −20.0 to −20.4 dBFS at default
- * settings, −18.4 to −18.9 dBFS at maximum level, brightness and movement, over five Seeds).
- * The master gain is unity, so that is also the output peak today. Summing the full layer set
- * (handoff 2) is expected to bring programme peaks towards −6 dBFS; the master gain is the trim
- * for that, set once the whole mix can be measured. The safety limiter (threshold −1.5 dBFS)
- * and the soft-clip backstop (identity below −3 dBFS) therefore never act on normal programme,
- * which a test proves (output scales exactly linearly with input). They are a seatbelt for
- * mistakes and extreme settings, not part of the sound.
+ * Gain staging (architecture §5.1; audio-engine ticket 08), measured in Chromium at nominal
+ * settings, before the trim: each Layer soloed peaks at −21 to −27 dBFS (foundation −22.6,
+ * drone −22.1, pad −21.0, noise −22.5, texture −26.8 dBFS), and the full neutral mix peaks at
+ * −11.5 to −13.6 dBFS at −22.5 to −25.3 LUFS (Seeds 1–3). The trim (+4 dB) brings the mix to
+ * the sound-design loudness target of about −20 LUFS with peaks near −8 dBFS, so the safety
+ * limiter (threshold −1.5 dBFS) and the soft-clip backstop (identity below −3 dBFS) never act
+ * on normal programme, which a test proves (output scales exactly linearly with input). They
+ * are a seatbelt for mistakes and extreme settings, not part of the sound.
  */
 import { afterAudioTime } from './audio-clock.ts';
+import { MAX_SHELVING_Q_DB } from './params/filter-limits.ts';
+import { NEUTRAL_SOUNDSCAPE } from './soundscape/default-soundscape.ts';
+import type { Soundscape } from './soundscape/soundscape.ts';
 
 /** The maximum sample peak AURA may ever output: −1 dBFS. */
 export const CEILING_DBFS = -1;
 
 /**
- * Master trim. Unity: the headroom is in the Layers' own gain staging (section 5.1), so a
- * Layer's level before the bus is its level at the output. Handoff 2 sets this once the full
- * mix is measured.
+ * Master trim, dB: lifts the measured neutral mix (−22.5 to −25.3 LUFS) to about −20 LUFS,
+ * the common loudness target, leaving peaks 6 dB or more under the limiter (see above).
  */
-export const MASTER_GAIN = 1;
+export const MASTER_GAIN_DB = 4;
+const MASTER_GAIN = 10 ** (MASTER_GAIN_DB / 20);
+
+/**
+ * Guardrail low-pass (spec: spectral guardrails): a Butterworth at this multiple of the
+ * Soundscape's high-cut, inside 3–12 kHz. Every Layer already filters its own top end; this
+ * catches whatever is left above the Soundscape's intended band (an extreme brightness, a
+ * room reflection) without colouring the band itself (−0.26 dB at the high-cut).
+ */
+const GUARDRAIL_HIGH_CUT_RATIO = 1.5;
+const GUARDRAIL_HZ = { min: 3000, max: 12000 } as const;
+
+/** The guardrail's cutoff for a Soundscape's high-cut. */
+export const guardrailHz = (highCutHz: number) =>
+  Math.min(GUARDRAIL_HZ.max, Math.max(GUARDRAIL_HZ.min, highCutHz * GUARDRAIL_HIGH_CUT_RATIO));
+
+/**
+ * Spectral tilt: the Soundscape's `tiltDbPerOctave` relative to the neutral default's, as a
+ * gentle high shelf at 2 kHz giving this many dB per dB/octave (about two octaves of slope
+ * above the pivot). Relative, because the Layers were voiced against the neutral tilt: the
+ * neutral Soundscape gets a flat shelf, a darker Mode a gentle cut. Capped: at most a 9 dB cut,
+ * and a 1.5 dB lift (a lift is where harshness comes from).
+ */
+const TILT_SHELF_HZ = 2000;
+const TILT_SHELF_DB_PER_TILT = 2;
+const TILT_SHELF_DB = { min: -9, max: 1.5 } as const;
+
+/** The tilt shelf's gain, dB, for a Soundscape's tilt. */
+export function tiltShelfDb(tiltDbPerOctave: number): number {
+  const relative = tiltDbPerOctave - NEUTRAL_SOUNDSCAPE.frequency.tiltDbPerOctave;
+  return Math.min(
+    TILT_SHELF_DB.max,
+    Math.max(TILT_SHELF_DB.min, relative * TILT_SHELF_DB_PER_TILT),
+  );
+}
+
+/** A new Soundscape's spectrum glides in over this long: a Mode change is never a step. */
+const SPECTRUM_GLIDE_SECONDS = 4;
 
 /**
  * Sub-sonic high-pass (architecture §5.1): removes rumble and DC that nobody hears but that
@@ -111,14 +149,33 @@ export interface MasterBus {
   open(): void;
   /** Mute the output click-free, then disconnect every bus node. Idempotent. */
   dispose(): void;
+  /**
+   * Follow a Soundscape's spectrum (guardrail cutoff and tilt): gliding while playing, at
+   * once when `fresh` (nothing playing).
+   */
+  setSpectrum(frequency: Soundscape['frequency'], fresh: boolean): void;
 }
 
-export function createMasterBus(context: BaseAudioContext, drive = 1): MasterBus {
+export function createMasterBus(
+  context: BaseAudioContext,
+  drive = 1,
+  frequency: Soundscape['frequency'] = NEUTRAL_SOUNDSCAPE.frequency,
+): MasterBus {
   const master = new GainNode(context, { gain: MASTER_GAIN * drive });
   const subsonic = new BiquadFilterNode(context, {
     type: 'highpass',
     frequency: SUBSONIC_CUTOFF_HZ,
     Q: SUBSONIC_Q,
+  });
+  const guardrail = new BiquadFilterNode(context, {
+    type: 'lowpass',
+    frequency: guardrailHz(frequency.highCutHz),
+    Q: MAX_SHELVING_Q_DB,
+  });
+  const tilt = new BiquadFilterNode(context, {
+    type: 'highshelf',
+    frequency: TILT_SHELF_HZ,
+    gain: tiltShelfDb(frequency.tiltDbPerOctave),
   });
   const limiter = new DynamicsCompressorNode(context, {
     threshold: LIMITER_THRESHOLD_DBFS,
@@ -147,6 +204,8 @@ export function createMasterBus(context: BaseAudioContext, drive = 1): MasterBus
   }
   master
     .connect(subsonic)
+    .connect(guardrail)
+    .connect(tilt)
     .connect(limiter)
     .connect(backstop)
     .connect(gate)
@@ -198,9 +257,35 @@ export function createMasterBus(context: BaseAudioContext, drive = 1): MasterBus
       const now = context.currentTime;
       rampGate(now, now + DISPOSE_FADE_SECONDS, 0);
       afterAudioTime(context, DISPOSE_FADE_SECONDS, () => {
-        for (const node of [master, subsonic, limiter, backstop, gate, splitter, ...meters])
+        for (const node of [
+          master,
+          subsonic,
+          guardrail,
+          tilt,
+          limiter,
+          backstop,
+          gate,
+          splitter,
+          ...meters,
+        ])
           node.disconnect();
       });
+    },
+    setSpectrum(next, fresh) {
+      if (disposed) return;
+      const now = context.currentTime;
+      const targets: [AudioParam, number][] = [
+        [guardrail.frequency, guardrailHz(next.highCutHz)],
+        [tilt.gain, tiltShelfDb(next.tiltDbPerOctave)],
+      ];
+      for (const [param, value] of targets) {
+        if (fresh) {
+          param.cancelScheduledValues(0);
+          param.setValueAtTime(value, now);
+        } else {
+          param.setTargetAtTime(value, now, SPECTRUM_GLIDE_SECONDS / 3);
+        }
+      }
     },
   };
 }

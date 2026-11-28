@@ -110,6 +110,28 @@ export interface Soundscape {
     readonly parameters: Readonly<Record<ParameterId, number>>;
   };
 
+  /**
+   * How far each Macro reaches (ticket 08): the effect at macro 0 (`min`) and at macro 1
+   * (`max`). Macro 0.5 is always neutral (no change), so `min` and `max` lie either side of
+   * neutral. A Mode narrows these to keep its macros inside its character.
+   */
+  readonly macros: {
+    /** Intensity: dB on the fuller Layers (pads, noise, texture; foundation and drone at 60%). */
+    readonly intensityDb: Range;
+    /** Brightness: offset added to every Layer's brightness Parameter (0–1 units). */
+    readonly brightness: Range;
+    /** Movement: factor on the depth of every modulation route (1 neutral). */
+    readonly movement: Range;
+    /** Density: offset on the director's chord density (0–1 units). */
+    readonly density: Range;
+    /** Density: factor on texture events per minute (1 neutral). */
+    readonly eventRate: Range;
+    /** Space: dB on everything sent to the reverb and delay. */
+    readonly spaceDb: Range;
+    /** Texture: dB on the noise and texture Layers; the tonal Layers move a third as far, opposite. */
+    readonly textureDb: Range;
+  };
+
   /** The shared acoustic space (ticket 02). */
   readonly space: {
     /** Reverb decay time (RT60), seconds. */

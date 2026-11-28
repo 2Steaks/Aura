@@ -460,8 +460,7 @@ function createHarmonicPad(layerContext: LayerContext): Layer<HarmonicPadParamet
     stop: blooms.stop,
     dispose: blooms.dispose,
     activity: blooms.activity,
-    setParameter(name, value) {
-      const { smoothingSeconds } = PARAMETERS[name];
+    setParameter(name, value, smoothingSeconds = PARAMETERS[name].smoothingSeconds) {
       controls[name] = value;
       for (const { controls: bloom } of blooms.live) {
         if (name === 'brightness') bloom.setBrightness(value, smoothingSeconds);

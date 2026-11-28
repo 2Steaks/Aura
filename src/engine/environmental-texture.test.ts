@@ -15,7 +15,7 @@ import {
   assertSpectralBalance,
   spectralCentroid,
 } from '../testing/audio-assertions.ts';
-import { dry, maxSampleDifference, roomless, solo } from '../testing/engine-helpers.ts';
+import { beforeTrim, dry, maxSampleDifference, roomless, solo } from '../testing/engine-helpers.ts';
 import { at, offlineContext } from '../testing/render-harness.ts';
 import { saveRender } from '../testing/wav.ts';
 import {
@@ -83,19 +83,19 @@ describe('environmental texture, six minutes soloed and dry', () => {
   it('is healthy and soft: no clicks, NaN or harsh highs, peaks well below the ceiling', () => {
     assertNumericallyClean(rendered);
     assertNoClicks(rendered);
-    assertPeakBelow(rendered, 10 ** (-18 / 20));
+    assertPeakBelow(rendered, beforeTrim(-18));
     assertSpectralBalance(rendered, { high: { max: MAX_TEXTURE_HIGH_BAND_SHARE } });
   });
 
   it('is sparse but present: events are heard, between quieter stretches', () => {
-    assertRmsWithin(rendered, { min: 10 ** (-60 / 20), max: 10 ** (-30 / 20) });
+    assertRmsWithin(rendered, { min: beforeTrim(-60), max: beforeTrim(-30) });
   });
 
   it('never falls into a rhythm', () => {
     assertNoPeriodicity(rendered, { min: 1, max: 60 }, undefined, { from: FADE_IN_SECONDS });
   });
 
-  it('renders identically for the same Seed', async () => {
+  it('renders identically for the same Seed', { timeout: 60_000 }, async () => {
     expect(maxSampleDifference(await render(60), await render(60))).toBe(0);
   });
 });

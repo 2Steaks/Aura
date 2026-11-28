@@ -7,6 +7,13 @@ import { connectSummed } from '../mix.ts';
 import type { Director } from '../director/director.ts';
 import type { HarmonicCentre } from '../harmony/harmonic-centre.ts';
 import type { ModulationBank } from '../modulation/modulation-bank.ts';
+import {
+  composeBrightness,
+  layerGain,
+  MACRO,
+  spaceGain,
+  type MacroValues,
+} from '../macros/macros.ts';
 import { clampToRange, LAYER_LEVEL, levelToGain, smoothGainTo } from '../params/parameter.ts';
 import type { RandomSource } from '../random/random-source.ts';
 import type { Range } from '../range.ts';
@@ -52,10 +59,18 @@ export interface LayerBank {
   parameters(): Record<ParameterId, number>;
   /** Short-lived events sounding across the Layers, and the nodes they hold. */
   events(): EventStats;
+  /**
+   * Apply macro values (already clamped): the macro gains and the composed brightness
+   * Parameters glide over the macro smoothing time. The Layer levels and Parameter
+   * values reported stay the ones set, before the macros.
+   */
+  setMacros(macros: MacroValues): void;
 }
 
 interface LayerEntry {
   readonly layer: Layer;
+  /** The intensity and texture macros' gain, between the Layer and its level. */
+  readonly macroGain: GainNode;
   readonly levelGain: GainNode;
   /** Post-level sends to the space stage, by send Parameter. */
   readonly sends: Readonly<Record<SendParameter, GainNode>>;
@@ -93,8 +108,10 @@ export function createLayerBank(
     readonly director: Director;
     readonly worklets: boolean;
   },
+  initialMacros: MacroValues,
 ): LayerBank {
   let soundscape = initial;
+  let macros = initialMacros;
   const entries = recordOf(
     LAYER_IDS.map((id): [LayerId, LayerEntry] => {
       const definition: LayerDefinition = LAYERS[id];
@@ -107,8 +124,9 @@ export function createLayerBank(
         director: shared.director,
         worklets: shared.worklets,
       });
+      const macroGain = new GainNode(context, { gain: layerGain(id, macros, initial) });
       const levelGain = new GainNode(context, { gain: levelToGain(initial.layers.levels[id]) });
-      layer.output.connect(levelGain);
+      layer.output.connect(macroGain).connect(levelGain);
       const send = (name: SendParameter) => {
         const gain = new GainNode(context, {
           gain: levelToGain(initial.layers.parameters[`${id}.${name}`]),
@@ -120,6 +138,7 @@ export function createLayerBank(
         id,
         {
           layer,
+          macroGain,
           levelGain,
           sends: { 'reverb-send': send('reverb-send'), 'delay-send': send('delay-send') },
         },
@@ -133,9 +152,16 @@ export function createLayerBank(
   // value before anything sounds (no Bloom is live yet, so nothing glides audibly).
   // (The sends were built at their starting values above.)
   for (const { id, layer, name, send } of PARAMETERS) {
-    if (!send) entries[layer].layer.setParameter(name, values[id]);
+    if (!send) entries[layer].layer.setParameter(name, composed(name, values[id]));
   }
   const all = LAYER_IDS.map((id) => entries[id]);
+  // The space macro scales everything sent to the room, after the per-Layer sends are summed.
+  const spaceGains = {
+    reverb: new GainNode(context, { gain: spaceGain(macros, initial) }),
+    delay: new GainNode(context, { gain: spaceGain(macros, initial) }),
+  };
+  spaceGains.reverb.connect(destinations.reverb);
+  spaceGains.delay.connect(destinations.delay);
   // Summed in a fixed order: three or more direct connections into one input would make
   // same-Seed renders differ by float rounding (see mix.ts).
   const mixNodes = [
@@ -147,14 +173,38 @@ export function createLayerBank(
     ...connectSummed(
       context,
       all.map(({ sends }) => sends['reverb-send']),
-      destinations.reverb,
+      spaceGains.reverb,
     ),
     ...connectSummed(
       context,
       all.map(({ sends }) => sends['delay-send']),
-      destinations.delay,
+      spaceGains.delay,
     ),
   ];
+
+  /** A Layer Parameter's value with the macros composed on (brightness only). */
+  function composed(name: string, value: number): number {
+    return name === 'brightness' ? composeBrightness(value, macros, soundscape) : value;
+  }
+
+  /** Glide every macro gain and macro-composed Parameter to the current macros. */
+  function applyMacros(smoothingSeconds: number): void {
+    for (const id of LAYER_IDS) {
+      smoothGainTo(
+        entries[id].macroGain.gain,
+        layerGain(id, macros, soundscape),
+        context,
+        smoothingSeconds,
+      );
+    }
+    for (const gain of Object.values(spaceGains)) {
+      smoothGainTo(gain.gain, spaceGain(macros, soundscape), context, smoothingSeconds);
+    }
+    for (const { id, layer, name, send } of PARAMETERS) {
+      if (send || name !== 'brightness') continue;
+      entries[layer].layer.setParameter(name, composed(name, values[id]), smoothingSeconds);
+    }
+  }
 
   function setLevel(id: LayerId, level: number): void {
     const layer = lookUpLayer(id);
@@ -179,7 +229,7 @@ export function createLayerBank(
         target.definition.smoothingSeconds,
       );
     } else {
-      entry.layer.setParameter(target.name, clamped);
+      entry.layer.setParameter(target.name, composed(target.name, clamped));
     }
   }
 
@@ -201,12 +251,16 @@ export function createLayerBank(
           for (const gain of Object.values(sends)) gain.disconnect();
         }
         for (const node of mixNodes) node.disconnect();
+        for (const { macroGain } of all) macroGain.disconnect();
+        for (const gain of Object.values(spaceGains)) gain.disconnect();
       });
     },
     load(next, fresh) {
       soundscape = next;
       for (const id of LAYER_IDS) setLevel(id, next.layers.levels[id]);
       for (const { id } of PARAMETERS) setParameter(id, next.layers.parameters[id]);
+      // A Soundscape brings its own macro reach.
+      applyMacros(MACRO.smoothingSeconds);
       if (!fresh) return;
       // Nothing is sounding: no glide is needed, and none may differ from a fresh engine's.
       const now = context.currentTime;
@@ -217,16 +271,23 @@ export function createLayerBank(
       for (const id of LAYER_IDS) {
         const entry = entries[id];
         setNow(entry.levelGain.gain, levelToGain(levels[id]));
+        setNow(entry.macroGain.gain, layerGain(id, macros, soundscape));
         for (const [send, gain] of Object.entries(entry.sends) as [SendParameter, GainNode][]) {
           setNow(gain.gain, levelToGain(values[`${id}.${send}`]));
         }
       }
+      for (const gain of Object.values(spaceGains))
+        setNow(gain.gain, spaceGain(macros, soundscape));
     },
     adopt(next) {
       soundscape = next;
     },
     setLevel,
     setParameter,
+    setMacros(next) {
+      macros = next;
+      applyMacros(MACRO.smoothingSeconds);
+    },
     parameters() {
       return { ...values };
     },

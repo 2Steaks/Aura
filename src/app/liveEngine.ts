@@ -8,6 +8,7 @@ import {
   type Engine,
   type EngineSnapshot,
   type LayerId,
+  type MacroId,
   type OutputLevel,
   type ParameterId,
 } from '../engine/index.ts';
@@ -117,5 +118,10 @@ export function setLiveLayerLevel(layer: LayerId, level: number): EngineSnapshot
 
 export function setLiveParameter(id: ParameterId, value: number): EngineSnapshot | null {
   engine?.setParameter(id, value);
+  return liveState();
+}
+
+export function setLiveMacro(id: MacroId, value: number): EngineSnapshot | null {
+  engine?.setMacro(id, value);
   return liveState();
 }

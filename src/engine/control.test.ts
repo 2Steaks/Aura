@@ -6,11 +6,10 @@ import {
   assertRmsWithin,
   bandShare,
   levelOverTime,
-  SILENCE_FLOOR,
   spectralCentroid,
 } from '../testing/audio-assertions.ts';
 import { at, offlineContext } from '../testing/render-harness.ts';
-import { dry, maxSampleDifference, solo } from '../testing/engine-helpers.ts';
+import { beforeTrim, dry, maxSampleDifference, solo } from '../testing/engine-helpers.ts';
 import { saveRender } from '../testing/wav.ts';
 import {
   createEngine,
@@ -79,7 +78,9 @@ describe('layer level', () => {
     expect(half).toBeLessThan(full * 0.5);
     expect(half).toBeGreaterThan(full * 0.05);
     expect(over).toBeCloseTo(full, 6);
-    assertPeakBelow(under, SILENCE_FLOOR / 10, { from: 1 });
+    // −80 dBFS before the master trim: what is left is the room's tail of the other Layers'
+    // first moments, before the solo's mute glide reached 0.
+    assertPeakBelow(under, beforeTrim(-80), { from: 1 });
   });
 
   it('smooths instantaneous 0→1 and 1→0 jumps so they never click', async () => {
@@ -96,7 +97,7 @@ describe('layer level', () => {
 
     assertNumericallyClean(rendered);
     assertNoClicks(rendered);
-    assertPeakBelow(rendered, SILENCE_FLOOR / 10, { from: 1, to: up });
+    assertPeakBelow(rendered, beforeTrim(-80), { from: 1, to: up });
     expect(assertRmsWithin(rendered, {}, { from: upAgain + 1, to: upAgain + 1.5 })).toBeGreaterThan(
       0.01,
     );

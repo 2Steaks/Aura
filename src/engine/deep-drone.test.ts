@@ -14,7 +14,7 @@ import {
   bandShare,
   levelOverTime,
 } from '../testing/audio-assertions.ts';
-import { dry, solo } from '../testing/engine-helpers.ts';
+import { beforeTrim, dry, solo } from '../testing/engine-helpers.ts';
 import { at, offlineContext, onQuantum } from '../testing/render-harness.ts';
 import { saveRender } from '../testing/wav.ts';
 import {
@@ -87,7 +87,7 @@ describe('deep drone, soloed for two minutes', () => {
     assertNumericallyClean(rendered);
     assertNoClicks(rendered);
     assertNoSilence(rendered, { from: 0.1 });
-    assertPeakBelow(rendered, 10 ** (-18 / 20));
+    assertPeakBelow(rendered, beforeTrim(-18));
   });
 
   it('keeps its sub within limits and puts nothing below the low cut', () => {

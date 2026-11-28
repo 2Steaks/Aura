@@ -175,7 +175,7 @@ Neither addition changes an existing method. Adding layers in handoff 2 must not
 
 ```
  layer ─► layer gain ─┐
- layer ─► layer gain ─┼─► mix bus ─► [reverb/delay sends, handoff 2] ─► master gain ─► sub-sonic high-pass ─► safety limiter ─► soft-clip backstop ─► dispose gate ─► destination
+ layer ─► macro gain ─► layer gain ─┼─► mix bus ─► [reverb/delay sends ─► space macro gain] ─► master gain (+4 dB trim) ─► sub-sonic high-pass ─► guardrail low-pass ─► tilt shelf ─► safety limiter ─► soft-clip backstop ─► dispose gate ─► destination
  layer ─► layer gain ─┘                                                  (headroom)                                                 │
                                                                                                                                     └─► meter tap (splitter ─► AnalyserNode per channel)
 ```
@@ -193,7 +193,9 @@ The design principle is that **the limiter should almost never work**. Headroom 
 - The **ceiling is −1 dBFS sample peak**. That margin covers inter-sample overs in the device's DAC and resampling in the OS mixer, which a sample-peak limiter can't see.
 - Sub-sonic content is removed before it reaches the master: a high-pass around 25–30 Hz on the mix bus. Inaudible energy below that still consumes headroom and drives small speakers into distortion.
 
-**As implemented and measured (Chromium, after the foundation review).** One account, also stated in `master-bus.ts` and `harmonic-pad.ts`:
+**As implemented and measured, audio-engine ticket 08 (Chromium, five Layers, Seeds 1–3).** Each Layer soloed at nominal settings peaks at −21 to −27 dBFS before the trim (foundation −22.6, drone −22.1, pad −21.0, noise −22.5, texture −26.8). The full neutral mix peaked at −11.5 to −13.6 dBFS and measured −22.5 to −25.3 LUFS, so the master trim is **+4 dB** (`MASTER_GAIN_DB`): −18.5 to −21.3 LUFS, against sound design's −20 LUFS target, with programme peaks of −7.5 to −9.6 dBFS. The limiter stays idle on normal programme. With every Layer level, Parameter and macro at maximum, the output reaches about −10 LUFS, and the limiter and backstop hold it at −1.3 dBFS. After the high-pass, a **guardrail low-pass** (Butterworth at 1.5× the Soundscape's high-cut, 3–12 kHz) and a **tilt shelf** (2 kHz, 2 dB per dB/oct of tilt relative to the neutral Soundscape's, −9 to +1.5 dB) follow each Soundscape, gliding over 4 s. Details are in the development status, "Macros, gain staging and guardrails findings".
+
+**Before ticket 08 (after the foundation review), one Layer.** One account, also stated in `harmonic-pad.ts`:
 
 | Stage | Value | Measured |
 | --- | --- | --- |
@@ -339,7 +341,7 @@ Richness costs CPU, and CPU costs battery. AURA plays for hours, often on a phon
 | --- | --- | --- |
 | Audio-thread load, mid-range phone (A13-class iPhone / equivalent Android) | Average render time ≤ **30%** of the render-quantum duration; never above **60%** | A 128-frame quantum at 48 kHz is ~2.67 ms. Running near 100% means dropouts the moment the OS does anything else. |
 | Audio-thread load, desktop | Average ≤ **10%** | Headroom for other tabs and apps. |
-| Live AudioNodes at steady state | ≤ **250**, including during restarts: a sanity cap against runaway graphs (leaks, unbounded voices), not the cost budget (150 until audio-engine ticket 04, 175 until 05; see below) | Measured in ticket 05: a constant-gain node costs about 0.03% of a desktop core, so node count is a weak proxy for cost. What costs is the convolver (IR length), oscillators and worklets, each capped separately, and the real target is audio-thread load on a phone (first row), measured in ticket 10. |
+| Live AudioNodes at steady state | ≤ **275**, including during restarts: a sanity cap against runaway graphs (leaks, unbounded voices), not the cost budget (150 until audio-engine ticket 04, 175 until 05, 250 until 08; see below) | Measured in ticket 05: a constant-gain node costs about 0.03% of a desktop core, so node count is a weak proxy for cost. What costs is the convolver (IR length), oscillators and worklets, each capped separately, and the real target is audio-thread load on a phone (first row), measured in ticket 10. |
 | Simultaneous sounding oscillator voices | ≤ **32**, including during restarts | Pads get richness from detuning and filtering, not voice count. |
 | LFO oscillators (sub-audio `OscillatorNode`s) | ≤ **16**, including during restarts | A native oscillator costs about the same per quantum at 0.01 Hz as at 100 Hz, so modulation sources are budgeted too. Share LFOs between targets (separate depth gains, opposite directions) rather than giving every parameter its own. |
 | Restart overlap | **None**: one Bloom per Layer at any instant | A start during a fade-out reverses that Bloom's fade (section 4.1), so a restart costs nothing extra and two chords never overlap. In the last 50 ms of a fade the next Bloom waits for silence instead. |
@@ -353,7 +355,7 @@ Richness costs CPU, and CPU costs battery. AURA plays for hours, often on a phon
 
 | | Playing, and at every instant through any restarts |
 | --- | --- |
-| Live AudioNodes | 208 with no texture event sounding, at most 243 with the most events the texture holds (sanity cap 250): pad 66, foundation 33, organic noise 20 (worklet path), drone 15, texture 12 with its level, sends and mix sums (plus up to 35 in events), space stage, sends and dry/wet sum 23, master bus and meter 9, Layer gains, sends and mix sums 24, modulation bank 4 constant sources, plus the worklet probe and stand-in |
+| Live AudioNodes | 220 with no texture event sounding, at most 255 with the most events the texture holds (sanity cap 275). Ticket 08 added constant gains (per-Layer macro gains, a space macro gain per send, a depth gain per modulation source) and two master biquads (guardrail and tilt). Before ticket 08, 208: pad 66, foundation 33, organic noise 20 (worklet path), drone 15, texture 12 with its level, sends and mix sums (plus up to 35 in events), space stage, sends and dry/wet sum 23, master bus and meter 9, Layer gains, sends and mix sums 24, modulation bank 4 constant sources, plus the worklet probe and stand-in |
 | Sounding oscillators | ≤ 32 at every instant through 300 s of chord changes with texture at the busiest rate (test); about 18–22 between changes (pads 2 per voice, foundation 6, drone 4, texture at most 2 tonal events) |
 | LFO oscillators | 3 (modulation bank 2, delay wander 1): the pads' own 9 went in ticket 06 |
 | Convolvers | 1 (the space stage's reverb, IR ≤ 5 s) |

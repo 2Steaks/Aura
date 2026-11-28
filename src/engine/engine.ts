@@ -13,7 +13,17 @@ import {
   MASTER_BUS_LATENCY_SECONDS,
   type OutputLevel,
 } from './master-bus.ts';
+import {
+  densityMacro,
+  isMacroId,
+  MACRO,
+  movementDepth,
+  NEUTRAL_MACROS,
+  type MacroId,
+  type MacroValues,
+} from './macros/macros.ts';
 import { connectSummed } from './mix.ts';
+import { clampToRange } from './params/parameter.ts';
 import { DEFAULT_MODE, isModeId, type ModeId } from './modes/mode.ts';
 import type { ModeDefinition, ModePreset } from './modes/mode-definition.ts';
 import { createPresetSelection, type SelectedPreset } from './modes/preset-selection.ts';
@@ -106,6 +116,8 @@ export interface EngineSnapshot {
    * so over a long session these stay small.
    */
   readonly events: { readonly active: number; readonly scheduled: number; readonly nodes: number };
+  /** Each Macro's value, 0–1 (0.5 neutral), as clamped: the target, not mid-glide. */
+  readonly macros: MacroValues;
 }
 
 export interface Engine {
@@ -126,6 +138,12 @@ export interface Engine {
   setLayerLevel(layer: LayerId, level: number): void;
   /** Set a Parameter. Clamped to its safe range; the change is smoothed. */
   setParameter(id: ParameterId, value: number): void;
+  /**
+   * Set a Macro, 0–1 (0.5 is the Soundscape as designed). Clamped; it glides over about four
+   * seconds and acts on top of the Layer levels and Parameters, which keep the values set.
+   * Unknown ids and non-finite values are ignored.
+   */
+  setMacro(id: MacroId, value: number): void;
   getState(): EngineSnapshot;
   /**
    * Sample peak and RMS of the engine's actual output over its most recent
@@ -171,7 +189,7 @@ export function createEngineWithDrive(
   let selected: SelectedPreset = selection.defaultFor(mode);
   /** What the Layers read: the selected Soundscape, or the current Scene's version of it. */
   let soundscape = selected.soundscape;
-  const bus = createMasterBus(context, drive);
+  const bus = createMasterBus(context, drive, soundscape.frequency);
   probe?.connect(bus.input);
   const worklets = !disableWorklets && noiseWorkletAvailable(context);
   const clock = createControlClock(context);
@@ -188,7 +206,9 @@ export function createEngineWithDrive(
     { dry, reverb: space.reverbInput, delay: space.delayInput },
     soundscape,
     { harmony, modulation, director, worklets },
+    NEUTRAL_MACROS,
   );
+  let macros = NEUTRAL_MACROS;
   let playing = false;
   let disposed = false;
   let conductor: Conductor | null = null;
@@ -265,7 +285,10 @@ export function createEngineWithDrive(
       modulation.load(soundscape, fresh);
       director.load(soundscape, fresh);
       layers.load(soundscape, fresh);
+      director.setDensity(densityMacro(macros, soundscape));
+      modulation.setDepth(movementDepth(macros, soundscape), MACRO.smoothingSeconds);
       space.load(soundscape.space);
+      bus.setSpectrum(soundscape.frequency, fresh);
       conduct(fresh);
     },
     setLayerLevel(layer, level) {
@@ -273,6 +296,14 @@ export function createEngineWithDrive(
     },
     setParameter(id, value) {
       if (!disposed) layers.setParameter(id, value);
+    },
+    setMacro(id, value) {
+      const clamped = clampToRange(MACRO, value);
+      if (disposed || !isMacroId(id) || clamped === null) return;
+      macros = { ...macros, [id]: clamped };
+      layers.setMacros(macros);
+      director.setDensity(densityMacro(macros, soundscape));
+      modulation.setDepth(movementDepth(macros, soundscape), MACRO.smoothingSeconds);
     },
     getState() {
       return {
@@ -292,6 +323,7 @@ export function createEngineWithDrive(
         movement: modulation.movement(),
         activity: layers.activity(),
         events: layers.events(),
+        macros,
       };
     },
     getOutputLevel() {

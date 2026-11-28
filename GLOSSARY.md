@@ -67,7 +67,7 @@ A named, typed control of the engine with a unit, a safe range, a default and a 
 _Avoid_: Setting, knob, option, property
 
 **Macro**:
-A high-level, mode-relative control (Intensity, Movement, Texture) mapped by the Mode definition onto many internal values, always inside the Mode's designed ranges. Macros are exposed through the Parameter facade; a Macro is the product concept, a Parameter is its engine representation.
+A high-level control a listener shapes the whole soundscape with, 0–1 with 0.5 meaning exactly as designed: Intensity, Brightness, Movement, Density, Space and Texture (the balance of noise and texture events against the tonal Layers). The engine maps each onto many internal values (Layer gains, brightness, modulation depth, the director's density and event rate, the room sends) on top of the Layer levels and Parameters, never by changing them. How far each reaches is Soundscape data, so each Mode narrows its macros to stay in character. Set through the facade's `setMacro`; the product surfaces Intensity, Movement and Texture (handoff 5).
 _Avoid_: Amount, knob, slider (the UI control, not the concept)
 
 **Master bus**:

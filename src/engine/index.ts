@@ -3,7 +3,7 @@
  * A pure re-export; the facade is implemented in `engine.ts`.
  */
 export { createEngine, type Engine, type EngineOptions, type EngineSnapshot } from './engine.ts';
-export { OUTPUT_METER_FRAMES, type OutputLevel } from './master-bus.ts';
+export { MASTER_GAIN_DB, OUTPUT_METER_FRAMES, type OutputLevel } from './master-bus.ts';
 export { FADE_IN_SECONDS, FADE_OUT_SECONDS } from './fade-envelope.ts';
 export {
   LAYER_IDS,
@@ -13,6 +13,7 @@ export {
   type ParameterTarget,
 } from './layers/registry.ts';
 export { LAYER_LEVEL, type ParameterDefinition, type ParameterUnit } from './params/parameter.ts';
+export { MACRO, MACRO_IDS, type MacroId, type MacroValues } from './macros/macros.ts';
 export { MODE_IDS, type ModeId } from './modes/mode.ts';
 export type {
   MacroDefaults,

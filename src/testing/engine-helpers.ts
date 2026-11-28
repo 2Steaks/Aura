@@ -2,7 +2,19 @@
  * Facade-level helpers for engine tests (test-support code). Tests hear one Layer on its own
  * by setting every other Layer's level to zero through the facade, never by reaching inside.
  */
-import { LAYER_IDS, type Engine, type LayerId, type SoundscapeInput } from '../engine/index.ts';
+import {
+  LAYER_IDS,
+  MASTER_GAIN_DB,
+  type Engine,
+  type LayerId,
+  type SoundscapeInput,
+} from '../engine/index.ts';
+
+/**
+ * Linear output level for a level in dBFS before the master trim: how Layer gain staging is
+ * specified (each Layer's own headroom), whatever the trim is set to.
+ */
+export const beforeTrim = (dbfs: number) => 10 ** ((dbfs + MASTER_GAIN_DB) / 20);
 
 /** Silence every Layer except `layer`. */
 export function solo(engine: Engine, layer: LayerId): Engine {

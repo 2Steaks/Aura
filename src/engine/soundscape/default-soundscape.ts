@@ -61,6 +61,19 @@ export const NEUTRAL_SOUNDSCAPE = {
       'environmental-texture.delay-send': 0.5,
     },
   },
+  // Macro reach: audible across the travel, never out of character. Intensity drops further
+  // than it rises (the mix already sits near its loudness target); space can almost dry the
+  // room but only adds a little; texture tilts the noise against the tones; movement stills
+  // every drift at 0 (the pairs keep beating) and deepens them by half at 1.
+  macros: {
+    intensityDb: { min: -6, max: 3 },
+    brightness: { min: -0.3, max: 0.3 },
+    movement: { min: 0, max: 1.5 },
+    density: { min: -0.35, max: 0.35 },
+    eventRate: { min: 0.25, max: 2 },
+    spaceDb: { min: -12, max: 4 },
+    textureDb: { min: -6, max: 6 },
+  },
   space: {
     reverbSeconds: 4.5,
     reverbDampingHz: 4500,

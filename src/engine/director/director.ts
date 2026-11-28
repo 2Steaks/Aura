@@ -27,6 +27,7 @@
  */
 import type { ControlClock } from '../clock/control-clock.ts';
 import type { HarmonicCentre } from '../harmony/harmonic-centre.ts';
+import { NEUTRAL_DENSITY, type DensityMacro } from '../macros/macros.ts';
 import type { Range } from '../range.ts';
 import {
   boundedRandomWalk,
@@ -87,6 +88,11 @@ export interface Director {
    * announced stand.
    */
   load(soundscape: Soundscape, fresh: boolean): void;
+  /**
+   * The density macro (ticket 08): an offset on chord density and a factor on the texture
+   * event rate, heard from the next decisions on (never the ones already announced).
+   */
+  setDensity(macro: DensityMacro): void;
 }
 
 /** How far ahead chords are decided and announced. */
@@ -112,6 +118,12 @@ const MIN_CUE_GAP_SPREAD = 0.5;
  * it is announced (at the busiest rate, at most 3 wait beside the 4 sounding).
  */
 export const CUE_HORIZON_SECONDS = 5;
+/**
+ * The busiest cueing the density macro may reach: the Soundscape bound on events per minute
+ * (`SOUNDSCAPE_BOUNDS`, kept equal by a test; not imported, which would make a module cycle).
+ * The texture Layer's held-node bound is sized for it.
+ */
+export const BUSIEST_CUES_PER_MINUTE = 30;
 /** Cues kept for `upcomingCues`: far more than fit in the horizon at the fastest rate. */
 const MAX_KEPT_CUES = 16;
 
@@ -173,6 +185,9 @@ export function createDirector(
   /** The texture cue timeline: its own sub-stream, gaps and kind chooser. */
   let cueStream: RandomSource;
   let cueIntervals: { next(): number } | null = null;
+  /** The Soundscape's own cue gaps, which `cueIntervals` draws within. */
+  let baseCueGap: Range | null = null;
+  let densityMacro = NEUTRAL_DENSITY;
   let cueKinds: WeightedChooser | null = null;
   let cues: TextureCue[] = [];
   let nextCueAt = Infinity;
@@ -194,10 +209,32 @@ export function createDirector(
     const cueGap = cueGaps(next.texture.eventsPerMinute);
     const enabled = cueGap !== null && weights.some((weight) => weight > 0);
     cueIntervals = enabled ? jitteredIntervals(cueStream, cueGap) : null;
+    baseCueGap = enabled ? cueGap : null;
     cueKinds = enabled ? weightedChoiceWithoutRepeat(cueStream, weights) : null;
   }
 
-  const densityNow = () => density?.value ?? 0.5;
+  const densityNow = () =>
+    Math.min(1, Math.max(0, (density?.value ?? 0.5) + densityMacro.densityOffset));
+
+  /**
+   * The next cue gap: drawn within the Soundscape's gaps, then placed at the same position
+   * within the gaps of its rate scaled by the density macro (never above the engine's busiest
+   * rate). Scaling the range rather than each gap keeps the spread, so a busier texture is
+   * still irregular, and keeps the cap that bounds how many events wait to sound.
+   */
+  function nextCueGap(intervals: { next(): number }): number {
+    const gap = intervals.next();
+    if (!baseCueGap || densityMacro.eventRate === 1) return gap;
+    const busiest = BUSIEST_CUES_PER_MINUTE;
+    const { min, max } = soundscape.texture.eventsPerMinute;
+    const scaled = cueGaps({
+      min: Math.min(busiest, min * densityMacro.eventRate),
+      max: Math.min(busiest, max * densityMacro.eventRate),
+    });
+    if (!scaled) return gap;
+    const position = (gap - baseCueGap.min) / Math.max(1e-9, baseCueGap.max - baseCueGap.min);
+    return scaled.min + position * (scaled.max - scaled.min);
+  }
 
   /** The chord for `ratio` and `shape`, voiced from `previous` at the current density. */
   function voiced(ratio: number, shapeIndex: number, previous: readonly VoicedTone[]) {
@@ -318,7 +355,7 @@ export function createDirector(
     chords = [decide(at, undefined)];
     nextAt = at + intervals.next();
     cues = [];
-    nextCueAt = cueIntervals ? at + cueIntervals.next() : Infinity;
+    nextCueAt = cueIntervals ? at + nextCueGap(cueIntervals) : Infinity;
   }
 
   function chordAt(time: number): Chord {
@@ -342,7 +379,7 @@ export function createDirector(
       const next = cue(nextCueAt, cueKinds);
       cues.push(next);
       if (cues.length > MAX_KEPT_CUES) cues.splice(0, cues.length - MAX_KEPT_CUES);
-      nextCueAt += cueIntervals.next();
+      nextCueAt += nextCueGap(cueIntervals);
       for (const listener of cueListeners) listener(next);
     }
   }
@@ -380,8 +417,11 @@ export function createDirector(
         settings(next);
         // Cues newly enabled start from now; already-decided cues stand.
         if (!cueIntervals) nextCueAt = Infinity;
-        else if (!wasCueing) nextCueAt = context.currentTime + cueIntervals.next();
+        else if (!wasCueing) nextCueAt = context.currentTime + nextCueGap(cueIntervals);
       }
+    },
+    setDensity(macro) {
+      densityMacro = macro;
     },
   };
 }

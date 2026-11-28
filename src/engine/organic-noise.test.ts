@@ -18,7 +18,7 @@ import {
   levelOverTime,
   spectralCentroid,
 } from '../testing/audio-assertions.ts';
-import { dry, solo } from '../testing/engine-helpers.ts';
+import { beforeTrim, dry, solo } from '../testing/engine-helpers.ts';
 import { offlineContext } from '../testing/render-harness.ts';
 import { saveRender } from '../testing/wav.ts';
 import {
@@ -63,7 +63,7 @@ function assertGentleNoise(rendered: AudioBuffer): void {
   assertNumericallyClean(rendered);
   assertNoClicks(rendered);
   assertNoSilence(rendered, { from: 0.1 });
-  assertPeakBelow(rendered, 10 ** (-18 / 20));
+  assertPeakBelow(rendered, beforeTrim(-18));
   assertSpectralBalance(rendered, { high: { max: MAX_NOISE_HIGH_BAND_SHARE } }, STEADY);
   assertNoResonance(rendered, undefined, STEADY);
   assertMonoCompatible(rendered, 2, STEADY);
@@ -154,7 +154,8 @@ describe('organic noise colours and controls', () => {
       soundscapes: { 'deep-focus': { texture: { noiseColours: { pink: 0, brown: 0, air: 0 } } } },
     });
     assertNumericallyClean(rendered);
-    assertPeakBelow(rendered, 1e-6, STEADY);
+    // −120 dBFS before the master trim: float rounding in the bus filters, nothing sounding.
+    assertPeakBelow(rendered, beforeTrim(-120), STEADY);
   });
 
   it('moves its bands with brightness', async () => {

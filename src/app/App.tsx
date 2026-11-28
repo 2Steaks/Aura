@@ -1,9 +1,17 @@
 import { useEffect, useState } from 'react';
-import { LAYER_IDS, LAYER_LEVEL, PARAMETERS, type OutputLevel } from '../engine/index.ts';
+import {
+  LAYER_IDS,
+  LAYER_LEVEL,
+  MACRO,
+  MACRO_IDS,
+  PARAMETERS,
+  type OutputLevel,
+} from '../engine/index.ts';
 import {
   liveOutputLevel,
   liveState,
   setLiveLayerLevel,
+  setLiveMacro,
   setLiveParameter,
   setLiveSeed,
   startLive,
@@ -69,6 +77,22 @@ export function App() {
         <button type="button" onClick={applySeed}>
           Apply seed
         </button>
+      </section>
+
+      <section aria-labelledby="macros-heading">
+        <h2 id="macros-heading">Macros</h2>
+        <p>0.5 is the Soundscape as designed; changes glide over about four seconds.</p>
+        {MACRO_IDS.map((id) => (
+          <Slider
+            key={id}
+            label={id}
+            min={MACRO.min}
+            max={MACRO.max}
+            value={engineState?.macros[id] ?? MACRO.default}
+            disabled={!started}
+            onChange={(value) => setEngineState(setLiveMacro(id, value))}
+          />
+        ))}
       </section>
 
       <section aria-labelledby="layers-heading">

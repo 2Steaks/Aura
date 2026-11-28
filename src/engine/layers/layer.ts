@@ -49,9 +49,10 @@ export interface Layer<P extends string = string> {
   stop(fadeSeconds: number): void;
   /**
    * Apply a value the engine has already clamped to the parameter's safe range. The Layer
-   * must reach the graph through `smoothTo` with the definition's smoothing time.
+   * must reach the graph through `smoothTo` with the definition's smoothing time, or with
+   * `smoothingSeconds` when given (a macro's slower glide).
    */
-  setParameter(name: P, value: number): void;
+  setParameter(name: P, value: number, smoothingSeconds?: number): void;
   /**
    * How much the Layer is sounding right now, 0–1, from its own fade schedule (not from
    * analysing audio): 0 when silent, 1 when fully faded in. Cheap: read for the snapshot.

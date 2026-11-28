@@ -8,8 +8,14 @@ import { createControlClock } from '../clock/control-clock.ts';
 import { createHarmonicCentre } from '../harmony/harmonic-centre.ts';
 import { createRandomSource } from '../random/random-source.ts';
 import type { SoundscapeInput } from '../soundscape/soundscape.ts';
-import { validateSoundscape } from '../soundscape/validate.ts';
-import { createDirector, cueGaps, type Chord, type TextureCue } from './director.ts';
+import { SOUNDSCAPE_BOUNDS, validateSoundscape } from '../soundscape/validate.ts';
+import {
+  BUSIEST_CUES_PER_MINUTE,
+  createDirector,
+  cueGaps,
+  type Chord,
+  type TextureCue,
+} from './director.ts';
 
 async function cuesOver(seconds: number, input: SoundscapeInput = {}, seed = 1) {
   const context = offlineContext(seconds);
@@ -43,6 +49,11 @@ describe('texture cues', () => {
     const mean = gaps.reduce((sum, gap) => sum + gap, 0) / gaps.length;
     const spread = Math.sqrt(gaps.reduce((sum, gap) => sum + (gap - mean) ** 2, 0) / gaps.length);
     expect(spread / mean).toBeGreaterThan(0.2);
+  });
+
+  it('never pass the busiest rate, however the density macro scales them', () => {
+    // The texture Layer's held-node bound is sized for this rate.
+    expect(BUSIEST_CUES_PER_MINUTE).toBe(SOUNDSCAPE_BOUNDS.texture.eventsPerMinute.max);
   });
 
   it('stay irregular even when the Soundscape gives one exact rate', () => {

@@ -238,9 +238,8 @@ function createDrone(layerContext: LayerContext): Layer<DroneParameter> {
     stop: blooms.stop,
     dispose: blooms.dispose,
     activity: blooms.activity,
-    setParameter(name, value) {
+    setParameter(name, value, smoothingSeconds = PARAMETERS[name].smoothingSeconds) {
       controls[name] = value;
-      const { smoothingSeconds } = PARAMETERS[name];
       for (const { controls: bloom } of blooms.live) bloom.set(name, value, smoothingSeconds);
     },
   };

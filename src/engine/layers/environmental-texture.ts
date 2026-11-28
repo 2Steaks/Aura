@@ -379,11 +379,10 @@ function createTexture(layerContext: LayerContext): Layer<TextureParameter> {
     stop: blooms.stop,
     dispose: blooms.dispose,
     activity: blooms.activity,
-    setParameter(name, value) {
+    setParameter(name, value, smoothingSeconds = PARAMETERS[name].smoothingSeconds) {
       controls[name] = value;
       for (const { controls: bloom } of blooms.live) {
-        if (name === 'brightness')
-          bloom.setBrightness(value, PARAMETERS.brightness.smoothingSeconds);
+        if (name === 'brightness') bloom.setBrightness(value, smoothingSeconds);
         else bloom.setWidth(value);
       }
     },

@@ -24,6 +24,7 @@
  */
 import type { ControlClock } from '../clock/control-clock.ts';
 import { connectSummed } from '../mix.ts';
+import { smoothTo } from '../params/parameter.ts';
 import { boundedRandomWalk, smoothedValueNoise, type RandomWalk } from '../random/controlled.ts';
 import type { RandomSource } from '../random/random-source.ts';
 import type { Range } from '../range.ts';
@@ -78,6 +79,12 @@ export interface ModulationBank {
    */
   load(soundscape: Soundscape, fresh: boolean): void;
   movement(): MovementState;
+  /**
+   * Scale every source's output (the movement macro, ticket 08): 0 stills every route, 1 is
+   * as designed. Gliding over `smoothingSeconds`. Routes only: nothing a Layer sets itself
+   * (its pairs' beating) changes.
+   */
+  setDepth(factor: number, smoothingSeconds: number): void;
   /** Release every source after `fadeSeconds`. */
   dispose(fadeSeconds: number): void;
 }
@@ -178,7 +185,7 @@ export function createModulationBank(
   }
   clock.every(extend);
 
-  const outputs: Record<ModulationSourceId, AudioNode> = {
+  const sources: Record<ModulationSourceId, AudioScheduledSourceNode> = {
     'lfo-slow': lfos['lfo-slow'].node,
     'lfo-medium': lfos['lfo-medium'].node,
     'drift-a': scheduled['drift-a'].node,
@@ -186,9 +193,17 @@ export function createModulationBank(
     brightness: scheduled.brightness.node,
     swell: scheduled.swell.node,
   };
-  for (const node of Object.values(outputs)) {
-    (node as AudioScheduledSourceNode).start(origin);
-  }
+  // Each source reaches its routes through a depth gain: the movement macro's one control.
+  const outputs = Object.fromEntries(
+    (Object.entries(sources) as [ModulationSourceId, AudioScheduledSourceNode][]).map(
+      ([id, node]) => {
+        const depth = new GainNode(context, { gain: 1 });
+        node.connect(depth);
+        return [id, depth];
+      },
+    ),
+  ) as Record<ModulationSourceId, GainNode>;
+  for (const node of Object.values(sources)) node.start(origin);
 
   /** Linear interpolation of a scheduled source's recent points at `time`. */
   function readBack(source: ScheduledSource, time: number): number {
@@ -299,12 +314,22 @@ export function createModulationBank(
         swellDb: 20 * Math.log10(Math.max(swellFactor, 1e-6)),
       };
     },
+    setDepth(factor, smoothingSeconds) {
+      for (const depth of Object.values(outputs)) {
+        smoothTo(depth.gain, factor, context, smoothingSeconds);
+      }
+    },
     dispose(fadeSeconds) {
       const end = context.currentTime + fadeSeconds;
-      const sources = Object.values(outputs) as AudioScheduledSourceNode[];
-      for (const source of sources) source.stop(end);
-      const [first] = sources;
-      if (first) first.onended = () => sources.forEach((source) => source.disconnect());
+      const all = Object.values(sources);
+      for (const source of all) source.stop(end);
+      const [first] = all;
+      if (first) {
+        first.onended = () => {
+          for (const source of all) source.disconnect();
+          for (const depth of Object.values(outputs)) depth.disconnect();
+        };
+      }
     },
   };
 }
