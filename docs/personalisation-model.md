@@ -63,6 +63,16 @@ For each Mode and dimension the profile shows the direction (none below a lean o
 - **Undo** stores an override event. Every vote up to it, for that Mode and dimension, stops counting, including the carry-over from other Modes. The bias returns to the designed sound, and feedback afterwards learns afresh.
 - **Lock** freezes the dimension at its value when locked: no new votes, no decay. Votes recorded while locked are ignored, also after unlocking. Undo and lock are ordered against votes by their position in the event log, so a lock in the same millisecond as a tap is still exact.
 
+## Learning controls and reset
+
+- **Learning off:** new signals (taps, adjustments, ratings, "distracting") aren't recorded. Sessions and favourites still are, marked as not learned from. Bans, undo and lock still work, because they're controls, not signals. The existing bias keeps playing.
+- **Personalisation off:** every Mode plays exactly as designed (a neutral bias, and no anchor visits). The profile is kept and returns when switched back on.
+- **"Don't learn from this session":** the session's events and its own length vote stop counting. It stays in the history.
+- **Reset this Mode:** deletes that Mode's events, sessions and favourites in one transaction. Other Modes keep their own evidence; only the gentle carry-over from the reset Mode disappears.
+- **Reset everything:** empties every store, settings included.
+
+The two switches are stored in IndexedDB with the rest of the personal data: they are personalisation data, not UI preferences.
+
 ## Sessions
 
 A session record is written when playback starts and completed when it stops, with the lean in force at the start and how it ended. A session left open by a closed tab or a crash is closed as `unexpected` the next time a session starts, and never counts. Feedback given during a session belongs to it: deleting the session deletes that feedback, and the profile is then exactly what it would have been without the session.

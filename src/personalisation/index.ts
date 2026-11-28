@@ -39,7 +39,9 @@ export {
   type Favourite,
 } from './favourites.ts';
 export {
+  DEFAULT_SETTINGS,
   SESSION_END_REASONS,
+  type PersonalisationSettings,
   type PersonalisationEvent,
   type SessionEndReason,
   type SessionRecord,

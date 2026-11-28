@@ -29,8 +29,14 @@ import {
   endLiveSession,
   addLiveFavourite,
   liveFavourites,
+  excludeLiveSession,
   liveHistory,
   livePreference,
+  liveSettings,
+  resetLiveAll,
+  resetLiveMode,
+  setLiveApplied,
+  setLiveLearning,
   liveProfile,
   setLiveLocked,
   undoLive,
@@ -49,6 +55,7 @@ import {
   type Favourite,
   type ModePreference,
   type ModeTexturePreference,
+  type PersonalisationSettings,
   type ProfileView,
   type SessionSummary,
 } from '../personalisation/index.ts';
@@ -72,11 +79,13 @@ export function App() {
   const [textures, setTextures] = useState<ModeTexturePreference | null>(null);
   const [favourites, setFavourites] = useState<readonly Favourite[]>([]);
   const [profile, setProfile] = useState<ProfileView | null>(null);
+  const [settings, setSettings] = useState<PersonalisationSettings | null>(null);
   const refreshProfile = (mode: ModeId) => void liveProfile(mode).then(setProfile);
 
   useEffect(() => {
     void liveHistory().then(setHistory);
     void liveFavourites().then(setFavourites);
+    void liveSettings().then(setSettings);
   }, []);
   const playing = engineState?.playing ?? false;
   const started = engineState !== null;
@@ -222,6 +231,83 @@ export function App() {
             <output>{Math.round((preference?.[dimension].confidence ?? 0) * 100)}%</output>
           </div>
         ))}
+      </section>
+
+      <section aria-labelledby="controls-heading">
+        <h2 id="controls-heading">Learning controls</h2>
+        <p>Everything AURA learns stays on this device.</p>
+        <label>
+          <input
+            type="checkbox"
+            checked={settings?.learning ?? true}
+            onChange={(event) => {
+              const learning = event.target.checked;
+              void setLiveLearning(learning).then(() => liveSettings().then(setSettings));
+            }}
+          />{' '}
+          Learn from my feedback
+        </label>
+        <br />
+        <label>
+          <input
+            type="checkbox"
+            checked={settings?.applied ?? true}
+            onChange={(event) => {
+              const applied = event.target.checked;
+              const mode = engineState?.mode ?? 'deep-focus';
+              void setLiveApplied(mode, applied).then(async (bias) => {
+                setEngineState(setLivePreferenceBias(bias));
+                setSettings(await liveSettings());
+              });
+            }}
+          />{' '}
+          Apply my profile (off: hear each Mode exactly as designed)
+        </label>
+        <p>
+          <button type="button" disabled={!playing} onClick={() => void excludeLiveSession()}>
+            Don’t learn from this session
+          </button>{' '}
+          <button
+            type="button"
+            disabled={!engineState}
+            onClick={() => {
+              const mode = engineState?.mode;
+              if (!mode || !window.confirm(`Delete everything AURA has learned for ${mode}?`)) {
+                return;
+              }
+              void resetLiveMode(mode).then(async (bias) => {
+                setEngineState(setLivePreferenceBias(bias));
+                refreshProfile(mode);
+                setHistory(await liveHistory());
+                setFavourites(await liveFavourites());
+              });
+            }}
+          >
+            Reset this Mode
+          </button>{' '}
+          <button
+            type="button"
+            onClick={() => {
+              if (
+                !window.confirm(
+                  'Delete all personal data: feedback, sessions, favourites and settings?',
+                )
+              ) {
+                return;
+              }
+              const mode = engineState?.mode ?? 'deep-focus';
+              void resetLiveAll(mode).then(async (bias) => {
+                setEngineState(setLivePreferenceBias(bias));
+                refreshProfile(mode);
+                setHistory(await liveHistory());
+                setFavourites(await liveFavourites());
+                setSettings(await liveSettings());
+              });
+            }}
+          >
+            Reset everything
+          </button>
+        </p>
       </section>
 
       <section aria-labelledby="profile-heading">

@@ -7,16 +7,23 @@
  * The fold is the evidence model (`model.ts`): weighted votes that decay, with confidence from
  * volume and agreement and a gentle carry-over between Modes.
  */
-import type {
-  EngineSnapshot,
-  ModeId,
-  PreferenceBias,
-  PreferenceDimension,
-  TextureSource,
+import {
+  NEUTRAL_PREFERENCE,
+  type EngineSnapshot,
+  type ModeId,
+  type PreferenceBias,
+  type PreferenceDimension,
+  type TextureSource,
 } from '../engine/index.ts';
 import { anchorsFor, visit, visitFor, type Anchor, type Favourite } from './favourites.ts';
 import { fingerprintOf, type SoundscapeFingerprint } from './fingerprint.ts';
-import type { SessionEndReason, SessionRecord, StoredEvent } from './events.ts';
+import type {
+  PersonalisationEvent,
+  PersonalisationSettings,
+  SessionEndReason,
+  SessionRecord,
+  StoredEvent,
+} from './events.ts';
 import { profileView, type ProfileView } from './profile.ts';
 import {
   biasFrom,
@@ -115,6 +122,18 @@ export interface Personalisation {
   undo(mode: ModeId, dimension: PreferenceDimension): Promise<void>;
   /** Lock a dimension at its current bias (new feedback is not learned), or unlock it. */
   setLocked(mode: ModeId, dimension: PreferenceDimension, locked: boolean): Promise<void>;
+  /** The learning controls. */
+  settings(): Promise<PersonalisationSettings>;
+  /** Learning off: new signals aren't recorded (sessions are, unlearned); the bias still plays. */
+  setLearning(learning: boolean): Promise<void>;
+  /** Personalisation off: the designed sound plays; the profile is kept. */
+  setApplied(applied: boolean): Promise<void>;
+  /** "Don't learn from this session": its signals and its own votes never count. */
+  excludeSession(id: string): Promise<void>;
+  /** Delete one Mode's signals, sessions and favourites. */
+  resetMode(mode: ModeId): Promise<void>;
+  /** Delete everything: signals, sessions, favourites and settings. */
+  resetAll(): Promise<void>;
   /** The preference bias for a Mode now: all 0 for a new profile (the designed sound). */
   bias(mode: ModeId): Promise<PreferenceBias>;
   /** What the model concludes for a Mode now, per dimension: lean, confidence, evidence. */
@@ -122,18 +141,53 @@ export interface Personalisation {
 }
 
 export function createPersonalisation({ store, clock }: PersonalisationOptions): Personalisation {
-  const votes = async () =>
-    votesFrom(await store.events(), await store.sessions(), await store.favourites());
+  /**
+   * What learning reads (ticket 09): every record except those from sessions not learned
+   * from, and favourites saved with learning off. Undo, lock and bans are controls, not
+   * signals, so they always count.
+   */
+  async function learnable() {
+    const [events, sessions, favourites] = [
+      await store.events(),
+      await store.sessions(),
+      await store.favourites(),
+    ];
+    const unlearned = new Set(sessions.filter(({ learn }) => learn === false).map(({ id }) => id));
+    return {
+      all: events,
+      events: events.filter(
+        ({ sessionId }) => sessionId === undefined || !unlearned.has(sessionId),
+      ),
+      sessions: sessions.filter(({ learn }) => learn !== false),
+      favourites: favourites.filter(({ signal }) => signal !== false),
+    };
+  }
+  const votes = async () => {
+    const log = await learnable();
+    return votesFrom(log.events, log.sessions, log.favourites);
+  };
   const preference = async (mode: ModeId) =>
     modePreference(await votes(), mode, clock(), overridesFor(await store.events(), mode, clock()));
 
-  const biasFor = async (mode: ModeId) =>
-    biasFrom(
+  /** The bias learning gives, whether or not personalisation is applied. */
+  const learnedBias = async (mode: ModeId) => {
+    const log = await learnable();
+    return biasFrom(
       await preference(mode),
-      texturePreference(await store.events(), mode, clock(), await store.favourites()),
+      texturePreference(log.events, mode, clock(), log.favourites),
     );
-  const anchors = async (mode: ModeId) =>
-    anchorsFor(await store.events(), await store.favourites(), mode);
+  };
+  /** The bias to play: the learned one, or the designed sound when personalisation is off. */
+  const biasFor = async (mode: ModeId) =>
+    (await store.settings()).applied ? learnedBias(mode) : NEUTRAL_PREFERENCE;
+  const anchors = async (mode: ModeId) => {
+    const log = await learnable();
+    return anchorsFor(log.events, log.favourites, mode);
+  };
+  /** Append a signal, unless learning is off. */
+  const signal = async (event: PersonalisationEvent) => {
+    if ((await store.settings()).learning) await store.append(event);
+  };
 
   /** Close open sessions as `unexpected`, ending them at their last recorded moment. */
   async function recover(): Promise<void> {
@@ -151,7 +205,7 @@ export function createPersonalisation({ store, clock }: PersonalisationOptions):
   return {
     async recordFeedback(mode, dimension, direction, sessionId) {
       const at = clock();
-      await store.append(
+      await signal(
         sessionId === undefined
           ? { type: 'directional', mode, dimension, direction, at }
           : { type: 'directional', mode, dimension, direction, at, sessionId },
@@ -159,7 +213,7 @@ export function createPersonalisation({ store, clock }: PersonalisationOptions):
     },
     async recordAdjustment(mode, dimension, direction, sessionId) {
       const at = clock();
-      await store.append(
+      await signal(
         sessionId === undefined
           ? { type: 'adjustment', mode, dimension, direction, at }
           : { type: 'adjustment', mode, dimension, direction, at, sessionId },
@@ -169,7 +223,7 @@ export function createPersonalisation({ store, clock }: PersonalisationOptions):
       const fingerprint = fingerprintOf(snapshot);
       const at = clock();
       const { mode } = fingerprint;
-      await store.append(
+      await signal(
         sessionId === undefined
           ? { type: 'rating', mode, liked, fingerprint, at }
           : { type: 'rating', mode, liked, fingerprint, at, sessionId },
@@ -178,7 +232,7 @@ export function createPersonalisation({ store, clock }: PersonalisationOptions):
     },
     async recordTextureDistracting(mode, texture, sessionId) {
       const at = clock();
-      await store.append(
+      await signal(
         sessionId === undefined
           ? { type: 'texture-distracting', mode, texture, at }
           : { type: 'texture-distracting', mode, texture, at, sessionId },
@@ -200,10 +254,11 @@ export function createPersonalisation({ store, clock }: PersonalisationOptions):
       // Unique on this device: the start time, and how many sessions there have been.
       const id = `session-${startedAt}-${(await store.sessions()).length}`;
       // Occasionally a session begins by visiting an anchor (a state rated highly).
+      const { learning, applied } = await store.settings();
       const learned = await biasFor(mode);
-      const anchor = visitFor(id, await anchors(mode));
+      const anchor = applied ? visitFor(id, await anchors(mode)) : null;
       const bias = anchor ? visit(learned, anchor) : learned;
-      await store.putSession({ id, mode, startedAt, lean: bias.lean });
+      await store.putSession({ id, mode, startedAt, lean: bias.lean, learn: learning });
       return { id, bias };
     },
     async endSession(id, reason) {
@@ -240,6 +295,7 @@ export function createPersonalisation({ store, clock }: PersonalisationOptions):
         fingerprint: fingerprintOf(snapshot),
         macros: snapshot.macros,
         bias: snapshot.preferenceBias,
+        signal: (await store.settings()).learning,
       };
       await store.putFavourite(favourite);
       return favourite;
@@ -260,6 +316,19 @@ export function createPersonalisation({ store, clock }: PersonalisationOptions):
         now,
       );
     },
+    settings: () => store.settings(),
+    async setLearning(learning) {
+      await store.putSettings({ ...(await store.settings()), learning });
+    },
+    async setApplied(applied) {
+      await store.putSettings({ ...(await store.settings()), applied });
+    },
+    async excludeSession(id) {
+      const session = (await store.sessions()).find((each) => each.id === id);
+      if (session) await store.putSession({ ...session, learn: false });
+    },
+    resetMode: (mode) => store.deleteMode(mode),
+    resetAll: () => store.deleteAll(),
     async undo(mode, dimension) {
       await store.append({ type: 'undo', mode, dimension, at: clock() });
     },

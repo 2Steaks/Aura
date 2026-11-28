@@ -24,6 +24,7 @@ import {
   type ModePreference,
   type ModeTexturePreference,
   type Personalisation,
+  type PersonalisationSettings,
   type ProfileView,
   type SessionSummary,
 } from '../personalisation/index.ts';
@@ -219,4 +220,43 @@ export async function setLiveLocked(
   locked: boolean,
 ): Promise<void> {
   await (await personalisation()).setLocked(mode, dimension, locked);
+}
+
+/** The learning controls. */
+export async function liveSettings(): Promise<PersonalisationSettings> {
+  return (await personalisation()).settings();
+}
+
+export async function setLiveLearning(learning: boolean): Promise<void> {
+  await (await personalisation()).setLearning(learning);
+}
+
+/** Personalisation on or off; resolves with the bias to play now. */
+export async function setLiveApplied(mode: ModeId, applied: boolean): Promise<PreferenceBias> {
+  const facade = await personalisation();
+  await facade.setApplied(applied);
+  lastApplied = Date.now();
+  return facade.bias(mode);
+}
+
+/** "Don't learn from this session", for the session playing. */
+export async function excludeLiveSession(): Promise<void> {
+  if (session) await (await personalisation()).excludeSession(session.id);
+}
+
+/** Delete one Mode's personal data; resolves with the bias to play now (the designed sound). */
+export async function resetLiveMode(mode: ModeId): Promise<PreferenceBias> {
+  const facade = await personalisation();
+  await facade.resetMode(mode);
+  lastApplied = Date.now();
+  return facade.bias(mode);
+}
+
+/** Delete all personal data and settings; the session playing is no longer recorded. */
+export async function resetLiveAll(mode: ModeId): Promise<PreferenceBias> {
+  const facade = await personalisation();
+  await facade.resetAll();
+  session = null;
+  lastApplied = Date.now();
+  return facade.bias(mode);
 }

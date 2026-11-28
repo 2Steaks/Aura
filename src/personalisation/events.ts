@@ -105,4 +105,20 @@ export interface SessionRecord {
   readonly lean: PerDimension;
   readonly endedAt?: number;
   readonly endReason?: SessionEndReason;
+  /**
+   * False when the session is not learned from (ticket 09): learning was off when it began, or
+   * the listener chose "don't learn from this session". Its events and its own votes never
+   * count. Absent means learned from.
+   */
+  readonly learn?: boolean;
 }
+
+/** The listener's learning controls (ticket 09). */
+export interface PersonalisationSettings {
+  /** Off: new signals are not recorded (sessions still are, unlearned); the bias still applies. */
+  readonly learning: boolean;
+  /** Off: the designed sound plays (a neutral bias), and the profile is kept. */
+  readonly applied: boolean;
+}
+
+export const DEFAULT_SETTINGS: PersonalisationSettings = { learning: true, applied: true };

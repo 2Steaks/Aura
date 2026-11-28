@@ -3,7 +3,14 @@
  * purpose: the profile is derived from the event log, so the store only appends, reads and
  * deletes. Handoff 6 builds migrations and other stores on top of this adapter.
  */
-import type { PersonalisationEvent, SessionRecord, StoredEvent } from './events.ts';
+import type { ModeId } from '../engine/index.ts';
+import {
+  DEFAULT_SETTINGS,
+  type PersonalisationEvent,
+  type PersonalisationSettings,
+  type SessionRecord,
+  type StoredEvent,
+} from './events.ts';
 import type { Favourite } from './favourites.ts';
 
 export interface PersonalisationStore {
@@ -22,7 +29,12 @@ export interface PersonalisationStore {
   /** Every favourite, oldest first. */
   favourites(): Promise<readonly Favourite[]>;
   deleteFavourite(id: string): Promise<void>;
-  /** Delete every event, session and favourite. */
+  /** The learning controls (defaults when never set). */
+  settings(): Promise<PersonalisationSettings>;
+  putSettings(settings: PersonalisationSettings): Promise<void>;
+  /** Delete one Mode's events, sessions and favourites, together. */
+  deleteMode(mode: ModeId): Promise<void>;
+  /** Delete every event, session, favourite and setting. */
   deleteAll(): Promise<void>;
   /** Close the connection (tests, and before deleting the database). */
   close(): void;
@@ -30,11 +42,14 @@ export interface PersonalisationStore {
 
 /** The database AURA keeps personal data in, on this device only. */
 export const DATABASE_NAME = 'aura-personalisation';
-/** 2: sessions (personalisation ticket 04). 3: favourites (ticket 07). */
-const DATABASE_VERSION = 3;
+/** 2: sessions (personalisation ticket 04). 3: favourites (ticket 07). 4: settings (09). */
+const DATABASE_VERSION = 4;
 const EVENTS = 'events';
 const SESSIONS = 'sessions';
 const FAVOURITES = 'favourites';
+const SETTINGS = 'settings';
+const SETTINGS_KEY = 'personalisation';
+const ALL_STORES = [EVENTS, SESSIONS, FAVOURITES, SETTINGS];
 
 const request = <T>(req: IDBRequest<T>) =>
   new Promise<T>((resolve, reject) => {
@@ -66,6 +81,7 @@ export async function createIndexedDbStore(
     if (!db.objectStoreNames.contains(FAVOURITES)) {
       db.createObjectStore(FAVOURITES, { keyPath: 'id' });
     }
+    if (!db.objectStoreNames.contains(SETTINGS)) db.createObjectStore(SETTINGS);
   };
   const db = await request(open);
   const run = async <T>(
@@ -120,11 +136,30 @@ export async function createIndexedDbStore(
     async deleteFavourite(id) {
       await run('readwrite', (store) => store.delete(id), FAVOURITES);
     },
-    async deleteAll() {
+    async settings() {
+      const stored = await run(
+        'readonly',
+        (store) => store.get(SETTINGS_KEY) as IDBRequest<PersonalisationSettings | undefined>,
+        SETTINGS,
+      );
+      return { ...DEFAULT_SETTINGS, ...stored };
+    },
+    async putSettings(settings) {
+      await run('readwrite', (store) => store.put(settings, SETTINGS_KEY), SETTINGS);
+    },
+    async deleteMode(mode) {
+      // One transaction: the Mode's events, sessions and favourites go together or not at all.
       const transaction = db.transaction([EVENTS, SESSIONS, FAVOURITES], 'readwrite');
-      transaction.objectStore(EVENTS).clear();
-      transaction.objectStore(SESSIONS).clear();
-      transaction.objectStore(FAVOURITES).clear();
+      for (const name of [EVENTS, SESSIONS, FAVOURITES]) {
+        const store = transaction.objectStore(name);
+        const all = (await request(store.getAll())) as { mode: ModeId; id: IDBValidKey }[];
+        for (const record of all) if (record.mode === mode) store.delete(record.id);
+      }
+      await transactionDone(transaction);
+    },
+    async deleteAll() {
+      const transaction = db.transaction(ALL_STORES, 'readwrite');
+      for (const name of ALL_STORES) transaction.objectStore(name).clear();
       await transactionDone(transaction);
     },
     close() {
@@ -141,6 +176,7 @@ export function createMemoryStore(): PersonalisationStore {
   let events: StoredEvent[] = [];
   let sessions = new Map<string, SessionRecord>();
   let favourites = new Map<string, Favourite>();
+  let settings: PersonalisationSettings | null = null;
   let next = 1;
   return {
     append(event) {
@@ -173,10 +209,24 @@ export function createMemoryStore(): PersonalisationStore {
       favourites.delete(id);
       return Promise.resolve();
     },
+    settings() {
+      return Promise.resolve({ ...DEFAULT_SETTINGS, ...settings });
+    },
+    putSettings(next) {
+      settings = next;
+      return Promise.resolve();
+    },
+    deleteMode(mode) {
+      events = events.filter((event) => event.mode !== mode);
+      sessions = new Map([...sessions].filter(([, session]) => session.mode !== mode));
+      favourites = new Map([...favourites].filter(([, favourite]) => favourite.mode !== mode));
+      return Promise.resolve();
+    },
     deleteAll() {
       events = [];
       sessions = new Map();
       favourites = new Map();
+      settings = null;
       return Promise.resolve();
     },
     close() {},

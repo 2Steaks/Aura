@@ -35,6 +35,8 @@ export interface Favourite {
   readonly macros: MacroValues;
   /** The preference bias when it was saved. */
   readonly bias: PreferenceBias;
+  /** False when saved with learning off (ticket 09): kept, but not a signal. Absent: a signal. */
+  readonly signal?: boolean;
 }
 
 /** Fingerprints this close (Euclidean, in dimension positions −1…1) count as the same state. */
