@@ -365,6 +365,49 @@ function shareOf(
   return total === 0 ? 0 : inBand / total;
 }
 
+/** Spectral peaks considered by `roughness`: the strongest this many. */
+const ROUGHNESS_PEAKS = 24;
+/** Peaks weaker than this, relative to the strongest, are ignored (dB). */
+const ROUGHNESS_FLOOR_DB = -40;
+
+/**
+ * Sensory roughness of the channel-averaged signal (Sethares' model of Plomp and Levelt's
+ * dissonance curve), from its strongest spectral peaks: every pair of peaks adds the product
+ * of their amplitudes, weighted by how far their gap sits in the rough zone (strongest at about
+ * a quarter of a critical band, nothing for unisons or wide intervals). Normalised by the
+ * peaks' total energy, so it describes the interval content, not the level: a fifth reads
+ * low, a minor second high. For comparing states of the same material (a transition against
+ * the Modes either side), not as an absolute scale.
+ */
+export function roughness(buffer: AudioBuffer, window?: TimeWindow): number {
+  const power = powerSpectrum(buffer, window, BAND_FFT_SIZE);
+  const binHz = buffer.sampleRate / BAND_FFT_SIZE;
+  const peaks: { hz: number; amplitude: number }[] = [];
+  for (let k = 2; k < power.length - 1; k++) {
+    const p = power[k] ?? 0;
+    if (p > (power[k - 1] ?? 0) && p >= (power[k + 1] ?? 0)) {
+      peaks.push({ hz: k * binHz, amplitude: Math.sqrt(p) });
+    }
+  }
+  peaks.sort((a, b) => b.amplitude - a.amplitude);
+  const strongest = peaks[0]?.amplitude ?? 0;
+  const floor = strongest * 10 ** (ROUGHNESS_FLOOR_DB / 20);
+  const kept = peaks.slice(0, ROUGHNESS_PEAKS).filter(({ amplitude }) => amplitude >= floor);
+  let rough = 0;
+  let energy = 0;
+  for (const [i, a] of kept.entries()) {
+    energy += a.amplitude ** 2;
+    for (const b of kept.slice(i + 1)) {
+      const low = Math.min(a.hz, b.hz);
+      const scale = 0.24 / (0.0207 * low + 18.96);
+      const gap = Math.abs(a.hz - b.hz);
+      rough +=
+        a.amplitude * b.amplitude * (Math.exp(-3.5 * scale * gap) - Math.exp(-5.75 * scale * gap));
+    }
+  }
+  return energy === 0 ? 0 : rough / energy;
+}
+
 /** Share of total energy (0..1) in `band` ([fromHz, toHz)) of the channel-averaged signal. */
 export function bandShare(buffer: AudioBuffer, band: Band, window?: TimeWindow): number {
   return shareOf(

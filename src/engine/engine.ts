@@ -278,7 +278,7 @@ export function createEngineWithDrive(
    * weights from their next decisions, the Layers read it from their next Bloom, and the room
    * waits until silence. The harmonic centre is left alone: a Scene never moves the root.
    */
-  function conduct(fresh: boolean): void {
+  function conduct(fresh: boolean, startAt?: number): void {
     conductor?.dispose();
     conductor = null;
     const definition = modes[mode];
@@ -289,6 +289,7 @@ export function createEngineWithDrive(
       random: random.fork(fresh ? 'conductor' : `conductor-${++conductorLoads}`),
       clock,
       now: () => context.currentTime,
+      startAt,
       applySoundscape(next) {
         soundscape = next;
         director.load(next, false);
@@ -366,7 +367,9 @@ export function createEngineWithDrive(
       modulation.setDepth(movementDepth(macros, soundscape), MACRO.smoothingSeconds);
       space.load(soundscape.space);
       bus.follow(soundscape, fresh, transitionSeconds(modes[previous], modes[next]));
-      conduct(fresh);
+      // A transition's conductor waits for it to end: its first Scene must not cut short the
+      // transition's glides of levels, Parameters and the master spectrum.
+      conduct(fresh, transition?.endsAt);
     },
     setLayerLevel(layer, level) {
       if (!disposed) layers.setLevel(layer, level);

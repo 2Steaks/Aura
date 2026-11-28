@@ -92,7 +92,7 @@ interface Harness {
   now(): number;
 }
 
-function harness(seed = 42): Harness {
+function harness(seed = 42, startAt?: number): Harness {
   const levels = { ...base.layers.levels };
   const parameters = { ...base.layers.parameters };
   const applied: { id: string; scene: string }[] = [];
@@ -112,6 +112,7 @@ function harness(seed = 42): Harness {
     random: createRandomSource(seed),
     clock,
     now: () => now,
+    startAt,
     applySoundscape: (soundscape, scene) => applied.push({ id: soundscape.id, scene: scene.id }),
     setLayerLevel: (key, value) => {
       levels[key] = value;
@@ -154,9 +155,21 @@ describe('createConductor', () => {
     const run = harness();
     for (let seconds = 1; seconds <= 120; seconds++) run.advance(seconds);
     const state = run.conductor.state();
+    if (!state) throw new Error('no Scene');
     expect(state.until - state.since).toBeGreaterThanOrEqual(20); // ramp min 10 + dwell min 10
     expect(state.until - state.since).toBeLessThanOrEqual(32); // ramp max 12 + dwell max 20
     expect(state.id).toBe(run.applied.at(-1)?.scene);
+  });
+
+  it('waits for its start time, then begins the first Scene anchored there', () => {
+    const run = harness(42, 30);
+    for (let seconds = 1; seconds < 30; seconds++) run.advance(seconds);
+    expect(run.conductor.state()).toBeNull();
+    expect(run.applied).toHaveLength(0);
+    expect(run.levelCalls).toHaveLength(0);
+    run.advance(31);
+    expect(run.applied).toHaveLength(1);
+    expect(run.conductor.state()?.since).toBe(30);
   });
 
   it('ramps a level gradually to the Scene target, never in a step', () => {

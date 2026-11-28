@@ -18,6 +18,7 @@ import {
   assertVariationWithin,
   bandProfile,
   bandShare,
+  roughness,
   integratedLoudness,
   levelOverTime,
   MAX_HIGH_BAND_SHARE,
@@ -229,6 +230,24 @@ describe('spectralCentroid', () => {
 
   it('is 0 for silence', () => {
     expect(spectralCentroid(signal(1, () => 0))).toBe(0);
+  });
+});
+
+describe('roughness', () => {
+  const dyad = (low: number, high: number, amplitude = 0.1) =>
+    signal(2, (t) => sine(low, amplitude)(t) + sine(high, amplitude)(t));
+
+  it('reads a minor second far rougher than a fifth, and a lone tone as smooth', () => {
+    const second = roughness(dyad(220, 220 * (16 / 15)));
+    const fifth = roughness(dyad(220, 330));
+    expect(second).toBeGreaterThan(fifth * 5);
+    expect(roughness(signal(2, sine(220, 0.1)))).toBeLessThan(fifth);
+  });
+
+  it('describes intervals, not level', () => {
+    const loud = roughness(dyad(220, 234.7, 0.2));
+    const quiet = roughness(dyad(220, 234.7, 0.02));
+    expect(Math.abs(loud - quiet) / loud).toBeLessThan(0.05);
   });
 });
 

@@ -43,6 +43,11 @@ export interface ConductorOptions {
   /** Current context time, used to anchor the first Scene and every tick. */
   readonly now: () => number;
   /**
+   * Context time the first Scene may begin (default: now). A Mode transition passes its end,
+   * so the first Scene's ramp never cuts short the transition's own glides.
+   */
+  readonly startAt?: number | undefined;
+  /**
    * Apply a Scene's complete Soundscape for the fields that steer future generative choices
    * (variation ranges, texture weights, chord shapes, space). Called at the start of a ramp.
    */
@@ -58,8 +63,8 @@ export interface ConductorOptions {
 }
 
 export interface Conductor {
-  /** The Scene being held or ramped into now. */
-  state(): ConductorScene;
+  /** The Scene being held or ramped into now; null before the first Scene begins. */
+  state(): ConductorScene | null;
   /** Advance to `now` (context seconds): start due Scenes and apply ramp steps. */
   tick(now: number): void;
   /** Stop changing anything. Safe to call twice. */
@@ -185,7 +190,11 @@ export function createConductor(options: ConductorOptions): Conductor {
 
   function tick(now: number): void {
     if (disposed) return;
-    if (!current) startScene(now);
+    if (!current) {
+      if (startAt > now) return;
+      // On its own timeline: anchored where it was due, not when the tick happened.
+      startScene(startAt);
+    }
     // A late tick starts each due Scene on its own timeline, not when the tick happened.
     let guard = 0;
     while (!disposed && current && now >= current.until && guard++ < 8) {
@@ -194,12 +203,13 @@ export function createConductor(options: ConductorOptions): Conductor {
     applyRamp(now);
   }
 
-  startScene(options.now());
+  const startAt = options.startAt ?? options.now();
+  if (startAt <= options.now()) startScene(startAt);
   clock.every(() => tick(options.now()));
 
   return {
     state() {
-      if (!current) throw new Error('The conductor has no Scene.');
+      if (!current) return null;
       return {
         id: current.entry.scene.id,
         name: current.entry.scene.name,
