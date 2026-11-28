@@ -173,3 +173,25 @@ particular); this is a documented limitation owned by handoff 6 and is not promi
 - The 8 s reverb may blur the already sparse harmony into undifferentiated wash.
 - The 20% wind-down may be too short for a 15-minute timer; consider a 3-minute floor instead
   of 2.
+
+## Tuned values (2026-11-28)
+
+What the flagship Preset (`src/engine/modes/catalogue.ts`) actually ships with after the sound
+design phase's measurements. The numbers above are the design targets these were tuned from.
+**None of this has been checked by ear yet**; ticket 12's listening pass may change any of it.
+
+- **Loudness:** output trim +4.8 dB, measured −20.0 / −20.0 / −19.5 LUFS on seeds 1–3 (target −20 ±1.5).
+  Peaks −7 to −10 dBFS; the limiter is idle.
+- **Centroid:** 140 Hz (seed 1, three minutes). The engine's materials are darker than the
+  design ranges above (audio-engine ticket 12), so the brightness order between Modes is what's
+  held, not the absolute range.
+- **Brightness variation:** 0.12–0.30.
+- **Transitions:** 20 s into this Mode; a transition lasts the longer of the two Modes'.
+- **Scenes:** dwell 240–600 s, ramp 45–90 s. A transition's conductor waits for the
+  transition to end. Each chord change moves at most two voices.
+- **Listener macros, reach at 0 and 1:** intensity −6 to +2 dB; brightness −0.2 to +0.05; movement ×0.25–1.2; density −0.2 to +0.1; no event-rate reach (no events); space −12 to +2 dB; texture −9 to +2.5 dB.
+- **Personalisation caps, less/more in macro units:** intensity 0.25/0.1; movement 0.25/0.05; brightness 0.2/0.05; density 0.2/0.1.
+- **Noise bed:** `organic-noise` 0.87 (Scenes 0.90 and 0.84), about 1.5 dB under the drone.
+- **Stop fade:** 20 s by default.
+- **Sleep timer:** wind-down 20% of the timer, clamped to 2–5 minutes. Level linear in dB to −60, high-cut to 1.5 kHz, modulation to 40%, then silence and stop. Cancel or extend recovers at 0.75 dB a second.
+- **Session curve:** declared (high-cut 3.5 → 2.2 kHz over 90 minutes) but **not yet implemented**.

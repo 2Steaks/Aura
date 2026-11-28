@@ -226,3 +226,18 @@ then, treat them as starting points to refine by ear.
 - [ADR 0009: just intonation over equal temperament](./adr/0009-just-intonation-over-equal-temperament.md)
 - [ADR 0010: procedural textures over samples](./adr/0010-procedural-textures-over-samples.md)
 - [ADR 0011: the conductor and scene model](./adr/0011-conductor-scene-model.md)
+
+## Shared tuned values (2026-11-28)
+
+- **Loudness:** every Mode is levelled at −20 LUFS by its Preset's `output.gainDb`. Checked
+  ±1.5 in tests; measured within ±1 on seeds 1–3, with the limiter idle.
+- **Voice-leading:** at most two new tones per chord change, enforced by the director
+  (`MAX_MOVING_VOICES`). It never returns to one of the last two chords, even to voice-lead.
+- **Transitions:** 14–20 s by Mode (the longer of the two). Checked click-free, without steps
+  beyond the Modes' own, and with roughness within 1.5× either side.
+- **Sleep timer:** wind-down 20% of the timer (2–5 minutes). Stop fades 2.5–120 s, with Sleep's
+  default 20 s.
+- **Macros:** 0.5 is the Preset as designed. Each Preset narrows the reach to its character;
+  see each Mode sheet's "Tuned values".
+- **Not yet heard.** All of this is from measurement. Ticket 12's listening pass decides.
+

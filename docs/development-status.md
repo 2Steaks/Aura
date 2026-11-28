@@ -51,7 +51,7 @@ documents will be tuned by the M2 listening passes and by M3's own listening (ti
 | 09 | Mode transitions | Done in tests; **listening PENDING** | `src/engine/modes/transitions.test.ts` (12 pairs, change of mind), `roughness()`. Open: +1.5 LU bump Deep Focus → Creative (audio-engine ticket 15) |
 | 10 | Intensity, movement and texture | Done in tests; **listening PENDING** | `src/engine/modes/macros-by-mode.test.ts`, per-Preset `macros` reach, `src/engine/macros.test.ts` |
 | 11 | Sleep timer, wind-down, long stop fade | Done in tests; **listening PENDING** | `src/engine/sleep/wind-down.test.ts`, `src/engine/sleep-timer.test.ts`. Background playback not promised (handoff 6) |
-| 12 | Performance and final listening | Not started | Ticket 12 |
+| 12 | Performance and final listening | Cost measured (all Modes within budget), WAV set rendered, tuned values documented; **listening pass NOT DONE**, phone audio-thread load not measured | `src/engine/modes/cost.test.ts`; ticket 12's comments list what to judge first |
 
 ## Milestone M4: Personalisation (handoff 4)
 

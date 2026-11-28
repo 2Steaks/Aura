@@ -150,3 +150,21 @@ sound becomes distant.
   comfortable level.
 - Scene dwell may be too long for the first ten minutes; consider a slightly shorter first
   dwell.
+
+## Tuned values (2026-11-28)
+
+What the flagship Preset (`src/engine/modes/catalogue.ts`) actually ships with after the sound
+design phase's measurements. The numbers above are the design targets these were tuned from.
+**None of this has been checked by ear yet**; ticket 12's listening pass may change any of it.
+
+- **Loudness:** output trim +2.4 dB, measured −20.0 / −20.9 / −19.8 LUFS on seeds 1–3 (target −20 ±1.5).
+  Peaks −7 to −10 dBFS; the limiter is idle.
+- **Centroid:** 182 Hz (seed 1, three minutes). The engine's materials are darker than the
+  design ranges above (audio-engine ticket 12), so the brightness order between Modes is what's
+  held, not the absolute range.
+- **Brightness variation:** 0.18–0.40.
+- **Transitions:** 16 s into this Mode; a transition lasts the longer of the two Modes'.
+- **Scenes:** dwell 150–360 s, ramp 30–60 s. A transition's conductor waits for the
+  transition to end. Each chord change moves at most two voices.
+- **Listener macros, reach at 0 and 1:** intensity −6 to +3 dB; brightness −0.2 to +0.1; movement ×0.4–1.3; density −0.2 to +0.15; no event-rate reach (no events); space −12 to +3 dB; texture −6 to +4 dB.
+- **Personalisation caps, less/more in macro units:** intensity 0.25/0.25; movement 0.25/0.15; brightness 0.25/0.15; density 0.25/0.2.

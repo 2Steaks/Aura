@@ -150,3 +150,21 @@ Long and open, with a brighter tail than the other modes.
 - The air noise weight (0.40) may hiss on bright headphones; check against the high-band
   target.
 - The shortest dwell (60 s) may still be too frequent; compare with Relax at 120 s.
+
+## Tuned values (2026-11-28)
+
+What the flagship Preset (`src/engine/modes/catalogue.ts`) actually ships with after the sound
+design phase's measurements. The numbers above are the design targets these were tuned from.
+**None of this has been checked by ear yet**; ticket 12's listening pass may change any of it.
+
+- **Loudness:** output trim +2.7 dB, measured −20.0 / −20.6 / −20.3 LUFS on seeds 1–3 (target −20 ±1.5).
+  Peaks −7 to −10 dBFS; the limiter is idle.
+- **Centroid:** 349 Hz (seed 1, three minutes). The engine's materials are darker than the
+  design ranges above (audio-engine ticket 12), so the brightness order between Modes is what's
+  held, not the absolute range.
+- **Brightness variation:** 0.42–0.72.
+- **Transitions:** 14 s into this Mode; a transition lasts the longer of the two Modes'.
+- **Scenes:** dwell 60–180 s, ramp 20–45 s. A transition's conductor waits for the
+  transition to end. Each chord change moves at most two voices.
+- **Listener macros, reach at 0 and 1:** intensity −6 to +3 dB; brightness ±0.3; movement ×0.15–1.3; density ±0.35; event rate ×0.5–1.33 (never past 6/min); space −12 to +4 dB; texture −9 to +4.5 dB.
+- **Personalisation caps, less/more in macro units:** intensity 0.25/0.25; movement 0.25/0.25; brightness 0.25/0.25; density 0.25/0.3.
