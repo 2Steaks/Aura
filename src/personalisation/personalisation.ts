@@ -12,10 +12,18 @@ import type {
   ModeId,
   PreferenceBias,
   PreferenceDimension,
+  TextureSource,
 } from '../engine/index.ts';
 import { fingerprintOf, type SoundscapeFingerprint } from './fingerprint.ts';
 import type { SessionEndReason, SessionRecord, StoredEvent } from './events.ts';
-import { biasFrom, modePreference, votesFrom, type ModePreference } from './model.ts';
+import {
+  biasFrom,
+  modePreference,
+  texturePreference,
+  votesFrom,
+  type ModePreference,
+  type ModeTexturePreference,
+} from './model.ts';
 import type { PersonalisationStore } from './store.ts';
 
 export interface PersonalisationOptions {
@@ -60,6 +68,12 @@ export interface Personalisation {
     liked: boolean,
     sessionId?: string,
   ): Promise<SoundscapeFingerprint>;
+  /** The listener found a texture distracting in a Mode: it becomes steadily rarer there. */
+  recordTextureDistracting(mode: ModeId, texture: TextureSource, sessionId?: string): Promise<void>;
+  /** Ban a texture in a Mode outright (it never plays there), or lift the ban. */
+  setTextureBanned(mode: ModeId, texture: TextureSource, banned: boolean): Promise<void>;
+  /** Per texture source in a Mode: weight, whether banned, and the evidence behind it. */
+  textures(mode: ModeId): Promise<ModeTexturePreference>;
   /** The listener chose a Mode. Kept for history; choosing a Mode is not a preference vote. */
   recordModeSelected(mode: ModeId): Promise<void>;
   /**
@@ -85,6 +99,9 @@ export interface Personalisation {
 export function createPersonalisation({ store, clock }: PersonalisationOptions): Personalisation {
   const preference = async (mode: ModeId) =>
     modePreference(votesFrom(await store.events(), await store.sessions()), mode, clock());
+
+  const biasFor = async (mode: ModeId) =>
+    biasFrom(await preference(mode), texturePreference(await store.events(), mode, clock()));
 
   /** Close open sessions as `unexpected`, ending them at their last recorded moment. */
   async function recover(): Promise<void> {
@@ -127,13 +144,28 @@ export function createPersonalisation({ store, clock }: PersonalisationOptions):
       );
       return fingerprint;
     },
+    async recordTextureDistracting(mode, texture, sessionId) {
+      const at = clock();
+      await store.append(
+        sessionId === undefined
+          ? { type: 'texture-distracting', mode, texture, at }
+          : { type: 'texture-distracting', mode, texture, at, sessionId },
+      );
+    },
+    async setTextureBanned(mode, texture, banned) {
+      // Not tied to a session: deleting a session never lifts or re-imposes a ban.
+      await store.append({ type: 'texture-ban', mode, texture, banned, at: clock() });
+    },
+    async textures(mode) {
+      return texturePreference(await store.events(), mode, clock());
+    },
     async recordModeSelected(mode) {
       await store.append({ type: 'mode-selected', mode, at: clock() });
     },
     async startSession(mode) {
       await recover();
       const startedAt = clock();
-      const bias = biasFrom(await preference(mode));
+      const bias = await biasFor(mode);
       // Unique on this device: the start time, and how many sessions there have been.
       const id = `session-${startedAt}-${(await store.sessions()).length}`;
       await store.putSession({ id, mode, startedAt, lean: bias.lean });
@@ -152,15 +184,16 @@ export function createPersonalisation({ store, clock }: PersonalisationOptions):
           ...session,
           durationMs: session.endedAt === undefined ? null : session.endedAt - session.startedAt,
           feedbackCount: events.filter(
-            (event) => event.type !== 'mode-selected' && event.sessionId === session.id,
+            (event) =>
+              event.type !== 'mode-selected' &&
+              event.type !== 'texture-ban' &&
+              event.sessionId === session.id,
           ).length,
         }))
         .reverse();
     },
     deleteSession: (id) => store.deleteSession(id),
-    async bias(mode) {
-      return biasFrom(await preference(mode));
-    },
+    bias: biasFor,
     preference,
   };
 }

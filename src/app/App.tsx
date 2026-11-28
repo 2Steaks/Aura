@@ -8,6 +8,7 @@ import {
   PREFERENCE_DIMENSIONS,
   QUALITY_TIERS,
   type PreferenceDimension,
+  type TextureSource,
   type OutputLevel,
 } from '../engine/index.ts';
 import {
@@ -27,12 +28,20 @@ import {
   endLiveSession,
   liveHistory,
   livePreference,
+  liveTextures,
+  markLiveTextureDistracting,
+  setLiveTextureBanned,
   noteLiveMacro,
   rateLive,
   recordLiveFeedback,
   startLiveSession,
 } from './livePersonalisation.ts';
-import type { ModePreference, SessionSummary } from '../personalisation/index.ts';
+import {
+  fingerprintOf,
+  type ModePreference,
+  type ModeTexturePreference,
+  type SessionSummary,
+} from '../personalisation/index.ts';
 
 /** How often the readout re-reads the snapshot and meter. A developer view, not the visualisation. */
 const READOUT_INTERVAL_MS = 250;
@@ -50,6 +59,7 @@ export function App() {
   const [seedText, setSeedText] = useState('');
   const [preference, setPreference] = useState<ModePreference | null>(null);
   const [history, setHistory] = useState<readonly SessionSummary[]>([]);
+  const [textures, setTextures] = useState<ModeTexturePreference | null>(null);
 
   useEffect(() => {
     void liveHistory().then(setHistory);
@@ -75,6 +85,7 @@ export function App() {
       void startLive().then(async (state) => {
         setEngineState(setLivePreferenceBias(await startLiveSession(state.mode)));
         setPreference(await livePreference(state.mode));
+        setTextures(await liveTextures(state.mode));
         setHistory(await liveHistory());
       });
     }
@@ -141,6 +152,45 @@ export function App() {
           </button>{' '}
           (learned now, heard from the next session or re-application)
         </p>
+        <h3>Textures sounding now</h3>
+        {engineState && Object.keys(fingerprintOf(engineState).textures).length > 0 ? (
+          <ul>
+            {(Object.keys(fingerprintOf(engineState).textures) as TextureSource[]).map(
+              (texture) => {
+                const { mode } = engineState;
+                const state = textures?.[texture];
+                const refresh = async () => setTextures(await liveTextures(mode));
+                return (
+                  <li key={texture}>
+                    {texture}: weight {(state?.weight ?? 1).toFixed(2)}{' '}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void markLiveTextureDistracting(mode, texture, (bias) =>
+                          setEngineState(setLivePreferenceBias(bias)),
+                        ).then(refresh)
+                      }
+                    >
+                      Distracting
+                    </button>{' '}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void setLiveTextureBanned(mode, texture, !state?.banned)
+                          .then((bias) => setEngineState(setLivePreferenceBias(bias)))
+                          .then(refresh)
+                      }
+                    >
+                      {state?.banned ? 'Unban' : 'Ban'}
+                    </button>
+                  </li>
+                );
+              },
+            )}
+          </ul>
+        ) : (
+          <p>None (start playback).</p>
+        )}
         {PREFERENCE_DIMENSIONS.map((dimension) => (
           <div key={dimension}>
             <button type="button" disabled={!started} onClick={() => feedback(dimension, -1)}>

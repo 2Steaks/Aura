@@ -188,7 +188,24 @@ export type PerDimension = Readonly<Record<PreferenceDimension, number>>;
 export interface PreferenceBias {
   readonly lean: PerDimension;
   readonly narrowing: PerDimension;
+  /**
+   * Per texture source (ticket 06), a multiplier on its weight in the Soundscape: 1 as
+   * designed, within `TEXTURE_WEIGHT` for a learned preference, and 0 only for an explicit ban.
+   * Missing sources count as 1.
+   */
+  readonly textures?: Readonly<Partial<Record<TextureSource, number>>>;
 }
+
+/** The texture sources personalisation can weight: each noise colour and texture event kind. */
+export const TEXTURE_SOURCES = ['pink', 'brown', 'air', 'glint', 'grain', 'resonance'] as const;
+export type TextureSource = (typeof TEXTURE_SOURCES)[number];
+
+/**
+ * How far a learned preference may weight a texture: never below a quarter (a disliked texture
+ * becomes rare, never gone, so the Mode keeps its character) and at most half as much again.
+ * Only an explicit ban (exactly 0) removes a texture.
+ */
+export const TEXTURE_WEIGHT = { floor: 0.25, ceiling: 1.5 } as const;
 
 const ZERO: PerDimension = { intensity: 0, movement: 0, brightness: 0, density: 0 };
 
@@ -211,7 +228,15 @@ export function clampPreference(bias: PreferenceBias): PreferenceBias {
     lean[dimension] = finiteIn(bias.lean[dimension], -1, 1);
     narrowing[dimension] = finiteIn(bias.narrowing[dimension], 0, 1);
   }
-  return { lean, narrowing };
+  const textures: Partial<Record<TextureSource, number>> = {};
+  for (const source of TEXTURE_SOURCES) {
+    const value = bias.textures?.[source];
+    if (value === undefined || !Number.isFinite(value) || value === 1) continue;
+    // Exactly 0 is a ban; anything else stays within the learned bounds.
+    textures[source] =
+      value === 0 ? 0 : Math.min(TEXTURE_WEIGHT.ceiling, Math.max(TEXTURE_WEIGHT.floor, value));
+  }
+  return Object.keys(textures).length > 0 ? { lean, narrowing, textures } : { lean, narrowing };
 }
 
 /** The macros as the engine applies them: the listener's, leaned by the preference bias. */
@@ -236,6 +261,41 @@ const NARROWED_RANGE = {
   density: 'density',
   intensity: 'swellDb',
 } as const satisfies Partial<Record<PreferenceDimension, keyof Soundscape['variation']>>;
+
+/**
+ * `soundscape` as personalised by the bias: variation ranges narrowed (`narrowVariation`) and
+ * texture weights multiplied. A learned multiplier applies only to the textures the
+ * Soundscape lists as eligible (`personalisation.textures`); a ban (0) applies to any, because
+ * it is the listener's explicit choice. Returns `soundscape` itself when nothing changes.
+ */
+export function personalise(soundscape: Soundscape, bias: PreferenceBias): Soundscape {
+  const narrowed = narrowVariation(soundscape, bias);
+  const multipliers = bias.textures ?? {};
+  const eligible = new Set<string>(soundscape.personalisation.textures);
+  const factor = (source: TextureSource) => {
+    const value = multipliers[source];
+    if (value === undefined) return 1;
+    return value === 0 || eligible.has(source) ? value : 1;
+  };
+  if (TEXTURE_SOURCES.every((source) => factor(source) === 1)) return narrowed;
+  const { noiseColours, events } = narrowed.texture;
+  return {
+    ...narrowed,
+    texture: {
+      ...narrowed.texture,
+      noiseColours: {
+        pink: noiseColours.pink * factor('pink'),
+        brown: noiseColours.brown * factor('brown'),
+        air: noiseColours.air * factor('air'),
+      },
+      events: {
+        glint: events.glint * factor('glint'),
+        grain: events.grain * factor('grain'),
+        resonance: events.resonance * factor('resonance'),
+      },
+    },
+  };
+}
 
 /**
  * `soundscape` with its variation ranges narrowed by the bias, around each range's centre,

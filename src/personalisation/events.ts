@@ -3,7 +3,7 @@
  * profile is folded from. Events and sessions are the source of truth; everything else is
  * derived. Each kind is added by the ticket that needs it.
  */
-import type { ModeId, PerDimension, PreferenceDimension } from '../engine/index.ts';
+import type { ModeId, PerDimension, PreferenceDimension, TextureSource } from '../engine/index.ts';
 import type { SoundscapeFingerprint } from './fingerprint.ts';
 
 interface EventBase {
@@ -43,7 +43,21 @@ export interface Rating extends EventBase {
   readonly fingerprint: SoundscapeFingerprint;
 }
 
-export type PersonalisationEvent = DirectionalFeedback | ModeSelected | ControlAdjustment | Rating;
+/** The listener found a texture distracting in a Mode (ticket 06): a vote against it. */
+export interface TextureDistracting extends EventBase {
+  readonly type: 'texture-distracting';
+  readonly texture: TextureSource;
+}
+
+/** The listener banned (or unbanned) a texture in a Mode (ticket 06). The latest one stands. */
+export interface TextureBan extends EventBase {
+  readonly type: 'texture-ban';
+  readonly texture: TextureSource;
+  readonly banned: boolean;
+}
+
+export type PersonalisationEvent =
+  DirectionalFeedback | ModeSelected | ControlAdjustment | Rating | TextureDistracting | TextureBan;
 
 /** An event as stored: with the id the store gave it. */
 export type StoredEvent = PersonalisationEvent & { readonly id: number };

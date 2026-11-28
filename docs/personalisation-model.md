@@ -27,6 +27,18 @@ A like or dislike stores a soundscape fingerprint from the engine's snapshot: Mo
 
 Strength, strongest first: directional feedback (1) > adjustment (0.6) > rating (0.4 × position) > long session (0.3) > short session (0.15).
 
+## Textures
+
+Each texture source (the noise colours pink, brown and air; the event kinds glint, grain and resonance) has a weight per Mode. "Distracting" votes against it at full strength. A rating votes for (like) or against (dislike) each texture its fingerprint heard, by level × 0.4. The texture's lean (agreement × certainty, as for the dimensions) moves its weight towards the floor or the ceiling:
+
+| Constant | Value | Reasoning |
+| --- | --- | --- |
+| `TEXTURE_WEIGHT.floor` (engine) | 0.25 | A disliked texture becomes rare, never gone, so a Mode keeps the textures its character relies on. Ten "distracting" taps take it most of the way (to about 0.35). |
+| `TEXTURE_WEIGHT.ceiling` (engine) | 1.5 | Liked textures can become half as common again, never dominant. |
+| `SIGNAL_WEIGHTS.textureDistracting` | 1 | As explicit as a directional tap. |
+
+A ban gives exactly 0 and is the only way a texture disappears. The latest ban or unban stands, and unbanning returns to the learned weight. Bans aren't tied to sessions: deleting a session never lifts or re-imposes one. Each Mode lists the textures a learned weight may touch (`personalisation.textures`); a ban applies to any texture, because it's the listener's explicit choice. In the engine, event weights take effect from the next cue, and noise colours from the noise Layer's next Bloom (the next start, or a transition).
+
 ## Sessions
 
 A session record is written when playback starts and completed when it stops, with the lean in force at the start and how it ended. A session left open by a closed tab or a crash is closed as `unexpected` the next time a session starts, and never counts. Feedback given during a session belongs to it: deleting the session deletes that feedback, and the profile is then exactly what it would have been without the session.

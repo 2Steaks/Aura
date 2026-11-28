@@ -139,6 +139,13 @@ function clampReach(
   return { min: clamp(value?.min, low, fallback.min), max: clamp(value?.max, high, fallback.max) };
 }
 
+/** The texture sources a Soundscape may name: unknown names are dropped, duplicates removed. */
+const TEXTURE_NAMES = ['pink', 'brown', 'air', 'glint', 'grain', 'resonance'];
+function validTextures(value: unknown, fallback: readonly string[]): readonly string[] {
+  if (!Array.isArray(value)) return fallback;
+  return TEXTURE_NAMES.filter((name) => value.includes(name));
+}
+
 /** A personalisation shift cap, each direction clamped into the engine bound. */
 function clampCap(value: Partial<ShiftCap> | undefined, fallback: ShiftCap): ShiftCap {
   const bounds = SOUNDSCAPE_BOUNDS.personalisation.maxShift;
@@ -325,6 +332,7 @@ export function validateSoundscape(input: SoundscapeInput = {}): Soundscape {
     layers: validateLayers(input.layers ?? d.layers),
     output: { gainDb: clamp(input.output?.gainDb, b.output.gainDb, d.output.gainDb) },
     personalisation: {
+      textures: validTextures(input.personalisation?.textures, d.personalisation.textures),
       maxShift: {
         intensity: clampCap(
           input.personalisation?.maxShift?.intensity,

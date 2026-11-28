@@ -76,6 +76,7 @@ export const NEUTRAL_SOUNDSCAPE = {
   },
   // A full preference bias moves a macro a quarter of its travel: clearly heard, never far.
   personalisation: {
+    textures: ['pink', 'brown', 'air', 'glint', 'grain', 'resonance'],
     maxShift: {
       intensity: { less: 0.25, more: 0.25 },
       movement: { less: 0.25, more: 0.25 },

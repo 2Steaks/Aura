@@ -17,6 +17,8 @@ export {
   SIGNAL_WEIGHTS,
   type DimensionPreference,
   type ModePreference,
+  type ModeTexturePreference,
+  type TexturePreference,
 } from './model.ts';
 export {
   createIndexedDbStore,

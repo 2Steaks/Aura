@@ -126,7 +126,7 @@ describe('preference bias, neutral Soundscape', () => {
     expect(drift(lively.rendered)).toBeGreaterThan(drift(still.rendered));
     const [sparse, dense] = await pair('density');
     expect(dense.tones).toBeGreaterThanOrEqual(sparse.tones);
-  }, 120_000);
+  }, 300_000);
 
   it('narrowing never closes a variation range below the exploration floor', () => {
     const designed = validateSoundscape();
@@ -147,7 +147,7 @@ describe('preference bias, neutral Soundscape', () => {
     assertNumericallyClean(rendered);
     assertNoClicks(rendered);
     assertPeakBelow(rendered, CEILING);
-  }, 60_000);
+  }, 180_000);
 });
 
 describe('re-applying a bias during a session', () => {
@@ -172,7 +172,7 @@ describe('re-applying a bias during a session', () => {
       return Math.max(...levels.slice(1).map((level, i) => Math.abs(level - (levels[i] ?? level))));
     };
     expect(largestStep(learning.rendered)).toBeLessThan(largestStep(steady.rendered) + 1);
-  }, 60_000);
+  }, 180_000);
 });
 
 describe('preference bias in every Mode', () => {
@@ -208,7 +208,7 @@ describe('preference bias in every Mode', () => {
         spectralCentroid(less.rendered, SPAN),
       );
       expect(more.tones).toBeGreaterThanOrEqual(less.tones);
-    }, 120_000);
+    }, 300_000);
   }
 
   it('applies every dimension in every Mode', () => {

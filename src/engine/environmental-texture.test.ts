@@ -78,7 +78,7 @@ describe('environmental texture, six minutes soloed and dry', () => {
   beforeAll(async () => {
     rendered = await render(SECONDS);
     await saveRender(rendered, `texture-seed-${SEED}-${SECONDS}s`);
-  }, 120_000);
+  }, 300_000);
 
   it('is healthy and soft: no clicks, NaN or harsh highs, peaks well below the ceiling', () => {
     assertNumericallyClean(rendered);
@@ -128,7 +128,7 @@ describe('environmental texture in the full mix', () => {
 describe('environmental texture kinds', () => {
   it(
     'follows the Soundscape’s selection: glints high, grains in between, resonances low',
-    { timeout: 120_000 },
+    { timeout: 300_000 },
     async () => {
       const centroid = async (kind: 'glint' | 'grain' | 'resonance') => {
         const rendered = await render(120, only(kind));

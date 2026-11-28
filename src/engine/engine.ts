@@ -22,7 +22,7 @@ import {
   NEUTRAL_PREFERENCE,
   applyPreference,
   clampPreference,
-  narrowVariation,
+  personalise,
   type MacroId,
   type PreferenceBias,
   type MacroValues,
@@ -320,11 +320,12 @@ export function createEngineWithDrive(
   /** A Soundscape's variation ranges as the preference narrows them (itself when it doesn't). */
   let windDown = 0;
   /**
-   * A Soundscape as heard now: its variation ranges as the preference narrows them, its
-   * high-cut and modulation rate as a wind-down takes them (itself when neither applies).
+   * A Soundscape as heard now: its variation ranges and texture weights as the preference
+   * personalises them, its high-cut and modulation rate as a wind-down takes them (itself
+   * when neither applies).
    */
   const audible = (target: Soundscape) =>
-    windDownSoundscape(narrowVariation(target, preference), windDown);
+    windDownSoundscape(personalise(target, preference), windDown);
   /** Glide everything the macros drive to the current macros and preference. */
   function applyMacros(): void {
     layers.setMacros(effectiveMacros(soundscape));
@@ -377,7 +378,7 @@ export function createEngineWithDrive(
         // modulation depth or frequency profile yet; one that does needs a ramp here.
         director.setDensity(densityFor(next));
         modulation.setDepth(movementFor(next), MACRO.smoothingSeconds);
-        layers.adopt(next);
+        layers.adopt(audible(next));
         space.load(next.space);
         bus.follow(audible(next), false);
       },
@@ -480,7 +481,7 @@ export function createEngineWithDrive(
         harmony.load(soundscape, true);
         modulation.load(audible(soundscape), true);
         director.load(audible(soundscape), true);
-        layers.load(soundscape, true);
+        layers.load(audible(soundscape), true);
         transition = null;
       } else {
         // A transition (ticket 09): the root stays if it can, the pads voice-lead into the
@@ -490,7 +491,7 @@ export function createEngineWithDrive(
         harmony.transition(soundscape);
         modulation.load(audible(soundscape), false);
         const chordAt = director.transition(audible(soundscape), seconds);
-        layers.transition(soundscape, seconds);
+        layers.transition(audible(soundscape), seconds);
         const now = context.currentTime;
         transition = { startsAt: now, endsAt: Math.max(now, chordAt) + seconds };
       }
@@ -526,14 +527,21 @@ export function createEngineWithDrive(
       if (disposed) return;
       // Clamped; a non-finite value (a corrupt profile) counts as no preference at all.
       const next = clampPreference(bias);
-      const narrowed = (target: Soundscape) => narrowVariation(target, next);
-      const rangesChange = narrowed(soundscape) !== narrowVariation(soundscape, preference);
+      // What personalisation changes beyond the macros: variation ranges and texture weights.
+      const shaped = (b: PreferenceBias) => {
+        const { variation, texture } = personalise(soundscape, b);
+        return JSON.stringify([variation, texture]);
+      };
+      const reshaped = shaped(next) !== shaped(preference);
       preference = next;
       applyMacros();
-      // The walks carry on from where they are, inside the narrowed (or widened) ranges.
-      if (rangesChange) {
-        modulation.load(narrowed(soundscape), false);
-        director.load(narrowed(soundscape), false);
+      if (reshaped) {
+        // The walks carry on inside the new ranges; cues use the new texture weights from the
+        // next decision; the Layers read them (noise colours) from their next Bloom.
+        const heard = audible(soundscape);
+        modulation.load(heard, false);
+        director.load(heard, false);
+        layers.adopt(heard);
       }
     },
     getState() {

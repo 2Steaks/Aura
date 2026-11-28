@@ -15,11 +15,13 @@ import {
   type ModeId,
   type PreferenceBias,
   type PreferenceDimension,
+  type TextureSource,
 } from '../engine/index.ts';
 import {
   createIndexedDbStore,
   createPersonalisation,
   type ModePreference,
+  type ModeTexturePreference,
   type Personalisation,
   type SessionSummary,
 } from '../personalisation/index.ts';
@@ -81,6 +83,42 @@ export async function recordLiveFeedback(
 ): Promise<void> {
   const facade = await personalisation();
   await facade.recordFeedback(mode, dimension, direction, session?.id);
+  await scheduleReapply(facade, mode, apply);
+}
+
+/** "This texture is distracting" in the Mode playing; heard as other feedback is. */
+export async function markLiveTextureDistracting(
+  mode: ModeId,
+  texture: TextureSource,
+  apply: (bias: PreferenceBias) => void,
+): Promise<void> {
+  const facade = await personalisation();
+  await facade.recordTextureDistracting(mode, texture, session?.id);
+  await scheduleReapply(facade, mode, apply);
+}
+
+/** Ban or unban a texture in a Mode: an explicit choice, applied at once. */
+export async function setLiveTextureBanned(
+  mode: ModeId,
+  texture: TextureSource,
+  banned: boolean,
+): Promise<PreferenceBias> {
+  const facade = await personalisation();
+  await facade.setTextureBanned(mode, texture, banned);
+  lastApplied = Date.now();
+  return facade.bias(mode);
+}
+
+/** Per texture in a Mode: weight, ban and evidence. */
+export async function liveTextures(mode: ModeId): Promise<ModeTexturePreference> {
+  return (await personalisation()).textures(mode);
+}
+
+async function scheduleReapply(
+  facade: Personalisation,
+  mode: ModeId,
+  apply: (bias: PreferenceBias) => void,
+): Promise<void> {
   const reapply = async () => {
     pending = null;
     lastApplied = Date.now();

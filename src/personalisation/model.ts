@@ -19,9 +19,12 @@
  */
 import {
   PREFERENCE_DIMENSIONS,
+  TEXTURE_SOURCES,
+  TEXTURE_WEIGHT,
   type ModeId,
   type PreferenceBias,
   type PreferenceDimension,
+  type TextureSource,
 } from '../engine/index.ts';
 import type { SessionRecord, StoredEvent } from './events.ts';
 
@@ -33,6 +36,8 @@ import type { SessionRecord, StoredEvent } from './events.ts';
  */
 export const SIGNAL_WEIGHTS = {
   directional: 1,
+  /** "This texture is distracting": as explicit as a directional tap. */
+  textureDistracting: 1,
   adjustment: 0.6,
   rating: 0.4,
   longSession: 0.3,
@@ -202,13 +207,80 @@ export function modePreference(votes: readonly Vote[], mode: ModeId, now: number
   return result;
 }
 
-/** The engine's bias from a Mode's preference: the lean, and narrowing by confidence. */
-export function biasFrom(preference: ModePreference): PreferenceBias {
+/** What the model concludes about one texture source in one Mode (ticket 06). */
+export interface TexturePreference {
+  /** The weight multiplier: 1 as designed, within `TEXTURE_WEIGHT`, 0 only when banned. */
+  readonly weight: number;
+  readonly banned: boolean;
+  /** Decayed votes about this texture in this Mode. */
+  readonly evidence: number;
+}
+
+export type ModeTexturePreference = Readonly<Record<TextureSource, TexturePreference>>;
+
+/**
+ * Per texture source in `mode`, as of `now`: "distracting" votes against it (weight 1); a
+ * rating votes for (like) or against (dislike) each texture its fingerprint heard, by level
+ * (× `SIGNAL_WEIGHTS.rating`). The lean (agreement × certainty, as for the dimensions) moves
+ * the weight towards the floor or the ceiling. A ban, the latest ban or unban event standing,
+ * overrides with 0; unbanning returns to the learned weight.
+ */
+export function texturePreference(
+  events: readonly StoredEvent[],
+  mode: ModeId,
+  now: number,
+): ModeTexturePreference {
+  const up: Record<string, number> = {};
+  const down: Record<string, number> = {};
+  const banned: Record<string, boolean> = {};
+  const add = (into: Record<string, number>, texture: string, weight: number, at: number) => {
+    into[texture] = (into[texture] ?? 0) + weight * 0.5 ** ((now - at) / HALF_LIFE_MS);
+  };
+  for (const event of events) {
+    if (event.mode !== mode || event.at > now) continue;
+    if (event.type === 'texture-distracting') {
+      add(down, event.texture, SIGNAL_WEIGHTS.textureDistracting, event.at);
+    } else if (event.type === 'texture-ban') {
+      banned[event.texture] = event.banned;
+    } else if (event.type === 'rating') {
+      for (const [texture, level] of Object.entries(event.fingerprint.textures)) {
+        add(event.liked ? up : down, texture, SIGNAL_WEIGHTS.rating * Math.min(1, level), event.at);
+      }
+    }
+  }
+  const result = {} as Record<TextureSource, TexturePreference>;
+  for (const texture of TEXTURE_SOURCES) {
+    const [u, d] = [up[texture] ?? 0, down[texture] ?? 0];
+    const volume = u + d;
+    const lean = volume === 0 ? 0 : ((u - d) / volume) * (1 - Math.exp(-volume / EVIDENCE_SCALE));
+    const learned =
+      lean >= 0 ? 1 + lean * (TEXTURE_WEIGHT.ceiling - 1) : 1 + lean * (1 - TEXTURE_WEIGHT.floor);
+    const isBanned = banned[texture] === true;
+    result[texture] = { weight: isBanned ? 0 : learned, banned: isBanned, evidence: volume };
+  }
+  return result;
+}
+
+/**
+ * The engine's bias from a Mode's preference: the lean, narrowing by confidence, and the
+ * texture weights that differ from the design.
+ */
+export function biasFrom(
+  preference: ModePreference,
+  textures?: ModeTexturePreference,
+): PreferenceBias {
   const lean = {} as Record<PreferenceDimension, number>;
   const narrowing = {} as Record<PreferenceDimension, number>;
   for (const dimension of PREFERENCE_DIMENSIONS) {
     lean[dimension] = preference[dimension].lean;
     narrowing[dimension] = preference[dimension].confidence;
   }
-  return { lean, narrowing };
+  const weights: Partial<Record<TextureSource, number>> = {};
+  for (const texture of TEXTURE_SOURCES) {
+    const weight = textures?.[texture].weight ?? 1;
+    if (weight !== 1) weights[texture] = weight;
+  }
+  return Object.keys(weights).length > 0
+    ? { lean, narrowing, textures: weights }
+    : { lean, narrowing };
 }

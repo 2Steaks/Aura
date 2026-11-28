@@ -152,6 +152,12 @@ export interface Soundscape {
    * character (Sleep can allow less movement but almost no more).
    */
   readonly personalisation: {
+    /**
+     * Texture sources a learned preference may re-weight (ticket 06): `pink`, `brown`, `air`,
+     * `glint`, `grain`, `resonance`. A Mode leaves out a texture its character depends on. An
+     * explicit ban applies to any texture.
+     */
+    readonly textures: readonly string[];
     readonly maxShift: {
       readonly intensity: ShiftCap;
       readonly movement: ShiftCap;
