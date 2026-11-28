@@ -13,6 +13,14 @@ import {
 } from './events.ts';
 import type { Favourite } from './favourites.ts';
 
+/** Everything the store holds. */
+export interface StoredData {
+  readonly settings: PersonalisationSettings;
+  readonly events: readonly StoredEvent[];
+  readonly sessions: readonly SessionRecord[];
+  readonly favourites: readonly Favourite[];
+}
+
 export interface PersonalisationStore {
   /** Store an event; resolves once it is durable. */
   append(event: PersonalisationEvent): Promise<void>;
@@ -36,6 +44,11 @@ export interface PersonalisationStore {
   deleteMode(mode: ModeId): Promise<void>;
   /** Delete every event, session, favourite and setting. */
   deleteAll(): Promise<void>;
+  /**
+   * Replace everything with `data`, atomically: if anything fails, nothing changes (import,
+   * ticket 10). Events keep their ids, so their order in the log is preserved.
+   */
+  replaceAll(data: StoredData): Promise<void>;
   /** Close the connection (tests, and before deleting the database). */
   close(): void;
 }
@@ -162,6 +175,21 @@ export async function createIndexedDbStore(
       for (const name of ALL_STORES) transaction.objectStore(name).clear();
       await transactionDone(transaction);
     },
+    async replaceAll(data) {
+      // One transaction over every store: a failed write (a duplicate id, a quota error)
+      // aborts it, and the data from before is untouched.
+      const transaction = db.transaction(ALL_STORES, 'readwrite');
+      const done = transactionDone(transaction);
+      for (const name of ALL_STORES) transaction.objectStore(name).clear();
+      const events = transaction.objectStore(EVENTS);
+      for (const event of data.events) events.add(event);
+      const sessions = transaction.objectStore(SESSIONS);
+      for (const session of data.sessions) sessions.add(session);
+      const favourites = transaction.objectStore(FAVOURITES);
+      for (const favourite of data.favourites) favourites.add(favourite);
+      transaction.objectStore(SETTINGS).put(data.settings, SETTINGS_KEY);
+      await done;
+    },
     close() {
       db.close();
     },
@@ -227,6 +255,18 @@ export function createMemoryStore(): PersonalisationStore {
       sessions = new Map();
       favourites = new Map();
       settings = null;
+      return Promise.resolve();
+    },
+    replaceAll(data) {
+      const ids = new Set(data.events.map(({ id }) => id));
+      if (ids.size !== data.events.length) {
+        return Promise.reject(new Error('Duplicate event ids: nothing was changed.'));
+      }
+      events = [...data.events].sort((a, b) => a.id - b.id);
+      sessions = new Map(data.sessions.map((session) => [session.id, session]));
+      favourites = new Map(data.favourites.map((favourite) => [favourite.id, favourite]));
+      settings = data.settings;
+      next = Math.max(0, ...data.events.map(({ id }) => id)) + 1;
       return Promise.resolve();
     },
     close() {},

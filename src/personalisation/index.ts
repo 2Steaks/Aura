@@ -27,6 +27,12 @@ export {
   type PersonalisationStore,
 } from './store.ts';
 export { fingerprintOf, type SoundscapeFingerprint } from './fingerprint.ts';
+export {
+  EXPORT_FORMAT,
+  SCHEMA_VERSION,
+  type ExportDocument,
+  type ImportCheck,
+} from './transfer.ts';
 export { SHOWN_LEAN, type DimensionProfile, type ProfileView } from './profile.ts';
 export {
   ANCHOR_PULL,

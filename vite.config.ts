@@ -2,6 +2,7 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
 import type { BrowserCommand } from 'vitest/node';
+import { readFileSync } from 'node:fs';
 import { appendFile } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 
@@ -22,8 +23,16 @@ const appendRenderChunk: BrowserCommand<[path: string, base64: string]> = async 
   await appendFile(target, Buffer.from(base64, 'base64'));
 };
 
+/** The app's version, from package.json, written into personal-data exports. */
+const { version } = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
+) as {
+  version: string;
+};
+
 export default defineConfig({
   plugins: [react()],
+  define: { __APP_VERSION__: JSON.stringify(version) },
   test: {
     include: ['src/**/*.test.ts'],
     // Long offline renders take well over the defaults (30 s for hooks, 15 s for tests) when

@@ -21,6 +21,7 @@ import {
   createIndexedDbStore,
   createPersonalisation,
   type Favourite,
+  type ImportCheck,
   type ModePreference,
   type ModeTexturePreference,
   type Personalisation,
@@ -28,6 +29,8 @@ import {
   type ProfileView,
   type SessionSummary,
 } from '../personalisation/index.ts';
+
+import { APP_VERSION } from './app-version.ts';
 
 /** During a session, the bias changes audibly at most this often. */
 export const REAPPLY_INTERVAL_MS = 60_000;
@@ -39,7 +42,7 @@ let pending: ReturnType<typeof setTimeout> | null = null;
 
 function personalisation(): Promise<Personalisation> {
   ready ??= createIndexedDbStore().then((store) =>
-    createPersonalisation({ store, clock: () => Date.now() }),
+    createPersonalisation({ store, clock: () => Date.now(), appVersion: APP_VERSION }),
   );
   return ready;
 }
@@ -259,4 +262,23 @@ export async function resetLiveAll(mode: ModeId): Promise<PreferenceBias> {
   session = null;
   lastApplied = Date.now();
   return facade.bias(mode);
+}
+
+/** All personal data as a readable JSON file's text, and a file name for it. */
+export async function exportLiveData(): Promise<{ name: string; text: string }> {
+  const document = await (await personalisation()).exportData();
+  const day = new Date(document.exportedAt).toISOString().slice(0, 10);
+  return { name: `aura-personal-data-${day}.json`, text: JSON.stringify(document, null, 2) };
+}
+
+/** Check an import file without changing anything. */
+export async function checkLiveImport(text: string): Promise<ImportCheck> {
+  return (await personalisation()).checkImport(text);
+}
+
+/** Replace all personal data with the file's (after the listener confirmed). */
+export async function importLiveData(text: string): Promise<ImportCheck> {
+  const result = await (await personalisation()).importData(text);
+  if (result.ok) session = null;
+  return result;
 }

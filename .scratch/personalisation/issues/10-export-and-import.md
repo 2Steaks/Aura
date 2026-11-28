@@ -4,11 +4,23 @@
 
 **Blocked by:** 07, 09
 
-**Status:** ready-for-agent
+**Status:** implemented (manual check in desktop Chrome PENDING)
 
-- [ ] Export: one JSON document with schema version, export timestamp, app version, settings, events, sessions and favourites; the derived profile is included for readability only
-- [ ] Import validates structure and schema version; malformed, truncated or newer-than-supported files are rejected with a clear message and existing data unchanged
-- [ ] Import replaces all data atomically, only after the user confirms; the profile is recomputed from imported events (the included profile is ignored); merging is not supported
-- [ ] Shell exposes export (file download) and import (file picker plus confirmation), with copy stating that data stays on this device and doesn't sync between devices
-- [ ] Facade tests: export→reset→import gives an identical profile, bias, history and favourites; each kind of invalid file is rejected and leaves data untouched; a failure partway through import leaves the prior data intact
+- [x] Export: one JSON document with schema version, export timestamp, app version, settings, events, sessions and favourites; the derived profile is included for readability only
+- [x] Import validates structure and schema version; malformed, truncated or newer-than-supported files are rejected with a clear message and existing data unchanged
+- [x] Import replaces all data atomically, only after the user confirms; the profile is recomputed from imported events (the included profile is ignored); merging is not supported
+- [x] Shell exposes export (file download) and import (file picker plus confirmation), with copy stating that data stays on this device and doesn't sync between devices
+- [x] Facade tests: export→reset→import gives an identical profile, bias, history and favourites; each kind of invalid file is rejected and leaves data untouched; a failure partway through import leaves the prior data intact
 - [ ] Manually verified: export file downloads and imports successfully in desktop Chrome
+
+## Comments
+
+**2026-11-28, implemented.**
+
+- **Code.** `src/personalisation/transfer.ts`, with schema version 1.
+- **Facade.** `exportData`, `checkImport` (summary or reason, changes nothing) and `importData`.
+- **Atomic replace.** `replaceAll` is one IndexedDB transaction over every store. Event ids are kept, so the undo and lock order survives.
+- **Partial failure.** Tested with a duplicate event id that passes validation, so the store aborts midway.
+- **Shell.** Downloads the file; picks a file, checks it, confirms with a summary, then imports.
+- **App version.** Injected from package.json via Vite's `define` (`__APP_VERSION__`, `src/app/app-version.ts`).
+- **Not done:** the manual check in desktop Chrome (download a file, then import it).

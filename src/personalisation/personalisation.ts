@@ -8,6 +8,7 @@
  * volume and agreement and a gentle carry-over between Modes.
  */
 import {
+  MODE_IDS,
   NEUTRAL_PREFERENCE,
   type EngineSnapshot,
   type ModeId,
@@ -26,6 +27,13 @@ import type {
 } from './events.ts';
 import { profileView, type ProfileView } from './profile.ts';
 import {
+  EXPORT_FORMAT,
+  readImport,
+  SCHEMA_VERSION,
+  type ExportDocument,
+  type ImportCheck,
+} from './transfer.ts';
+import {
   biasFrom,
   modePreference,
   overridesFor,
@@ -40,6 +48,8 @@ export interface PersonalisationOptions {
   readonly store: PersonalisationStore;
   /** Wall-clock time, ms since the epoch. Injected so decay and sessions are testable. */
   readonly clock: () => number;
+  /** Written into exports, so a file says which version of AURA made it. */
+  readonly appVersion?: string;
 }
 
 /** A session as the history shows it. */
@@ -122,6 +132,16 @@ export interface Personalisation {
   undo(mode: ModeId, dimension: PreferenceDimension): Promise<void>;
   /** Lock a dimension at its current bias (new feedback is not learned), or unlock it. */
   setLocked(mode: ModeId, dimension: PreferenceDimension, locked: boolean): Promise<void>;
+  /** Everything stored, as one readable document (with each Mode's profile, for reading). */
+  exportData(): Promise<ExportDocument>;
+  /** Check a file completely, changing nothing: a summary to confirm, or a clear reason. */
+  checkImport(text: string): ImportCheck;
+  /**
+   * Replace all personal data with a file's, atomically, after the caller has confirmed. The
+   * profile is recomputed from the imported events. On any failure nothing changes, and the
+   * result says why.
+   */
+  importData(text: string): Promise<ImportCheck>;
   /** The learning controls. */
   settings(): Promise<PersonalisationSettings>;
   /** Learning off: new signals aren't recorded (sessions are, unlearned); the bias still plays. */
@@ -140,7 +160,11 @@ export interface Personalisation {
   preference(mode: ModeId): Promise<ModePreference>;
 }
 
-export function createPersonalisation({ store, clock }: PersonalisationOptions): Personalisation {
+export function createPersonalisation({
+  store,
+  clock,
+  appVersion = 'unknown',
+}: PersonalisationOptions): Personalisation {
   /**
    * What learning reads (ticket 09): every record except those from sessions not learned
    * from, and favourites saved with learning off. Undo, lock and bans are controls, not
@@ -315,6 +339,42 @@ export function createPersonalisation({ store, clock }: PersonalisationOptions):
         mode,
         now,
       );
+    },
+    async exportData() {
+      const profile: Record<string, string[]> = {};
+      for (const mode of MODE_IDS) {
+        const view = profileView(
+          await votes(),
+          overridesFor(await store.events(), mode, clock()),
+          await preference(mode),
+          mode,
+          clock(),
+        );
+        profile[mode] = Object.values(view).map(({ explanation }) => explanation);
+      }
+      return {
+        format: EXPORT_FORMAT,
+        schemaVersion: SCHEMA_VERSION,
+        exportedAt: clock(),
+        appVersion,
+        settings: await store.settings(),
+        events: await store.events(),
+        sessions: await store.sessions(),
+        favourites: await store.favourites(),
+        profile,
+      };
+    },
+    checkImport: readImport,
+    async importData(text) {
+      const check = readImport(text);
+      if (!check.ok) return check;
+      try {
+        await store.replaceAll(check.data);
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        return { ok: false, error: `The import failed and nothing was changed (${reason}).` };
+      }
+      return check;
     },
     settings: () => store.settings(),
     async setLearning(learning) {

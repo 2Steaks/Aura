@@ -29,7 +29,10 @@ import {
   endLiveSession,
   addLiveFavourite,
   liveFavourites,
+  checkLiveImport,
   excludeLiveSession,
+  exportLiveData,
+  importLiveData,
   liveHistory,
   livePreference,
   liveSettings,
@@ -308,6 +311,59 @@ export function App() {
             Reset everything
           </button>
         </p>
+      </section>
+
+      <section aria-labelledby="data-heading">
+        <h2 id="data-heading">Your data</h2>
+        <p>
+          Your personal data stays on this device. Nothing syncs between devices: to move it, export
+          a file here and import it on the other device yourself.
+        </p>
+        <button
+          type="button"
+          onClick={() =>
+            void exportLiveData().then(({ name, text }) => {
+              const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+              const link = document.createElement('a');
+              link.href = url;
+              link.download = name;
+              link.click();
+              URL.revokeObjectURL(url);
+            })
+          }
+        >
+          Export my data
+        </button>{' '}
+        <label>
+          Import data from a file{' '}
+          <input
+            type="file"
+            accept="application/json,.json"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = '';
+              if (!file) return;
+              void file.text().then(async (text) => {
+                const check = await checkLiveImport(text);
+                if (!check.ok) {
+                  window.alert(check.error);
+                  return;
+                }
+                const { summary } = check;
+                const confirmed = window.confirm(
+                  `Replace all your personal data on this device with this file's (exported ${new Date(summary.exportedAt).toLocaleString()}: ${summary.events} signals, ${summary.sessions} sessions, ${summary.favourites} favourites)? Your current data will be replaced, not merged.`,
+                );
+                if (!confirmed) return;
+                const result = await importLiveData(text);
+                if (!result.ok) window.alert(result.error);
+                setHistory(await liveHistory());
+                setFavourites(await liveFavourites());
+                setSettings(await liveSettings());
+                if (engineState) refreshProfile(engineState.mode);
+              });
+            }}
+          />
+        </label>
       </section>
 
       <section aria-labelledby="profile-heading">

@@ -73,6 +73,12 @@ For each Mode and dimension the profile shows the direction (none below a lean o
 
 The two switches are stored in IndexedDB with the rest of the personal data: they are personalisation data, not UI preferences.
 
+## Export and import
+
+Export writes one readable JSON document: `format` (`aura-personal-data`), `schemaVersion` (1), `exportedAt`, `appVersion`, `settings`, and every event (with its id, which orders undo and lock), session and favourite. It also includes each Mode's profile explanations, for reading only.
+
+Import checks the whole file before anything changes. Anything that isn't valid JSON, isn't AURA personal data, has no version or a newer one than this app reads, or has any invalid record is refused with a clear reason, and nothing changes. A valid file is summarised for the listener to confirm, then replaces all personal data in one IndexedDB transaction: if any write fails (a duplicate id, a full disk), the transaction aborts and the data from before is untouched. The profile is recomputed from the imported events, and the file's own profile text is ignored. Merging isn't supported. Nothing syncs: a file the listener moves is the only way data leaves the device.
+
 ## Sessions
 
 A session record is written when playback starts and completed when it stops, with the lean in force at the start and how it ended. A session left open by a closed tab or a crash is closed as `unexpected` the next time a session starts, and never counts. Feedback given during a session belongs to it: deleting the session deletes that feedback, and the profile is then exactly what it would have been without the session.
