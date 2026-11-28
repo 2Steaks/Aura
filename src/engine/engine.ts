@@ -27,6 +27,12 @@ import { clampToRange } from './params/parameter.ts';
 import { DEFAULT_MODE, isModeId, type ModeId } from './modes/mode.ts';
 import type { ModeDefinition, ModePreset } from './modes/mode-definition.ts';
 import { createPresetSelection, type SelectedPreset } from './modes/preset-selection.ts';
+import {
+  DEFAULT_QUALITY_TIER,
+  isQualityTier,
+  QUALITY_LIMITS,
+  type QualityTier,
+} from './quality.ts';
 import { createRandomSource, randomSeed, type RandomSource } from './random/random-source.ts';
 import type { Soundscape, SoundscapeInput } from './soundscape/soundscape.ts';
 import { createSpaceStage } from './space/space-stage.ts';
@@ -65,6 +71,8 @@ export interface EngineOptions {
    * them on this context (ADR 0008).
    */
   disableWorklets?: boolean;
+  /** Starting quality tier (ticket 10); default `full`. Unknown values fall back to it. */
+  qualityTier?: QualityTier;
 }
 
 /** Read-only, serialisable view of the engine's state. */
@@ -72,6 +80,8 @@ export interface EngineSnapshot {
   readonly playing: boolean;
   /** Whether AudioWorklet DSP is in use, or the native fallbacks (ADR 0008). */
   readonly worklets: 'active' | 'fallback';
+  /** The quality tier in force (ticket 10). */
+  readonly qualityTier: QualityTier;
   /** The Seed of the engine's Random source: with the same calls, the same sound again. */
   readonly seed: number;
   readonly mode: ModeId;
@@ -171,6 +181,13 @@ export interface Engine {
    * Unknown ids and non-finite values are ignored.
    */
   setMacro(id: MacroId, value: number): void;
+  /**
+   * Choose how much the engine may spend (ticket 10): `full` as designed, `reduced` for
+   * low-powered devices (fewer pad voices, sparser texture, a shorter room). Never a jump:
+   * the pads follow from their next chord change, the texture from its next cue, the room
+   * from the next start after silence. Unknown values are ignored.
+   */
+  setQualityTier(tier: QualityTier): void;
   getState(): EngineSnapshot;
   /**
    * Sample peak and RMS of the engine's actual output over its most recent
@@ -207,6 +224,7 @@ export function createEngineWithDrive(
     presets = [],
     modes = {},
     disableWorklets = false,
+    qualityTier = DEFAULT_QUALITY_TIER,
   }: EngineOptions,
   drive: number,
   probe?: AudioNode,
@@ -232,10 +250,18 @@ export function createEngineWithDrive(
     random,
     { dry, reverb: space.reverbInput, delay: space.delayInput },
     soundscape,
-    { harmony, modulation, director, worklets },
+    { harmony, modulation, director, worklets, quality: () => QUALITY_LIMITS[tier] },
     NEUTRAL_MACROS,
   );
   let macros = NEUTRAL_MACROS;
+  let tier: QualityTier = isQualityTier(qualityTier) ? qualityTier : DEFAULT_QUALITY_TIER;
+  /** The density macro as the director takes it, with the tier's event rate applied. */
+  const densityFor = (target: Soundscape) => {
+    const macro = densityMacro(macros, target);
+    return { ...macro, eventRate: macro.eventRate * QUALITY_LIMITS[tier].eventRate };
+  };
+  space.limitReverb(QUALITY_LIMITS[tier].reverbSeconds);
+  director.setDensity(densityFor(soundscape));
   /** The Soundscape transition under way, if any (ticket 09). */
   let transition: { readonly startsAt: number; readonly endsAt: number } | null = null;
   let playing = false;
@@ -271,7 +297,7 @@ export function createEngineWithDrive(
         // follows its frequency profile, so a Scene that changes either is never half applied.
         // These glide over their own few seconds, not the Scene's ramp: no Scene changes its
         // modulation depth or frequency profile yet; one that does needs a ramp here.
-        director.setDensity(densityMacro(macros, next));
+        director.setDensity(densityFor(next));
         modulation.setDepth(movementDepth(macros, next), MACRO.smoothingSeconds);
         layers.adopt(next);
         space.load(next.space);
@@ -336,7 +362,7 @@ export function createEngineWithDrive(
         const now = context.currentTime;
         transition = { startsAt: now, endsAt: Math.max(now, chordAt) + seconds };
       }
-      director.setDensity(densityMacro(macros, soundscape));
+      director.setDensity(densityFor(soundscape));
       modulation.setDepth(movementDepth(macros, soundscape), MACRO.smoothingSeconds);
       space.load(soundscape.space);
       bus.follow(soundscape, fresh, transitionSeconds(modes[previous], modes[next]));
@@ -348,12 +374,18 @@ export function createEngineWithDrive(
     setParameter(id, value) {
       if (!disposed) layers.setParameter(id, value);
     },
+    setQualityTier(next) {
+      if (disposed || !isQualityTier(next) || next === tier) return;
+      tier = next;
+      space.limitReverb(QUALITY_LIMITS[tier].reverbSeconds);
+      director.setDensity(densityFor(soundscape));
+    },
     setMacro(id, value) {
       const clamped = clampToRange(MACRO, value);
       if (disposed || !isMacroId(id) || clamped === null) return;
       macros = { ...macros, [id]: clamped };
       layers.setMacros(macros);
-      director.setDensity(densityMacro(macros, soundscape));
+      director.setDensity(densityFor(soundscape));
       modulation.setDepth(movementDepth(macros, soundscape), MACRO.smoothingSeconds);
     },
     getState() {
@@ -366,6 +398,7 @@ export function createEngineWithDrive(
       return {
         playing,
         worklets: worklets ? 'active' : 'fallback',
+        qualityTier: tier,
         seed: random.seed,
         mode,
         preset: selected.presetId,

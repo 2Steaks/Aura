@@ -15,6 +15,7 @@ import {
   type MacroValues,
 } from '../macros/macros.ts';
 import { clampToRange, LAYER_LEVEL, levelToGain, smoothGainTo } from '../params/parameter.ts';
+import type { QualityLimits } from '../quality.ts';
 import type { RandomSource } from '../random/random-source.ts';
 import type { Range } from '../range.ts';
 import type { Soundscape } from '../soundscape/soundscape.ts';
@@ -113,6 +114,7 @@ export function createLayerBank(
     readonly modulation: ModulationBank;
     readonly director: Director;
     readonly worklets: boolean;
+    readonly quality: () => QualityLimits;
   },
   initialMacros: MacroValues,
 ): LayerBank {
@@ -129,6 +131,7 @@ export function createLayerBank(
         modulation: shared.modulation,
         director: shared.director,
         worklets: shared.worklets,
+        quality: shared.quality,
       });
       const macroGain = new GainNode(context, { gain: layerGain(id, macros, initial) });
       const levelGain = new GainNode(context, { gain: levelToGain(initial.layers.levels[id]) });

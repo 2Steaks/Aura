@@ -178,7 +178,7 @@ interface Voice {
 }
 
 function buildBloom(
-  { context, random, director, modulation }: LayerContext,
+  { context, random, director, modulation, quality }: LayerContext,
   soundscape: Soundscape,
   initial: Controls,
   { envelope, startAt }: BloomShell,
@@ -327,9 +327,11 @@ function buildBloom(
     const outgoing = held.filter((voice) => !kept.has(voice));
     const release = Math.max(entrySeconds, MIN_RELEASE_SECONDS);
 
-    // Slots free at the change, and slots the outgoing tones free (at their release's end).
+    // Slots free at the change, and slots the outgoing tones free (at their release's end),
+    // within the quality tier's pool: a smaller pool takes effect at a change, never mid-chord.
     const freeNow: number[] = [];
-    for (let k = 0; k < MAX_VOICES; k++) {
+    const pool = Math.min(MAX_VOICES, quality().padVoices);
+    for (let k = 0; k < pool; k++) {
       const occupant = voices[k];
       if (!occupant || occupant.endsAt <= at) freeNow.push(k);
     }

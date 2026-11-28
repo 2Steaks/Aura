@@ -14,6 +14,7 @@ export {
 } from './layers/registry.ts';
 export { LAYER_LEVEL, type ParameterDefinition, type ParameterUnit } from './params/parameter.ts';
 export { MACRO, MACRO_IDS, type MacroId, type MacroValues } from './macros/macros.ts';
+export { QUALITY_LIMITS, QUALITY_TIERS, type QualityTier } from './quality.ts';
 export { MODE_IDS, type ModeId } from './modes/mode.ts';
 export type {
   MacroDefaults,

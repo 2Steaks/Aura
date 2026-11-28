@@ -180,7 +180,7 @@ interface LiveEvent {
 }
 
 function buildBloom(
-  { context, random, director, modulation }: LayerContext,
+  { context, random, director, modulation, quality }: LayerContext,
   soundscape: Soundscape,
   initial: Controls,
   grainNoise: () => AudioBuffer,
@@ -236,8 +236,11 @@ function buildBloom(
     const spec = KINDS[cue.kind];
     // Caps by planned end times, not `ended` events: the same cues, the same events.
     const sounding = occupants.filter((event) => event && event.endsAt > cue.at);
-    if (sounding.length >= MAX_EVENTS) return;
-    if (spec.tonal && sounding.filter((event) => event?.tonal).length >= MAX_TONAL_EVENTS) return;
+    // The quality tier may allow fewer (never more) than the Layer is built for.
+    const limits = quality();
+    if (sounding.length >= Math.min(MAX_EVENTS, limits.events)) return;
+    const tonalCap = Math.min(MAX_TONAL_EVENTS, limits.tonalEvents);
+    if (spec.tonal && sounding.filter((event) => event?.tonal).length >= tonalCap) return;
     const slot = occupants.findIndex((event) => !event || event.endsAt <= cue.at);
 
     const draw = random.fork(`event-${cue.index}`);

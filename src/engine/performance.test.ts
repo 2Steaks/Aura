@@ -162,6 +162,25 @@ describe('performance budget', () => {
     },
   );
 
+  it(
+    'the reduced tier sounds at most 24 oscillators through chord changes and busy texture',
+    { timeout: 120_000 },
+    async () => {
+      // Pool of 6 pad voices (12), foundation 6, drone 4, at most 1 tonal event, plus slack of
+      // one for a voice finishing its fast release as another enters its slot.
+      const seconds = 300;
+      const context = offlineContext(seconds);
+      createEngine({
+        context,
+        random: createRandomSource(1),
+        qualityTier: 'reduced',
+        soundscapes: { 'deep-focus': { texture: { eventsPerMinute: { min: 30, max: 30 } } } },
+      }).start();
+      await context.startRendering();
+      expect(peakOscillators(0, seconds).sounding).toBeLessThanOrEqual(24);
+    },
+  );
+
   it('bounds a Soundscape transition: at most the cross-fading Blooms, and they are released', async () => {
     const switchAt = 20;
     const seconds = 40;

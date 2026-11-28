@@ -5,6 +5,7 @@ import {
   MACRO,
   MACRO_IDS,
   PARAMETERS,
+  QUALITY_TIERS,
   type OutputLevel,
 } from '../engine/index.ts';
 import {
@@ -13,6 +14,7 @@ import {
   setLiveLayerLevel,
   setLiveMacro,
   setLiveParameter,
+  setLiveQualityTier,
   setLiveSeed,
   startLive,
   stopLive,
@@ -77,6 +79,23 @@ export function App() {
         <button type="button" onClick={applySeed}>
           Apply seed
         </button>
+      </section>
+
+      <section aria-labelledby="quality-heading">
+        <h2 id="quality-heading">Quality tier</h2>
+        {QUALITY_TIERS.map((tier) => (
+          <label key={tier}>
+            <input
+              type="radio"
+              name="quality-tier"
+              value={tier}
+              checked={(engineState?.qualityTier ?? 'full') === tier}
+              disabled={!started}
+              onChange={() => setEngineState(setLiveQualityTier(tier))}
+            />{' '}
+            {tier}{' '}
+          </label>
+        ))}
       </section>
 
       <section aria-labelledby="macros-heading">

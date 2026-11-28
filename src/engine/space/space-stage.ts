@@ -63,6 +63,12 @@ export interface SpaceStage {
    * is audio-engine ticket 09).
    */
   load(space: Soundscape['space']): void;
+  /**
+   * The longest decay the room may have (the quality tier, ticket 10): a longer Soundscape
+   * room is built with this decay instead. Heard like `load`: at once if silent, otherwise
+   * from the next start after silence.
+   */
+  limitReverb(seconds: number): void;
   /** Disconnect everything once `fadeSeconds` (already passed to `stop`) is over. */
   dispose(fadeSeconds: number): void;
 }
@@ -145,6 +151,24 @@ export function createSpaceStage(
 
   let space = initial;
   let pending: Soundscape['space'] | null = null;
+  /** The Soundscape's room as asked for, before the quality tier's limit. */
+  let requested = initial;
+  let reverbLimit = Infinity;
+  const limited = (asked: Soundscape['space']): Soundscape['space'] =>
+    asked.reverbSeconds <= reverbLimit ? asked : { ...asked, reverbSeconds: reverbLimit };
+  function use(asked: Soundscape['space']): void {
+    requested = asked;
+    const next = limited(asked);
+    if (sameSpace(next, space)) {
+      // Back to the room already built: nothing waits.
+      pending = null;
+      return;
+    }
+    if (context.currentTime >= silentFrom) {
+      apply(next);
+      pending = null;
+    } else pending = next;
+  }
   /** Context time from which the stage is silent (tails included); Infinity while sounding. */
   let silentFrom = 0;
 
@@ -180,9 +204,11 @@ export function createSpaceStage(
       silentFrom = silentAt + impulseSeconds(space) + space.delaySeconds * 8;
     },
     load(next) {
-      if (sameSpace(next, space)) return;
-      if (context.currentTime >= silentFrom) apply(next);
-      else pending = next;
+      use(next);
+    },
+    limitReverb(seconds) {
+      reverbLimit = seconds;
+      use(requested);
     },
     dispose(fadeSeconds) {
       envelope.fadeOut(fadeSeconds);

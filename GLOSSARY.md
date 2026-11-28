@@ -82,6 +82,10 @@ _Avoid_: Compressor (the node used to implement it, not its role), clipper
 The maximum sample peak AURA may ever output (−1 dBFS).
 _Avoid_: Max volume, threshold
 
+**Quality tier**:
+How much the engine may spend on sound: `full` (as designed) or `reduced` (fewer pad voices, sparser texture events, a shorter room) for low-powered devices, so they stay clean rather than crackle. Chosen through the facade; it changes how thin or dry the sound is, never which soundscape plays.
+_Avoid_: Quality setting, performance mode, low-power mode
+
 **Random source**:
 The seeded pseudo-random generator, injected into the engine, from which every generative choice is drawn. Each Layer gets its own labelled sub-stream.
 _Avoid_: RNG (in prose), Math.random, noise (noise is a sound)

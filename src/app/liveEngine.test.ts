@@ -8,6 +8,7 @@ import {
   setLiveLayerLevel,
   setLiveMacro,
   setLiveParameter,
+  setLiveQualityTier,
   setLiveSeed,
   startLive,
   stopLive,
@@ -43,6 +44,7 @@ describe('live engine adapter controls', () => {
       setLiveParameter('harmonic-pad.brightness', 0.2)?.parameters['harmonic-pad.brightness'],
     ).toBe(0.2);
     expect(setLiveMacro('intensity', 0.8)?.macros.intensity).toBe(0.8);
+    expect(setLiveQualityTier('reduced')?.qualityTier).toBe('reduced');
 
     const swapped = setLiveSeed(4242);
     expect(swapped?.seed).toBe(4242);

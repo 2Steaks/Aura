@@ -10,6 +10,7 @@ import {
   type LayerId,
   type MacroId,
   type OutputLevel,
+  type QualityTier,
   type ParameterId,
 } from '../engine/index.ts';
 
@@ -123,5 +124,10 @@ export function setLiveParameter(id: ParameterId, value: number): EngineSnapshot
 
 export function setLiveMacro(id: MacroId, value: number): EngineSnapshot | null {
   engine?.setMacro(id, value);
+  return liveState();
+}
+
+export function setLiveQualityTier(tier: QualityTier): EngineSnapshot | null {
+  engine?.setQualityTier(tier);
   return liveState();
 }
