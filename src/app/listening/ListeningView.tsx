@@ -8,6 +8,8 @@ import { MODE_COPY, PROBLEM_COPY } from '../copy.ts';
 import { nowPlaying } from '../now-playing.ts';
 import { useHostState, useServices } from '../services.ts';
 import { SlidersIcon } from '../components/icons.tsx';
+import { useReducedMotion } from '../reduced-motion.ts';
+import { Visualisation } from '../visualisation/Visualisation.tsx';
 import { ModeSelector } from './ModeSelector.tsx';
 import { PlayButton } from './PlayButton.tsx';
 import { useShortcuts } from './shortcuts.ts';
@@ -85,11 +87,17 @@ export function ListeningView() {
   useShortcuts({ onToggle: toggle, onMode: selectMode });
 
   const shown = nowPlaying(engine, chosen);
+  const reducedMotion = useReducedMotion(initial.reducedMotion);
   const trouble = problem ? PROBLEM_COPY[problem] : null;
 
   return (
     <div className={styles.root} data-mode={shown.mode} data-sounding={sounding}>
       <div className={styles.backdrop} aria-hidden="true" />
+      <Visualisation
+        mode={shown.mode}
+        setting={initial.visualisation}
+        reducedMotion={reducedMotion}
+      />
       <header className={styles.top}>
         <h1 className={styles.wordmark}>AURA</h1>
       </header>
