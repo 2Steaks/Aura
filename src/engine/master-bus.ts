@@ -150,18 +150,30 @@ export interface MasterBus {
   /** Mute the output click-free, then disconnect every bus node. Idempotent. */
   dispose(): void;
   /**
-   * Follow a Soundscape's spectrum (guardrail cutoff and tilt): gliding while playing, at
-   * once when `fresh` (nothing playing).
+   * Follow a Soundscape's spectrum (guardrail cutoff and tilt) and output trim: gliding while
+   * playing (over `glideSeconds`), at once when `fresh` (nothing playing).
    */
-  setSpectrum(frequency: Soundscape['frequency'], fresh: boolean, glideSeconds?: number): void;
+  follow(soundscape: BusSoundscape, fresh: boolean, glideSeconds?: number): void;
 }
+
+/** What the master bus reads from a Soundscape. */
+export type BusSoundscape = Pick<Soundscape, 'frequency' | 'output'>;
+
+/**
+ * The master gain for a Soundscape: the trim, the test drive, and the Soundscape's own output
+ * trim, which levels each Mode at the loudness target (dark Modes measure lower in K-weighted
+ * loudness at the same Layer levels).
+ */
+const masterGainFor = (drive: number, { output }: BusSoundscape) =>
+  MASTER_GAIN * drive * 10 ** (output.gainDb / 20);
 
 export function createMasterBus(
   context: BaseAudioContext,
   drive = 1,
-  frequency: Soundscape['frequency'] = NEUTRAL_SOUNDSCAPE.frequency,
+  initial: BusSoundscape = NEUTRAL_SOUNDSCAPE,
 ): MasterBus {
-  const master = new GainNode(context, { gain: MASTER_GAIN * drive });
+  const { frequency } = initial;
+  const master = new GainNode(context, { gain: masterGainFor(drive, initial) });
   const subsonic = new BiquadFilterNode(context, {
     type: 'highpass',
     frequency: SUBSONIC_CUTOFF_HZ,
@@ -271,12 +283,13 @@ export function createMasterBus(
           node.disconnect();
       });
     },
-    setSpectrum(next, fresh, glideSeconds = SPECTRUM_GLIDE_SECONDS) {
+    follow(next, fresh, glideSeconds = SPECTRUM_GLIDE_SECONDS) {
       if (disposed) return;
       const now = context.currentTime;
       const targets: [AudioParam, number][] = [
-        [guardrail.frequency, guardrailHz(next.highCutHz)],
-        [tilt.gain, tiltShelfDb(next.tiltDbPerOctave)],
+        [guardrail.frequency, guardrailHz(next.frequency.highCutHz)],
+        [tilt.gain, tiltShelfDb(next.frequency.tiltDbPerOctave)],
+        [master.gain, masterGainFor(drive, next)],
       ];
       for (const [param, value] of targets) {
         if (fresh) {

@@ -260,6 +260,29 @@ describe('gain staging', () => {
     }
   }, 120_000);
 
+  it('a Soundscape’s output trim moves the whole output by its gain, clamped to ±6 dB', async () => {
+    const window = { from: FADE_IN_SECONDS + 1 };
+    const level = async (gainDb: number) =>
+      db(
+        assertRmsWithin(
+          await render(FADE_IN_SECONDS + 4, () => {}, {
+            soundscapes: { 'deep-focus': { output: { gainDb } } },
+          }),
+          {},
+          window,
+        ),
+      );
+    const neutral = await level(0);
+    // Linear below the limiter: exactly the trim.
+    expect((await level(4)) - neutral).toBeCloseTo(4, 1);
+    expect((await level(-20)) - neutral).toBeCloseTo(-6, 1);
+    const engine = createEngine({
+      context: offlineContext(1),
+      soundscapes: { 'deep-focus': { output: { gainDb: 20 } } },
+    });
+    expect(engine.getState().soundscape.output.gainDb).toBe(6);
+  });
+
   it('everything at maximum: Layers, Parameters and macros; never past the ceiling, never NaN', async () => {
     const rendered = await render(120, (engine) => {
       for (const id of LAYER_IDS) engine.setLayerLevel(id, 1);

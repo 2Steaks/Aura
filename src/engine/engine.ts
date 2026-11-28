@@ -216,7 +216,7 @@ export function createEngineWithDrive(
   let selected: SelectedPreset = selection.defaultFor(mode);
   /** What the Layers read: the selected Soundscape, or the current Scene's version of it. */
   let soundscape = selected.soundscape;
-  const bus = createMasterBus(context, drive, soundscape.frequency);
+  const bus = createMasterBus(context, drive, soundscape);
   probe?.connect(bus.input);
   const worklets = !disableWorklets && noiseWorkletAvailable(context);
   const clock = createControlClock(context);
@@ -275,7 +275,7 @@ export function createEngineWithDrive(
         modulation.setDepth(movementDepth(macros, next), MACRO.smoothingSeconds);
         layers.adopt(next);
         space.load(next.space);
-        bus.setSpectrum(next.frequency, false);
+        bus.follow(next, false);
       },
       setLayerLevel: (layer, level) => layers.setLevel(layer, level),
       setParameter: (id, value) => layers.setParameter(id, value),
@@ -339,7 +339,7 @@ export function createEngineWithDrive(
       director.setDensity(densityMacro(macros, soundscape));
       modulation.setDepth(movementDepth(macros, soundscape), MACRO.smoothingSeconds);
       space.load(soundscape.space);
-      bus.setSpectrum(soundscape.frequency, fresh, transitionSeconds(modes[previous], modes[next]));
+      bus.follow(soundscape, fresh, transitionSeconds(modes[previous], modes[next]));
       conduct(fresh);
     },
     setLayerLevel(layer, level) {

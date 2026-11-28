@@ -103,6 +103,10 @@ export const SOUNDSCAPE_BOUNDS = {
     textureDbLow: { min: -12, max: 0 },
     textureDbHigh: { min: 0, max: 9 },
   },
+  output: {
+    /** ±6 dB: enough to level a dark Mode; more would hide a gain-staging fault. */
+    gainDb: { min: -6, max: 6 },
+  },
 } as const satisfies Record<string, Record<string, Range | ListBounds>>;
 
 const DEFAULT = NEUTRAL_SOUNDSCAPE;
@@ -305,6 +309,7 @@ export function validateSoundscape(input: SoundscapeInput = {}): Soundscape {
       ),
     },
     layers: validateLayers(input.layers ?? d.layers),
+    output: { gainDb: clamp(input.output?.gainDb, b.output.gainDb, d.output.gainDb) },
     macros: {
       intensityDb: clampReach(
         input.macros?.intensityDb,

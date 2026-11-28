@@ -74,6 +74,8 @@ export const NEUTRAL_SOUNDSCAPE = {
     spaceDb: { min: -12, max: 4 },
     textureDb: { min: -6, max: 6 },
   },
+  // The master trim is set on this Soundscape: no trim of its own.
+  output: { gainDb: 0 },
   space: {
     reverbSeconds: 4.5,
     reverbDampingHz: 4500,

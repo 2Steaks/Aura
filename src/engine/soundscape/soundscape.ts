@@ -132,6 +132,13 @@ export interface Soundscape {
     readonly textureDb: Range;
   };
 
+  /**
+   * The Soundscape's own output trim, dB, at the master gain: how sound design levels each
+   * Mode at the common loudness target when Layer levels can't (they are already near 1, and
+   * darker Soundscapes measure lower in K-weighted loudness). Glides like the spectrum.
+   */
+  readonly output: { readonly gainDb: number };
+
   /** The shared acoustic space (ticket 02). */
   readonly space: {
     /** Reverb decay time (RT60), seconds. */
