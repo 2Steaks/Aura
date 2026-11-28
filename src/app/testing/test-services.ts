@@ -17,7 +17,7 @@ export interface TestServicesOptions {
   /** Loading the engine's worklet module fails outright. */
   readonly failPrepare?: boolean;
   readonly settings?: Partial<UiSettings>;
-  /** Wall-clock time for personalisation, ms. */
+  /** Wall-clock time for the App and personalisation, ms (default: a clock the test moves). */
   readonly clock?: () => number;
 }
 
@@ -28,6 +28,8 @@ export interface TestServices {
   readonly engines: readonly FakeEngine[];
   /** The stand-in context: set its state to simulate the system pausing audio. */
   readonly context: { state: string; resume(): Promise<void> };
+  /** Move the default clock forward, ms. */
+  advance(ms: number): void;
 }
 
 /** Short enough for tests to wait on. */
@@ -56,13 +58,23 @@ export function createTestServices(options: TestServicesOptions = {}): TestServi
     blockedAfterMs: TEST_BLOCKED_AFTER_MS,
   });
   const store = createMemoryStore();
-  const clock = options.clock ?? (() => Date.now());
+  // A clock the test moves by hand, starting at the real time.
+  let offset = 0;
+  const clock = options.clock ?? (() => Date.now() + offset);
   const personalisation = createPersonalisationHost(
     () => Promise.resolve(createPersonalisation({ store, clock, appVersion: 'test' })),
     clock,
   );
   return {
-    services: { audio, personalisation, settings: createMemorySettings(options.settings) },
+    services: {
+      audio,
+      personalisation,
+      settings: createMemorySettings(options.settings),
+      now: clock,
+    },
+    advance: (ms) => {
+      offset += ms;
+    },
     engine: () => engines.at(-1) ?? null,
     engines,
     context,

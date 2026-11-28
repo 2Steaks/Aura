@@ -12,6 +12,8 @@ export interface AppServices {
   readonly audio: EngineHost;
   readonly personalisation: PersonalisationHost;
   readonly settings: SettingsRepository;
+  /** Wall-clock time, ms since the epoch: the session timer's and history's clock. */
+  readonly now: () => number;
 }
 
 export const ServicesContext = createContext<AppServices | null>(null);

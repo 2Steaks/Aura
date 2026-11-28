@@ -2,17 +2,23 @@
  * The Listening view (handoff 5): the one permanent screen. Everything shown comes from the
  * engine's snapshot through the host; everything done goes through the host's facade calls.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type FocusEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FocusEvent } from 'react';
 import type { ModeId } from '../../engine/index.ts';
 import { MODE_COPY, PROBLEM_COPY } from '../copy.ts';
 import { nowPlaying } from '../now-playing.ts';
 import { useHostState, useServices, useUiSettings } from '../services.ts';
-import { SettingsIcon, SlidersIcon } from '../components/icons.tsx';
+import { MenuIcon, SlidersIcon } from '../components/icons.tsx';
+import { HistorySheet } from '../history/HistorySheet.tsx';
+import { MenuSheet } from '../menu/MenuSheet.tsx';
+import type { SessionSummary } from '../../personalisation/index.ts';
 import { OverlayContext, PlaybackContext, useOverlayStack } from '../overlays/overlays.ts';
 import { SettingsSheet } from '../settings-screen/SettingsSheet.tsx';
 import { useReducedMotion } from '../reduced-motion.ts';
 import { Visualisation } from '../visualisation/Visualisation.tsx';
 import { useIdle } from './idle.ts';
+import { RatingPrompt } from './RatingPrompt.tsx';
+import { useListeningSession } from './session.ts';
+import { SessionTimer } from './SessionTimer.tsx';
 import { ModeSelector } from './ModeSelector.tsx';
 import { PlayButton } from './PlayButton.tsx';
 import { useShortcuts } from './shortcuts.ts';
@@ -32,8 +38,7 @@ export function ListeningView() {
   /** Keyboard focus is on one of the controls: they must not hide under it. */
   const [keyboardInside, setKeyboardInside] = useState(false);
   const playing = engine?.playing ?? false;
-  /** The listener asked to stop: anything else ending playback was the sleep timer. */
-  const stopRequested = useRef(false);
+  const session = useListeningSession(playing);
 
   // Open in the Mode the listener last chose, with its remembered controls and the volume;
   // kept by the host until the engine exists.
@@ -46,36 +51,25 @@ export function ListeningView() {
     audio.setVolume(initial.volume);
   }, [audio, initial]);
 
-  // A session follows actual playback: it opens once sound starts and closes when it stops.
-  const mode = engine?.mode ?? chosen;
-  useEffect(() => {
-    if (playing && personalisation.sessionId() === null) {
-      void personalisation.startSession(mode).then((bias) => audio.setPreferenceBias(bias));
-    } else if (!playing && personalisation.sessionId() !== null) {
-      void personalisation.endSession(stopRequested.current ? 'user-stop' : 'sleep-timer');
-    }
-    // The Mode changing mid-session doesn't open a new one.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, audio, personalisation]);
-
   const sounding = (playing && problem !== 'interrupted') || starting;
 
   const toggle = useCallback(() => {
     if (sounding) {
-      stopRequested.current = true;
+      session.stopping();
       audio.stop();
     } else {
-      stopRequested.current = false;
       audio.start();
     }
-  }, [sounding, audio]);
+  }, [sounding, audio, session]);
 
   const selectMode = useCallback(
-    (next: ModeId) => {
-      if (next === (audio.getState().engine?.mode ?? chosen)) return;
+    (next: ModeId, preset?: string) => {
+      const current = audio.getState().engine;
+      if (next === (current?.mode ?? chosen) && (!preset || preset === current?.preset)) return;
       setChosen(next);
       // Playing: the engine cross-fades into the new Mode over its transition time.
-      audio.setMode(next);
+      if (preset) audio.setMode(next, preset);
+      else audio.setMode(next);
       // The controls as the listener left them in that Mode, gliding with the transition.
       const saved = settings.load();
       for (const [id, value] of Object.entries(rememberedMacros(saved, next))) {
@@ -91,7 +85,17 @@ export function ListeningView() {
     [audio, chosen, personalisation, settings],
   );
 
-  useShortcuts({ onToggle: toggle, onMode: selectMode });
+  const onMode = useCallback((next: ModeId) => selectMode(next), [selectMode]);
+  useShortcuts({ onToggle: toggle, onMode });
+
+  /** Play a past session's Soundscape again: its Mode and Preset, evolving afresh. */
+  const resume = useCallback(
+    (past: SessionSummary) => {
+      selectMode(past.mode, past.preset ?? undefined);
+      if (!audio.getState().engine?.playing) audio.start();
+    },
+    [selectMode, audio],
+  );
 
   const shown = nowPlaying(engine, chosen);
   const reducedMotion = useReducedMotion(live.reducedMotion);
@@ -135,15 +139,18 @@ export function ListeningView() {
             <button
               type="button"
               className={styles.side}
-              aria-label="Settings"
-              onClick={() => overlays.open('settings')}
+              aria-label="Menu"
+              onClick={() => overlays.open('menu')}
             >
-              <SettingsIcon />
+              <MenuIcon />
             </button>
           </header>
           <section className={styles.centre} aria-label="Now playing">
             <p className={styles.mode}>{shown.modeName}</p>
             <p className={styles.soundscape}>{shown.soundscape}</p>
+            {live.sessionTimerVisible && session.startedAt !== null && sounding && (
+              <SessionTimer startedAt={session.startedAt} />
+            )}
             <p className={styles.description} data-shown={!sounding}>
               {MODE_COPY[shown.mode].description}
             </p>
@@ -157,7 +164,7 @@ export function ListeningView() {
               )}
             </div>
             {controlsOpen && <SoundControls id="sound-controls" mode={shown.mode} />}
-            <ModeSelector mode={shown.mode} onSelect={selectMode} />
+            <ModeSelector mode={shown.mode} onSelect={onMode} />
             <div className={styles.transport}>
               <button
                 type="button"
@@ -173,7 +180,20 @@ export function ListeningView() {
               <span className={styles.side} aria-hidden="true" data-placeholder />
             </div>
           </footer>
+          {session.ended && (
+            <RatingPrompt
+              session={session.ended}
+              onRate={(liked) => {
+                const { id } = session.ended ?? {};
+                if (id) void personalisation.rateSession(id, liked);
+                session.dismissEnded();
+              }}
+              onDismiss={session.dismissEnded}
+            />
+          )}
+          {overlays.top === 'menu' && <MenuSheet />}
           {overlays.top === 'settings' && <SettingsSheet />}
+          {overlays.top === 'history' && <HistorySheet onResume={resume} />}
         </div>
       </PlaybackContext.Provider>
     </OverlayContext.Provider>

@@ -161,3 +161,62 @@ describe('sessions on IndexedDB', () => {
     expect((await again.personalisation.preference('relax')).density.evidence).toBeCloseTo(1, 6);
   });
 });
+
+describe('sessions for the interface (handoff 5)', () => {
+  /** A snapshot of an engine in Relax (not playing: no render needed). */
+  async function relaxSnapshot() {
+    const { createEngine, createRandomSource } = await import('../engine/index.ts');
+    const { offlineContext } = await import('../testing/render-harness.ts');
+    const engine = createEngine({ context: offlineContext(1), random: createRandomSource(5) });
+    engine.setMode('relax');
+    engine.setMacro('movement', 0.2);
+    return engine.getState();
+  }
+
+  it('keeps the Preset a session started with, to resume it', async () => {
+    const { personalisation } = facade();
+    await personalisation.startSession('relax', 'relax.flagship');
+    const [session] = await personalisation.history();
+    expect(session?.preset).toBe('relax.flagship');
+  });
+
+  it('a heartbeat gives a session left open by a closed tab its real length', async () => {
+    const { clock, personalisation } = facade();
+    const { id } = await personalisation.startSession('sleep');
+    clock.now += 25 * MINUTE;
+    await personalisation.touchSession(id);
+    clock.now += 2 * MINUTE;
+    // The tab closed; the next start recovers the session.
+    await personalisation.startSession('sleep');
+    const recovered = (await personalisation.history()).find((each) => each.id === id);
+    expect(recovered?.endReason).toBe('unexpected');
+    expect(recovered?.durationMs).toBe(25 * MINUTE);
+  });
+
+  it('a session can be rated after it ended, as heard at its end', async () => {
+    const { clock, personalisation } = facade();
+    const { id } = await personalisation.startSession('relax');
+    clock.now += 10 * MINUTE;
+    await personalisation.endSession(id, 'user-stop', await relaxSnapshot());
+    expect((await personalisation.history())[0]?.rating).toBeNull();
+    const before = (await personalisation.preference('relax')).movement;
+    expect(await personalisation.rateSession(id, true)).toBe(true);
+    const [session] = await personalisation.history();
+    expect(session?.rating).toBe(true);
+    expect(session?.fingerprint?.mode).toBe('relax');
+    // Liking a low-movement sound leans towards less movement.
+    expect((await personalisation.preference('relax')).movement.lean).toBeLessThan(before.lean);
+    // Changing one's mind: the latest rating is shown.
+    await personalisation.rateSession(id, false);
+    expect((await personalisation.history())[0]?.rating).toBe(false);
+  });
+
+  it('a session without what was audible can’t be rated', async () => {
+    const { personalisation } = facade();
+    const { id } = await personalisation.startSession('relax');
+    await personalisation.endSession(id, 'user-stop');
+    expect(await personalisation.rateSession(id, true)).toBe(false);
+    expect(await personalisation.rateSession('no-such-session', true)).toBe(false);
+    expect((await personalisation.history())[0]?.rating).toBeNull();
+  });
+});

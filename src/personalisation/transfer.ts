@@ -133,6 +133,12 @@ function session(value: unknown, index: number): void {
     optional(value.learn, (v) => typeof v === 'boolean'),
     `${what} learning flag`,
   );
+  need(
+    optional(value.preset, (v) => v === null || typeof v === 'string'),
+    `${what} Preset`,
+  );
+  need(optional(value.lastSeenAt, finite), `${what} has an invalid heartbeat`);
+  if (value.fingerprint !== undefined) fingerprint(value.fingerprint, `${what} fingerprint`);
 }
 
 function favourite(value: unknown, index: number): void {

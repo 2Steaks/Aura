@@ -58,6 +58,8 @@ export interface SessionSummary extends SessionRecord {
   readonly durationMs: number | null;
   /** Feedback given during the session. */
   readonly feedbackCount: number;
+  /** The latest like (true) or dislike (false) given in or for the session, or null. */
+  readonly rating: boolean | null;
 }
 
 export interface Personalisation {
@@ -101,9 +103,22 @@ export interface Personalisation {
    * ended unexpectedly, which never counts against anything. Resolves with the new session's
    * id and the bias to apply now; the record notes the lean the listener is about to hear.
    */
-  startSession(mode: ModeId): Promise<{ readonly id: string; readonly bias: PreferenceBias }>;
-  /** A session ends, and why. Unknown or already-ended sessions are ignored. */
-  endSession(id: string, reason: SessionEndReason): Promise<void>;
+  startSession(
+    mode: ModeId,
+    preset?: string | null,
+  ): Promise<{ readonly id: string; readonly bias: PreferenceBias }>;
+  /**
+   * A session ends, and why; with `snapshot`, what was audible at the end is kept so it can be
+   * rated later. Unknown or already-ended sessions are ignored.
+   */
+  endSession(id: string, reason: SessionEndReason, snapshot?: EngineSnapshot): Promise<void>;
+  /** The app is still playing this session (a heartbeat): its length survives a closed tab. */
+  touchSession(id: string): Promise<void>;
+  /**
+   * Like or dislike a past session, as heard at its end. False (nothing recorded) when the
+   * session is unknown or didn't keep what was audible.
+   */
+  rateSession(id: string, liked: boolean): Promise<boolean>;
   /** Close any session left open as ended unexpectedly. */
   recoverSessions(): Promise<void>;
   /** Every session, newest first, with its length and how much feedback it had. */
@@ -272,7 +287,7 @@ export function createPersonalisation({
     async recordModeSelected(mode) {
       await store.append({ type: 'mode-selected', mode, at: clock() });
     },
-    async startSession(mode) {
+    async startSession(mode, preset = null) {
       await recover();
       const startedAt = clock();
       // Unique on this device: the start time, and how many sessions there have been.
@@ -282,13 +297,33 @@ export function createPersonalisation({
       const learned = await biasFor(mode);
       const anchor = applied ? visitFor(id, await anchors(mode)) : null;
       const bias = anchor ? visit(learned, anchor) : learned;
-      await store.putSession({ id, mode, startedAt, lean: bias.lean, learn: learning });
+      await store.putSession({ id, mode, startedAt, lean: bias.lean, learn: learning, preset });
       return { id, bias };
     },
-    async endSession(id, reason) {
+    async endSession(id, reason, snapshot) {
       const session = (await store.sessions()).find((each) => each.id === id);
       if (!session || session.endedAt !== undefined) return;
-      await store.putSession({ ...session, endedAt: clock(), endReason: reason });
+      const ended = { ...session, endedAt: clock(), endReason: reason };
+      await store.putSession(snapshot ? { ...ended, fingerprint: fingerprintOf(snapshot) } : ended);
+    },
+    async touchSession(id) {
+      const session = (await store.sessions()).find((each) => each.id === id);
+      if (!session || session.endedAt !== undefined) return;
+      await store.putSession({ ...session, lastSeenAt: clock() });
+    },
+    async rateSession(id, liked) {
+      const session = (await store.sessions()).find((each) => each.id === id);
+      if (!session?.fingerprint) return false;
+      const { fingerprint } = session;
+      await signal({
+        type: 'rating',
+        mode: fingerprint.mode,
+        liked,
+        fingerprint,
+        at: clock(),
+        sessionId: id,
+      });
+      return true;
     },
     recoverSessions: recover,
     async history() {
@@ -305,6 +340,11 @@ export function createPersonalisation({
               event.type !== 'lock' &&
               event.sessionId === session.id,
           ).length,
+          rating:
+            events.findLast(
+              (event): event is Extract<StoredEvent, { type: 'rating' }> =>
+                event.type === 'rating' && event.sessionId === session.id,
+            )?.liked ?? null,
         }))
         .reverse();
     },
@@ -402,7 +442,7 @@ export function createPersonalisation({
 
 /** The last moment a session is known to have been running: its last event, or its start. */
 function lastMoment(session: SessionRecord, events: readonly StoredEvent[]): number {
-  let last = session.startedAt;
+  let last = Math.max(session.startedAt, session.lastSeenAt ?? 0);
   for (const event of events) if (event.sessionId === session.id) last = Math.max(last, event.at);
   return last;
 }

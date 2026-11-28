@@ -111,6 +111,15 @@ export interface SessionRecord {
    * count. Absent means learned from.
    */
   readonly learn?: boolean;
+  /** The Preset playing when it started (handoff 5: to resume it), or null; absent before. */
+  readonly preset?: string | null;
+  /**
+   * The last time the app confirmed it was still playing (a heartbeat while playing), so a
+   * session left open by a closed tab is recovered with its real length.
+   */
+  readonly lastSeenAt?: number;
+  /** What was audible when it ended, so it can be rated afterwards (handoff 5). */
+  readonly fingerprint?: SoundscapeFingerprint;
 }
 
 /** The listener's learning controls (ticket 09). */

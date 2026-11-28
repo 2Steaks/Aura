@@ -19,7 +19,8 @@ const dialog = () => page.getByRole('dialog', { name: 'Settings' });
 const controls = () => document.querySelector('[data-idle]')?.getAttribute('data-idle');
 
 async function openSettings() {
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('button', { name: /^Settings/ }).click();
   await expect.element(dialog()).toBeVisible();
 }
 
@@ -50,7 +51,7 @@ describe('overlays', () => {
     await expect.element(page.getByRole('radio', { name: 'Relax' })).toBeChecked();
   });
 
-  it('back closes the overlay and stays in AURA; the address shows it while open', async () => {
+  it('back closes the overlay (the menu it came from too) and stays in AURA', async () => {
     await renderApp();
     const before = window.history.length;
     await openSettings();
@@ -62,12 +63,12 @@ describe('overlays', () => {
     await expect.element(page.getByRole('heading', { name: 'AURA' })).toBeVisible();
   });
 
-  it('Close and Escape close it, returning focus to the Settings button', async () => {
+  it('Close and Escape close it, returning focus to the Menu button', async () => {
     await renderApp();
     await openSettings();
     await page.getByRole('button', { name: 'Close' }).click();
     await expect.element(dialog()).not.toBeInTheDocument();
-    await expect.element(page.getByRole('button', { name: 'Settings' })).toHaveFocus();
+    await expect.element(page.getByRole('button', { name: 'Menu' })).toHaveFocus();
     await openSettings();
     await userEvent.keyboard('{Escape}');
     await expect.element(dialog()).not.toBeInTheDocument();
@@ -151,7 +152,7 @@ describe('auto-hiding controls', () => {
     const test = await renderApp({ settings: { autoHideSeconds: 3 } });
     await page.getByRole('button', { name: 'Play' }).click();
     await until(() => test.engine()?.getState().playing === true);
-    (page.getByRole('button', { name: 'Settings' }).element() as HTMLElement).focus();
+    (page.getByRole('button', { name: 'Menu' }).element() as HTMLElement).focus();
     await userEvent.keyboard('{Tab}');
     expect(document.activeElement?.matches(':focus-visible')).toBe(true);
     await new Promise((resolve) => setTimeout(resolve, 3600));

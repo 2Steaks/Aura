@@ -15,5 +15,6 @@ export function createProductionServices(): AppServices {
       ),
     ),
     settings: createLocalSettings(),
+    now: () => Date.now(),
   };
 }

@@ -63,3 +63,11 @@ export function SettingsIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function MenuIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M5 8h14M5 12h14M5 16h9" />
+    </svg>
+  );
+}

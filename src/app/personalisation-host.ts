@@ -48,9 +48,16 @@ export interface PersonalisationHost {
   /** What the model concludes for a Mode (per dimension: lean, confidence, evidence). */
   preference(mode: ModeId): Promise<ModePreference>;
   /** Open a session (ending any left open); resolves with the bias to apply now. */
-  startSession(mode: ModeId): Promise<PreferenceBias>;
-  /** End the session playing, if any, and say why. */
-  endSession(reason?: SessionEndReason): Promise<void>;
+  startSession(mode: ModeId, preset?: string | null): Promise<PreferenceBias>;
+  /**
+   * End the session playing, if any, and say why; `snapshot` (what was audible) lets it be
+   * rated afterwards. Resolves with the ended session's id, or null if none was open.
+   */
+  endSession(reason?: SessionEndReason, snapshot?: EngineSnapshot): Promise<string | null>;
+  /** Heartbeat for the session playing: its length survives the tab closing. */
+  touchSession(): Promise<void>;
+  /** Like or dislike a past session (as heard at its end). False if it can't be rated. */
+  rateSession(id: string, liked: boolean): Promise<boolean>;
   /** The id of the session playing, or null. */
   sessionId(): string | null;
   /**
@@ -160,22 +167,27 @@ export function createPersonalisationHost(
     open: facade,
     bias: async (mode) => (await facade()).bias(mode),
     preference: async (mode) => (await facade()).preference(mode),
-    async startSession(mode) {
+    async startSession(mode, preset = null) {
       const personalisation = await facade();
       if (session) await personalisation.endSession(session.id, 'user-stop');
-      const started = await personalisation.startSession(mode);
+      const started = await personalisation.startSession(mode, preset);
       session = { id: started.id, mode };
       lastApplied = now();
       return started.bias;
     },
-    async endSession(reason = 'user-stop') {
+    async endSession(reason = 'user-stop', snapshot) {
       if (pending) clearTimeout(pending);
       pending = null;
-      if (!session) return;
+      if (!session) return null;
       const { id } = session;
       session = null;
-      await (await facade()).endSession(id, reason);
+      await (await facade()).endSession(id, reason, snapshot);
+      return id;
     },
+    async touchSession() {
+      if (session) await (await facade()).touchSession(session.id);
+    },
+    rateSession: async (id, liked) => (await facade()).rateSession(id, liked),
     sessionId: () => session?.id ?? null,
     async recordFeedback(mode, dimension, direction, apply) {
       const personalisation = await facade();

@@ -1,0 +1,39 @@
+/**
+ * The menu (ticket 06 onwards): every secondary screen, one tap away. Choosing one takes the
+ * menu's place, so back returns to the Listening view.
+ */
+import { Sheet } from '../overlays/Sheet.tsx';
+import { useOverlays, type OverlayId } from '../overlays/overlays.ts';
+import styles from './MenuSheet.module.css';
+
+interface MenuEntry {
+  readonly id: OverlayId;
+  readonly label: string;
+  readonly hint: string;
+}
+
+/** The screens built so far; each ticket adds its own. */
+const ENTRIES: readonly MenuEntry[] = [
+  { id: 'history', label: 'History', hint: 'Your past sessions' },
+  { id: 'settings', label: 'Settings', hint: 'How AURA looks and behaves' },
+];
+
+export function MenuSheet() {
+  const { replace } = useOverlays();
+  return (
+    <Sheet title="Menu">
+      <nav aria-label="Screens">
+        <ul className={styles.list}>
+          {ENTRIES.map((entry) => (
+            <li key={entry.id}>
+              <button type="button" className={styles.entry} onClick={() => replace(entry.id)}>
+                <span className={styles.label}>{entry.label}</span>
+                <span className={styles.hint}>{entry.hint}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </Sheet>
+  );
+}

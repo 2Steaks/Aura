@@ -6,6 +6,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 export const OVERLAY_IDS = [
+  'menu',
   'settings',
   'explorer',
   'favourites',
@@ -26,6 +27,8 @@ export interface Overlays {
   open(id: OverlayId): void;
   /** Close the top overlay (through history, as back would). */
   close(): void;
+  /** Swap the top overlay for another (the menu opening a screen): back skips the menu. */
+  replace(id: OverlayId): void;
 }
 
 export const OverlayContext = createContext<Overlays | null>(null);
@@ -90,7 +93,27 @@ export function useOverlayStack(): Overlays {
     }
   }, [stack]);
 
-  return useMemo(() => ({ stack, top: stack.at(-1) ?? null, open, close }), [stack, open, close]);
+  const replace = useCallback(
+    (id: OverlayId) => {
+      if (stack.length === 0 || stackFrom(window.history.state).length === 0) {
+        open(id);
+        return;
+      }
+      const next = [...stack.slice(0, -1).filter((each) => each !== id), id];
+      const state: HistoryState = {
+        ...(window.history.state as object | null),
+        auraOverlays: next,
+      };
+      window.history.replaceState(state, '', addressFor(next));
+      setStack(next);
+    },
+    [stack, open],
+  );
+
+  return useMemo(
+    () => ({ stack, top: stack.at(-1) ?? null, open, close, replace }),
+    [stack, open, close, replace],
+  );
 }
 
 export interface Playback {
