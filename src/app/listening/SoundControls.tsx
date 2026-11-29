@@ -2,9 +2,12 @@
  * Intensity, texture, movement and master volume (ticket 03). The three sound controls are the
  * engine's macros: the UI only sets their value, and sound design decides what each moves in
  * every Mode. Volume is loudness alone. Values are remembered per Mode (volume across Modes).
+ * A Soundscape that declares a Colour control (Soft Noise) also gets a Colour slider, remembered
+ * per Soundscape.
  */
 import type { ModeId } from '../../engine/index.ts';
 import { Slider } from '../components/Slider.tsx';
+import { colourControlFor, colourOf, toParameter } from './colour.ts';
 import { SleepControls } from './SleepControls.tsx';
 import { useHostState, useServices } from '../services.ts';
 import styles from './SoundControls.module.css';
@@ -40,6 +43,16 @@ export function SoundControls({ mode, id }: SoundControlsProps) {
     if (audio.getState().engine?.playing) personalisation.noteMacro(mode, macro, from, value);
   }
 
+  const presetId = engine?.preset ?? null;
+  const colour = colourControlFor(presetId);
+
+  function setColour(value: number) {
+    if (!colour || !presetId) return;
+    audio.setParameter(colour.parameter, toParameter(colour, value));
+    const saved = settings.load();
+    settings.save({ ...saved, colours: { ...saved.colours, [presetId]: value } });
+  }
+
   function setVolume(value: number) {
     audio.setVolume(value);
     settings.save({ ...settings.load(), volume: value });
@@ -56,6 +69,14 @@ export function SoundControls({ mode, id }: SoundControlsProps) {
           onChange={(value) => setMacro(macro, value)}
         />
       ))}
+      {colour && presetId && (
+        <Slider
+          label="Colour"
+          ends={['Dark', 'Bright']}
+          value={colourOf(engine, colour, presetId, settings)}
+          onChange={setColour}
+        />
+      )}
       <Slider label="Volume" value={volume} onChange={setVolume} />
       {/* In every Mode, a timer two taps from the main view (Sleep has its own on the view). */}
       {mode !== 'sleep' && <SleepControls label="Timer" />}

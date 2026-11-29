@@ -12,6 +12,7 @@
  *
  * See docs/sound-design-language.md and docs/modes/ for the design these implement.
  */
+import type { ParameterId } from '../layers/registry.ts';
 import type { Range } from '../range.ts';
 import type { SoundscapeInput } from '../soundscape/soundscape.ts';
 import type { ModeId } from './mode.ts';
@@ -104,4 +105,16 @@ export interface ModePreset {
    * back what the Preset leaves out. The Mode's timing, transitions and limits still apply.
    */
   readonly scenes?: readonly SceneDefinition[];
+  /**
+   * A Colour control the listener sees for this Preset: the Sound controls' slider, 0–1, maps
+   * onto `parameter`, its centre onto `centre` (the design's own value) and its ends onto `min`
+   * and `max` (a range sound design has checked against the Mode's limits), linearly in each
+   * half. Set, it holds against the Scenes, as any override does.
+   */
+  readonly colour?: {
+    readonly parameter: ParameterId;
+    readonly min: number;
+    readonly centre: number;
+    readonly max: number;
+  };
 }

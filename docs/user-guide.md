@@ -28,6 +28,7 @@ Tap **Sound controls** under the Play button:
 - **Intensity**: from recessive to present.
 - **Texture**: from smooth to grainy.
 - **Movement**: from still to evolving.
+- **Colour** (Soft Noise only): from dark to bright. The centre is the design's own colour; untouched, the colour drifts slowly, and once set it stays where you put it.
 - **Volume**.
 - **Timer** (every Mode except Sleep, which has its own on the main screen).
 

@@ -16,6 +16,8 @@ export interface UiSettings {
   readonly macros: Readonly<Partial<Record<ModeId, Partial<Record<MacroId, number>>>>>;
   /** Master volume, 0–1, separate from intensity. */
   readonly volume: number;
+  /** The Colour slider (0–1) per Preset that offers one, by Preset id. */
+  readonly colours: Readonly<Record<string, number>>;
   readonly sessionTimerVisible: boolean;
   /** Seconds of inactivity before the controls fade back (Sleep uses less). */
   readonly autoHideSeconds: number;
@@ -39,6 +41,7 @@ export const DEFAULT_UI_SETTINGS: UiSettings = {
   mode: 'deep-focus',
   macros: {},
   volume: 0.8,
+  colours: {},
   sessionTimerVisible: true,
   autoHideSeconds: 6,
   visualisation: 'full',
@@ -91,10 +94,18 @@ export function readSettings(stored: unknown): UiSettings {
     }
     macros[mode] = values;
   }
+  const colours: Record<string, number> = {};
+  if (typeof raw.colours === 'object' && raw.colours !== null) {
+    for (const [id, value] of Object.entries(raw.colours as Record<string, unknown>)) {
+      if (typeof value === 'number' && Number.isFinite(value))
+        colours[id] = clamp(value, 0, 1, 0.5);
+    }
+  }
   return {
     mode: pick(raw.mode, MODE_IDS, d.mode),
     macros,
     volume: clamp(raw.volume, 0, 1, d.volume),
+    colours,
     sessionTimerVisible:
       typeof raw.sessionTimerVisible === 'boolean'
         ? raw.sessionTimerVisible

@@ -890,6 +890,12 @@ const SOFT_NOISE = {
       delayFeedback: 0,
     },
   },
+  // The listener's Colour slider: the centre is the design's middle (0.5); the dark half reaches
+  // half an octave down, the bright half only about a semitone up, because the middle already
+  // measures 2.0–2.6% in 2–5 kHz and Deep Focus's presence limit is 3% (reached by about 0.56
+  // on the brightest Seed at full intensity). Both ends checked on Seeds 1–3 in
+  // soft-noise.test.ts.
+  colour: { parameter: 'organic-noise.brightness', min: 0.25, centre: 0.5, max: 0.54 },
   // Colour a little either side of the middle, and a slow swell; never the chords back.
   scenes: [
     {
@@ -913,7 +919,7 @@ const SOFT_NOISE = {
       weight: 0.6,
       overrides: {
         variation: { brightness: { min: 0.46, max: 0.6, maxChangePerMinute: 0.03 } },
-        layers: { parameters: { 'organic-noise.brightness': 0.58 } },
+        layers: { parameters: { 'organic-noise.brightness': 0.53 } },
       },
     },
     {

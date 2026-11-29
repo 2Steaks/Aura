@@ -1,0 +1,62 @@
+/**
+ * The Colour control (Soft Noise): a Preset that declares `colour` gets a slider in Sound
+ * controls, 0–1, mapped onto one of its Parameters within a checked range. The value is
+ * remembered per Preset, and applied as an override whenever that Preset starts.
+ */
+import { PRESETS, type EngineSnapshot, type ModePreset } from '../../engine/index.ts';
+import type { EngineHost } from '../engine-host.ts';
+import type { SettingsRepository } from '../settings.ts';
+
+export type ColourControl = NonNullable<ModePreset['colour']>;
+
+/** The slider's centre: the design's own colour. */
+export const DESIGNED_COLOUR = 0.5;
+
+export function colourControlFor(presetId: string | null | undefined): ColourControl | null {
+  if (!presetId) return null;
+  return PRESETS.find((each) => each.id === presetId)?.colour ?? null;
+}
+
+/** Slider to Parameter, linear in each half: its centre is the design's own value. */
+export function toParameter(control: ColourControl, slider: number): number {
+  const at = Math.min(1, Math.max(0, slider));
+  return at <= 0.5
+    ? control.min + (control.centre - control.min) * (at / 0.5)
+    : control.centre + (control.max - control.centre) * ((at - 0.5) / 0.5);
+}
+
+/** Parameter to slider, the inverse. */
+export function toSlider(control: ColourControl, value: number): number {
+  const at =
+    value <= control.centre
+      ? (0.5 * (value - control.min)) / (control.centre - control.min)
+      : 0.5 + (0.5 * (value - control.centre)) / (control.max - control.centre);
+  return Math.min(1, Math.max(0, at));
+}
+
+/** Where the slider sits: the engine's override if set, else the remembered value. */
+export function colourOf(
+  engine: EngineSnapshot | null,
+  control: ColourControl,
+  presetId: string,
+  settings: SettingsRepository,
+): number {
+  const override = engine?.overrides.parameters[control.parameter];
+  if (override !== undefined) return toSlider(control, override);
+  return settings.load().colours[presetId] ?? DESIGNED_COLOUR;
+}
+
+/**
+ * The remembered colour onto the engine for the Preset now playing, unless it already holds
+ * one (a favourite brings its own). The design's centre isn't applied: untouched, the colour
+ * keeps its slow drift.
+ */
+export function applyRememberedColour(audio: EngineHost, settings: SettingsRepository): void {
+  const engine = audio.getState().engine;
+  const control = colourControlFor(engine?.preset);
+  if (!engine?.preset || !control) return;
+  if (engine.overrides.parameters[control.parameter] !== undefined) return;
+  const remembered = settings.load().colours[engine.preset];
+  if (remembered === undefined) return;
+  audio.setParameter(control.parameter, toParameter(control, remembered));
+}

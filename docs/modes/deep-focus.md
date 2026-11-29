@@ -162,6 +162,7 @@ sound becomes distant.
 - **Space.** A short, dark room (3 s, damped at 3 kHz) and no delay: delay on noise reads as comb filtering.
 - **Its own Scenes** ([ADR 0018](../adr/0018-presets-may-bring-their-own-scenes.md)): Middle (weight 1), Darker (noise brightness 0.4), Lighter (0.58) and Slow swell, on the Mode's 150–360 s dwell and 30–60 s ramps. The colour drifts a little either side of the middle, never far.
 - **Harmony** is present only because the schema requires it; nothing voices it.
+- **Colour control** (Sound controls → Colour, Dark to Bright). The slider's centre is the design's middle (noise brightness 0.5). The dark half reaches 0.25, half an octave down. The bright half reaches only 0.54, about a semitone up: the middle already measures 2.0–2.6% in 2–5 kHz across Seeds 1–3, and Deep Focus's presence limit of 3% is reached by about 0.56 on the brightest Seed at full intensity. Set, the colour holds against the Scenes; untouched, it drifts. Remembered per Soundscape, and a favourite saved afterwards keeps it. Comparison renders: `renders/colour-soft-noise-{0.25,0.50,0.54,0.65,0.75}.wav` (0.65 and 0.75 are beyond the limit, for deciding whether to open it).
 
 **Listening log.** 2026-11-29, owner: first version (noise over a faint low drone at 41–49 Hz): "the noise sounds great, but I want the undertone removed"; "it should just be organic noise". The drone was removed; the noise is unchanged.
 

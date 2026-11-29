@@ -6,3 +6,4 @@ package-lock.json
 plan
 docs
 *.md
+.claude
