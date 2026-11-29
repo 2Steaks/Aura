@@ -82,9 +82,12 @@ The brightness macro adds an offset to every `brightness`. Movement scales the m
 | | `full` | `reduced` | Takes effect |
 | --- | --- | --- | --- |
 | Pad voices | 10 | 6 | Next chord change |
+| Panners per pad voice | 2 (the pair a little either side) | 1 (the pair together) | Next new voice |
 | Texture event rate | ×1 | ×0.5 | Next cue |
 | Texture events at once (tonal) | 4 (2) | 2 (1) | Next cue |
-| Room decay | ≤ 5 s | ≤ 2.5 s | Next start after silence |
+| Room | Convolver, IR ≤ 5 s | Algorithmic room (feedback delay network in a worklet), the Soundscape's full decay; the convolver at ≤ 2.5 s where the worklet can't load | Next start after silence |
+
+The algorithmic room ([ADR 0020](./adr/0020-algorithmic-room-for-the-reduced-tier.md)) is level-matched to the convolver (unit-energy impulse response per input channel) and has its L/R correlation (0.25). The snapshot's `reverb` says which room is built. Battery saver in the app selects `reduced`, and is on by default on phones and tablets.
 
 ## 5. Soundscape configuration
 
@@ -145,7 +148,7 @@ The room is rebuilt only in silence: a change waits for the next start.
 
 | Field | Bound | Neutral | Audible effect |
 | --- | --- | --- | --- |
-| `reverbSeconds` | 0.5–12 s | 4.5 | The room's decay to −60 dB (the IR is at most 5 s, or 2.5 s in the reduced tier). |
+| `reverbSeconds` | 0.5–12 s | 4.5 | The room's decay to −60 dB (the convolver's IR is at most 5 s; the reduced tier's algorithmic room takes the full decay, or the convolver at most 2.5 s without its worklet). |
 | `reverbDampingHz` | 1000–10000 Hz | 4500 | The reverb return's low-pass: a darker or brighter tail. |
 | `preDelaySeconds` | 0–0.12 s | 0.03 | Gap before the room answers. |
 | `delaySeconds` | 0.25–2 s | 0.83 | The long delay's time (the right side at an unrelated ratio, both wandering slowly). |

@@ -151,7 +151,7 @@ The maximum sample peak AURA may ever output (−1 dBFS).
 _Avoid_: Max volume, threshold
 
 **Quality tier**:
-How much the engine may spend on sound: `full` (as designed) or `reduced` (fewer pad voices, sparser texture events, a shorter room) for low-powered devices, so they stay clean rather than crackle. Chosen through the facade; it changes how thin or dry the sound is, never which soundscape plays.
+How much the engine may spend on sound: `full` (as designed) or `reduced` (fewer pad voices, each with one panner, sparser texture events, and the algorithmic room in place of the convolver) for low-powered devices, so they stay clean rather than crackle. Battery saver selects `reduced`, and is on by default on phones and tablets. Chosen through the facade; it changes how thin or dry the sound is, never which soundscape plays.
 _Avoid_: Quality setting, performance mode, low-power mode
 
 **Random source**:

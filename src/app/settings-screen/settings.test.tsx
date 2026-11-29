@@ -7,6 +7,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { CLAIM_WORDS } from '../copy.ts';
+import { defaultBatterySaver, readSettings } from '../settings.ts';
 import { renderApp, until } from '../testing/render-app.tsx';
 import { BACKGROUND_NOTES, detectPlatform } from './background.ts';
 
@@ -91,6 +92,15 @@ describe('settings', () => {
     expect(detectPlatform(mac, 0)).toBe('desktop');
     expect(BACKGROUND_NOTES.ios).toMatch(/may pause/);
     expect(BACKGROUND_NOTES.ios).not.toMatch(/keeps playing/);
+  });
+
+  it('battery saver starts on for phones and tablets, off on desktop, and a choice is kept', () => {
+    expect(defaultBatterySaver('ios')).toBe(true);
+    expect(defaultBatterySaver('android')).toBe(true);
+    expect(defaultBatterySaver('desktop')).toBe(false);
+    // This test runs in desktop Chromium: the default follows the platform.
+    expect(readSettings({}).batterySaver).toBe(false);
+    expect(readSettings({ batterySaver: true }).batterySaver).toBe(true);
   });
 });
 

@@ -6,6 +6,9 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 
 ## [Unreleased]
 
+### Changed
+- **Battery saver is lighter, closer to the full sound, and on by default on phones and tablets** (ADR 0020). It now swaps the reverb for an algorithmic room built for low cost, so the room keeps its full length instead of being cut to 2.5 s, and pans each pad voice once instead of twice. Measured on a desktop, the engine does about 28% less work than at full quality (it was 15%). If you already turned Battery saver off, AURA keeps your choice. Why the sound could break up on a phone, and how other soundscape apps handle it: `docs/research/mobile-audio-processing.md`.
+
 ### Added
 - **A beat, for the engine** (ADR 0019): a sixth Layer, the Pulse, plays a steady, soft rhythm in one of three Styles: Heartbeat (a low double thump, 52–72 BPM), Soft pulse (rounded tones on the root, octave and fifth, 60–90 BPM) and Minimal (a soft kick, shaker and tick, 100–124 BPM). It is synthesised, holds its tempo exactly while each hit varies slightly, and changes tempo or Style within a beat without a stumble. It's off in every Mode, and a muted Pulse builds nothing, so every existing Soundscape sounds exactly as before. Not yet in the main controls; Menu → Sound design shows it as "Beat". Not yet listened to.
 - **Soft Noise**, a second Deep Focus Soundscape: organic noise alone, balanced between dark and bright, with no drone or chords; only the colour drifts, very slowly. Find it in Menu → Soundscapes. Soundscapes can now evolve through their own scenes (ADR 0018).

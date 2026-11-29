@@ -80,4 +80,4 @@ Browsers, Safari especially, may clear a site's data if it isn't used for a whil
 - **Listening view**: show the session timer; how soon the controls fade away.
 - **Visuals**: full, dimmed or off; reduced motion (follows your device by default).
 - **Sleep**: the default timer length and wind-down.
-- **Playing in the background**: keep the screen awake while playing; what happens when headphones or speakers change; battery saver (a lighter sound engine for older phones); install AURA.
+- **Playing in the background**: keep the screen awake while playing; what happens when headphones or speakers change; battery saver (a lighter sound engine; on by default on phones and tablets); install AURA.

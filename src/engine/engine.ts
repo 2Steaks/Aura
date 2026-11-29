@@ -47,7 +47,7 @@ import {
 } from './quality.ts';
 import { createRandomSource, randomSeed, type RandomSource } from './random/random-source.ts';
 import type { Soundscape, SoundscapeInput } from './soundscape/soundscape.ts';
-import { createSpaceStage } from './space/space-stage.ts';
+import { createSpaceStage, reverbWorkletAvailable } from './space/space-stage.ts';
 import { noiseWorkletAvailable } from './noise/noise-source.ts';
 
 /**
@@ -94,6 +94,8 @@ export interface EngineSnapshot {
   readonly worklets: 'active' | 'fallback';
   /** The quality tier in force (ticket 10). */
   readonly qualityTier: QualityTier;
+  /** Which reverb is built (ADR 0020): the reduced tier's algorithmic room, or the convolver. */
+  readonly reverb: 'convolution' | 'algorithmic';
   /** The Seed of the engine's Random source: with the same calls, the same sound again. */
   readonly seed: number;
   readonly mode: ModeId;
@@ -350,7 +352,12 @@ export function createEngineWithDrive(
   const harmony = createHarmonicCentre(random.fork('harmony'), soundscape);
   const modulation = createModulationBank(context, random.fork('modulation'), clock, soundscape);
   const director = createDirector(context, random.fork('director'), clock, harmony, soundscape);
-  const space = createSpaceStage(context, random.fork('space-stage'), soundscape.space);
+  const space = createSpaceStage(
+    context,
+    random.fork('space-stage'),
+    soundscape.space,
+    !disableWorklets && reverbWorkletAvailable(context),
+  );
   const dry = new GainNode(context);
   // Dry mix and wet return meet in a fixed order (see mix.ts).
   // The sleep timer's wind-down gain, after the dry/wet sum (exactly 1 unless winding down).
@@ -398,7 +405,7 @@ export function createEngineWithDrive(
     const macro = densityMacro(effectiveMacros(target), target);
     return { ...macro, eventRate: macro.eventRate * QUALITY_LIMITS[tier].eventRate };
   };
-  space.limitReverb(QUALITY_LIMITS[tier].reverbSeconds);
+  space.setQuality(QUALITY_LIMITS[tier]);
   director.setDensity(densityFor(soundscape));
   /** The Soundscape transition under way, if any (ticket 09). */
   let transition: { readonly startsAt: number; readonly endsAt: number } | null = null;
@@ -616,7 +623,7 @@ export function createEngineWithDrive(
     setQualityTier(next) {
       if (disposed || !isQualityTier(next) || next === tier) return;
       tier = next;
-      space.limitReverb(QUALITY_LIMITS[tier].reverbSeconds);
+      space.setQuality(QUALITY_LIMITS[tier]);
       director.setDensity(densityFor(soundscape));
     },
     setVolume(next) {
@@ -663,6 +670,7 @@ export function createEngineWithDrive(
         playing,
         worklets: worklets ? 'active' : 'fallback',
         qualityTier: tier,
+        reverb: space.reverbKind(),
         seed: random.seed,
         mode,
         preset: selected.presetId,

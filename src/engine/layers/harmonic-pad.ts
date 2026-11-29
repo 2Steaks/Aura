@@ -5,7 +5,8 @@
  * switch.
  *
  * A **voice** is one chord tone: two oscillators on a soft wave a fraction of a hertz apart
- * (they beat slowly), each panned a little either side of the voice's place in the image,
+ * (they beat slowly), each panned a little either side of the voice's place in the image
+ * (the reduced quality tier pans the pair together, at the voice's place: half the panners),
  * through a drift gain (slow level movement) and an envelope gain (its entry and exit).
  *
  *   voice → slot k of a fixed summing chain (slot k receives the chain so far and its voice)
@@ -250,6 +251,14 @@ function buildBloom(
     drift.connect(voiceEnvelope).connect(slots[slot] as GainNode);
     const voiceNodes: AudioNode[] = [drift, voiceEnvelope];
     const pairDetunes: number[] = [];
+    // The reduced tier's shared panner, at the voice's place (read per voice: a tier change
+    // is heard from the next new voice).
+    const shared = quality().padPairPanning ? null : new StereoPannerNode(context, { pan: centre });
+    if (shared) {
+      panSignals[slot % panSignals.length]?.connect(shared.pan);
+      shared.connect(drift);
+      voiceNodes.push(shared);
+    }
     const oscillators = [
       { wave: loudWave, offsetHz: -beat / 2, panSide: louderSide },
       { wave: quietWave, offsetHz: beat / 2, panSide: -louderSide },
@@ -262,13 +271,16 @@ function buildBloom(
       oscillator.detune.value = perUnitMovement * movement;
       pairDetunes.push(perUnitMovement);
       pitchSignals[slot % pitchSignals.length]?.connect(oscillator.detune);
-      const panner = new StereoPannerNode(context, {
-        pan: centre + panSide * width * PAIR_PAN_SPREAD,
-      });
-      panSignals[slot % panSignals.length]?.connect(panner.pan);
-      oscillator.connect(panner).connect(drift);
+      if (shared) oscillator.connect(shared);
+      else {
+        const panner = new StereoPannerNode(context, {
+          pan: centre + panSide * width * PAIR_PAN_SPREAD,
+        });
+        panSignals[slot % panSignals.length]?.connect(panner.pan);
+        oscillator.connect(panner).connect(drift);
+        voiceNodes.push(panner);
+      }
       oscillator.start(at);
-      voiceNodes.push(panner);
       return oscillator;
     });
     const voice: Voice = {

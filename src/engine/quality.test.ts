@@ -12,12 +12,14 @@ import {
   integratedLoudness,
   levelOverTime,
 } from '../testing/audio-assertions.ts';
-import { at, offlineContext } from '../testing/render-harness.ts';
+import { at, offlineContext, onQuantum } from '../testing/render-harness.ts';
 import { saveRender } from '../testing/wav.ts';
 import {
   createEngine,
   createRandomSource,
   FADE_IN_SECONDS,
+  FADE_OUT_SECONDS,
+  loadEngineWorklets,
   QUALITY_LIMITS,
   type Engine,
   type EngineOptions,
@@ -39,8 +41,11 @@ async function render(
   seconds: number,
   setup: (engine: Engine, context: OfflineAudioContext) => void = () => {},
   options: Omit<EngineOptions, 'context'> = {},
+  /** Load the engine's worklets first, as the app does (the reduced tier's algorithmic room). */
+  worklets = false,
 ): Promise<AudioBuffer> {
   const context = offlineContext(seconds);
+  if (worklets && !(await loadEngineWorklets(context))) throw new Error('worklets did not load');
   const engine = createEngine({ random: createRandomSource(SEED), ...options, context });
   setup(engine, context);
   engine.start();
@@ -127,6 +132,85 @@ describe('the reduced room', () => {
     engine.setQualityTier('full');
     expect(seconds()).toBeGreaterThan(QUALITY_LIMITS.reduced.reverbSeconds + 1);
   });
+});
+
+describe('the algorithmic room (ADR 0020)', () => {
+  it("is the reduced tier's room when the worklets load, and the convolver otherwise", async () => {
+    const context = offlineContext(1);
+    await loadEngineWorklets(context);
+    const reverb = (options: Omit<EngineOptions, 'context'>) =>
+      createEngine({ ...options, context }).getState().reverb;
+    expect(reverb({ qualityTier: 'reduced' })).toBe('algorithmic');
+    expect(reverb({ qualityTier: 'full' })).toBe('convolution');
+    expect(reverb({ qualityTier: 'reduced', disableWorklets: true })).toBe('convolution');
+    // No worklet module on the context at all: the capped convolver, as before.
+    expect(
+      createEngine({ context: offlineContext(1), qualityTier: 'reduced' }).getState().reverb,
+    ).toBe('convolution');
+  });
+
+  it('keeps every guardrail of the full tier, and the same soundscape', async () => {
+    const full = await render(120, () => {}, {}, true);
+    const reduced = await render(120, () => {}, { qualityTier: 'reduced' }, true);
+    await saveRender(reduced, `reduced-tier-algorithmic-room-seed-${SEED}-120s`);
+    assertNumericallyClean(reduced);
+    assertNoClicks(reduced);
+    assertPeakBelow(reduced, 10 ** (-6 / 20));
+    expect(bandShare(reduced, { fromHz: 4000 }, SPAN)).toBeLessThan(0.07);
+    expect(bandShare(reduced, { toHz: 60 }, SPAN)).toBeLessThan(0.15);
+    expect(
+      Math.abs(integratedLoudness(reduced, SPAN) - integratedLoudness(full, SPAN)),
+    ).toBeLessThan(2);
+  }, 120_000);
+
+  it('takes over at the next start after silence, never while sounding, without a click', async () => {
+    const kinds: string[] = [];
+    const stopAt = 40;
+    const restartAt = stopAt + FADE_OUT_SECONDS + 12;
+    const buffer = await render(
+      restartAt + 20,
+      (engine, context) => {
+        at(context, 20, () => {
+          engine.setQualityTier('reduced');
+          kinds.push(engine.getState().reverb);
+        });
+        at(context, stopAt, () => engine.stop());
+        at(context, onQuantum(restartAt), () => {
+          engine.start();
+          kinds.push(engine.getState().reverb);
+        });
+      },
+      {},
+      true,
+    );
+    expect(kinds).toEqual(['convolution', 'algorithmic']);
+    assertNumericallyClean(buffer);
+    assertNoClicks(buffer);
+    assertPeakBelow(buffer, CEILING);
+  }, 120_000);
+
+  it('gives each reduced-tier pad voice one panner instead of two', async () => {
+    const Native = globalThis.StereoPannerNode;
+    let panners = 0;
+    globalThis.StereoPannerNode = class extends Native {
+      constructor(context: BaseAudioContext, options?: StereoPannerOptions) {
+        super(context, options);
+        panners++;
+      }
+    };
+    try {
+      const count = async (qualityTier: QualityTier) => {
+        panners = 0;
+        await render(60, () => {}, { qualityTier });
+        return panners;
+      };
+      const full = await count('full');
+      const reduced = await count('reduced');
+      expect(reduced).toBeLessThan(full * 0.75);
+    } finally {
+      globalThis.StereoPannerNode = Native;
+    }
+  }, 120_000);
 });
 
 describe('render speed', () => {

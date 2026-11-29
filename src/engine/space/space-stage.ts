@@ -6,9 +6,12 @@
  *                         └→ (a little of each echo) → reverb input ──┘ │
  *
  * Reverb: one `ConvolverNode` (architecture §11 allows one) with an impulse response built
- * from the Seed and the Soundscape's space settings (`impulse-response.ts`, ADR 0006). Its
- * return is high-passed, so the room never thickens the low end into mud, and low-passed at
- * the Soundscape's damping frequency, so the tail stays soft.
+ * from the Seed and the Soundscape's space settings (`impulse-response.ts`, ADR 0006), or, in
+ * the reduced quality tier, the algorithmic room (a feedback delay network in an AudioWorklet,
+ * `feedback-delay-reverb.ts`, ADR 0020) at a fraction of the cost. Only one of them is ever
+ * fed; they swap, like any room change, only while the stage is silent. The return is
+ * high-passed, so the room never thickens the low end into mud, and low-passed at the
+ * Soundscape's damping frequency, so the tail stays soft.
  *
  * Delay: high-passed on the way in (no low end enters the loop), then two delay lines, left
  * and right, at long, unrelated, non-tempo times (the right is the left × an irrational-ish
@@ -24,9 +27,22 @@
  */
 import { createFadeEnvelope } from '../fade-envelope.ts';
 import { connectSummed } from '../mix.ts';
+import type { QualityLimits } from '../quality.ts';
 import type { RandomSource } from '../random/random-source.ts';
 import type { Soundscape } from '../soundscape/soundscape.ts';
+import {
+  LINES,
+  normalisedGain,
+  WANDER_RATE_HZ,
+  type ReverbRoom,
+  type ReverbVoicing,
+} from './feedback-delay-reverb.ts';
 import { buildImpulseResponse, impulseSeconds } from './impulse-response.ts';
+import {
+  REVERB_PROCESSOR_NAME,
+  type ReverbMessage,
+  type ReverbProcessorOptions,
+} from './reverb-protocol.ts';
 
 /** Reverb return high-pass (Hz): below this a long tail only adds mud. */
 const REVERB_RETURN_HIGH_PASS_HZ = 140;
@@ -64,19 +80,62 @@ export interface SpaceStage {
    */
   load(space: Soundscape['space']): void;
   /**
-   * The longest decay the room may have (the quality tier, ticket 10): a longer Soundscape
-   * room is built with this decay instead. Heard like `load`: at once if silent, otherwise
-   * from the next start after silence.
+   * The quality tier's room (ticket 10, ADR 0020): the algorithmic reverb when the tier asks
+   * for it and its worklet is loaded, otherwise the convolver, whose decay is capped at the
+   * tier's `reverbSeconds`. Heard like `load`: at once if silent, otherwise from the next start
+   * after silence.
    */
-  limitReverb(seconds: number): void;
+  setQuality(limits: Pick<QualityLimits, 'reverbSeconds' | 'algorithmicReverb'>): void;
+  /** Which reverb is built now. */
+  reverbKind(): ReverbKind;
   /** Disconnect everything once `fadeSeconds` (already passed to `stop`) is over. */
   dispose(fadeSeconds: number): void;
+}
+
+export type ReverbKind = 'convolution' | 'algorithmic';
+
+/**
+ * Whether the algorithmic reverb's processor can be created on `context` (its module is
+ * loaded). Creates one processor and releases it at once.
+ */
+export function reverbWorkletAvailable(context: BaseAudioContext): boolean {
+  try {
+    const probe = createReverbNode(context, { phases: [], ratesHz: [] }, PROBE_ROOM);
+    post(probe, { type: 'end' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const PROBE_ROOM: ReverbRoom = { decaySeconds: 1, dampingHz: 4000, preDelaySeconds: 0, gain: 0 };
+
+function createReverbNode(
+  context: BaseAudioContext,
+  voicing: ReverbVoicing,
+  room: ReverbRoom,
+): AudioWorkletNode {
+  return new AudioWorkletNode(context, REVERB_PROCESSOR_NAME, {
+    numberOfInputs: 1,
+    numberOfOutputs: 1,
+    outputChannelCount: [2],
+    channelCount: 2,
+    channelCountMode: 'explicit',
+    channelInterpretation: 'speakers',
+    processorOptions: { voicing, room } satisfies ReverbProcessorOptions,
+  });
+}
+
+function post(node: AudioWorkletNode, message: ReverbMessage): void {
+  node.port.postMessage(message);
 }
 
 export function createSpaceStage(
   context: BaseAudioContext,
   random: RandomSource,
   initial: Soundscape['space'],
+  /** The algorithmic reverb's worklet is loaded and allowed (ADR 0008). */
+  algorithmicAvailable = false,
 ): SpaceStage {
   const nodes: AudioNode[] = [];
   const keep = <N extends AudioNode>(node: N): N => {
@@ -101,7 +160,27 @@ export function createSpaceStage(
       Q: BUTTERWORTH_Q,
     }),
   );
-  reverbInput.connect(convolver).connect(reverbHighPass).connect(reverbLowPass);
+  convolver.connect(reverbHighPass).connect(reverbLowPass);
+  reverbInput.connect(convolver);
+  /** The algorithmic room, built the first time the tier asks for it; then kept. */
+  let algorithmic: AudioWorkletNode | null = null;
+  let kind: ReverbKind = 'convolution';
+  // Seeded once: the same Seed, the same algorithmic room, whenever it is built.
+  const voicingRandom = random.fork('algorithmic-room');
+  const voicing: ReverbVoicing = {
+    phases: Array.from({ length: LINES }, () => voicingRandom.next()),
+    ratesHz: Array.from({ length: LINES }, () =>
+      voicingRandom.range(WANDER_RATE_HZ.min, WANDER_RATE_HZ.max),
+    ),
+  };
+  const algorithmicRoom = (next: Soundscape['space']): ReverbRoom => {
+    const room = {
+      decaySeconds: next.reverbSeconds,
+      dampingHz: next.reverbDampingHz,
+      preDelaySeconds: next.preDelaySeconds,
+    };
+    return { ...room, gain: normalisedGain(context.sampleRate, voicing, room) };
+  };
 
   // Delay: thinned once on the way in (no low end ever enters the loop), split to two mono
   // lines that feed each other, merged back to stereo.
@@ -149,17 +228,26 @@ export function createSpaceStage(
   nodes.push(...connectSummed(context, [reverbLowPass, merger], envelope.node));
   wander.start();
 
-  let space = initial;
-  let pending: Soundscape['space'] | null = null;
+  interface Room {
+    readonly space: Soundscape['space'];
+    readonly kind: ReverbKind;
+  }
+  let room: Room = { space: initial, kind };
+  let pending: Room | null = null;
   /** The Soundscape's room as asked for, before the quality tier's limit. */
   let requested = initial;
   let reverbLimit = Infinity;
-  const limited = (asked: Soundscape['space']): Soundscape['space'] =>
-    asked.reverbSeconds <= reverbLimit ? asked : { ...asked, reverbSeconds: reverbLimit };
+  let wantAlgorithmic = false;
+  const limited = (asked: Soundscape['space']): Room => {
+    if (wantAlgorithmic && algorithmicAvailable) return { space: asked, kind: 'algorithmic' };
+    const space =
+      asked.reverbSeconds <= reverbLimit ? asked : { ...asked, reverbSeconds: reverbLimit };
+    return { space, kind: 'convolution' };
+  };
   function use(asked: Soundscape['space']): void {
     requested = asked;
     const next = limited(asked);
-    if (sameSpace(next, space)) {
+    if (next.kind === room.kind && sameSpace(next.space, room.space)) {
       // Back to the room already built: nothing waits.
       pending = null;
       return;
@@ -172,18 +260,34 @@ export function createSpaceStage(
   /** Context time from which the stage is silent (tails included); Infinity while sounding. */
   let silentFrom = 0;
 
-  function apply(next: Soundscape['space']): void {
-    space = next;
-    // A fresh fork each time: the room depends only on the Seed and the settings, never on
-    // how many rooms were built before.
-    convolver.buffer = buildImpulseResponse(context, random.fork('room'), next);
+  function apply({ space: next, kind: nextKind }: Room): void {
+    room = { space: next, kind: nextKind };
+    if (nextKind === 'algorithmic') {
+      const settings = algorithmicRoom(next);
+      if (algorithmic) post(algorithmic, { type: 'room', room: settings });
+      else {
+        algorithmic = keep(createReverbNode(context, voicing, settings));
+        algorithmic.connect(reverbHighPass);
+      }
+      // The convolver stops working once it has nothing to convolve.
+      convolver.buffer = null;
+    } else {
+      // A fresh fork each time: the room depends only on the Seed and the settings, never on
+      // how many rooms were built before.
+      convolver.buffer = buildImpulseResponse(context, random.fork('room'), next);
+    }
+    if (nextKind !== kind) {
+      reverbInput.disconnect();
+      reverbInput.connect(nextKind === 'algorithmic' && algorithmic ? algorithmic : convolver);
+      kind = nextKind;
+    }
     reverbLowPass.frequency.value = next.reverbDampingHz;
     left.delay.delayTime.value = next.delaySeconds;
     right.delay.delayTime.value = next.delaySeconds * DELAY_RIGHT_RATIO;
     left.feedback.gain.value = next.delayFeedback;
     right.feedback.gain.value = next.delayFeedback;
   }
-  apply(initial);
+  apply(room);
 
   return {
     reverbInput,
@@ -201,24 +305,37 @@ export function createSpaceStage(
       const silentAt = envelope.fadeOut(fadeSeconds);
       // After the fade the return is muted, but the room and the delay lines still ring
       // internally until their tails have died away.
-      silentFrom = silentAt + impulseSeconds(space) + space.delaySeconds * 8;
+      silentFrom = silentAt + roomSeconds(room) + room.space.delaySeconds * 8;
     },
     load(next) {
       use(next);
     },
-    limitReverb(seconds) {
-      reverbLimit = seconds;
+    setQuality({ reverbSeconds, algorithmicReverb }) {
+      reverbLimit = reverbSeconds;
+      wantAlgorithmic = algorithmicReverb;
       use(requested);
     },
+    reverbKind: () => kind,
     dispose(fadeSeconds) {
       envelope.fadeOut(fadeSeconds);
       wander.stop(context.currentTime + fadeSeconds);
       wander.onended = () => {
         wander.disconnect();
+        if (algorithmic) post(algorithmic, { type: 'end' });
         for (const node of nodes) node.disconnect();
       };
     },
   };
+}
+
+/**
+ * How long a room rings after its input stops, seconds: the convolver's IR length, or the
+ * algorithmic room's full decay (it isn't capped) plus its pre-delay and line lengths.
+ */
+function roomSeconds({ space, kind }: { space: Soundscape['space']; kind: ReverbKind }): number {
+  return kind === 'convolution'
+    ? impulseSeconds(space)
+    : space.preDelaySeconds + space.reverbSeconds + 0.15;
 }
 
 const SPACE_FIELDS = [

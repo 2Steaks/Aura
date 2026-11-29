@@ -19,3 +19,4 @@ The IR is stereo noise, mostly independent between channels with a 25% shared co
 - Building the IR costs a few milliseconds of main-thread JavaScript, at engine creation and when the room changes (about 480,000 samples at the 5 s cap).
 - Changing rooms while sounding waits for silence for now. A live crossfade between two convolvers is audio-engine ticket 09.
 - The quality tier (ticket 10) can shorten the IR to reduce convolution cost.
+- Amended by [ADR 0020](./0020-algorithmic-room-for-the-reduced-tier.md): the reduced tier now uses the algorithmic reverb in an AudioWorklet (the fallback named above), and the shortened IR remains only where that worklet can't load.
