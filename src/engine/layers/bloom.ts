@@ -18,7 +18,13 @@ const REVIVE_MARGIN_SECONDS = 0.05;
  * Stop time that un-schedules a stop: a later `stop()` call replaces an earlier one (Web Audio
  * spec, AudioScheduledSourceNode), and `stop()` takes no Infinity. Far beyond any session.
  */
-const NEVER = Number.MAX_VALUE;
+/**
+ * "Never" for a source's stop time: about 11.6 days from now. Firefox rejects stop times
+ * beyond roughly 10⁶–10⁷ seconds (`Number.MAX_VALUE` once left a revived Bloom unable to start
+ * there), so "never" is relative to now and comfortably inside every browser's range; it is
+ * renewed every time a source is revived.
+ */
+export const neverFrom = (context: BaseAudioContext) => context.currentTime + 1e6;
 
 /**
  * A cross-fade arriving while an earlier one is still fading out hurries that older Bloom to
@@ -118,7 +124,7 @@ function startBloom<C>(
       if (context.currentTime + REVIVE_MARGIN_SECONDS >= silentAt) return false;
       silentAt = Infinity;
       envelope.fadeIn();
-      for (const source of sources) source.stop(NEVER);
+      for (const source of sources) source.stop(neverFrom(context));
       onRevive?.();
       return true;
     },

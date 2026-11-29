@@ -344,7 +344,9 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
         .then(() => {
           engine?.start();
         })
-        .catch(() => {
+        .catch((error: unknown) => {
+          // Shown calmly to the listener; the detail is for whoever reads the console.
+          console.error('AURA: the sound engine failed to start.', error);
           problem = 'failed';
         })
         .finally(() => {

@@ -31,7 +31,7 @@ import { smoothTo, type ParameterDefinition } from '../params/parameter.ts';
 import type { RandomSource } from '../random/random-source.ts';
 import type { Range } from '../range.ts';
 import type { Soundscape } from '../soundscape/soundscape.ts';
-import { createBloomLifecycle, type BloomGraph, type BloomShell } from './bloom.ts';
+import { neverFrom, createBloomLifecycle, type BloomGraph, type BloomShell } from './bloom.ts';
 import type { Layer, LayerContext, LayerDefinition } from './layer.ts';
 
 export type HarmonicPadParameter = 'brightness' | 'movement';
@@ -418,7 +418,7 @@ function buildBloom(
       // Voices carry on to their own musical ends (held ones: no end yet).
       for (const voice of live) {
         for (const oscillator of voice.oscillators) {
-          oscillator.stop(voice.endsAt === Infinity ? Number.MAX_VALUE : voice.endsAt);
+          oscillator.stop(voice.endsAt === Infinity ? neverFrom(context) : voice.endsAt);
         }
       }
       unsubscribe = director.subscribe((chord) =>
