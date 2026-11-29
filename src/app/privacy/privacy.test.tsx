@@ -141,3 +141,36 @@ describe('Privacy & data', () => {
     expect(test.services.settings.load()).toMatchObject({ volume: 0.8, mode: 'deep-focus' });
   });
 });
+
+describe('export on iPhone (local-first ticket 04)', () => {
+  it('uses the share sheet with the file, and a cancelled share is just cancelled', async () => {
+    const { download } = await import('./data.ts');
+    const shared: File[] = [];
+    const nav = navigator as Navigator & {
+      canShare?: (data: { files: File[] }) => boolean;
+      share?: (data: { files: File[] }) => Promise<void>;
+    };
+    const original = { canShare: nav.canShare, share: nav.share };
+    Object.assign(nav, {
+      canShare: () => true,
+      share: (data: { files: File[] }) => {
+        shared.push(...data.files);
+        return Promise.resolve();
+      },
+    });
+    try {
+      await download({ name: 'aura-personal-data-2026-11-29.json', text: '{"a":1}' }, 'ios');
+      expect(shared).toHaveLength(1);
+      expect(shared[0]?.name).toBe('aura-personal-data-2026-11-29.json');
+      expect(await shared[0]?.text()).toBe('{"a":1}');
+      expect(caught).toHaveLength(0);
+      Object.assign(nav, {
+        share: () => Promise.reject(new DOMException('cancelled', 'AbortError')),
+      });
+      await download({ name: 'x.json', text: '{}' }, 'ios');
+      expect(caught).toHaveLength(0);
+    } finally {
+      Object.assign(nav, original);
+    }
+  });
+});

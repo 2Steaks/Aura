@@ -40,6 +40,8 @@ export type ImportCheck =
         readonly events: number;
         readonly sessions: number;
         readonly favourites: number;
+        /** Likes and dislikes among the events. */
+        readonly ratings: number;
       };
     }
   | { readonly ok: false; readonly error: string };
@@ -188,6 +190,17 @@ function favourite(value: unknown, index: number): void {
   }
 }
 
+/** One step per schema version after the first: from the version before, in memory. */
+const FILE_MIGRATIONS: Readonly<Record<number, (document: Json) => Json>> = {};
+
+function migrateInMemory(document: Json, from: number): Json {
+  let migrated = document;
+  for (let version = from + 1; version <= SCHEMA_VERSION; version++) {
+    migrated = FILE_MIGRATIONS[version]?.(migrated) ?? migrated;
+  }
+  return migrated;
+}
+
 /**
  * Check a file completely before anything changes. Never throws: a file that isn't AURA
  * personal data, is damaged or truncated, or comes from a newer version gives a clear reason.
@@ -212,29 +225,32 @@ export function readImport(text: string): ImportCheck {
       error: `This file comes from a newer version of AURA (data version ${String(version)}); this version reads up to ${SCHEMA_VERSION}. Nothing was changed.`,
     };
   }
+  // Older layouts are brought up to this one in memory, step by step, before any checking;
+  // schema 1 is the first, so there is nothing to migrate yet.
+  const file = migrateInMemory(parsed, version as number);
   try {
-    need(finite(parsed.exportedAt), 'the export date is missing');
-    need(isObject(parsed.settings), 'the settings are missing');
-    need(typeof parsed.settings.learning === 'boolean', 'the learning setting is missing');
-    need(typeof parsed.settings.applied === 'boolean', 'the applied setting is missing');
-    const { strength } = parsed.settings;
+    need(finite(file.exportedAt), 'the export date is missing');
+    need(isObject(file.settings), 'the settings are missing');
+    need(typeof file.settings.learning === 'boolean', 'the learning setting is missing');
+    need(typeof file.settings.applied === 'boolean', 'the applied setting is missing');
+    const { strength } = file.settings;
     need(
       optional(strength, (v) => finite(v) && v >= 0 && v <= 1),
       'the influence strength is out of range',
     );
     for (const list of ['events', 'sessions', 'favourites'] as const) {
-      need(Array.isArray(parsed[list]), `the ${list} are missing`);
+      need(Array.isArray(file[list]), `the ${list} are missing`);
     }
-    const events = parsed.events as unknown[];
-    const sessions = parsed.sessions as unknown[];
-    const favourites = parsed.favourites as unknown[];
+    const events = file.events as unknown[];
+    const sessions = file.sessions as unknown[];
+    const favourites = file.favourites as unknown[];
     events.forEach(event);
     sessions.forEach(session);
     favourites.forEach(favourite);
     const data = {
       settings: {
-        learning: parsed.settings.learning,
-        applied: parsed.settings.applied,
+        learning: file.settings.learning,
+        applied: file.settings.applied,
         ...(strength === undefined ? {} : { strength }),
       },
       events,
@@ -245,10 +261,11 @@ export function readImport(text: string): ImportCheck {
       ok: true,
       data,
       summary: {
-        exportedAt: parsed.exportedAt,
+        exportedAt: file.exportedAt,
         events: events.length,
         sessions: sessions.length,
         favourites: favourites.length,
+        ratings: events.filter((each) => isObject(each) && each.type === 'rating').length,
       },
     };
   } catch (error) {

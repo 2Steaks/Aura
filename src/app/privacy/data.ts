@@ -6,6 +6,7 @@
  * along in it as `interfaceSettings`, checked and applied separately.
  */
 import type { ImportCheck } from '../../personalisation/index.ts';
+import { detectPlatform, type Platform } from '../settings-screen/background.ts';
 import type { AppServices } from '../services.ts';
 import { DEFAULT_UI_SETTINGS, readSettings, type UiSettings } from '../settings.ts';
 
@@ -52,8 +53,33 @@ export async function deleteAll({ audio, personalisation, settings }: AppService
   if (audio.getState().engine) audio.setPreferenceBias(bias);
 }
 
-/** Hand a file to the browser to save (nothing leaves the device). */
-export function download({ name, text }: ExportFile): void {
+interface ShareNavigator {
+  canShare?(data: { files: File[] }): boolean;
+  share?(data: { files: File[]; title: string }): Promise<void>;
+}
+
+/**
+ * Hand a file to the listener to keep (nothing leaves the device unless they send it on). On
+ * iPhone and iPad, where a download is hard to find, the share sheet (Save to Files, AirDrop);
+ * elsewhere an ordinary download. A share the listener cancels is simply cancelled.
+ */
+export async function download(
+  { name, text }: ExportFile,
+  platform: Platform = detectPlatform(),
+): Promise<void> {
+  const share = navigator as ShareNavigator;
+  if (platform === 'ios' && share.share && share.canShare) {
+    const file = new File([text], name, { type: 'application/json' });
+    if (share.canShare({ files: [file] })) {
+      try {
+        await share.share({ files: [file], title: 'AURA data' });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+        // Sharing failed for another reason: fall back to a download.
+      }
+    }
+  }
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const link = document.createElement('a');
   link.href = url;

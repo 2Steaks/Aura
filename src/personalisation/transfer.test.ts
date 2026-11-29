@@ -162,7 +162,7 @@ describe('export and import', () => {
     const file = JSON.stringify(await personalisation.exportData());
     await personalisation.resetAll();
     const check = personalisation.checkImport(file);
-    expect(check).toMatchObject({ ok: true, summary: { sessions: 1, favourites: 1 } });
+    expect(check).toMatchObject({ ok: true, summary: { sessions: 1, favourites: 1, ratings: 1 } });
     expect(await personalisation.history()).toEqual([]);
   });
 });

@@ -3,11 +3,19 @@
  * read, export, import (checked and previewed, applied only when you confirm) and delete.
  * Nothing here talks to a server: there isn't one.
  */
-import { useId, useState, type ChangeEvent } from 'react';
+import { useCallback, useEffect, useId, useState, type ChangeEvent } from 'react';
 import { when } from '../format.ts';
 import { Sheet } from '../overlays/Sheet.tsx';
 import { useServices } from '../services.ts';
-import { checkAll, deleteAll, download, exportAll, importAll, type FullCheck } from './data.ts';
+import {
+  checkAll,
+  deleteAll,
+  download,
+  exportAll,
+  importAll,
+  type ExportFile,
+  type FullCheck,
+} from './data.ts';
 import styles from './PrivacySheet.module.css';
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -21,6 +29,13 @@ export function PrivacySheet() {
   const [pending, setPending] = useState<Pending | null>(null);
   const [message, setMessage] = useState<{ text: string; problem: boolean } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  /**
+   * The export, ready before it's asked for: the iOS share sheet only opens straight from a tap,
+   * so the tap mustn't wait on the store first.
+   */
+  const [prepared, setPrepared] = useState<ExportFile | null>(null);
+  const prepare = useCallback(() => void exportAll(services).then(setPrepared), [services]);
+  useEffect(prepare, [prepare]);
 
   async function chooseFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -39,6 +54,7 @@ export function PrivacySheet() {
     const result = await importAll(services, pending.text);
     setPending(null);
     setShown(null);
+    prepare();
     setMessage(
       result.ok
         ? { text: 'Your data was imported. It replaced what was here before.', problem: false }
@@ -80,7 +96,11 @@ export function PrivacySheet() {
           <button
             type="button"
             className={styles.action}
-            onClick={() => void exportAll(services).then(download)}
+            onClick={() =>
+              void (prepared
+                ? download(prepared)
+                : exportAll(services).then((file) => download(file)))
+            }
           >
             Export my data
           </button>
@@ -114,7 +134,8 @@ export function PrivacySheet() {
           <p className={styles.lead}>Import this file?</p>
           <p className={styles.text}>
             Exported {when(pending.check.summary.exportedAt)}:{' '}
-            {count(pending.check.summary.events, 'piece of feedback', 'pieces of feedback')},{' '}
+            {count(pending.check.summary.events, 'piece of feedback', 'pieces of feedback')} (
+            {count(pending.check.summary.ratings, 'rating', 'ratings')}),{' '}
             {count(pending.check.summary.sessions, 'session', 'sessions')} and{' '}
             {count(pending.check.summary.favourites, 'favourite', 'favourites')}
             {pending.check.interfaceSettings ? ', with app settings' : ''}. It replaces everything
@@ -147,6 +168,7 @@ export function PrivacySheet() {
                   void deleteAll(services).then(() => {
                     setConfirmDelete(false);
                     setShown(null);
+                    prepare();
                     setMessage({ text: 'Everything was deleted.', problem: false });
                   })
                 }
