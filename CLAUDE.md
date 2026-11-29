@@ -23,9 +23,10 @@ Read the handoff for the current phase before starting work in that area.
 
 Uses npm. On a fresh machine, run `npm install` then `npx playwright install chromium` (tests run in real headless Chromium).
 
-- `npm run verify`: typecheck, lint, tests, then production build. This is what "verified" means.
+- `npm run verify`: typecheck, lint, tests, production build, then the end-to-end suite against that build. This is what "verified" means.
 - `npm run dev`: Vite dev server for the app shell.
 - `npm run build`: production build into `dist/`.
+- `npm run e2e`: build, then the end-to-end suite (`e2e/`, Node's test runner driving Playwright's Chromium against Vite's preview server): offline boot and play, no external requests, precache completeness, manifest and installability. `npm run e2e:run` skips the build.
 - `npm run typecheck`: `tsc -b` over the app and config projects (strict).
 - `npm run lint`: ESLint plus a Prettier check. `npm run format` rewrites formatting.
 - `npm test`: all tests once (Vitest browser mode, Chromium via Playwright, real `OfflineAudioContext`).

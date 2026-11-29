@@ -1,0 +1,140 @@
+/**
+ * The installed, offline app (local-first ticket 06), against the production build:
+ * - after the first visit, offline reload boots the app and it plays (a non-silent output);
+ * - no request ever leaves the app's own origin, loading or playing;
+ * - every built file is in the service worker's precache;
+ * - the manifest is valid and Chromium finds the app installable.
+ */
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { after, before, describe, it } from 'node:test';
+import type { Page } from 'playwright';
+import { startHarness, type Harness } from './preview.ts';
+
+let harness: Harness;
+
+before(async () => {
+  harness = await startHarness();
+});
+
+after(async () => {
+  await harness.close();
+});
+
+/** Load the app and wait until its service worker controls the page. */
+async function controlled(page: Page, url: string): Promise<void> {
+  await page.goto(url);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+}
+
+/** The developer view's readout of the actual output level, in dBFS (−Infinity when silent). */
+async function outputLevel(page: Page): Promise<number> {
+  const text = (await page.locator('main').textContent()) ?? '';
+  const match = /(-?\d+(?:\.\d+)?) dBFS/.exec(text);
+  return match ? Number(match[1]) : -Infinity;
+}
+
+describe('offline app shell', () => {
+  it('after the first visit, boots and plays with no network', async () => {
+    const context = await harness.browser.newContext();
+    const page = await context.newPage();
+    await controlled(page, `${harness.url}/?dev`);
+    await context.setOffline(true);
+    await page.reload();
+    await page.getByRole('button', { name: 'Start' }).click();
+    await page.waitForFunction(
+      () => /-?\d+(\.\d+)? dBFS/.test(document.body.textContent ?? ''),
+      null,
+      {
+        timeout: 15_000,
+      },
+    );
+    // Past the fade-in: clearly sounding.
+    await page.waitForTimeout(4000);
+    const level = await outputLevel(page);
+    assert.ok(level > -60, `expected sound offline, measured ${level} dBFS`);
+    // And the Listening view itself boots offline.
+    await page.goto(harness.url);
+    await page.getByRole('button', { name: 'Play' }).waitFor();
+    await context.close();
+  });
+
+  it('never requests anything from another origin, loading or playing', async () => {
+    const context = await harness.browser.newContext();
+    const page = await context.newPage();
+    const foreign: string[] = [];
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (!['http:', 'https:'].includes(url.protocol)) return;
+      if (url.origin !== harness.url) foreign.push(request.url());
+    });
+    await page.goto(harness.url);
+    await page.getByRole('button', { name: 'Play' }).click();
+    await page.getByRole('button', { name: 'Pause' }).waitFor();
+    await page.waitForTimeout(3000);
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('button', { name: /^Soundscapes/ }).click();
+    await page.waitForTimeout(500);
+    assert.deepEqual(foreign, []);
+    await context.close();
+  });
+
+  it('precaches every built file', () => {
+    const dist = join(import.meta.dirname, '..', 'dist');
+    const worker = readFileSync(join(dist, 'sw.js'), 'utf8');
+    const files = (function walk(dir: string): string[] {
+      return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+        entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)],
+      );
+    })(dist)
+      .map((file) => relative(dist, file))
+      // The worker itself and its runtime aren't precached by it.
+      .filter((file) => file !== 'sw.js' && !/^workbox-.*\.js$/.test(file));
+    const missing = files.filter((file) => !worker.includes(`"${file}"`));
+    assert.deepEqual(missing, [], `not precached: ${missing.join(', ')}`);
+    assert.ok(
+      files.some((file) => /noise-processor-.*\.js$/.test(file)),
+      'worklet module built',
+    );
+    assert.ok(
+      files.some((file) => file.endsWith('.woff2')),
+      'font built',
+    );
+  });
+
+  it('has a valid manifest, and Chromium finds the app installable', async () => {
+    const context = await harness.browser.newContext();
+    const page = await context.newPage();
+    await controlled(page, harness.url);
+    const manifest = (await (
+      await page.request.get(`${harness.url}/manifest.webmanifest`)
+    ).json()) as {
+      name: string;
+      display: string;
+      theme_color: string;
+      background_color: string;
+      start_url: string;
+      icons: { src: string; sizes: string; purpose?: string }[];
+    };
+    assert.equal(manifest.name, 'AURA');
+    assert.equal(manifest.display, 'standalone');
+    assert.equal(manifest.theme_color, '#060914');
+    assert.equal(manifest.background_color, '#060914');
+    assert.ok(
+      manifest.icons.some((icon) => icon.sizes === '512x512' && icon.purpose === 'maskable'),
+    );
+    for (const icon of manifest.icons) {
+      const response = await page.request.get(`${harness.url}/${icon.src}`);
+      assert.equal(response.status(), 200, icon.src);
+    }
+    const session = await context.newCDPSession(page);
+    const { installabilityErrors } = (await session.send('Page.getInstallabilityErrors')) as {
+      installabilityErrors: { errorId: string }[];
+    };
+    assert.deepEqual(installabilityErrors, []);
+    await context.close();
+  });
+});

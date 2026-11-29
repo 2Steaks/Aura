@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
 import { playwright } from '@vitest/browser-playwright';
 import type { BrowserCommand } from 'vitest/node';
 import { readFileSync } from 'node:fs';
@@ -30,8 +31,45 @@ const { version } = JSON.parse(
   version: string;
 };
 
-export default defineConfig({
-  plugins: [react()],
+/**
+ * The offline app shell (handoff 6): a service worker generated at build time that precaches
+ * every built file (scripts, styles, fonts, icons, the AudioWorklet module), so after the first
+ * visit AURA opens and plays with no network. It never takes over on its own (no skipWaiting):
+ * the app offers an update only while nothing is playing (src/app/pwa.ts).
+ */
+const pwa = VitePWA({
+  registerType: 'prompt',
+  // Registered by the app itself (src/app/pwa.ts): no extra runtime code.
+  injectRegister: false,
+  includeAssets: ['icons/icon.svg', 'icons/apple-touch-icon.png'],
+  manifest: {
+    name: 'AURA',
+    short_name: 'AURA',
+    description: 'Generative ambient sound that evolves slowly, made on your device.',
+    lang: 'en-GB',
+    start_url: '/',
+    scope: '/',
+    display: 'standalone',
+    orientation: 'any',
+    background_color: '#060914',
+    theme_color: '#060914',
+    icons: [
+      { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+      { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    ],
+  },
+  workbox: {
+    globPatterns: ['**/*.{js,css,html,woff2,png,svg,webmanifest}'],
+    cleanupOutdatedCaches: true,
+    skipWaiting: false,
+    clientsClaim: false,
+    navigateFallback: 'index.html',
+  },
+});
+
+export default defineConfig(({ command, mode }) => ({
+  plugins: [react(), ...(command === 'build' && mode !== 'test' ? [pwa] : [])],
   define: { __APP_VERSION__: JSON.stringify(version) },
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
@@ -49,4 +87,4 @@ export default defineConfig({
       commands: { appendRenderChunk },
     },
   },
-});
+}));
