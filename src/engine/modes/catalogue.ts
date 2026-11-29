@@ -787,7 +787,7 @@ export function flagshipPreset(mode: ModeId): ModePreset {
 
 /** A Preset by id, or null. */
 export function presetById(id: string): ModePreset | null {
-  return FLAGSHIP_PRESETS.find((each) => each.id === id) ?? null;
+  return PRESETS.find((each) => each.id === id) ?? null;
 }
 
 /**
@@ -796,3 +796,153 @@ export function presetById(id: string): ModePreset | null {
  */
 export const FLAGSHIP_SOUNDSCAPES: Readonly<Partial<Record<ModeId, ModePreset['soundscape']>>> =
   Object.fromEntries(FLAGSHIP_PRESETS.map(({ mode, soundscape }) => [mode, soundscape]));
+
+/**
+ * Soft Noise (Deep Focus): a coloured-noise bed, balanced between dark and bright, over a
+ * faint low drone. No chords and no texture events: the noise is the sound, and it moves
+ * only in colour and in slow swells, like weather a long way off. Design:
+ * docs/modes/deep-focus.md, "Soft Noise".
+ *
+ * Colour is the noise Layer's two wide bands (brown "wind" around 320 Hz, pink "rain" around
+ * 900 Hz, each about two octaves wide) and its brightness, which slides both up or down an
+ * octave; the middle of that slide is the design centre. The bands' own gusts are held back
+ * (a low modulation depth), so it reads as a steady bed rather than weather. Its own Scenes
+ * drift the colour a little either side of the middle; the Mode's would bring the chords
+ * back (ADR 0018).
+ */
+const SOFT_NOISE = {
+  id: 'deep-focus.soft-noise',
+  mode: 'deep-focus',
+  name: 'Soft Noise',
+  soundscape: {
+    id: 'deep-focus.soft-noise',
+    harmony: {
+      // The drone only: an octave below these roots, 41–49 Hz, with a quiet fifth. Chords
+      // change rarely and nothing voices them (the pad is silent), so a change is only the
+      // drone's slow glide to a neighbouring root.
+      rootsHz: [82.41, 87.31, 98],
+      pitchSet: [1, 3 / 2],
+      chordShapes: [
+        {
+          weight: 1,
+          tones: [
+            { ratio: 1, weight: 0.8 },
+            { ratio: 3 / 2, weight: 0.4 },
+          ],
+        },
+      ],
+      voicingHz: { min: 65, max: 260 },
+      chordChangeSeconds: { min: 300, max: 600 },
+    },
+    frequency: { lowCutHz: 35, highCutHz: 4500, tiltDbPerOctave: -2 },
+    // Slow and shallow: the bands' gusts and the swell move gently, never as weather.
+    modulation: { rateScale: 0.45, depthScale: 0.3, stereoWidth: 0.8 },
+    texture: {
+      noiseColours: { pink: 1, brown: 0.85, air: 0 },
+      events: { glint: 0, grain: 0, resonance: 0 },
+      eventsPerMinute: { min: 0, max: 0 },
+    },
+    variation: {
+      // The brightness walk moves the pink band's centre: the slow colour drift.
+      brightness: { min: 0.4, max: 0.56, maxChangePerMinute: 0.03 },
+      density: { min: 0.3, max: 0.45, maxChangePerMinute: 0.03 },
+      swellDb: { min: -1.5, max: 0.75, maxChangePerMinute: 0.5 },
+    },
+    layers: {
+      levels: {
+        'atmospheric-foundation': 0,
+        'harmonic-pad': 0,
+        'deep-drone': 0.68,
+        'organic-noise': 1,
+        'environmental-texture': 0,
+      },
+      parameters: {
+        'deep-drone.sub': 0.55,
+        'deep-drone.fifth': 0.3,
+        'deep-drone.brightness': 0.4,
+        'deep-drone.movement': 0.25,
+        'deep-drone.reverb-send': 0.35,
+        'deep-drone.delay-send': 0,
+        'organic-noise.brightness': 0.5,
+        'organic-noise.movement': 0.3,
+        // A little room, no echoes: delay on noise reads as a comb.
+        'organic-noise.reverb-send': 0.35,
+        'organic-noise.delay-send': 0,
+      },
+    },
+    macros: {
+      intensityDb: { min: -6, max: 3 },
+      brightness: { min: -0.2, max: 0.1 },
+      movement: { min: 0.4, max: 1.3 },
+      density: { min: -0.2, max: 0.15 },
+      eventRate: { min: 1, max: 1 },
+      spaceDb: { min: -12, max: 3 },
+      textureDb: { min: -6, max: 4 },
+    },
+    personalisation: {
+      maxShift: {
+        intensity: { less: 0.25, more: 0.25 },
+        movement: { less: 0.25, more: 0.15 },
+        brightness: { less: 0.25, more: 0.15 },
+        density: { less: 0.25, more: 0.2 },
+      },
+    },
+    // Set from measurement against the common −20 LUFS target (refinement ticket 03).
+    output: { gainDb: 4.5 },
+    space: {
+      reverbSeconds: 3,
+      reverbDampingHz: 3000,
+      preDelaySeconds: 0.02,
+      delaySeconds: 1.1,
+      delayFeedback: 0,
+    },
+  },
+  // Colour a little either side of the middle, and a slow swell; never the chords back.
+  scenes: [
+    {
+      id: 'middle',
+      name: 'Middle',
+      weight: 1,
+      overrides: { layers: { parameters: { 'organic-noise.brightness': 0.5 } } },
+    },
+    {
+      id: 'darker',
+      name: 'Darker',
+      weight: 0.7,
+      overrides: {
+        variation: { brightness: { min: 0.34, max: 0.48, maxChangePerMinute: 0.03 } },
+        layers: {
+          levels: { 'deep-drone': 0.73 },
+          parameters: { 'organic-noise.brightness': 0.4 },
+        },
+      },
+    },
+    {
+      id: 'lighter',
+      name: 'Lighter',
+      weight: 0.6,
+      overrides: {
+        variation: { brightness: { min: 0.46, max: 0.6, maxChangePerMinute: 0.03 } },
+        layers: {
+          levels: { 'deep-drone': 0.63 },
+          parameters: { 'organic-noise.brightness': 0.58 },
+        },
+      },
+    },
+    {
+      id: 'swell',
+      name: 'Slow swell',
+      weight: 0.4,
+      overrides: {
+        variation: { swellDb: { min: -2, max: 1, maxChangePerMinute: 0.6 } },
+        layers: { parameters: { 'organic-noise.brightness': 0.5 } },
+      },
+    },
+  ],
+} as const satisfies ModePreset;
+
+/**
+ * Every Preset the app offers: each Mode's flagship (its default) first, then the further
+ * Soundscapes. `FLAGSHIP_PRESETS` stays the four defaults.
+ */
+export const PRESETS: readonly ModePreset[] = [...FLAGSHIP_PRESETS, SOFT_NOISE];

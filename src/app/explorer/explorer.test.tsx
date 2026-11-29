@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
-import { FLAGSHIP_PRESETS, MODE_DEFINITIONS } from '../../engine/index.ts';
+import { MODE_DEFINITIONS, PRESETS } from '../../engine/index.ts';
 import { renderApp, until } from '../testing/render-app.tsx';
 
 async function openExplorer() {
@@ -23,12 +23,17 @@ describe('Soundscape explorer', () => {
     for (const name of ['Deep Focus', 'Creative', 'Relax', 'Sleep']) {
       await expect.element(dialog.getByRole('region', { name })).toBeVisible();
     }
-    expect(dialog.getByRole('listitem').elements()).toHaveLength(FLAGSHIP_PRESETS.length);
+    expect(dialog.getByRole('listitem').elements()).toHaveLength(PRESETS.length);
     const relax = dialog.getByRole('region', { name: 'Relax' });
     await expect.element(relax).toMatchTextContent(/Warm ninths and sixths/);
     for (const scene of MODE_DEFINITIONS.relax.scenes) {
       await expect.element(relax).toMatchTextContent(new RegExp(scene.name));
     }
+    // A Preset with its own Scenes lists those, not the Mode's.
+    const softNoise = dialog.getByRole('listitem').filter({ hasText: 'Soft Noise' });
+    await expect
+      .element(softNoise)
+      .toMatchTextContent(/Moves through Middle, Darker, Lighter, Slow swell/);
   });
 
   it('choosing a Preset plays it through the facade, and the view follows', async () => {

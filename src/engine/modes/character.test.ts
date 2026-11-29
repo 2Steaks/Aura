@@ -1,5 +1,5 @@
 /**
- * Each Mode keeps its character over time and space (refinement, handoff 8, tickets 05–06):
+ * Each Mode, in every Preset, keeps its character over time and space (refinement, handoff 8, tickets 05–06):
  * over a long render it never loops, its spectral envelope holds throughout, and at maximum
  * movement its image stays wide but mono-safe, with the sub-bass centred. Fast: 3 minutes on
  * Seed 1; `npm run audit`: 10 minutes on Seeds 1 and 2. Texture timing (irregular onsets with a
@@ -19,10 +19,9 @@ import {
   createEngine,
   createRandomSource,
   FADE_IN_SECONDS,
-  FLAGSHIP_PRESETS,
   MODE_DEFINITIONS,
-  MODE_IDS,
-  type ModeId,
+  PRESETS,
+  type ModePreset,
 } from '../index.ts';
 import { ACCEPTANCE } from './acceptance.ts';
 
@@ -36,15 +35,18 @@ const MIN_CORRELATION = 0.3;
 /** In the sub band (below 60 Hz) the channels are as one: a single speaker or an earbud loses no bass. */
 const MIN_SUB_CORRELATION = 0.95;
 
-async function render(mode: ModeId, seed: number, movement = 0.5) {
+/** Flagships keep their Mode's name in test titles; further Presets show their id. */
+const nameOf = (preset: ModePreset) => (preset.id.endsWith('.flagship') ? preset.mode : preset.id);
+
+async function render(preset: ModePreset, seed: number, movement = 0.5) {
   const context = offlineContext(SECONDS);
   const engine = createEngine({
     context,
     random: createRandomSource(seed),
-    presets: FLAGSHIP_PRESETS,
+    presets: PRESETS,
     modes: MODE_DEFINITIONS,
   });
-  engine.setMode(mode);
+  engine.setMode(preset.mode, preset.id);
   engine.setMacro('movement', movement);
   engine.start();
   const rendered = await context.startRendering();
@@ -75,18 +77,19 @@ async function lowCorrelation(buffer: AudioBuffer, hz: number): Promise<number> 
 }
 
 describe('character over time (refinement ticket 05)', () => {
-  for (const mode of MODE_IDS) {
+  for (const preset of PRESETS) {
+    const name = nameOf(preset);
     it(
-      `${mode}: no loop across the render, and its envelope holds throughout`,
+      `${name}: no loop across the render, and its envelope holds throughout`,
       async () => {
-        const { envelope } = ACCEPTANCE[mode];
+        const { envelope } = ACCEPTANCE[preset.mode];
         for (const seed of SEEDS) {
-          const rendered = await render(mode, seed);
+          const rendered = await render(preset, seed);
           assertNoRepetition(rendered, { minLagSeconds: 30 });
           // Each minute in turn stays inside the Mode's envelope.
           for (let from = FADE_IN_SECONDS + 2; from + 60 <= SECONDS; from += 60) {
             const bands = bandProfile(rendered, LISTENING_BANDS, { from, to: from + 60 });
-            const label = `${mode} seed ${seed} at ${Math.round(from)} s`;
+            const label = `${name} seed ${seed} at ${Math.round(from)} s`;
             expect(bands.presence, label).toBeLessThan(envelope.maxPresenceShare);
             expect(bands.low, label).toBeLessThan(envelope.maxLowShare);
           }
@@ -98,14 +101,15 @@ describe('character over time (refinement ticket 05)', () => {
 });
 
 describe('stereo and mono safety (refinement ticket 06)', () => {
-  for (const mode of MODE_IDS) {
+  for (const preset of PRESETS) {
+    const name = nameOf(preset);
     it(
-      `${mode}: at maximum movement, wide but mono-safe, the sub-bass centred`,
+      `${name}: at maximum movement, wide but mono-safe, the sub-bass centred`,
       async () => {
         for (const seed of SEEDS) {
-          const rendered = await render(mode, seed, 1);
+          const rendered = await render(preset, seed, 1);
           const span = { from: FADE_IN_SECONDS + 2 };
-          const label = `${mode} seed ${seed}`;
+          const label = `${name} seed ${seed}`;
           expect(monoLossDb(rendered, span), `${label} mono loss`).toBeLessThan(MAX_MONO_LOSS_DB);
           expect(stereoImage(rendered, span).correlation, `${label} correlation`).toBeGreaterThan(
             MIN_CORRELATION,

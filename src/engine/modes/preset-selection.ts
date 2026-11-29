@@ -14,13 +14,15 @@
 import type { Soundscape, SoundscapeInput } from '../soundscape/soundscape.ts';
 import { validateSoundscape } from '../soundscape/validate.ts';
 import type { ModeId } from './mode.ts';
-import type { ModePreset } from './mode-definition.ts';
+import type { ModePreset, SceneDefinition } from './mode-definition.ts';
 
 /** A resolved Soundscape and the Preset it came from, if any. */
 export interface SelectedPreset {
   readonly soundscape: Soundscape;
   /** The Preset id, or null when the Soundscape came from the plain `soundscapes` option. */
   readonly presetId: string | null;
+  /** The Preset's own Scenes, in place of the Mode's (ADR 0018); absent for most. */
+  readonly scenes?: readonly SceneDefinition[];
 }
 
 export interface PresetSelection {
@@ -41,10 +43,14 @@ export function createPresetSelection(
   soundscapes: Partial<Record<ModeId, SoundscapeInput>>,
 ): PresetSelection {
   const neutral = validateSoundscape();
-  const byMode = new Map<ModeId, Map<string, Soundscape>>();
+  const byMode = new Map<ModeId, Map<string, SelectedPreset>>();
   for (const preset of presets) {
-    const existing = byMode.get(preset.mode) ?? new Map<string, Soundscape>();
-    existing.set(preset.id, validateSoundscape(preset.soundscape));
+    const existing = byMode.get(preset.mode) ?? new Map<string, SelectedPreset>();
+    existing.set(preset.id, {
+      soundscape: validateSoundscape(preset.soundscape),
+      presetId: preset.id,
+      ...(preset.scenes ? { scenes: preset.scenes } : {}),
+    });
     byMode.set(preset.mode, existing);
   }
   const explicit = new Map<ModeId, Soundscape>();
@@ -59,15 +65,12 @@ export function createPresetSelection(
     defaultFor(mode) {
       const explicitSoundscape = explicit.get(mode);
       if (explicitSoundscape) return { soundscape: explicitSoundscape, presetId: null };
-      const first = byMode.get(mode)?.entries().next();
-      if (first && !first.done) {
-        return { soundscape: first.value[1], presetId: first.value[0] };
-      }
+      const first = byMode.get(mode)?.values().next();
+      if (first && !first.done) return first.value;
       return { soundscape: neutral, presetId: null };
     },
     byId(mode, presetId) {
-      const soundscape = byMode.get(mode)?.get(presetId);
-      return soundscape ? { soundscape, presetId } : null;
+      return byMode.get(mode)?.get(presetId) ?? null;
     },
   };
 }

@@ -98,4 +98,10 @@ export interface ModePreset {
   readonly name: string;
   /** The Soundscape configuration loaded when this Preset is selected. */
   readonly soundscape: SoundscapeInput;
+  /**
+   * Its own Scenes, in place of the Mode's (ADR 0018). For a Preset whose character the
+   * Mode's Scenes would undo: a Scene's overrides are absolute, so the Mode's would bring
+   * back what the Preset leaves out. The Mode's timing, transitions and limits still apply.
+   */
+  readonly scenes?: readonly SceneDefinition[];
 }

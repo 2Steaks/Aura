@@ -1,7 +1,7 @@
 import {
   createEngine,
   createRandomSource,
-  FLAGSHIP_PRESETS,
+  PRESETS,
   loadEngineWorklets,
   MODE_DEFINITIONS,
 } from '../engine/index.ts';
@@ -42,7 +42,7 @@ export function createLiveEngineHost(): EngineHost {
     createEngine(context, seed) {
       // The designed Modes and their flagship Presets: Deep Focus (the default Mode) plays its
       // flagship Soundscape and evolves through its Scenes.
-      const library = { context, presets: FLAGSHIP_PRESETS, modes: MODE_DEFINITIONS };
+      const library = { context, presets: PRESETS, modes: MODE_DEFINITIONS };
       return createEngine(
         seed === null ? library : { ...library, random: createRandomSource(seed) },
       );

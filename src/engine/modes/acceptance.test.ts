@@ -1,6 +1,6 @@
 /**
  * Every Mode within its acceptance profile across the controls' range (QA, handoff 7, ticket
- * 03): defaults, the extreme corners of the six macros (volume at full: it only ever lowers
+ * 03), for every Preset (each flagship and the further Soundscapes): defaults, the extreme corners of the six macros (volume at full: it only ever lowers
  * the level), and a seeded random sample. The fast run takes defaults and the all-low and
  * all-high corners; `npm run audit` takes all 64 corners and the random sample.
  */
@@ -18,13 +18,13 @@ import { at, offlineContext } from '../../testing/render-harness.ts';
 import {
   createEngine,
   createRandomSource,
-  FLAGSHIP_PRESETS,
   MACRO_IDS,
   MODE_DEFINITIONS,
-  MODE_IDS,
+  PRESETS,
   PREFERENCE_DIMENSIONS,
   type MacroValues,
   type ModeId,
+  type ModePreset,
 } from '../index.ts';
 import { ACCEPTANCE } from './acceptance.ts';
 
@@ -54,8 +54,11 @@ function randomPoints(count: number, seed: number): Point[] {
 const low = Object.fromEntries(MACRO_IDS.map((id) => [id, 0])) as Point;
 const high = Object.fromEntries(MACRO_IDS.map((id) => [id, 1])) as Point;
 
+/** Flagships keep their Mode's name in test titles; further Presets show their id. */
+const nameOf = (preset: ModePreset) => (preset.id.endsWith('.flagship') ? preset.mode : preset.id);
+
 async function render(
-  mode: ModeId,
+  preset: ModePreset,
   macros: Point,
   seed = 1,
   bias?: Parameters<ReturnType<typeof createEngine>['setPreferenceBias']>[0],
@@ -64,10 +67,10 @@ async function render(
   const engine = createEngine({
     context,
     random: createRandomSource(seed),
-    presets: FLAGSHIP_PRESETS,
+    presets: PRESETS,
     modes: MODE_DEFINITIONS,
   });
-  engine.setMode(mode);
+  engine.setMode(preset.mode, preset.id);
   for (const [id, value] of Object.entries(macros)) engine.setMacro(id as keyof MacroValues, value);
   if (bias) engine.setPreferenceBias(bias);
   engine.start();
@@ -82,6 +85,7 @@ async function render(
 
 function check(
   mode: ModeId,
+  name: string,
   label: string,
   rendered: AudioBuffer,
   limiter: number[],
@@ -89,36 +93,38 @@ function check(
 ) {
   const profile = ACCEPTANCE[mode];
   const peak = dbfs(truePeak(rendered, SPAN));
-  expect(peak, `${mode} ${label} true peak`).toBeLessThan(
+  expect(peak, `${name} ${label} true peak`).toBeLessThan(
     defaults ? profile.defaultTruePeakDbfs : profile.maxTruePeakDbfs,
   );
-  expect(bandShare(rendered, { toHz: 60 }, SPAN), `${mode} ${label} sub`).toBeLessThan(
+  expect(bandShare(rendered, { toHz: 60 }, SPAN), `${name} ${label} sub`).toBeLessThan(
     profile.maxSubShare,
   );
-  expect(bandShare(rendered, { toHz: 25 }, SPAN), `${mode} ${label} infrasonic`).toBeLessThan(
+  expect(bandShare(rendered, { toHz: 25 }, SPAN), `${name} ${label} infrasonic`).toBeLessThan(
     profile.maxInfrasonicShare,
   );
-  expect(bandShare(rendered, { fromHz: 4000 }, SPAN), `${mode} ${label} high`).toBeLessThan(
+  expect(bandShare(rendered, { fromHz: 4000 }, SPAN), `${name} ${label} high`).toBeLessThan(
     profile.maxHighShare,
   );
   const engaged = limiter.filter((reduction) => reduction > 0.5).length / limiter.length;
-  expect(engaged, `${mode} ${label} limiter`).toBeLessThanOrEqual(
+  expect(engaged, `${name} ${label} limiter`).toBeLessThanOrEqual(
     defaults ? 0 : profile.maxLimiterEngagement,
   );
 }
 
 describe('spectral envelope (refinement ticket 04)', () => {
   const seeds = AUDIT ? [1, 2, 3] : [1];
-  for (const mode of MODE_IDS) {
+  for (const preset of PRESETS) {
+    const { mode } = preset;
+    const name = nameOf(preset);
     it(
-      `${mode}: presence, sub against low-mid, and low within its envelope at min and max intensity`,
+      `${name}: presence, sub against low-mid, and low within its envelope at min and max intensity`,
       async () => {
         const { envelope } = ACCEPTANCE[mode];
         for (const seed of seeds) {
           for (const intensity of [0, 1]) {
-            const { rendered } = await render(mode, { intensity }, seed);
+            const { rendered } = await render(preset, { intensity }, seed);
             const bands = bandProfile(rendered, LISTENING_BANDS, SPAN);
-            const label = `${mode} seed ${seed} intensity ${intensity}`;
+            const label = `${name} seed ${seed} intensity ${intensity}`;
             expect(bands.presence, `${label} presence`).toBeLessThan(envelope.maxPresenceShare);
             expect(
               (bands.sub ?? 0) / Math.max(1e-9, bands.lowMid ?? 0),
@@ -141,8 +147,10 @@ describe('spectral envelope (refinement ticket 04)', () => {
 const PERSONAL_LOUDNESS_REACH_LU = { less: 3.5, more: 2.5 };
 
 describe('personalisation stays in character (refinement ticket 08)', () => {
-  for (const mode of MODE_IDS) {
-    it(`${mode}: at the most extreme personal profiles, within its envelope and loudness reach`, async () => {
+  for (const preset of PRESETS) {
+    const { mode } = preset;
+    const name = nameOf(preset);
+    it(`${name}: at the most extreme personal profiles, within its envelope and loudness reach`, async () => {
       for (const lean of [-1, 1]) {
         const full = Object.fromEntries(
           PREFERENCE_DIMENSIONS.map((each) => [each, lean]),
@@ -150,9 +158,9 @@ describe('personalisation stays in character (refinement ticket 08)', () => {
         const narrowing = Object.fromEntries(
           PREFERENCE_DIMENSIONS.map((each) => [each, 1]),
         ) as typeof full;
-        const { rendered, limiter } = await render(mode, {}, 1, { lean: full, narrowing });
-        const label = `${mode} lean ${lean}`;
-        check(mode, label, rendered, limiter, false);
+        const { rendered, limiter } = await render(preset, {}, 1, { lean: full, narrowing });
+        const label = `${name} lean ${lean}`;
+        check(mode, name, label, rendered, limiter, false);
         const bands = bandProfile(rendered, LISTENING_BANDS, SPAN);
         const { envelope, loudnessLufs } = ACCEPTANCE[mode];
         expect(bands.presence, `${label} presence`).toBeLessThan(envelope.maxPresenceShare);
@@ -171,14 +179,16 @@ describe('personalisation stays in character (refinement ticket 08)', () => {
 });
 
 describe.skipIf(!AUDIT)('loudness across Seeds (refinement ticket 03)', () => {
-  for (const mode of MODE_IDS) {
-    it(`${mode}: at its defaults, on its loudness target at Seeds 2 and 3`, async () => {
+  for (const preset of PRESETS) {
+    const { mode } = preset;
+    const name = nameOf(preset);
+    it(`${name}: at its defaults, on its loudness target at Seeds 2 and 3`, async () => {
       for (const seed of [2, 3]) {
-        const { rendered, limiter } = await render(mode, {}, seed);
+        const { rendered, limiter } = await render(preset, {}, seed);
         const loudness = integratedLoudness(rendered, SPAN);
         const { min, max } = ACCEPTANCE[mode].loudnessLufs;
-        expect(loudness, `${mode} seed ${seed}`).toBeGreaterThan(min);
-        expect(loudness, `${mode} seed ${seed}`).toBeLessThan(max);
+        expect(loudness, `${name} seed ${seed}`).toBeGreaterThan(min);
+        expect(loudness, `${name} seed ${seed}`).toBeLessThan(max);
         expect(limiter.every((reduction) => reduction <= 0.5)).toBe(true);
       }
     }, 300_000);
@@ -186,10 +196,12 @@ describe.skipIf(!AUDIT)('loudness across Seeds (refinement ticket 03)', () => {
 });
 
 describe('acceptance profiles', () => {
-  for (const mode of MODE_IDS) {
-    it(`${mode}: at its defaults, within loudness, true peak, bands; limiter idle`, async () => {
-      const { rendered, limiter } = await render(mode, {});
-      check(mode, 'defaults', rendered, limiter, true);
+  for (const preset of PRESETS) {
+    const { mode } = preset;
+    const name = nameOf(preset);
+    it(`${name}: at its defaults, within loudness, true peak, bands; limiter idle`, async () => {
+      const { rendered, limiter } = await render(preset, {});
+      check(mode, name, 'defaults', rendered, limiter, true);
       const loudness = integratedLoudness(rendered, SPAN);
       const { min, max } = ACCEPTANCE[mode].loudnessLufs;
       expect(loudness).toBeGreaterThan(min);
@@ -200,7 +212,7 @@ describe('acceptance profiles', () => {
     const points: [string, Point][] = AUDIT
       ? [
           ...corners().map((point, i): [string, Point] => [`corner ${i}`, point]),
-          ...randomPoints(8, MODE_IDS.indexOf(mode) + 11).map((point, i): [string, Point] => [
+          ...randomPoints(8, PRESETS.indexOf(preset) + 11).map((point, i): [string, Point] => [
             `random ${i}`,
             point,
           ]),
@@ -210,11 +222,11 @@ describe('acceptance profiles', () => {
           ['all high', high],
         ];
     it(
-      `${mode}: across the controls (${points.length} points), within its profile`,
+      `${name}: across the controls (${points.length} points), within its profile`,
       async () => {
         for (const [label, point] of points) {
-          const { rendered, limiter } = await render(mode, point);
-          check(mode, label, rendered, limiter, false);
+          const { rendered, limiter } = await render(preset, point);
+          check(mode, name, label, rendered, limiter, false);
         }
       },
       AUDIT ? 3_600_000 : 300_000,

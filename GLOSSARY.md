@@ -24,6 +24,10 @@ _Avoid_: Track, song, playlist, mix
 A saved, named starting point within a Mode, made of Parameter values and variation ranges as plain data. It defines the space a Soundscape evolves within, not a fixed sound.
 _Avoid_: Patch, favourite (a favourite is a Preset the listener has marked), snapshot
 
+**Further Soundscape**:
+A Preset beyond its Mode's flagship (the default), such as Soft Noise in Deep Focus. It plays within its Mode's limits and may bring its own Scenes (ADR 0018). `PRESETS` lists every Preset; `FLAGSHIP_PRESETS` only the four defaults.
+_Avoid_: Variant, sub-mode
+
 **Preview**:
 Trying a Soundscape from the explorer while something plays: it cross-fades in without becoming the listener's choice. Keep makes it the choice; going back, or leaving the explorer, cross-fades back to what was playing.
 _Avoid_: Audition (that is the developer's listening renders), sample

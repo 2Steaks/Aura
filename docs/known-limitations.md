@@ -26,5 +26,6 @@ Everything AURA doesn't do, or can't yet show it does, stated plainly (QA, hando
 - **Adjustments in the first moment of a session** (before it opens, a fraction of a second after play) aren't learned.
 - **The developer view stays at `?dev`**, holding controls the interface doesn't (less/more taps, texture "distracting" and ban, the Seed, the quality tier).
 - **Engine follow-ups from the M2 critique**: low-band crowding, movement/beat coupling at low movement, loaded-run reproducibility, and transition details (audio-engine tickets 12–15), all waiting on listening.
-- **One Preset per Mode**: the explorer lists the four flagships; more Presets are a sound-design decision. Preview is most useful across Modes until there are more.
+- **Few Soundscapes so far**: one per Mode, plus Soft Noise in Deep Focus. Each further one is designed and auditioned individually, not generated.
+- **Soft Noise's colour has no control on the main screen**: it drifts slowly around the middle by design. On a wide screen, Sound design → the organic noise's brightness sets it, and holds against the drift. A colour control in Sound controls is a candidate if the listening pass wants one.
 - **Saving a favourite names it automatically** (Mode and time); naming it is a rename in Favourites, a deliberate trade for saving in one tap.

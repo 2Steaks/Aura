@@ -4,7 +4,7 @@
  * a session can be rated later, or deleted along with everything learned from it.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { FLAGSHIP_PRESETS } from '../../engine/index.ts';
+import { PRESETS } from '../../engine/index.ts';
 import type { SessionSummary } from '../../personalisation/index.ts';
 import { MODE_COPY } from '../copy.ts';
 import { duration, when } from '../format.ts';
@@ -20,7 +20,7 @@ const ENDINGS: Readonly<Record<string, string>> = {
 };
 
 function soundscapeName(session: SessionSummary): string {
-  const preset = FLAGSHIP_PRESETS.find((each) => each.id === session.preset);
+  const preset = PRESETS.find((each) => each.id === session.preset);
   const mode = MODE_COPY[session.mode].name;
   return preset && preset.name !== mode ? preset.name : MODE_COPY[session.mode].tagline;
 }

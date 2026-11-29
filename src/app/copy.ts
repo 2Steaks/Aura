@@ -51,6 +51,8 @@ export const PRESET_COPY: Readonly<Record<string, string>> = {
     'Wider harmony with sixths, ninths and the odd seventh, grainy textures and a brighter, more open sky that keeps shifting.',
   'relax.flagship':
     'Warm ninths and sixths in the low mids, a soft breath of noise and long tails in a generous room.',
+  'deep-focus.soft-noise':
+    'A soft bed of noise, balanced between dark and bright, over a faint low drone. No chords: only the colour drifts, very slowly.',
   'sleep.flagship':
     'A soft low pedal and a bed of quiet noise. Very little moves, and over a long session the top end slowly closes.',
 };

@@ -3,12 +3,7 @@
  * character, a swatch in the colours the visualisation gives it, and the Scenes it moves
  * through. Choosing one cross-fades into it through the facade.
  */
-import {
-  FLAGSHIP_PRESETS,
-  MODE_DEFINITIONS,
-  MODE_IDS,
-  type ModePreset,
-} from '../../engine/index.ts';
+import { PRESETS, MODE_DEFINITIONS, MODE_IDS, type ModePreset } from '../../engine/index.ts';
 import { MODE_COPY, PRESET_COPY } from '../copy.ts';
 import { useEffect, useRef, useState } from 'react';
 import { Sheet } from '../overlays/Sheet.tsx';
@@ -82,7 +77,7 @@ export function ExplorerSheet({
         </div>
       )}
       {MODE_IDS.map((mode) => {
-        const presets = FLAGSHIP_PRESETS.filter((each) => each.mode === mode);
+        const presets = PRESETS.filter((each) => each.mode === mode);
         if (presets.length === 0) return null;
         return (
           <section key={mode} className={styles.mode} aria-label={MODE_COPY[mode].name}>
@@ -92,7 +87,10 @@ export function ExplorerSheet({
             <ul className={styles.list}>
               {presets.map((preset) => {
                 const playing = engine?.preset === preset.id;
-                const scenes = MODE_DEFINITIONS[mode].scenes.map((scene) => scene.name);
+                // A Preset with its own Scenes moves through those (ADR 0018).
+                const scenes = (preset.scenes ?? MODE_DEFINITIONS[mode].scenes).map(
+                  (scene) => scene.name,
+                );
                 const name =
                   preset.name === MODE_COPY[mode].name ? MODE_COPY[mode].tagline : preset.name;
                 return (

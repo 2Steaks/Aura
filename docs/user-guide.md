@@ -44,7 +44,7 @@ On iPhone, locking the screen may pause the sound. That's a limit of web apps on
 
 ## Exploring and favourites
 
-**Menu → Soundscapes** lists each Mode's Soundscape and the scenes it moves through.
+**Menu → Soundscapes** lists each Mode's Soundscapes and the scenes each moves through. Deep Focus has two: the flagship's held chords, and **Soft Noise**, a soft bed of noise, balanced between dark and bright, over a faint low drone.
 
 - **Play** switches to it.
 - **Preview** (while something is playing) cross-fades it in without committing. **Keep** makes it your choice; **Go back**, or closing the list, cross-fades back to what you were hearing.

@@ -11,7 +11,7 @@
 import {
   createEngine,
   createRandomSource,
-  FLAGSHIP_PRESETS,
+  PRESETS,
   MODE_DEFINITIONS,
   type Engine,
   type EngineSnapshot,
@@ -42,7 +42,7 @@ export function createSilentEngine(seed: number): Engine {
   return createEngine({
     context,
     random: createRandomSource(seed),
-    presets: FLAGSHIP_PRESETS,
+    presets: PRESETS,
     modes: MODE_DEFINITIONS,
   });
 }

@@ -418,8 +418,13 @@ export function createEngineWithDrive(
   function conduct(fresh: boolean, startAt?: number): void {
     conductor?.dispose();
     conductor = null;
-    const definition = modes[mode];
-    if (!definition || definition.scenes.length === 0) return;
+    const modeDefinition = modes[mode];
+    if (!modeDefinition) return;
+    // A Preset with its own Scenes evolves through those, on the Mode's timing (ADR 0018).
+    const definition = selected.scenes
+      ? { ...modeDefinition, scenes: selected.scenes }
+      : modeDefinition;
+    if (definition.scenes.length === 0) return;
     conductor = createConductor({
       definition,
       base: selected.soundscape,
