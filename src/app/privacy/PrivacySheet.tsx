@@ -1,0 +1,173 @@
+/**
+ * Privacy & data (ticket 12): what AURA keeps, where and why, in plain words; your data to
+ * read, export, import (checked and previewed, applied only when you confirm) and delete.
+ * Nothing here talks to a server: there isn't one.
+ */
+import { useId, useState, type ChangeEvent } from 'react';
+import { when } from '../format.ts';
+import { Sheet } from '../overlays/Sheet.tsx';
+import { useServices } from '../services.ts';
+import { checkAll, deleteAll, download, exportAll, importAll, type FullCheck } from './data.ts';
+import styles from './PrivacySheet.module.css';
+
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+type Pending = { readonly text: string; readonly check: Extract<FullCheck, { ok: true }> };
+
+export function PrivacySheet() {
+  const services = useServices();
+  const fileId = useId();
+  const [shown, setShown] = useState<string | null>(null);
+  const [pending, setPending] = useState<Pending | null>(null);
+  const [message, setMessage] = useState<{ text: string; problem: boolean } | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  async function chooseFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    setPending(null);
+    setMessage(null);
+    if (!file) return;
+    const text = await file.text();
+    const check = await checkAll(services, text);
+    if (check.ok) setPending({ text, check });
+    else setMessage({ text: check.error, problem: true });
+  }
+
+  async function applyImport() {
+    if (!pending) return;
+    const result = await importAll(services, pending.text);
+    setPending(null);
+    setShown(null);
+    setMessage(
+      result.ok
+        ? { text: 'Your data was imported. It replaced what was here before.', problem: false }
+        : { text: result.error, problem: true },
+    );
+  }
+
+  return (
+    <Sheet title="Privacy & data">
+      <section className={styles.section} aria-label="What AURA keeps">
+        <p className={styles.lead}>Everything AURA keeps stays on this device.</p>
+        <p className={styles.text}>
+          There are no accounts and no servers, and nothing is sent anywhere. AURA keeps the
+          feedback you give, your listening sessions, your favourites and what it has learned from
+          them, so it can shape the sound the way you like it. It also keeps how you've set the app
+          up, such as your sound controls and settings.
+        </p>
+        <p className={styles.text}>
+          <strong>Your data does not sync between devices.</strong> Each browser on each device has
+          its own. To move it, export it here and import the file on the other device. Clearing this
+          site's data in your browser deletes it.
+        </p>
+      </section>
+
+      <section className={styles.section} aria-label="Your data">
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className={styles.action}
+            aria-expanded={shown !== null}
+            onClick={() =>
+              shown === null
+                ? void exportAll(services).then((file) => setShown(file.text))
+                : setShown(null)
+            }
+          >
+            {shown === null ? 'Show my data' : 'Hide my data'}
+          </button>
+          <button
+            type="button"
+            className={styles.action}
+            onClick={() => void exportAll(services).then(download)}
+          >
+            Export my data
+          </button>
+          <input
+            id={fileId}
+            type="file"
+            accept="application/json,.json"
+            className="visually-hidden"
+            aria-label="Import from a file"
+            onChange={(event) => void chooseFile(event)}
+          />
+          <label htmlFor={fileId} className={styles.action}>
+            Import from a file
+          </label>
+        </div>
+        {shown !== null && (
+          <pre className={styles.data} tabIndex={0} aria-label="Your stored data">
+            {shown}
+          </pre>
+        )}
+      </section>
+
+      <div role="status" aria-live="polite">
+        {message && (
+          <p className={message.problem ? styles.problem : styles.text}>{message.text}</p>
+        )}
+      </div>
+
+      {pending && (
+        <section className={styles.confirm} role="alertdialog" aria-label="Import this file?">
+          <p className={styles.lead}>Import this file?</p>
+          <p className={styles.text}>
+            Exported {when(pending.check.summary.exportedAt)}:{' '}
+            {count(pending.check.summary.events, 'piece of feedback', 'pieces of feedback')},{' '}
+            {count(pending.check.summary.sessions, 'session', 'sessions')} and{' '}
+            {count(pending.check.summary.favourites, 'favourite', 'favourites')}
+            {pending.check.interfaceSettings ? ', with app settings' : ''}. It replaces everything
+            here; nothing is merged.
+          </p>
+          <div className={styles.actions}>
+            <button type="button" className={styles.danger} onClick={() => void applyImport()}>
+              Replace my data
+            </button>
+            <button type="button" className={styles.action} onClick={() => setPending(null)}>
+              Cancel
+            </button>
+          </div>
+        </section>
+      )}
+
+      <section className={styles.section} aria-label="Delete">
+        {confirmDelete ? (
+          <div className={styles.confirm} role="alertdialog" aria-label="Delete everything?">
+            <p className={styles.text}>
+              Delete everything AURA keeps on this device: feedback, sessions, favourites, what it
+              learned, and your settings? This can't be undone. Export first if you might want it
+              back.
+            </p>
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className={styles.danger}
+                onClick={() =>
+                  void deleteAll(services).then(() => {
+                    setConfirmDelete(false);
+                    setShown(null);
+                    setMessage({ text: 'Everything was deleted.', problem: false });
+                  })
+                }
+              >
+                Yes, delete everything
+              </button>
+              <button
+                type="button"
+                className={styles.action}
+                onClick={() => setConfirmDelete(false)}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" className={styles.danger} onClick={() => setConfirmDelete(true)}>
+            Delete all my data
+          </button>
+        )}
+      </section>
+    </Sheet>
+  );
+}

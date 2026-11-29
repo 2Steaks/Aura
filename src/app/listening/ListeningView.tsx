@@ -14,6 +14,7 @@ import { AdvancedSheet } from '../advanced/AdvancedSheet.tsx';
 import { ExplorerSheet } from '../explorer/ExplorerSheet.tsx';
 import { HistorySheet } from '../history/HistorySheet.tsx';
 import { MenuSheet } from '../menu/MenuSheet.tsx';
+import { PrivacySheet } from '../privacy/PrivacySheet.tsx';
 import { ProfileSheet } from '../profile/ProfileSheet.tsx';
 import {
   applyFavourite,
@@ -279,6 +280,7 @@ export function ListeningView() {
           {overlays.top === 'save-favourite' && <SaveFavouriteSheet overrides={currentOverrides} />}
           {overlays.top === 'advanced' && <AdvancedSheet />}
           {overlays.top === 'profile' && <ProfileSheet />}
+          {overlays.top === 'privacy' && <PrivacySheet />}
           {overlays.top === 'explorer' && (
             <ExplorerSheet onSelect={(preset) => playSoundscape(preset.mode, preset.id)} />
           )}

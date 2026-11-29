@@ -20,6 +20,7 @@ const ENTRIES: readonly MenuEntry[] = [
   { id: 'profile', label: 'Your sound', hint: 'What AURA has learned you like' },
   { id: 'history', label: 'History', hint: 'Your past sessions' },
   { id: 'settings', label: 'Settings', hint: 'How AURA looks and behaves' },
+  { id: 'privacy', label: 'Privacy & data', hint: 'What AURA keeps, on this device only' },
 ];
 
 export function MenuSheet() {
