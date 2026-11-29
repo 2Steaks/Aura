@@ -17,6 +17,8 @@ Everything AURA doesn't do, or can't yet show it does, stated plainly (QA, hando
 - **No human listening pass yet**: the engine isn't signed off (audio-engine ticket 11), and every Mode, transition and personalisation extreme awaits the critical-listening log (`docs/qa/manual-checklist.md`).
 - **No device run yet**: iPhone Safari (tab and Home Screen), Android Chrome, desktop Safari and VoiceOver are all not run (local-first ticket 12, QA ticket 12).
 - **Live CPU and battery on a phone** are unmeasured at either quality tier.
+- **No long session on real hardware yet**: the hour-long memory and CPU runs on a mid-range phone and a laptop (final-refinement ticket 15) are not run. The automated performance audit covers a headless Chromium only (`docs/performance-baseline.md`).
+- **The final per-Mode listening pass against the baseline** (final-refinement tickets 01 and 15) is not done, so every sound decision since the baseline is provisional, including the mono-bass crossover and the loudness trims.
 
 ## Deferred
 
@@ -24,4 +26,5 @@ Everything AURA doesn't do, or can't yet show it does, stated plainly (QA, hando
 - **Adjustments in the first moment of a session** (before it opens, a fraction of a second after play) aren't learned.
 - **The developer view stays at `?dev`**, holding controls the interface doesn't (less/more taps, texture "distracting" and ban, the Seed, the quality tier).
 - **Engine follow-ups from the M2 critique**: low-band crowding, movement/beat coupling at low movement, loaded-run reproducibility, and transition details (audio-engine tickets 12–15), all waiting on listening.
-- **One Preset per Mode**: the explorer lists the four flagships; more Presets are a sound-design decision.
+- **One Preset per Mode**: the explorer lists the four flagships; more Presets are a sound-design decision. Preview is most useful across Modes until there are more.
+- **Saving a favourite names it automatically** (Mode and time); naming it is a rename in Favourites, a deliberate trade for saving in one tap.

@@ -6,7 +6,11 @@ Last updated: 2026-11-29 (M7, the QA audit, done: tickets 01–13; every device 
 
 ## Current milestone
 
-**M1: Foundation (handoff 1).** See the [roadmap](./roadmap.md#m1-foundation-handoff-1).
+**M8: Final refinement (handoff 8)**: every ticket an agent can do is done; what remains needs a person (the listening pass and the device runs, ticket 15). See [Milestone M8](#milestone-m8-final-refinement-handoff-8) below and the [future roadmap](./roadmap.md#after-m8-future-roadmap).
+
+## Milestone M1: Foundation (handoff 1)
+
+See the [roadmap](./roadmap.md#m1-foundation-handoff-1).
 
 | Ticket | Scope | State | Evidence |
 | --- | --- | --- | --- |
@@ -104,6 +108,41 @@ Started 2026-11-29. The pre-refinement state is tagged `pre-refinement`. No pers
 | 12 | Data stays local | Done; **found and fixed a defect** | `e2e/local-data.test.ts` in Chromium, Firefox and WebKit (a full session, every Mode, a control moved, a named favourite, a session rated in History and an export, with no request leaving the app's origin; the file imported into a fresh browser profile brings back the Mode, the favourite and the rated session); `e2e/persistence.test.ts` (delete everything leaves nothing); the Privacy & data copy says data stays on this device, doesn't sync, and moves only by export and import (UI ticket 12). **Fixed:** after an import the Listening view kept showing the old Mode until a reload; the chosen Mode is now the stored setting itself, so imported settings show at once and a running engine follows |
 | 13 | Exploration, favourites and persistence | Done; **changed two flows** | `src/app/explorer/explorer.test.tsx` (Preview cross-fades a Soundscape in through the engine's Mode transition without making it the choice; Keep makes it the choice; Go back, or leaving the explorer, cross-fades back to what was playing; offered only while sound plays); `src/app/favourites/favourites.test.tsx` (one tap saves from the main view or the explorer, named from the Mode and time, with a brief confirmation; renaming is in the list); `e2e/favourites.test.ts` in Chromium, Firefox and WebKit (a control, a one-tap favourite and the last Mode survive a reload; the favourite reopened plays with sound). **Changed:** saving a favourite no longer opens a naming sheet (one action, as the brief asks; the sheet was removed and naming moved to Rename); the explorer gained Preview alongside Play |
 | 14 | Mobile, accessibility, visualisation cost | Done | `src/app/a11y.test.tsx` (axe, 44 px targets at iPhone size, announcements), `e2e/startup.test.ts` (play/pause and Modes by keyboard alone; reduced-motion emulation honoured), `src/app/tokens.test.ts` (AA contrast), `e2e/audit/performance.audit.ts` (no frames while hidden). The visualisation now draws at most 15 frames a second while paused (30 playing, 20 in Sleep, 10 with reduced motion), and is driven by the engine's parameters and a slow level envelope, never a per-frame spectrum |
+| 15 | Manual test checklist and long-session performance | **Not run: needs a person and real devices.** The matrix is below, every row PENDING | Nothing here is claimed as passed. Items found in it go to known limitations, or are fixed before the ticket closes |
+| 16 | Documentation deliverables | Done (written ahead of 15, at the owner's instruction to keep going; anything 15 finds is to be folded in) | [install.md](./install.md), [user-guide.md](./user-guide.md), [audio-engine.md](./audio-engine.md) (new); [architecture.md](./architecture.md) updated to the shipped layout, facade and app composition (section 14); [known-limitations.md](./known-limitations.md) and [roadmap.md](./roadmap.md) (future roadmap by listening value) updated; `GLOSSARY.md`, `CLAUDE.md`, `CHANGELOG.md`. The final verify record is below |
+
+### Final verify record (final-refinement ticket 16)
+
+2026-11-29, `npm run verify` on macOS (Darwin 25.6), Node 26.13, Playwright 1.65.1, exit 0:
+
+| Step | Result |
+| --- | --- |
+| Typecheck (`tsc -b`, strict) | Passed |
+| Lint (ESLint, Prettier check) | Passed |
+| Unit and offline-render tests (Vitest browser mode, Chromium) | 79 files passed, 2 skipped (the opt-in audit and audition files); 713 tests passed, 14 skipped |
+| Production build | Passed |
+| End-to-end (Chromium, Firefox, WebKit, against the e2e build) | 71 passed, 0 failed, 0 skipped |
+
+The long audit (`npm run audit`) last passed after the mono-bass change: 46 tests (10-minute renders on Seeds 1–2 for every Mode, the acceptance sweep and the transition matrix). These are machine checks. They don't replace the listening pass or the device runs below.
+
+### Device test matrix (final-refinement ticket 15)
+
+One row per platform. Each covers first-tap audio, Mode switching, play/pause, timers, offline launch, backgrounding and the lock screen, and headphone or Bluetooth changes (the full steps are in [docs/qa/manual-checklist.md](./qa/manual-checklist.md)). Fill in the date, device and browser version, and mark each item passed, failed (with the issue) or not run. Nothing here has been run yet.
+
+| Platform | Date | Device | Browser version | First tap | Modes | Play/pause | Timers | Offline launch | Background / lock screen | Device changes | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| iOS Safari (tab) | — | — | — | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | **Not run** |
+| iOS Home Screen app | — | — | — | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | **Not run** |
+| Android Chrome | — | — | — | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | **Not run** |
+| Desktop Chrome | — | — | — | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | **Not run** |
+| Desktop Safari | — | — | — | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | **Not run** |
+| Desktop Firefox | — | — | — | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | **Not run** |
+
+One informal report so far: on 2026-11-29 the owner said "app and sound is working!" without naming the device or browser. It shows first-tap audio worked somewhere; it isn't recorded against any row.
+
+**Long session (at least an hour).** Mid-range phone: PENDING. Laptop: PENDING. Record heap size and CPU at the start and every 15 minutes; a steady upward heap trend is a failure. Automated stand-in, headless Chromium only: `e2e/audit/performance.audit.ts` (`docs/performance-baseline.md`).
+
+**Final listening pass per Mode, against the baseline renders.** Deep Focus, Creative, Relax, Sleep: all PENDING.
 
 ### Baseline audition measurements (pre-refinement, 2026-11-29)
 

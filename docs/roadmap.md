@@ -110,3 +110,20 @@ Some exit criteria apply to every milestone and aren't repeated below:
 - Production build, PWA install, offline support, data locality and target-browser audio all confirmed.
 - Deliverables: installation instructions, architecture and audio-engine documentation, user guide, known limitations, future roadmap.
 - The owner has used AURA as their daily ambient source for at least a week and recorded the verdict.
+
+---
+
+## After M8: future roadmap
+
+Ordered by what each item would do for the listening experience, not by size. The first two items are the remaining exit criteria of M8 itself. They need a person, and nothing below them should start until they're done, because their findings may reorder everything else.
+
+1. **The critical listening pass, and acting on it.** Every Mode for at least ten minutes on headphones, laptop speakers and a phone speaker, against the baseline renders (`npm run audition`, the checklist in `docs/qa/manual-checklist.md`). The measurements already point at likely work: the low band (60–250 Hz) holds 70–89% of the energy in every Mode, Creative's low-mid reaches 53%, and the mono-bass crossover and loudness trims were set by measurement alone. Whatever listening finds outranks everything below.
+2. **Real-device verification** (final-refinement ticket 15): iPhone Safari in a tab and from the Home Screen, Android Chrome, desktop Safari and Firefox, VoiceOver, and an hour-long session on a phone and a laptop. Whether iOS reports headphone changes, and what the lock screen really does, decides whether the device-change and lock-screen handling need more work.
+3. **Engine follow-ups that are audible** (audio-engine tickets 12–15): movement and beating coupling at low movement, transition details, and reproducibility under load. Each is small; together they're the difference between good and seamless.
+4. **A second and third Soundscape per Mode**, each designed and auditioned as carefully as the flagship rather than generated from it. This is what makes Preview and favourites worth having, and it's the most direct way to add variety without adding Modes. More Modes are not planned: four exceptional ones are the point.
+5. **The Sleep night arc**: a Sleep that keeps evolving slowly for hours without a timer (darker, sparser, quieter by stages) for listeners who leave it on all night, with the same no-loop and level guarantees.
+6. **Pruning muted Layers** to save battery on phones, if the device runs show it matters (today they run at zero gain so unmuting is seamless; cost is within budget).
+7. **Personalisation the listener can steer more directly**: a per-Mode "more like this / less like this" on specific qualities, shown in Your sound with its effect, still explainable and still bounded by each Mode's design.
+8. **Rendering a session to a file** (the engine already renders offline): for listening away from the device, with the same loudness and safety as live playback.
+
+Not planned, by design: cross-device sync or any server, machine learning, accounts, and claims about focus, sleep or health.

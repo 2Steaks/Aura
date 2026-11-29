@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-AURA is a personal, local-first generative ambient audio app (a self-built alternative to Endel). The code is at the foundation stage: a minimal engine facade in `src/engine/` (no React/DOM), a bare app shell in `src/app/`, offline-render tests, and shared test support (audio assertions, WAV export) in `src/testing/`. Planning material:
+AURA is a personal, local-first generative ambient audio app (a self-built alternative to Endel). All eight handoffs have been worked through (final refinement, handoff 8, done except the checks only a person can make: device runs and critical listening, recorded as PENDING in `docs/development-status.md`). The engine is in `src/engine/` (no React/DOM; sound design as data in `src/engine/modes/`), the preference model and Local Store in `src/personalisation/`, the React app and its Audio Lifecycle controller in `src/app/`, end-to-end suites in `e2e/`, and shared test support in `src/testing/`. Start with `docs/architecture.md` and `docs/audio-engine.md`; the user-facing docs are `docs/install.md` and `docs/user-guide.md`. Planning material:
 
 - `instruction.md`: the overarching instruction that takes priority over everything else. Optimise for the quality of the finished listening experience, not for the quickest implementation. Four exceptional sound environments beat twenty mediocre ones. Think like an audio product designer and sound engineer. Challenge weak design decisions and explain trade-offs.
 - `plan/handoff-1.md` … `handoff-8.md`: a phased brief, worked through in order:

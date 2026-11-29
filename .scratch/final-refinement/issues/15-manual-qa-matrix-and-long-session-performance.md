@@ -11,3 +11,7 @@
 - [ ] A long session (at least one hour) on a mid-range phone and a laptop shows no memory growth trend and acceptable CPU; the measurements are recorded
 - [ ] A final critical listening pass per mode is recorded against the baseline from 01
 - [ ] No critical errors remain; anything non-critical is listed as a known limitation
+
+## Comments
+
+- 2026-11-29: The checklist matrix is in `docs/development-status.md` ("Device test matrix"), every row PENDING; the steps are `docs/qa/manual-checklist.md`. The checkbox for the matrix existing is left unticked until rows hold real results. Status stays `ready-for-human`.

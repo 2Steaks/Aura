@@ -1,8 +1,10 @@
 # AURA technical architecture
 
-Status: foundation (handoff 1). This is the design every later phase builds on. If something here turns out to be wrong, change this document and record why in an ADR. Don't route around it quietly.
+Status: as shipped after final refinement (handoff 8), 2026-11-29. Written at the foundation as the design every later phase builds on, and updated as each phase attached; the "As implemented" notes record what changed from the original design and why. If something here turns out to be wrong, change this document and record why in an ADR. Don't route around it quietly.
 
-Related: [roadmap](./roadmap.md), [dependency strategy](./dependency-strategy.md), [development checklist](./development-checklist.md), [development status](./development-status.md), [glossary](../GLOSSARY.md), [ADRs](./adr/).
+For the engine in one place see [audio-engine.md](./audio-engine.md); for the app's composition and lifecycle, section 14.
+
+Related: [audio engine](./audio-engine.md), [roadmap](./roadmap.md), [dependency strategy](./dependency-strategy.md), [development checklist](./development-checklist.md), [development status](./development-status.md), [glossary](../GLOSSARY.md), [ADRs](./adr/).
 
 ---
 
@@ -50,10 +52,12 @@ AURA has five modules plus a composition root. Dependencies point one way only.
 | Module | Owns | May import | Must never import |
 | --- | --- | --- | --- |
 | **Audio engine** (`src/engine/`) | Facade, context lifecycle, master bus, layer contract and layers, parameter definitions and smoothing, random source, control clock, AudioWorklet processors | Web Audio types only | React, react-dom, `document`, `window` (beyond what Web Audio itself requires), any other AURA module |
-| **Sound design** (`src/sound-design/`) | Mode definitions, presets, harmonic vocabularies, variation ranges, all expressed as typed data | Engine *types* | Engine internals, React, storage |
+| **Sound design** (`src/engine/modes/`, as shipped) | Mode definitions, Presets, Scenes, harmonic vocabularies, variation ranges, loudness trims and acceptance profiles, all expressed as typed data | Engine *types* | Engine internals, React, storage |
 | **Personalisation** (`src/personalisation/`) | Weighted-preference model, explanation of why a value was chosen, profile derivation | Engine and sound-design *types* | Web Audio, React, IndexedDB |
-| **Storage** (`src/storage/`) | IndexedDB schema, migrations, repositories, export/import format | Personalisation and sound-design *types* | Engine, React |
-| **UI / app shell** (`src/app/`) | React components, the engine adapter hook, visualisation | Engine facade, personalisation, storage | Engine internals (nodes, layers, worklets) |
+| **Storage** (as shipped: the Local Store in `src/personalisation/store.ts`, the app's services in `src/app/storage.ts` and `src/app/settings.ts`) | IndexedDB schema, migrations, repositories, export/import format | Personalisation and sound-design *types* | Engine, React |
+| **UI / app shell** (`src/app/`) | React components, the Audio Lifecycle controller (`engine-host.ts`), visualisation | Engine facade, personalisation, storage | Engine internals (nodes, layers, worklets) |
+
+**Where the plan changed.** Sound design ended up as data inside the engine package (`src/engine/modes/`) rather than a sibling module: the Mode definitions are validated against engine-owned bounds and the Scenes are interpreted by the engine's conductor, so keeping them beside the types they must satisfy made the boundary simpler, not looser. They are still pure data; no Mode is a special case in engine code. Storage split along its consumers: the personalisation package owns its IndexedDB store (one database, versioned migrations, ADR 0014), and the app owns the services around it (settings, status, persistence requests). Neither the engine nor the sound-design data knows storage exists.
 
 **Why the engine depends on nothing.** The engine is the part that must run unchanged in three places: live in the browser, in offline renders inside tests, and (possibly, later) offline to render a WAV export. Anything it imports comes along to all three. React in particular brings a scheduling model (renders, effects, strict-mode double invocation) that is the wrong clock for audio. Keeping the engine import-free is what makes the offline test harness possible at all. See [ADR 0001](./adr/0001-engine-ui-separation.md).
 
@@ -63,53 +67,57 @@ AURA has five modules plus a composition root. Dependencies point one way only.
 
 ---
 
-## 3. Intended directory layout
+## 3. Directory layout
 
-This is the layout as it stands after the foundation, with the directories later phases add marked as planned. Directories appear when their phase needs them, not before. When the tree changes, this section is updated to match.
+As shipped. Each phase added its directories when it needed them.
 
 ```
 /
-├── CHANGELOG.md                 user-visible changes, newest first
-├── CLAUDE.md                    agent guidance + canonical commands
-├── GLOSSARY.md                  domain language
-├── instruction.md               overarching instruction (takes priority)
-├── index.html
-├── package.json
-├── vite.config.ts               build + Vitest browser-mode config
+├── CHANGELOG.md · CLAUDE.md · GLOSSARY.md · instruction.md · index.html · package.json
+├── vite.config.ts               build, PWA (vite-plugin-pwa), Vitest browser-mode config
 ├── eslint.config.js             lint, including the engine-boundary rules (section 2)
-├── docs/
-│   ├── architecture.md          this document
-│   ├── roadmap.md
-│   ├── dependency-strategy.md
-│   ├── development-checklist.md
-│   ├── development-status.md
-│   ├── adr/                     architecture decision records
-│   └── agents/                  agent-skill configuration
+├── docs/                        this document, audio-engine, install, user guide, references,
+│   ├── adr/                     modes/, qa/, roadmap, status, limitations; ADRs; agent config
+│   └── …
+├── e2e/                         end-to-end suites (Node test runner + Playwright: Chromium,
+│                                Firefox, WebKit) against a production build; audit/ for long runs
 ├── plan/                        handoff briefs 1–8
+├── public/                      icons, manifest assets
 └── src/
-    ├── main.tsx                 React entry point
+    ├── main.tsx                 entry: production services, then <App>
     ├── engine/                  NO React, NO DOM, no imports from outside src/engine/
-    │   ├── index.ts             public surface: a pure re-export of createEngine + public types
-    │   ├── engine.ts            facade implementation (+ test-only createEngineWithDrive)
-    │   ├── master-bus.ts        headroom gain → safety limiter → soft-clip backstop → output, meter tap
-    │   ├── fade-envelope.ts     start/stop fade gain whose level is always computable
-    │   ├── mix.ts               connectSummed: deterministic summing of many sources
-    │   ├── audio-clock.ts       afterAudioTime: clean-up timed on the audio clock
-    │   ├── range.ts             the shared Range ({ min, max }) type
-    │   ├── params/              parameter definitions, clamping, smoothing, level taper
-    │   ├── layers/              layer contract, registry, layer bank, one file per Layer
-    │   ├── modes/               the Mode id vocabulary
-    │   ├── random/              seeded PRNG, labelled sub-streams
-    │   ├── *.test.ts            offline-render tests through the facade
-    │   ├── clock/               planned: control clock (live timer / offline suspend-driven)
-    │   └── worklets/            planned: AudioWorklet processors (allocation-free)
-    ├── app/                     React UI + composition root: App.tsx, liveEngine.ts (owns the live
-    │                            AudioContext, gesture unlock, the UI's engine adapter)
-    ├── testing/                 render harness, audio assertions, level-over-time analysis, WAV writer
-    ├── sound-design/            planned, handoff 3: modes/, presets/ (typed data)
-    ├── personalisation/         planned, handoff 4: preference model (pure functions)
-    ├── storage/                 planned, handoff 6: IndexedDB repositories, export/import
-    └── assets/fonts/            planned, handoff 5: self-hosted woff2
+    │   ├── index.ts             public surface (pure re-exports)
+    │   ├── engine.ts            the facade (+ test-only createEngineWithDrive)
+    │   ├── master-bus.ts        trim → high-pass → guardrail → tilt → mono bass → limiter →
+    │   │                        backstop → volume → gate; meter tap
+    │   ├── fade-envelope.ts · mix.ts · audio-clock.ts · quality.ts · range.ts
+    │   ├── layers/              contract, registry, Bloom, one file per Layer
+    │   ├── params/              Parameter definitions, clamping, smoothing, level taper
+    │   ├── macros/              listening macros → Layer/Parameter targets
+    │   ├── modulation/          the shared modulation bank
+    │   ├── clock/               control clock (audio-clock driven; offline via suspend)
+    │   ├── director/            chord and texture-event decisions
+    │   ├── conductor/           Scenes over time (ADR 0011)
+    │   ├── harmony/             the harmonic centre
+    │   ├── noise/               noise sources and AudioWorklet processors (ADR 0008)
+    │   ├── space/               reverb (procedural IR) and delays (ADR 0006)
+    │   ├── sleep/               sleep timer and wind-down
+    │   ├── soundscape/          Soundscape schema, validation, neutral default (ADR 0005)
+    │   ├── modes/               sound design as data: catalogue, Mode definitions, loudness,
+    │   │                        acceptance profiles
+    │   ├── random/              seeded PRNG, labelled sub-streams, controlled randomness
+    │   └── *.test.ts            offline-render tests through the facade
+    ├── personalisation/         the explainable preference model, events, sessions, favourites,
+    │                            profile, export/import (transfer.ts), the Local Store (store.ts)
+    ├── app/                     React UI and composition root
+    │   ├── App.tsx · services.ts · production.ts      composition root and its services
+    │   ├── engine-host.ts · liveEngine.ts             Audio Lifecycle controller (section 14)
+    │   ├── personalisation-host.ts · settings.ts · storage.ts · pwa.ts · platform-signals.ts
+    │   ├── listening/ explorer/ favourites/ history/ profile/ privacy/ settings-screen/
+    │   │   advanced/ menu/ overlays/ components/ visualisation/ styles/
+    │   └── testing/             app test seams: test services, render-app
+    ├── audition/                audition renders for critical listening (npm run audition)
+    └── testing/                 render harness, audio assertions, WAV writer
 ```
 
 Tests sit next to the code they cover (`*.test.ts`). The render harness and audio assertions live in `src/testing/` because every module's tests use them, and they must never end up in the production bundle (nothing outside tests imports them).
@@ -120,34 +128,40 @@ Tests sit next to the code they cover (`*.test.ts`). The render harness and audi
 
 The facade is a deep module: a small interface over a lot of behaviour. The UI, personalisation and every test talk to it and to nothing else inside the engine. Its job is to make unsafe audio impossible to request: every value is clamped, every change is ramped, every start and stop is faded.
 
-### 4.1 Intended interface
+### 4.1 Interface
 
-This sketch fixes the shape. Exact names and types are settled in code by tickets 02, 04 and 05, and this section gets updated to match.
+As shipped (`src/engine/engine.ts`; each method's contract is documented there).
 
 ```ts
-type ModeId = 'deep-focus' | 'creative' | 'relax' | 'sleep';
-
 interface EngineOptions {
-  /** Live AudioContext or OfflineAudioContext. The engine never creates one. */
-  context: BaseAudioContext;
-  /** Seeded random source. Defaults to a seed drawn once from crypto.getRandomValues. */
-  random?: RandomSource;
-  /** Soundscape configuration per Mode from sound design (ADR 0005). Defaults to the neutral one. */
-  soundscapes?: Partial<Record<ModeId, SoundscapeInput>>;
+  context: BaseAudioContext;                       // injected, never created (ADR 0002)
+  random?: RandomSource;                           // seeded; default from crypto.getRandomValues
+  soundscapes?: Partial<Record<ModeId, SoundscapeInput>>;  // validated at creation (ADR 0005)
+  presets?: readonly ModePreset[];                 // tuned Presets per Mode
+  modes?: Partial<Record<ModeId, ModeDefinition>>; // Scenes the conductor moves through (ADR 0011)
+  disableWorklets?: boolean;                       // force the native fallbacks (ADR 0008)
+  qualityTier?: QualityTier;                       // 'full' | 'reduced'
 }
 
 interface Engine {
-  start(): void;                           // fades in over the attack time
-  stop(): void;                            // fades out to true silence over the release time
-  setMode(mode: ModeId): void;             // loads the Mode's Soundscape (crossfade while playing: audio-engine ticket 09)
-  setLayerLevel(layer: LayerId, level: number): void;   // 0–1, clamped, smoothed
-  setParameter(id: ParameterId, value: number): void;   // clamped to its safe range, smoothed
-  getState(): Readonly<EngineSnapshot>;    // playing state, seed, mode, validated soundscape, levels, parameter values
-  getOutputLevel(): OutputLevel;           // { peakDbfs, rmsDbfs } of the actual output (meter tap)
-  dispose(): void;                         // idempotent; leaves the engine inert
+  start(): void;                                   // fades in (3.5 s)
+  stop(fadeSeconds?: number): void;                // fades out to exact silence (Mode's own fade by default)
+  interrupt(): void;                               // the system cut the sound: silent now, resumes from silence
+  setMode(mode: ModeId, presetId?: string): void;  // cross-fades while playing (14–20 s)
+  setLayerLevel(layer: LayerId, level: number): void;   // clamped, smoothed; an override
+  setParameter(id: ParameterId, value: number): void;   // clamped, smoothed; an override
+  resetOverrides(): void;                          // back to the Soundscape's own values
+  setMacro(id: MacroId, value: number): void;      // listening macros (intensity, texture, movement…)
+  setQualityTier(tier: QualityTier): void;
+  setVolume(volume: number): void;                 // after the limiter, cubic taper
+  setSleepTimer(seconds: number, windDownSeconds?: number): void;
+  extendSleepTimer(seconds: number): void;
+  cancelSleepTimer(): void;                        // a wind-down under way recovers smoothly
+  setPreferenceBias(bias: PreferenceBias): void;   // personalisation's nudge to generation
+  getState(): EngineSnapshot;                      // serialisable snapshot, incl. observed levels
+  getOutputLevel(): OutputLevel;                   // { peakDbfs, rmsDbfs } of the actual output
+  dispose(): void;                                 // idempotent; leaves the engine inert
 }
-
-declare function createEngine(options: EngineOptions): Engine;
 ```
 
 Design rules behind it:
@@ -158,14 +172,16 @@ Design rules behind it:
 - **`getState` returns a snapshot, not live objects.** It is cheap, serialisable and safe to hand to React.
 - **`dispose` is idempotent.** It stops sound immediately but click-free (a very short ramp, not a hard cut), disconnects every node, stops the control clock and makes later calls no-ops. It does **not** close the AudioContext, because it didn't create it.
 
-### 4.2 Planned additions, not yet committed
+### 4.2 The additions planned at the foundation, and what happened
 
-Two additions are expected and are listed here so nobody is surprised:
+Two additions were expected at the foundation:
 
 - **`subscribe(listener): unsubscribe`** (handoff 5 or 6). The engine's state can change without a facade call: a fade completes, or the browser suspends the context when the phone locks. The UI adapter needs a change notification for `useSyncExternalStore`. Until then the adapter re-reads `getState()` after its own calls.
 - **A generation-bias input for personalisation** (handoff 4). Personalisation nudges *how* sound is generated: the variation ranges and texture likelihoods, not just the current values. That may need a method that accepts a bias structure. It gets an ADR when it is designed.
 
 **Soundscape loading (audio-engine ticket 01, [ADR 0005](./adr/0005-soundscape-loading-through-create-engine.md)).** Soundscape configurations arrive through `createEngine({ soundscapes })`, one optional input per Mode, and `setMode` selects one. No method was added. Inputs are validated once, at creation (`src/engine/soundscape/validate.ts`). Layers read the active Soundscape through their `LayerContext` when a Bloom starts.
+
+**What happened.** `subscribe` was never added: the Audio Lifecycle controller (section 14) polls `getState()` every 250 ms and on its own calls, and notifies React through `useSyncExternalStore`. That proved enough, and kept the engine free of listener bookkeeping. The generation bias became `setPreferenceBias` (personalisation, handoff 4; see [personalisation-model.md](./personalisation-model.md)). Later additions (`interrupt`, `setVolume`, the sleep timer, overrides and `resetOverrides`, `setMacro`, `setQualityTier`) each added a method without changing an existing one.
 
 Neither addition changes an existing method. Adding layers in handoff 2 must not change the facade at all: new layers just appear as new `LayerId` and `ParameterId` values.
 
@@ -299,6 +315,8 @@ A Layer turns its routing table into a modulation signal with `modulation.signal
 
 ## 9. Where later phases plug in
 
+The plan as written at the foundation. Where each phase actually attached is noted after the table.
+
 | Phase | Attaches at | What it must not do |
 | --- | --- | --- |
 | Handoff 2: full layer set, modulation, reverb/delay | New layers implementing the layer contract; send effects on the mix bus; new `ParameterId`s | Change the facade's existing methods |
@@ -306,6 +324,8 @@ A Layer turns its routing table into a modulation signal with `modulation.signal
 | Handoff 4: personalisation | Pure functions in `src/personalisation/` that take a profile plus a mode definition and return parameter values and generation biases, applied through the facade | Touch Web Audio; be anything other than explainable (every adjustment traceable to recorded inputs) |
 | Handoff 5: UI | `useEngine` adapter over the facade (`useSyncExternalStore` once `subscribe` exists); visualisation reads parameter values from the snapshot and level from the meter tap | Hold engine nodes; drive the visualisation through React state at frame rate |
 | Handoff 6: storage, PWA, lifecycle | Repositories in `src/storage/` (preferences, presets, session history, feedback, profile) behind interfaces; composition root handles context suspension, resume and interruption | Let the engine know storage exists; imply cross-device sync |
+
+**As shipped.** Handoff 2 attached as planned (new Layers, the space stage, macros) without changing a facade method. Handoff 3's data arrives through `createEngine({ presets, modes })`, from `src/engine/modes/` (section 2). Handoff 4 is the `src/personalisation/` package, applied through `setPreferenceBias` and macro values. Handoff 5's adapter is the Audio Lifecycle controller with `useSyncExternalStore` over polled snapshots; the visualisation reads parameters from the snapshot and level from `getOutputLevel()` on its own frame loop. Handoff 6's repositories live in the personalisation package's Local Store and the app's services (section 14).
 
 **Storage seam in more detail.** IndexedDB holds preferences, presets, session history, feedback and the profile. Storage exposes repositories with plain-data types, so personalisation and the UI never see IndexedDB transactions. The export/import format is a versioned JSON document that the user can read. `localStorage` holds only small, non-sensitive UI preferences, such as the last selected tab.
 
@@ -412,3 +432,27 @@ Deferred on purpose, to the phase that has the information:
 - The preference model's weights and decay: handoff 4.
 - The styling approach, typography and visualisation technique (Canvas 2D or WebGL): handoff 5.
 - The IndexedDB schema, the service-worker strategy, and whether the iOS background-playback bridge is viable: handoff 6.
+
+---
+
+## 14. App composition and the audio lifecycle
+
+As shipped (handoffs 5–8).
+
+**Composition root.** `src/main.tsx` builds the production services (`src/app/production.ts`) and renders `<App services>`. `AppServices` is the app's only route to the outside world: `audio` (the Audio Lifecycle controller), `personalisation` (a host over the model and its store), `settings` (the interface settings repository), `storage` (Local Store status, problems and persistence requests) and `now` (the clock). Tests pass stand-ins for each (`src/app/testing/test-services.ts`), so the whole app runs in a component test with a controlled clock and a recording engine over a real, unrendered `OfflineAudioContext`.
+
+**The Audio Lifecycle controller** (`src/app/engine-host.ts`, [GLOSSARY](../GLOSSARY.md)). It owns the live `AudioContext` and engine and presents one **Playback state** to the interface (`idle`, `starting`, `playing`, `pausing`, `paused`, `interrupted`, `device-changed`, `unavailable`) with a typed problem. It:
+
+- creates or resumes the context synchronously inside the tap (iOS gesture rules), and reports `blocked` if it doesn't run within 1.5 s;
+- queues calls made before the engine exists, keeping only the latest per control;
+- detects a suspension it didn't ask for (a call, Siri, another app) and calls `engine.interrupt()`, so a resume fades in from silence rather than jumping in at full level;
+- recovers a closed context with a new engine set up as the last one was;
+- suspends the context once a stop fade has reached silence, to save power;
+- keeps the sleep timer's deadline on the wall clock as well, so a timer that ran out while the page was frozen still ends the session on time;
+- takes platform signals (`src/app/platform-signals.ts`): output-device changes (pause by default, ADR 0016), Media Session actions from the lock screen, and a BroadcastChannel so only one tab plays.
+
+**Sessions** (`src/app/listening/session.ts`). A session opens when sound starts and records listening time, banked per stretch of playing. A pause followed by play within a minute continues it. It checkpoints every 30 s and when the page is hidden, and it ends as the listener's stop, the sleep timer, an interruption (which never counts against the sound) or unexpectedly.
+
+**Offline and updates.** A generated service worker precaches every built file; updates wait until playback is paused and the listener accepts (ADR 0017).
+
+**End-to-end seam.** `e2e/` builds a production bundle with a test hook (`window.__aura`: the controller's state and the output level) and drives it in Chromium, Firefox and WebKit, with a network guard that fails any request leaving the app's origin.
