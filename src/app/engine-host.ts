@@ -61,6 +61,8 @@ export interface HostState {
    * and the session is recorded as ending at the deadline.
    */
   readonly sleepDeadline: number | null;
+  /** The live audio context's own state (`running`, `suspended`…), or null before the first tap. */
+  readonly contextState: string | null;
 }
 
 /** The parts of an audio context the host needs: real in the app, a stand-in in UI tests. */
@@ -163,6 +165,7 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
     starting: false,
     playback: 'idle',
     sleepDeadline: null,
+    contextState: null,
   };
   const now = options.now ?? (() => Date.now());
   let sleepDeadline: number | null = null;
@@ -179,6 +182,8 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
     if (problem === 'unsupported' || problem === 'failed') return 'unavailable';
     if (problem === 'blocked' || problem === 'interrupted') return 'interrupted';
     if (starting) return 'starting';
+    // Still resuming: the engine has started, but the context isn't running yet.
+    if (snapshot?.playing && resuming) return 'starting';
     if (deviceChanged && !snapshot?.playing) return 'device-changed';
     if (!snapshot) return 'idle';
     if (snapshot.playing) return 'playing';
@@ -222,7 +227,14 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
         signals.media.describe(title, artist);
       }
     }
-    state = { engine: snapshot, problem, starting, playback, sleepDeadline };
+    state = {
+      engine: snapshot,
+      problem,
+      starting,
+      playback,
+      sleepDeadline,
+      contextState: context?.state ?? null,
+    };
     for (const listener of listeners) listener();
   }
 

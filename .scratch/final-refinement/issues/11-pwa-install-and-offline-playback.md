@@ -4,11 +4,15 @@
 
 **Blocked by:** 09
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] An end-to-end test confirms the manifest is valid and the required icons resolve
-- [ ] An end-to-end test confirms the service worker registers and controls the page
-- [ ] An end-to-end test confirms that after one online load, a reload with the network disabled renders the app and starts audio
-- [ ] Fonts and assets load from the app's own origin while offline
-- [ ] Any gaps found are fixed, not just documented
-- [ ] Typecheck, lint, tests and build pass
+- [x] An end-to-end test confirms the manifest is valid and the required icons resolve
+- [x] An end-to-end test confirms the service worker registers and controls the page
+- [x] An end-to-end test confirms that after one online load, a reload with the network disabled renders the app and starts audio
+- [x] Fonts and assets load from the app's own origin while offline
+- [x] Any gaps found are fixed, not just documented
+- [x] Typecheck, lint, tests and build pass
+
+## Comments
+
+- 2026-11-29: Covered by the QA audit's offline suites in three engines; no gaps found.

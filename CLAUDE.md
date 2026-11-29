@@ -26,7 +26,7 @@ Uses npm. On a fresh machine, run `npm install` then `npx playwright install chr
 - `npm run verify`: typecheck, lint, tests, production build, then the end-to-end suite against that build. This is what "verified" means.
 - `npm run dev`: Vite dev server for the app shell.
 - `npm run build`: production build into `dist/`.
-- `npm run e2e`: build, then the end-to-end suite (`e2e/`, Node's test runner driving Playwright's Chromium against Vite's preview server): offline boot and play, no external requests, precache completeness, manifest and installability. `npm run e2e:run` skips the build.
+- `npm run e2e`: build, then the end-to-end suite (`e2e/`, Node's test runner driving Playwright's Chromium against Vite's preview server): offline boot and play, no external requests, precache completeness, manifest and installability. `npm run e2e:run` skips the build. One spec: `node --test e2e/startup.test.ts` (it builds its own `dist-e2e`).
 - `npm run audition`: renders every Mode's flagship at Seeds 1–3 for 2 min and Seed 1 for 15 min into `renders/audition-*.wav`, with measurements in `renders/audition-*-measurements.json` (the refinement baseline; about 10 minutes).
 - `npm run audit`: the slow QA audit (handoff 7): every test with `AURA_AUDIT=1` (tests marked audit-only run their full sweeps), then the build and every e2e suite including `e2e/audit/`. The e2e suites run in Chromium, Firefox and WebKit where Playwright has them installed (`npx playwright install firefox webkit`), skipping the others.
 - `npm run e2e:webkit`: an opt-in smoke run of the build in Playwright's WebKit (needs `npx playwright install webkit`). Not iOS verification.

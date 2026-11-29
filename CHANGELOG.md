@@ -7,6 +7,7 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 ## [Unreleased]
 
 ### Added
+- Startup and switching checked end to end in three browsers, by mouse and by keyboard (final-refinement ticket 09). Fixed: in Firefox and Safari the app briefly reported playing while the audio was still waking up. The visualisation now slows to 15 frames a second while paused, to save power (ticket 14).
 - Fades and personalisation checked against the design (final-refinement tickets 07–08): every fade and glide is listed with its length and curve in the parameter reference; the sleep fade is checked to fall steadily to silence; and every Mode at the most extreme personal profiles is checked to stay inside its own loudness, tonal envelope and safety limits.
 - The bass is now centred (final-refinement tickets 05–06): below 100 Hz the sound is mono, so a single speaker or one earbud keeps all of it, and the lows never drift between the ears. Above that, the stereo movement is unchanged. Tests now check every Mode over long renders for loops, for its spectral envelope minute by minute, and for mono safety at maximum movement.
 - Each Mode now declares its spectral envelope (final-refinement ticket 04): a ceiling on the presence band where harshness lives, on sub-bass against the low-mids, and on how much of the sound may sit in the low band. Tested at minimum and maximum intensity across Seeds. Opening up the low-heavy Modes is left for a listening session.

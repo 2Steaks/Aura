@@ -1,7 +1,8 @@
 /**
  * The visualisation (ticket 04): a full-bleed canvas behind the Listening view, drawing from the
  * engine's snapshot through the visual mapping. Built so it can never cost sound quality:
- * - frames are capped (30 a second, 20 in Sleep, 10 with reduced motion) and rendering stops
+ * - frames are capped (30 a second, 20 in Sleep, 15 while paused, 10 with reduced motion) and
+ *   rendering stops
  *   while the page is hidden;
  * - the drawing buffer is a fraction of the screen's pixels (soft forms need no more), and
  *   shrinks further if frames start arriving late;
@@ -24,7 +25,7 @@ import {
 } from './visual-mapping.ts';
 import styles from './Visualisation.module.css';
 
-const FRAME_CAP = { normal: 30, sleep: 20, reducedMotion: 10 } as const;
+const FRAME_CAP = { normal: 30, sleep: 20, paused: 15, reducedMotion: 10 } as const;
 /** The drawing buffer's share of the screen's CSS pixels, and its limits. */
 const RESOLUTION = { start: 0.5, min: 0.2, max: 0.5, maxPixels: 640 * 640 } as const;
 const LEVEL_READ_MS = 100;
@@ -78,6 +79,8 @@ export function Visualisation({ mode, setting, reducedMotion }: VisualisationPro
     function cap(): number {
       const { mode: shown, reducedMotion: reduced } = live.current;
       if (reduced) return FRAME_CAP.reducedMotion;
+      // Paused, the field barely moves: half the frames do.
+      if (!audio.getState().engine?.playing) return FRAME_CAP.paused;
       return shown === 'sleep' ? FRAME_CAP.sleep : FRAME_CAP.normal;
     }
 
