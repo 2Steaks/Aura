@@ -1,12 +1,17 @@
 /**
- * The end-to-end harness (handoff 6, seam 3): the production build served by Vite's preview
- * server, driven by Playwright's Chromium. Each suite starts its own server on a free port.
+ * The end-to-end harness (handoffs 6–7, seam B): the production build plus a read-only test
+ * hook (`dist-e2e`), served by Vite's preview server with its service worker, driven by
+ * Playwright in Chromium, Firefox or WebKit. Each suite starts its own server on a free port.
  */
-import { chromium, type Browser } from 'playwright';
+import assert from 'node:assert/strict';
+import { chromium, firefox, webkit, type Browser, type Locator, type Page } from 'playwright';
 import { build, preview, type PreviewServer } from 'vite';
 
 /** The e2e build: the production build plus the read-only test hook (src/app/test-hook.ts). */
 export const E2E_OUT_DIR = 'dist-e2e';
+
+export type BrowserEngine = 'chromium' | 'firefox' | 'webkit';
+export const ENGINES: readonly BrowserEngine[] = ['chromium', 'firefox', 'webkit'];
 
 /** Build the app for the e2e suites, optionally stamped (two builds that differ). */
 export async function buildForTests(stamp = ''): Promise<void> {
@@ -22,12 +27,18 @@ export async function buildForTests(stamp = ''): Promise<void> {
 
 export interface Harness {
   readonly url: string;
+  readonly engine: BrowserEngine;
   readonly browser: Browser;
   close(): Promise<void>;
 }
 
-export async function startHarness(): Promise<Harness> {
-  await buildForTests();
+const LAUNCHERS = { chromium, firefox, webkit };
+
+export async function startHarness(
+  engine: BrowserEngine = 'chromium',
+  { rebuild = true } = {},
+): Promise<Harness> {
+  if (rebuild) await buildForTests();
   const server: PreviewServer = await preview({
     preview: { port: 0, strictPort: false, host: '127.0.0.1' },
     build: { outDir: E2E_OUT_DIR },
@@ -35,15 +46,70 @@ export async function startHarness(): Promise<Harness> {
   });
   const address = server.httpServer.address();
   if (!address || typeof address === 'string') throw new Error('No preview address.');
-  const browser = await chromium.launch({
-    args: ['--autoplay-policy=no-user-gesture-required'],
-  });
+  const browser = await LAUNCHERS[engine].launch(
+    engine === 'chromium' ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {},
+  );
   return {
     url: `http://127.0.0.1:${address.port}`,
+    engine,
     browser,
     async close() {
       await browser.close();
       await new Promise<void>((resolve) => server.httpServer.close(() => resolve()));
     },
   };
+}
+
+/** Whether Playwright has this browser installed here (suites skip the ones it hasn't). */
+export function installed(engine: BrowserEngine): boolean {
+  try {
+    return LAUNCHERS[engine].executablePath().length > 0 && Boolean(LAUNCHERS[engine]);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A tap. Real mouse input everywhere but WebKit, where Playwright 27.2's mouse doesn't reach
+ * any page in this environment (a plain test page included), so the click is dispatched.
+ */
+export async function tap(harness: Harness, target: Locator): Promise<void> {
+  if (harness.engine === 'webkit') await target.dispatchEvent('click');
+  else await target.click();
+}
+
+/**
+ * Fails the test on any request leaving the app's origin. Returns a check to call at the end.
+ */
+export function guardNetwork(page: Page, origin: string): () => void {
+  const foreign: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (['http:', 'https:'].includes(url.protocol) && url.origin !== origin) {
+      foreign.push(request.url());
+    }
+  });
+  return () => assert.deepEqual(foreign, [], `requests to other origins: ${foreign.join(', ')}`);
+}
+
+/** The engine's snapshot through the test hook. */
+export interface HookState {
+  readonly playback: string;
+  readonly engine: { readonly playing: boolean; readonly mode: string } | null;
+}
+
+export function hookState(page: Page): Promise<HookState> {
+  return page.evaluate(() => {
+    const hook = (window as { __aura?: { state(): unknown } }).__aura;
+    if (!hook) throw new Error('No test hook: is this the e2e build?');
+    return JSON.parse(JSON.stringify(hook.state())) as HookState;
+  });
+}
+
+/** The output's RMS level now, dBFS (−Infinity when silent), through the test hook. */
+export function outputRms(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const hook = (window as { __aura?: { outputLevel(): { rmsDbfs: number } | null } }).__aura;
+    return hook?.outputLevel()?.rmsDbfs ?? -Infinity;
+  });
 }

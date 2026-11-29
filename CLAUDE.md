@@ -27,6 +27,7 @@ Uses npm. On a fresh machine, run `npm install` then `npx playwright install chr
 - `npm run dev`: Vite dev server for the app shell.
 - `npm run build`: production build into `dist/`.
 - `npm run e2e`: build, then the end-to-end suite (`e2e/`, Node's test runner driving Playwright's Chromium against Vite's preview server): offline boot and play, no external requests, precache completeness, manifest and installability. `npm run e2e:run` skips the build.
+- `npm run audit`: the slow QA audit (handoff 7): every test with `AURA_AUDIT=1` (tests marked audit-only run their full sweeps), then the build and every e2e suite including `e2e/audit/`. The e2e suites run in Chromium, Firefox and WebKit where Playwright has them installed (`npx playwright install firefox webkit`), skipping the others.
 - `npm run e2e:webkit`: an opt-in smoke run of the build in Playwright's WebKit (needs `npx playwright install webkit`). Not iOS verification.
 - `npm run typecheck`: `tsc -b` over the app and config projects (strict).
 - `npm run lint`: ESLint plus a Prettier check. `npm run format` rewrites formatting.

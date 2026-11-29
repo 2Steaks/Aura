@@ -92,6 +92,7 @@ Started 2026-11-29. Much of what the audit asks for was built as each phase's ow
 | Ticket | Scope | State | Evidence |
 | --- | --- | --- | --- |
 | 01 | Engine observability | Done | `src/engine/observability.test.ts` (the snapshot's `observed` block, read from the graph: no limiter reduction at normal levels over 8 s, more than 3 dB when the bus is driven 30×; volume and a Layer level mid-glide between old and new, settled on the target; event nodes back at baseline after a stop and 0 after dispose); `e2e/offline.test.ts` (the read-only test hook is in the e2e build and absent from the production bundle). The e2e suites now build their own `dist-e2e` with the hook (`VITE_AURA_TEST_HOOK=1`) |
+| 02 | Playwright tracer on the production build | Done | `e2e/playback.test.ts` in Chromium, Firefox 159 and WebKit 27.2 (e2e build, service worker on): play from a tap makes sound above −60 dBFS through the test hook, with the snapshot `playing` and the button saying Pause; pause fades to below −90 dBFS with the snapshot paused; 40 rapid taps leave button and engine agreeing with no console errors; every page is guarded against requests to other origins (the guard was proven with a deliberate foreign `fetch`, then that case removed). Fast suite in `npm run verify`; `npm run audit` for the slow one. WebKit taps are dispatched: Playwright's WebKit mouse reaches no page in this environment, so the real-gesture path in WebKit is not exercised (logged under known limitations) |
 
 ## Milestone M6: Local-first, offline and audio lifecycle (handoff 6)
 
@@ -136,7 +137,7 @@ Verified by: **nobody yet**. The agent that built M6 (Claude, 2026-11-29) had no
 - Safari may clear a site's data after a period without use unless it's on the Home Screen. AURA asks for persistent storage after the first kept session or favourite, and recommends Home Screen and regular export.
 - The Audio Session API (play through the silent switch) is Safari 17 and later; earlier iOS may mute AURA with the switch.
 - `devicechange` support for AirPods and the headphone socket on iOS is unknown until checked (ADR 0016).
-- Playwright's WebKit is not iOS: its mouse clicks didn't reach any page in this environment, so the smoke dispatches clicks.
+- Playwright's WebKit is not iOS: its mouse clicks didn't reach any page in this environment (a plain test page included), so the WebKit suites dispatch clicks and the real-gesture unlock path in WebKit is untested here.
 
 ## Milestone M5: UI and product experience (handoff 5)
 
