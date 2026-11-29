@@ -23,13 +23,13 @@ import {
   MODE_IDS,
   type ModeId,
 } from '../index.ts';
+import { loudnessRange } from './loudness.ts';
 
 const SEED = 1;
 const RENDER_SECONDS = 180;
 const STEADY_FROM = FADE_IN_SECONDS + 2;
 const EVENT_SAMPLE_SECONDS = 1;
-/** The common loudness target and its tolerance (sound-design-language.md, Loudness). */
-const LOUDNESS_LUFS = { min: -21.5, max: -18.5 };
+/** Each Mode's loudness target and tolerance (modes/loudness.ts). */
 /** The limiter acts at −1.5 dBFS and the soft clip below −3; under −6 it is idle. */
 const IDLE_LIMITER_PEAK_DBFS = -6;
 /**
@@ -177,8 +177,8 @@ describe('four distinct environments at one loudness', () => {
 
   it('lands every Mode on the common loudness target', () => {
     for (const mode of MODE_IDS) {
-      expect(of(mode).lufs, mode).toBeGreaterThan(LOUDNESS_LUFS.min);
-      expect(of(mode).lufs, mode).toBeLessThan(LOUDNESS_LUFS.max);
+      expect(of(mode).lufs, mode).toBeGreaterThan(loudnessRange(mode).min);
+      expect(of(mode).lufs, mode).toBeLessThan(loudnessRange(mode).max);
     }
   });
 

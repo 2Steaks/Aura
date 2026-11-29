@@ -27,6 +27,7 @@ import { solo } from '../../testing/engine-helpers.ts';
 import { offlineContext } from '../../testing/render-harness.ts';
 import { saveRender } from '../../testing/wav.ts';
 import { createEngine, createRandomSource, FADE_IN_SECONDS, type Engine } from '../index.ts';
+import { loudnessRange } from './loudness.ts';
 import { FLAGSHIP_SOUNDSCAPES, flagshipPreset } from './catalogue.ts';
 
 const SEED = 1;
@@ -114,9 +115,9 @@ describe('Sleep flagship Soundscape, through the facade', () => {
     assertNoResonance(noiseBed, 10, { from: FADE_IN_SECONDS + 1 });
   });
 
-  it('lands on the common loudness target, −20 LUFS ±1.5', () => {
-    // The design's tolerance (sound-design-language.md, Loudness); levelled by `output.gainDb`.
-    assertIntegratedLoudnessWithin(rendered, { min: -21.5, max: -18.5 }, { from: STEADY_FROM });
+  it('lands on its loudness target, 2 LU under the common one, ±1.5', () => {
+    // modes/loudness.ts; levelled by `output.gainDb`.
+    assertIntegratedLoudnessWithin(rendered, loudnessRange('sleep'), { from: STEADY_FROM });
   });
 
   it('reports its Soundscape and a root from the Sleep range', () => {

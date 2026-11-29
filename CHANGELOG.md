@@ -7,6 +7,7 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 ## [Unreleased]
 
 ### Added
+- Level-matched Modes (final-refinement ticket 03): one loudness target in the sound design (−20 LUFS, ±1.5 LU), Deep Focus and Creative each 0.3 dB louder so every waking Mode is centred on it across Seeds, and Sleep now 2 dB quieter than the others, as the brief asks. Provisional until listened to.
 - Refinement baseline (final-refinement tickets 01–02): the pre-refinement state is tagged, `npm run audition` renders every Mode at three Seeds and at 15 minutes with measurements for A/B comparison, and the audio checks gain the five listening bands (sub, low, low-mid, presence, air).
 - The QA audit's record (qa-audit tickets 12–13): an audit report with a feature verification matrix (`docs/qa/audit-report.md`), a known-limitations document (`docs/known-limitations.md`), and a rerunnable manual device and listening checklist (`docs/qa/manual-checklist.md`). The full audit suite passes; the device and listening checks are recorded as not yet run.
 - A performance baseline (qa-audit ticket 11, `docs/performance-baseline.md`): sound about 0.3 s after the tap, every Mode within its node budget, the visualisation keeping pace under a slowed CPU and stopping when hidden, and no memory or listener growth over long use. Nothing needed optimising.

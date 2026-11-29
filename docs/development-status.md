@@ -93,6 +93,7 @@ Started 2026-11-29. The pre-refinement state is tagged `pre-refinement`. No pers
 | --- | --- | --- | --- |
 | 01 | Baseline snapshot and audition renders | Done, except the human listening log (**PENDING**) | Tag `pre-refinement`; `npm run audition` (`src/audition/audition.test.ts`) writes `renders/audition-<mode>-seed-<n>-<length>.wav` for every Mode at Seeds 1–3 for 2 min and Seed 1 for 15 min, with `renders/audition-<mode>-measurements.json`; baseline below |
 | 02 | Listening-audit helpers | Done | Loudness, repetition, band energy and stereo helpers exist from sound-design ticket 02, each proven against a synthetic defect in `src/testing/audio-assertions.test.ts`; added `LISTENING_BANDS` (sub, low, low-mid, presence, air), shown to identify a presence-heavy and a sub-heavy signal, and a 6 dB level difference measured as 6.0 LU |
+| 03 | Level-matched Modes | Implemented; **listening PENDING: switching Modes needs no volume change, and Sleep at −2 LU feels right** | `src/engine/modes/loudness.ts` (design constants: −20 LUFS target, ±1.5 LU, Sleep −2 LU, provisional until the listening log approves it); Deep Focus and Creative trims +0.3 dB to centre them on the target over Seeds 1–3, Sleep's −2 dB; `src/engine/modes/acceptance.test.ts` (every Mode on its target at its defaults; audit: at Seeds 2 and 3 too, with the limiter idle); `src/engine/modes/distinctness.test.ts` and `sleep.test.ts` read the same constants. After-renders: `npm run audition` |
 
 ### Baseline audition measurements (pre-refinement, 2026-11-29)
 

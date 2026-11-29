@@ -399,8 +399,8 @@ export const FLAGSHIP_PRESETS = [
           density: { less: 0.25, more: 0.2 },
         },
       },
-      // Levels the Mode at the common −20 LUFS target (measured; see mode-measurements.md).
-      output: { gainDb: 2.4 },
+      // Levels the Mode at the common −20 LUFS target: the mean over Seeds 1–3 (refinement baseline).
+      output: { gainDb: 2.7 },
       space: {
         reverbSeconds: 5.5,
         reverbDampingHz: 3500,
@@ -529,8 +529,8 @@ export const FLAGSHIP_PRESETS = [
           density: { less: 0.25, more: 0.3 },
         },
       },
-      // Levels the Mode at the common −20 LUFS target (measured; see mode-measurements.md).
-      output: { gainDb: 2.7 },
+      // Levels the Mode at the common −20 LUFS target: the mean over Seeds 1–3 (refinement baseline).
+      output: { gainDb: 3.0 },
       space: {
         reverbSeconds: 6,
         reverbDampingHz: 5500,
@@ -764,8 +764,9 @@ export const FLAGSHIP_PRESETS = [
           density: { less: 0.2, more: 0.1 },
         },
       },
-      // Levels the Mode at the common −20 LUFS target (measured; see mode-measurements.md).
-      output: { gainDb: 4.8 },
+      // Levels the Mode 2 LU under the common target (modes/loudness.ts): 4.8 dB measured to reach
+      // −20 LUFS (mode-measurements.md), less 2 dB, as the brief asks Sleep to sit quieter.
+      output: { gainDb: 2.8 },
       space: {
         reverbSeconds: 8,
         reverbDampingHz: 2500,

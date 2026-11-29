@@ -51,11 +51,11 @@ function randomPoints(count: number, seed: number): Point[] {
 const low = Object.fromEntries(MACRO_IDS.map((id) => [id, 0])) as Point;
 const high = Object.fromEntries(MACRO_IDS.map((id) => [id, 1])) as Point;
 
-async function render(mode: ModeId, macros: Point) {
+async function render(mode: ModeId, macros: Point, seed = 1) {
   const context = offlineContext(SECONDS);
   const engine = createEngine({
     context,
-    random: createRandomSource(1),
+    random: createRandomSource(seed),
     presets: FLAGSHIP_PRESETS,
     modes: MODE_DEFINITIONS,
   });
@@ -97,6 +97,21 @@ function check(
     defaults ? 0 : profile.maxLimiterEngagement,
   );
 }
+
+describe.skipIf(!AUDIT)('loudness across Seeds (refinement ticket 03)', () => {
+  for (const mode of MODE_IDS) {
+    it(`${mode}: at its defaults, on its loudness target at Seeds 2 and 3`, async () => {
+      for (const seed of [2, 3]) {
+        const { rendered, limiter } = await render(mode, {}, seed);
+        const loudness = integratedLoudness(rendered, SPAN);
+        const { min, max } = ACCEPTANCE[mode].loudnessLufs;
+        expect(loudness, `${mode} seed ${seed}`).toBeGreaterThan(min);
+        expect(loudness, `${mode} seed ${seed}`).toBeLessThan(max);
+        expect(limiter.every((reduction) => reduction <= 0.5)).toBe(true);
+      }
+    }, 300_000);
+  }
+});
 
 describe('acceptance profiles', () => {
   for (const mode of MODE_IDS) {

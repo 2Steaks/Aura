@@ -9,6 +9,7 @@
  * speaker), high above 4 kHz. Limiter engagement is the share of readings with the safety
  * limiter pulling more than half a dB: gain staging, not the limiter, keeps levels safe.
  */
+import { loudnessRange } from './loudness.ts';
 import type { ModeId } from './mode.ts';
 
 export interface AcceptanceProfile {
@@ -26,7 +27,6 @@ export interface AcceptanceProfile {
 }
 
 const COMMON = {
-  loudnessLufs: { min: -22, max: -18 },
   maxTruePeakDbfs: -1,
   defaultTruePeakDbfs: -5,
   maxSubShare: 0.15,
@@ -35,9 +35,9 @@ const COMMON = {
 } as const;
 
 export const ACCEPTANCE: Readonly<Record<ModeId, AcceptanceProfile>> = {
-  'deep-focus': { ...COMMON, maxHighShare: 0.05 },
-  creative: { ...COMMON, maxHighShare: 0.07 },
-  relax: { ...COMMON, maxHighShare: 0.05 },
-  // Sleep is the darkest by design.
-  sleep: { ...COMMON, maxHighShare: 0.03 },
+  'deep-focus': { ...COMMON, loudnessLufs: loudnessRange('deep-focus'), maxHighShare: 0.05 },
+  creative: { ...COMMON, loudnessLufs: loudnessRange('creative'), maxHighShare: 0.07 },
+  relax: { ...COMMON, loudnessLufs: loudnessRange('relax'), maxHighShare: 0.05 },
+  // Sleep is the darkest, and the quietest, by design.
+  sleep: { ...COMMON, loudnessLufs: loudnessRange('sleep'), maxHighShare: 0.03 },
 };
