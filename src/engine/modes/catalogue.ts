@@ -811,6 +811,13 @@ export const FLAGSHIP_SOUNDSCAPES: Readonly<Partial<Record<ModeId, ModePreset['s
  * drift the colour a little either side of the middle; the Mode's would bring the chords
  * back (ADR 0018).
  */
+/**
+ * Soft Noise's own presence ceiling (share of energy in 2–5 kHz) at the bright end of its Colour
+ * control, in place of Deep Focus's 3%: the owner listened at 0.75 and chose it. Its defaults
+ * still meet the Mode's limit.
+ */
+export const SOFT_NOISE_MAX_PRESENCE = 0.05;
+
 const SOFT_NOISE = {
   id: 'deep-focus.soft-noise',
   mode: 'deep-focus',
@@ -890,12 +897,12 @@ const SOFT_NOISE = {
       delayFeedback: 0,
     },
   },
-  // The listener's Colour slider: the centre is the design's middle (0.5); the dark half reaches
-  // half an octave down, the bright half only about a semitone up, because the middle already
-  // measures 2.0–2.6% in 2–5 kHz and Deep Focus's presence limit is 3% (reached by about 0.56
-  // on the brightest Seed at full intensity). Both ends checked on Seeds 1–3 in
-  // soft-noise.test.ts.
-  colour: { parameter: 'organic-noise.brightness', min: 0.25, centre: 0.5, max: 0.54 },
+  // The listener's Colour slider: the centre is the design's middle (0.5), the ends from deep
+  // brown (0: centroid about 270 Hz) to brighter (0.75: about 600 Hz). The bright end passes
+  // Deep Focus's 3% presence limit (about 4–4.6% in 2–5 kHz) and is allowed for this
+  // Soundscape alone at the owner's listening (2026-11-29: 0.75 chosen, nothing harsh heard);
+  // its own ceiling is SOFT_NOISE_MAX_PRESENCE. Both ends checked in soft-noise.test.ts.
+  colour: { parameter: 'organic-noise.brightness', min: 0, centre: 0.5, max: 0.75 },
   // Colour a little either side of the middle, and a slow swell; never the chords back.
   scenes: [
     {

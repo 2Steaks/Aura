@@ -32,7 +32,7 @@ describe('Colour (Soft Noise)', () => {
     await expect.element(slider).toBeVisible();
     (slider.element() as HTMLElement).focus();
     await userEvent.keyboard('{End}');
-    await until(() => test.engine()?.getState().overrides.parameters[COLOUR] === 0.54);
+    await until(() => test.engine()?.getState().overrides.parameters[COLOUR] === 0.75);
     expect(test.services.settings.load().colours['deep-focus.soft-noise']).toBe(1);
 
     // Away to the flagship (overrides clear with the Soundscape), then back: it returns.
@@ -41,15 +41,15 @@ describe('Colour (Soft Noise)', () => {
     expect(page.getByRole('slider', { name: 'Colour' }).elements()).toHaveLength(0);
     await playSoftNoise();
     await until(() => test.engine()?.getState().preset === 'deep-focus.soft-noise');
-    await until(() => test.engine()?.getState().overrides.parameters[COLOUR] === 0.54);
+    await until(() => test.engine()?.getState().overrides.parameters[COLOUR] === 0.75);
   });
 
   it('maps its centre to the design and its ends to the checked range', () => {
     const control = colourControlFor('deep-focus.soft-noise');
     if (!control) throw new Error('No Colour control.');
-    expect(toParameter(control, 0)).toBe(0.25);
+    expect(toParameter(control, 0)).toBe(0);
     expect(toParameter(control, 0.5)).toBe(0.5);
-    expect(toParameter(control, 1)).toBe(0.54);
+    expect(toParameter(control, 1)).toBe(0.75);
     for (const slider of [0, 0.2, 0.5, 0.8, 1]) {
       expect(toSlider(control, toParameter(control, slider))).toBeCloseTo(slider, 9);
     }

@@ -15,6 +15,7 @@ import {
 import { at, offlineContext } from '../../testing/render-harness.ts';
 import { createEngine, createRandomSource, MODE_DEFINITIONS, PRESETS } from '../index.ts';
 import { ACCEPTANCE } from './acceptance.ts';
+import { SOFT_NOISE_MAX_PRESENCE } from './catalogue.ts';
 
 const SECONDS = 600;
 
@@ -77,7 +78,7 @@ describe('Soft Noise', () => {
 });
 
 describe('Soft Noise colour range', () => {
-  it('at both ends of the Colour control, within Deep Focus’s limits', async () => {
+  it('at both ends of the Colour control, within Deep Focus’s limits (presence: its own ceiling at the bright end)', async () => {
     const preset = PRESETS.find((each) => each.id === 'deep-focus.soft-noise');
     const control = preset?.colour;
     if (!control) throw new Error('Soft Noise has no Colour control.');
@@ -102,7 +103,10 @@ describe('Soft Noise colour range', () => {
           const label = `seed ${seed} colour ${value} intensity ${intensity}`;
           const bands = bandProfile(rendered, LISTENING_BANDS, span);
           presences.push(bands.presence ?? 0);
-          expect(bands.presence, `${label} presence`).toBeLessThan(envelope.maxPresenceShare);
+          // The dark half keeps the Mode's presence limit; the bright end has Soft Noise's own.
+          const presenceLimit =
+            value > control.centre ? SOFT_NOISE_MAX_PRESENCE : envelope.maxPresenceShare;
+          expect(bands.presence, `${label} presence`).toBeLessThan(presenceLimit);
           expect(bands.low, `${label} low`).toBeLessThan(envelope.maxLowShare);
           expect(bandShare(rendered, { fromHz: 4000 }, span), `${label} high`).toBeLessThan(
             maxHighShare,
