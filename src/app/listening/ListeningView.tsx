@@ -31,6 +31,7 @@ import { RatingPrompt } from './RatingPrompt.tsx';
 import { useListeningSession } from './session.ts';
 import { SessionTimer } from './SessionTimer.tsx';
 import { SleepControls } from './SleepControls.tsx';
+import { StorageNotice } from './StorageNotice.tsx';
 import { ModeSelector } from './ModeSelector.tsx';
 import { PlayButton } from './PlayButton.tsx';
 import { useShortcuts } from './shortcuts.ts';
@@ -264,6 +265,7 @@ export function ListeningView() {
               </button>
             </div>
           </footer>
+          <StorageNotice />
           {session.ended && (
             <RatingPrompt
               session={session.ended}

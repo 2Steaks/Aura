@@ -1,20 +1,27 @@
-/** The App's production wiring: the live engine, IndexedDB personalisation, localStorage settings. */
-import { createIndexedDbStore, createPersonalisation } from '../personalisation/index.ts';
+/**
+ * The App's production wiring: the live engine, the Local Store (IndexedDB, or memory where the
+ * browser refuses it) behind personalisation and the interface's preferences.
+ */
+import { createPersonalisation, openLocalStore } from '../personalisation/index.ts';
 import { APP_VERSION } from './app-version.ts';
 import { createLiveEngineHost } from './liveEngine.ts';
 import { createPersonalisationHost } from './personalisation-host.ts';
 import type { AppServices } from './services.ts';
-import { createLocalSettings } from './settings.ts';
+import { createStorageService, createStoreSettings } from './storage.ts';
 
-export function createProductionServices(): AppServices {
+export async function createProductionServices(): Promise<AppServices> {
+  const store = await openLocalStore();
+  const storage = createStorageService(store);
+  const personalisation = createPersonalisation({
+    store,
+    clock: () => Date.now(),
+    appVersion: APP_VERSION,
+  });
   return {
     audio: createLiveEngineHost(),
-    personalisation: createPersonalisationHost(() =>
-      createIndexedDbStore().then((store) =>
-        createPersonalisation({ store, clock: () => Date.now(), appVersion: APP_VERSION }),
-      ),
-    ),
-    settings: createLocalSettings(),
+    personalisation: createPersonalisationHost(() => Promise.resolve(personalisation)),
+    settings: await createStoreSettings(store, storage),
     now: () => Date.now(),
+    storage,
   };
 }

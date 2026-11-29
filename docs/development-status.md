@@ -85,6 +85,14 @@ Measured with every dimension at full lean and full narrowing (flagship Presets,
 
 So a full preference moves a Mode by about −2.6 to +1.7 LU and −24% to +6% in centroid. "Less" moves further than "more" because the macros' reaches are asymmetric, and sound design has already narrowed Sleep's. Air above 4 kHz stays at or under 0.11%. Renders `preference-<mode>-less` and `-more`. Each Mode's caps are data for sound design to tighten wherever listening finds a lean that makes the Mode worse.
 
+## Milestone M6: Local-first, offline and audio lifecycle (handoff 6)
+
+Started 2026-11-29. The store personalisation built in M4 is the Local Store (ADR 0014).
+
+| Ticket | Scope | State | Evidence |
+| --- | --- | --- | --- |
+| 01–02 | Local Store: preferences, fallback, status, migrations, atomic and typed writes | Implemented; **manual check PENDING: a private window that refuses IndexedDB shows the notice and still plays** | `src/personalisation/local-store.test.ts` (one contract suite on real IndexedDB and on memory: preferences round-trip, status reports implementation and schema 5, delete-all empties preferences and import leaves them; IndexedDB only: preferences survive closing and reopening; a fresh database logs one migration from 0; a version-4 database from M4 upgrades keeping its events and logs 4 → 5; another tab opening a newer version is never blocked, and this connection then reports a `closed` error; a failed atomic write is a typed `failed` error and applies nothing; a factory that refuses gives the memory store, reported as such); `src/app/storage.test.tsx` (a preference survives a reload through a new connection; settings in an earlier version's localStorage are carried over once and removed; a failed save is reported as `quota` while the setting holds for the visit; where nothing can be saved a calm notice says so and play works; a storage problem shows calmly without stopping the sound). Headless Chromium against the dev server: a Mode chosen survives a real reload |
+
 ## Milestone M5: UI and product experience (handoff 5)
 
 Started 2026-11-28, with M2–M4 implemented and their listening and browser checks still pending (they are listed in each milestone above). Each screen counts as done only when its App-level tests pass and its manual check is recorded here.

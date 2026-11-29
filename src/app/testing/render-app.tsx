@@ -50,9 +50,12 @@ afterEach(() => {
 });
 
 /** Resolves once `done` holds, checking every few milliseconds (fails after `timeoutMs`). */
-export async function until(done: () => boolean, timeoutMs = 2000): Promise<void> {
+export async function until(
+  done: () => boolean | Promise<boolean>,
+  timeoutMs = 2000,
+): Promise<void> {
   const started = performance.now();
-  while (!done()) {
+  while (!(await done())) {
     if (performance.now() - started > timeoutMs) throw new Error('Timed out waiting.');
     await new Promise((resolve) => setTimeout(resolve, 10));
   }

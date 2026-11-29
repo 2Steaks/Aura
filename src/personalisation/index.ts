@@ -25,7 +25,12 @@ export {
   createIndexedDbStore,
   createMemoryStore,
   DATABASE_NAME,
+  DATABASE_VERSION,
+  openLocalStore,
+  StorageError,
+  type MigrationRecord,
   type PersonalisationStore,
+  type StoreStatus,
 } from './store.ts';
 export { fingerprintOf, type SoundscapeFingerprint } from './fingerprint.ts';
 export {

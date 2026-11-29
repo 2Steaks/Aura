@@ -2,7 +2,7 @@
  * The UI's own settings (handoff 5): small, non-sensitive preferences about how the interface
  * behaves, kept on this device. Personal sound data (feedback, sessions, favourites, the
  * profile) is personalisation's, never here. Behind a repository so tests use memory and the
- * app uses localStorage, which the architecture allows for exactly this kind of setting.
+ * app uses the Local Store (`storage.ts`).
  */
 import { MACRO_IDS, MODE_IDS, type MacroId, type ModeId } from '../engine/index.ts';
 
@@ -146,32 +146,5 @@ export function createMemorySettings(initial: Partial<UiSettings> = {}): Setting
   return createSettings(readSettings({ ...DEFAULT_UI_SETTINGS, ...initial }));
 }
 
+/** Where versions before the Local Store kept these settings (carried over, then removed). */
 export const SETTINGS_KEY = 'aura.ui-settings';
-
-/** localStorage, falling back to memory where it is unavailable (private modes, blocked). */
-export function createLocalSettings(
-  storage: Storage | null = safeLocalStorage(),
-): SettingsRepository {
-  let stored: UiSettings = DEFAULT_UI_SETTINGS;
-  try {
-    const text = storage?.getItem(SETTINGS_KEY) ?? null;
-    if (text !== null) stored = readSettings(JSON.parse(text));
-  } catch {
-    // Unreadable or damaged: start from the defaults.
-  }
-  return createSettings(stored, (settings) => {
-    try {
-      storage?.setItem(SETTINGS_KEY, JSON.stringify(settings));
-    } catch {
-      // Full or blocked: the settings still hold for this visit.
-    }
-  });
-}
-
-function safeLocalStorage(): Storage | null {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}

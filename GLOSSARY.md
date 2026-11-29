@@ -70,6 +70,16 @@ _Avoid_: Event (the stored record; a signal is what it means), metric
 The minimum share of a Mode's designed variation that personalisation always leaves open, so learning can narrow how a Mode wanders but never stop it wandering.
 _Avoid_: Minimum, randomness
 
+## Local-first
+
+**Local Store**:
+The one place AURA keeps data, on this device only: IndexedDB where the browser allows it, otherwise an in-memory twin with the same contract that keeps nothing after the page closes. It holds the signals, sessions, favourites, learning settings and the interface's preferences, and reports its own status. Nothing else touches IndexedDB.
+_Avoid_: Database (an implementation detail), cache, cloud
+
+**Export file**:
+One readable, versioned JSON file holding everything in the Local Store, made only when the listener asks, and the only way data moves between devices. An import checks it completely, previews it and replaces the data only after confirmation.
+_Avoid_: Backup (it is one, but not automatic), sync
+
 ## Audio engine
 
 **Engine facade**:

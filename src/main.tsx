@@ -6,10 +6,11 @@ import { createProductionServices } from './app/production.ts';
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
 
-const services = createProductionServices();
-
-createRoot(root).render(
-  <StrictMode>
-    <App services={services} />
-  </StrictMode>,
-);
+// The Local Store opens first (a few milliseconds), so the app renders with its preferences.
+void createProductionServices().then((services) => {
+  createRoot(root).render(
+    <StrictMode>
+      <App services={services} />
+    </StrictMode>,
+  );
+});

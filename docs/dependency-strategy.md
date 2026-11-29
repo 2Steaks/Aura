@@ -59,7 +59,7 @@ The scaffold may need small companion packages (types, the Vitest Playwright pro
 
 | Need | Phase | Leaning | Alternatives under consideration |
 | --- | --- | --- | --- |
-| IndexedDB access | Handoff 6 | `idb` (tiny promise wrapper, ~1 kB) or raw IndexedDB behind our own repository interface | Dexie (more capable, but much larger and with its own query model we don't need); localForage (falls back to storage we don't want) |
+| IndexedDB access | Handoff 6 (decided) | **No dependency.** Raw IndexedDB behind the Local Store (`src/personalisation/store.ts`), whose small helpers handle transaction lifetimes and whose contract suite runs against real IndexedDB. See ADR 0014 | `idb` (the earlier plan: ~1 kB and good, but it would mean rewriting a working, tested store for no listener-facing gain); Dexie (larger, with its own query model); localForage (falls back to storage we don't want) |
 | PWA / service worker | Handoff 6 | `vite-plugin-pwa` (dev-only, build-time). Generating a correct precache manifest of hashed assets by hand is error-prone, and the plugin emits a plain service worker with no runtime dependency | A hand-written service worker (full control, but we'd own cache-busting bugs) |
 | Styling | Handoff 5 | Plain CSS with CSS custom properties, via Vite's built-in CSS Modules. No dependency | Tailwind (a utility layer and build step for a small, bespoke UI); CSS-in-JS runtimes (runtime cost; no benefit here) |
 | Visualisation | Handoff 5 | Hand-written Canvas 2D or WebGL. No dependency | three.js (large for abstract 2D forms); animation libraries (they animate DOM, while the visualisation is a render loop driven by parameters) |

@@ -2,7 +2,12 @@
  * The App's test wiring: the recording engine behind the real engine host, personalisation on
  * the in-memory store, and in-memory settings. Only the factories differ from production.
  */
-import { createMemoryStore, createPersonalisation } from '../../personalisation/index.ts';
+import {
+  createMemoryStore,
+  createPersonalisation,
+  type PersonalisationStore,
+} from '../../personalisation/index.ts';
+import { createStorageService } from '../storage.ts';
 import { createEngineHost, type HostContext } from '../engine-host.ts';
 import { createPersonalisationHost } from '../personalisation-host.ts';
 import type { AppServices } from '../services.ts';
@@ -17,6 +22,8 @@ export interface TestServicesOptions {
   /** Loading the engine's worklet module fails outright. */
   readonly failPrepare?: boolean;
   readonly settings?: Partial<UiSettings>;
+  /** The store reports that nothing can be saved (a private window refusing IndexedDB). */
+  readonly noSaving?: boolean;
   /** Wall-clock time for the App and personalisation, ms (default: a clock the test moves). */
   readonly clock?: () => number;
 }
@@ -28,6 +35,8 @@ export interface TestServices {
   readonly engines: readonly FakeEngine[];
   /** The stand-in context: set its state to simulate the system pausing audio. */
   readonly context: { state: string; resume(): Promise<void> };
+  /** The Local Store behind personalisation and preferences. */
+  readonly store: PersonalisationStore;
   /** Move the default clock forward, ms. */
   advance(ms: number): void;
 }
@@ -57,7 +66,15 @@ export function createTestServices(options: TestServicesOptions = {}): TestServi
     pollMs: TEST_POLL_MS,
     blockedAfterMs: TEST_BLOCKED_AFTER_MS,
   });
-  const store = createMemoryStore();
+  const memory = createMemoryStore();
+  // The memory store stands in for IndexedDB here, and says so unless a test asks otherwise.
+  const store: PersonalisationStore = {
+    ...memory,
+    status: async () => ({
+      ...(await memory.status()),
+      implementation: options.noSaving ? 'memory' : 'indexeddb',
+    }),
+  };
   // A clock the test moves by hand, starting at the real time.
   let offset = 0;
   const clock = options.clock ?? (() => Date.now() + offset);
@@ -73,6 +90,7 @@ export function createTestServices(options: TestServicesOptions = {}): TestServi
       // would slow the whole suite, and only the visualisation's own tests look at it.
       settings: createMemorySettings({ visualisation: 'off', ...options.settings }),
       now: clock,
+      storage: createStorageService(store),
     },
     advance: (ms) => {
       offset += ms;
@@ -80,5 +98,6 @@ export function createTestServices(options: TestServicesOptions = {}): TestServi
     engine: () => engines.at(-1) ?? null,
     engines,
     context,
+    store,
   };
 }
