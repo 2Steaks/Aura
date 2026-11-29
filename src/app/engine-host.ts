@@ -189,10 +189,12 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
         refresh();
         return;
       }
+      // Already running at the tap: a later suspension is the system's, not the browser's.
+      if (context?.state === 'running') ranSinceStart = true;
       refresh();
       const audio = context;
       setTimeout(() => {
-        if (audio && audio.state !== 'running' && problem === null) {
+        if (audio && audio.state !== 'running' && !ranSinceStart && problem === null) {
           problem = 'blocked';
           refresh();
         }
