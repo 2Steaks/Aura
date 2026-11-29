@@ -62,9 +62,10 @@ export function ListeningView() {
   const { engine, problem, starting, playback: heard } = useHostState();
   const [initial] = useState(() => settings.load());
   /** The Mode chosen before the engine exists; afterwards the snapshot says. */
-  const [chosen, setChosen] = useState(initial.mode);
   const [controlsOpen, setControlsOpen] = useState(false);
   const live = useUiSettings();
+  /** The Mode chosen (the stored one): what the engine plays once it exists. */
+  const chosen = live.mode;
   const overlays = useOverlayStack();
   /** Keyboard focus is on one of the controls: they must not hide under it. */
   const [keyboardInside, setKeyboardInside] = useState(false);
@@ -98,7 +99,6 @@ export function ListeningView() {
     (next: ModeId, preset?: string) => {
       const current = audio.getState().engine;
       if (next === (current?.mode ?? chosen) && (!preset || preset === current?.preset)) return;
-      setChosen(next);
       // Playing: the engine cross-fades into the new Mode over its transition time.
       if (preset) audio.setMode(next, preset);
       else audio.setMode(next);
@@ -132,6 +132,17 @@ export function ListeningView() {
 
   const currentOverrides = useCallback(() => overridesOf(audio.getState().engine), [audio]);
 
+  // The stored Mode changed from elsewhere (an import): a running engine follows it, with
+  // that Mode's remembered controls. (Before the engine exists the view already shows it.)
+  useEffect(() => {
+    const engine = audio.getState().engine;
+    if (!engine || engine.mode === chosen) return;
+    audio.setMode(chosen);
+    for (const [id, value] of Object.entries(rememberedMacros(settings.load(), chosen))) {
+      audio.setMacro(id as ListeningMacro, value);
+    }
+  }, [chosen, audio, settings]);
+
   const onMode = useCallback((next: ModeId) => selectMode(next), [selectMode]);
   useShortcuts({ onToggle: toggle, onMode });
 
@@ -150,7 +161,6 @@ export function ListeningView() {
    */
   const startFavourite = useCallback(
     (favourite: Favourite) => {
-      setChosen(favourite.mode);
       const saved = settings.load();
       const { intensity, texture, movement } = favourite.macros;
       settings.save({
