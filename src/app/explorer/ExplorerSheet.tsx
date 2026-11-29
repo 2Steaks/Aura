@@ -10,9 +10,8 @@ import {
   type ModePreset,
 } from '../../engine/index.ts';
 import { MODE_COPY, PRESET_COPY } from '../copy.ts';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Sheet } from '../overlays/Sheet.tsx';
-import { useOverlays } from '../overlays/overlays.ts';
 import { useHostState, useServices } from '../services.ts';
 import { MODE_PROFILES, type Rgb } from '../visualisation/visual-mapping.ts';
 import styles from './ExplorerSheet.module.css';
@@ -32,12 +31,25 @@ function swatch(preset: ModePreset): string {
 
 interface ExplorerSheetProps {
   readonly onSelect: (preset: ModePreset) => void;
+  /** Save what's playing as a favourite, in one tap. */
+  readonly onSave: () => void;
+  /** The Preset being previewed, if any. */
+  readonly previewing: string | null;
+  readonly onPreview: (preset: ModePreset) => void;
+  readonly onKeep: () => void;
+  readonly onBack: () => void;
 }
 
-export function ExplorerSheet({ onSelect }: ExplorerSheetProps) {
+export function ExplorerSheet({
+  onSelect,
+  onSave,
+  previewing,
+  onPreview,
+  onKeep,
+  onBack,
+}: ExplorerSheetProps) {
   const { engine } = useHostState();
   const { personalisation } = useServices();
-  const { replace } = useOverlays();
   /** Presets with at least one favourite. */
   const [favoured, setFavoured] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => {
@@ -45,8 +57,30 @@ export function ExplorerSheet({ onSelect }: ExplorerSheetProps) {
       setFavoured(new Set(all.flatMap((each) => (each.preset ? [each.preset] : []))));
     });
   }, [personalisation]);
+  // Leaving the explorer without keeping a preview goes back to what was playing.
+  const leave = useRef(onBack);
+  useEffect(() => {
+    leave.current = onBack;
+  });
+  useEffect(() => () => leave.current(), []);
+
   return (
     <Sheet title="Soundscapes">
+      {previewing && (
+        <div className={styles.preview} role="group" aria-label="Previewing">
+          <p className={styles.description}>
+            Previewing. It fades in over a few seconds; keep it, or go back to what was playing.
+          </p>
+          <div className={styles.actions}>
+            <button type="button" className={styles.choose} onClick={onKeep}>
+              Keep
+            </button>
+            <button type="button" className={styles.choose} onClick={onBack}>
+              Go back
+            </button>
+          </div>
+        </div>
+      )}
       {MODE_IDS.map((mode) => {
         const presets = FLAGSHIP_PRESETS.filter((each) => each.mode === mode);
         if (presets.length === 0) return null;
@@ -71,7 +105,11 @@ export function ExplorerSheet({ onSelect }: ExplorerSheetProps) {
                     <div className={styles.text}>
                       <p className={styles.name}>
                         {name}
-                        {playing && <span className={styles.now}> · Playing</span>}
+                        {playing && (
+                          <span className={styles.now}>
+                            {previewing === preset.id ? ' · Previewing' : ' · Playing'}
+                          </span>
+                        )}
                         {favoured.has(preset.id) && (
                           <span className={styles.now}> · In favourites</span>
                         )}
@@ -91,11 +129,24 @@ export function ExplorerSheet({ onSelect }: ExplorerSheetProps) {
                       >
                         {playing ? 'Playing' : 'Play'}
                       </button>
+                      {!playing && engine?.playing && previewing !== preset.id && (
+                        <button
+                          type="button"
+                          className={styles.choose}
+                          aria-label={`Preview ${MODE_COPY[mode].name}: ${name}`}
+                          onClick={() => onPreview(preset)}
+                        >
+                          Preview
+                        </button>
+                      )}
                       {playing && (
                         <button
                           type="button"
                           className={styles.choose}
-                          onClick={() => replace('save-favourite')}
+                          onClick={() => {
+                            onSave();
+                            setFavoured((each) => new Set([...each, preset.id]));
+                          }}
                         >
                           Save as favourite
                         </button>

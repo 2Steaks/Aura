@@ -52,3 +52,57 @@ describe('Soundscape explorer', () => {
     expect(test.engine()?.getState().preset).toBe('sleep.flagship');
   });
 });
+
+describe('previewing a Soundscape (refinement ticket 13)', () => {
+  it('cross-fades in without becoming the choice; leaving goes back', async () => {
+    const test = await renderApp({ settings: { mode: 'deep-focus' } });
+    await page.getByRole('button', { name: 'Play' }).click();
+    await until(() => test.engine()?.getState().playing === true);
+    const before = test.engine()?.getState().preset ?? null;
+    const dialog = await openExplorer();
+    await dialog
+      .getByRole('button', { name: /^Preview Relax/ })
+      .first()
+      .click();
+    const engine = test.engine();
+    expect(engine?.getState().mode).toBe('relax');
+    await expect.element(dialog.getByRole('group', { name: 'Previewing' })).toBeVisible();
+    // Not the choice: the stored Mode is still Deep Focus.
+    expect(test.services.settings.load().mode).toBe('deep-focus');
+    await page.getByRole('button', { name: 'Close' }).click();
+    await until(() => engine?.getState().mode === 'deep-focus');
+    expect(engine?.callsTo('setMode').at(-1)).toEqual(
+      before === null ? ['deep-focus'] : ['deep-focus', before],
+    );
+    await expect.element(page.getByRole('radio', { name: 'Deep Focus' })).toBeChecked();
+  });
+
+  it('Keep makes it the choice; Go back returns', async () => {
+    const test = await renderApp({ settings: { mode: 'deep-focus' } });
+    await page.getByRole('button', { name: 'Play' }).click();
+    await until(() => test.engine()?.getState().playing === true);
+    const dialog = await openExplorer();
+    await dialog
+      .getByRole('button', { name: /^Preview Creative/ })
+      .first()
+      .click();
+    await dialog.getByRole('button', { name: 'Go back' }).click();
+    expect(test.engine()?.getState().mode).toBe('deep-focus');
+    await dialog
+      .getByRole('button', { name: /^Preview Sleep/ })
+      .first()
+      .click();
+    await dialog.getByRole('button', { name: 'Keep' }).click();
+    expect(test.services.settings.load().mode).toBe('sleep');
+    await page.getByRole('button', { name: 'Close' }).click();
+    // Kept: closing doesn't go back.
+    await expect.element(page.getByRole('radio', { name: 'Sleep' })).toBeChecked();
+    expect(test.engine()?.getState().mode).toBe('sleep');
+  });
+
+  it('only offers a preview while sound plays', async () => {
+    await renderApp();
+    const dialog = await openExplorer();
+    expect(dialog.getByRole('button', { name: /^Preview/ }).elements()).toHaveLength(0);
+  });
+});

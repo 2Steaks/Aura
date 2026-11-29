@@ -1,6 +1,7 @@
 /**
- * Favourites through the whole App (ticket 09): save what's playing with a name; the list shows
- * it with the right values; Play starts a fresh engine set up with its Mode, Preset and macros
+ * Favourites through the whole App (ticket 09; one tap since refinement ticket 13): save what's
+ * playing in one tap, named from the Mode and time, renamed in the list; the list shows it with
+ * the right values; Play starts a fresh engine set up with its Mode, Preset and macros
  * through the facade; rename and delete update the repository; the explorer offers saving the
  * Soundscape playing.
  */
@@ -16,16 +17,6 @@ async function playIn(mode: 'relax' | 'sleep' | 'creative' | 'deep-focus') {
   return test;
 }
 
-async function saveAs(name: string) {
-  await page.getByRole('button', { name: 'Save as favourite' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Save as favourite' });
-  await expect.element(dialog).toBeVisible();
-  const field = dialog.getByLabelText('Name');
-  await field.fill(name);
-  await dialog.getByRole('button', { name: 'Save' }).click();
-  await expect.element(dialog).not.toBeInTheDocument();
-}
-
 async function openFavourites() {
   await page.getByRole('button', { name: 'Menu' }).click();
   await page.getByRole('button', { name: /^Favourites/ }).click();
@@ -35,6 +26,20 @@ async function openFavourites() {
 }
 
 const stored = async (test: TestServices) => test.services.personalisation.favourites();
+
+/** One tap saves; naming it is a rename in the list. */
+async function saveAs(name: string) {
+  await page.getByRole('button', { name: 'Save as favourite' }).click();
+  await expect.element(page.getByText(/^Saved to Favourites as/)).toBeVisible();
+  const dialog = await openFavourites();
+  const entries = dialog.getByRole('listitem');
+  await entries.first().getByRole('button', { name: 'Rename' }).click();
+  await dialog.getByLabelText('New name').fill(name);
+  await dialog.getByRole('button', { name: 'Save name' }).click();
+  await expect.element(dialog.getByRole('listitem', { name })).toBeVisible();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect.element(dialog).not.toBeInTheDocument();
+}
 
 describe('favourites', () => {
   it('save what is playing with a name; the list shows it', async () => {
@@ -55,13 +60,12 @@ describe('favourites', () => {
     await expect.element(entry).toMatchTextContent(/Relax/);
   });
 
-  it('the name is suggested from the Mode when left as it is', async () => {
+  it('one tap saves, named from the Mode, and says so', async () => {
     const test = await playIn('sleep');
     await page.getByRole('button', { name: 'Save as favourite' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Save as favourite' });
-    expect((dialog.getByLabelText('Name').element() as HTMLInputElement).value).toMatch(/^Sleep, /);
-    await dialog.getByRole('button', { name: 'Save' }).click();
     await expect.poll(async () => (await stored(test))[0]?.name).toMatch(/^Sleep, /);
+    await expect.element(page.getByText(/^Saved to Favourites as “Sleep, /)).toBeVisible();
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
   });
 
   it('Play starts a fresh engine with its Mode, Preset and macros', async () => {
@@ -107,11 +111,8 @@ describe('favourites', () => {
     // Only the one playing can be saved: a favourite keeps what you hear.
     expect(explorer.getByRole('button', { name: 'Save as favourite' }).elements()).toHaveLength(1);
     await explorer.getByRole('button', { name: 'Save as favourite' }).click();
-    const save = page.getByRole('dialog', { name: 'Save as favourite' });
-    await save.getByRole('button', { name: 'Save' }).click();
     await expect.poll(async () => (await stored(test)).length).toBe(1);
-    await page.getByRole('button', { name: 'Menu' }).click();
-    await page.getByRole('button', { name: /^Soundscapes/ }).click();
+    // Saved where you are: the explorer stays open and marks it.
     await expect
       .element(page.getByRole('region', { name: 'Relax' }))
       .toMatchTextContent(/In favourites/);

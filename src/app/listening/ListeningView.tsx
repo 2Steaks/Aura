@@ -3,13 +3,13 @@
  * engine's snapshot through the host; everything done goes through the host's facade calls.
  */
 import { useCallback, useEffect, useMemo, useState, type FocusEvent } from 'react';
-import type { EngineSnapshot, ModeId } from '../../engine/index.ts';
+import type { EngineSnapshot, ModeId, ModePreset } from '../../engine/index.ts';
 import { DEVICE_CHANGED_COPY, MODE_COPY, PROBLEM_COPY } from '../copy.ts';
 import { nowPlaying } from '../now-playing.ts';
 import { useHostState, useServices, useUiSettings } from '../services.ts';
 import { HeartIcon, MenuIcon, SlidersIcon } from '../components/icons.tsx';
 import { FavouritesSheet } from '../favourites/FavouritesSheet.tsx';
-import { SaveFavouriteSheet } from '../favourites/SaveFavouriteSheet.tsx';
+import { suggestedName } from '../favourites/names.ts';
 import { AdvancedSheet } from '../advanced/AdvancedSheet.tsx';
 import { ExplorerSheet } from '../explorer/ExplorerSheet.tsx';
 import { HistorySheet } from '../history/HistorySheet.tsx';
@@ -58,10 +58,9 @@ function freshSeed(): number {
 }
 
 export function ListeningView() {
-  const { audio, personalisation, settings } = useServices();
+  const { audio, personalisation, settings, storage, now } = useServices();
   const { engine, problem, starting, playback: heard } = useHostState();
   const [initial] = useState(() => settings.load());
-  /** The Mode chosen before the engine exists; afterwards the snapshot says. */
   const [controlsOpen, setControlsOpen] = useState(false);
   const live = useUiSettings();
   /** The Mode chosen (the stored one): what the engine plays once it exists. */
@@ -130,7 +129,32 @@ export function ListeningView() {
     settings.save({ ...settings.load(), advancedOpen });
   }, [advancedOpen, settings]);
 
-  const currentOverrides = useCallback(() => overridesOf(audio.getState().engine), [audio]);
+  /** The last favourite saved, briefly confirmed. */
+  const [savedAs, setSavedAs] = useState<string | null>(null);
+  useEffect(() => {
+    if (savedAs === null) return;
+    const timer = setTimeout(() => setSavedAs(null), 4000);
+    return () => clearTimeout(timer);
+  }, [savedAs]);
+
+  /**
+   * Save what's playing as a favourite in one tap (refinement ticket 13): named from the Mode
+   * and the time, renamed later if wanted, with the listener's advanced overrides.
+   */
+  const saveFavourite = useCallback(() => {
+    const engine = audio.getState().engine;
+    if (!engine) return;
+    const name = suggestedName(engine.mode, now());
+    const overrides = overridesOf(engine);
+    personalisation.addFavourite(engine, overrides ? { name, overrides } : { name }).then(
+      () => {
+        // Something worth keeping: ask the browser to keep AURA's data.
+        void storage.requestPersistence();
+        setSavedAs(name);
+      },
+      (error: unknown) => storage.report(error),
+    );
+  }, [audio, personalisation, storage, now]);
 
   // The stored Mode changed from elsewhere (an import): a running engine follows it, with
   // that Mode's remembered controls. (Before the engine exists the view already shows it.)
@@ -143,6 +167,40 @@ export function ListeningView() {
     }
   }, [chosen, audio, settings]);
 
+  /**
+   * Previewing a Soundscape from the explorer (refinement ticket 13): while playing, it
+   * cross-fades in without becoming the choice; Keep makes it the choice, and going back, or
+   * leaving the explorer without keeping it, cross-fades back to what was playing.
+   */
+  const [preview, setPreview] = useState<{
+    readonly presetId: string;
+    readonly back: { readonly mode: ModeId; readonly preset: string | null };
+  } | null>(null);
+  const startPreview = useCallback(
+    (target: ModePreset) => {
+      const engine = audio.getState().engine;
+      if (!engine?.playing) return;
+      setPreview((current) => ({
+        presetId: target.id,
+        back: current?.back ?? { mode: engine.mode, preset: engine.preset },
+      }));
+      audio.setMode(target.mode, target.id);
+    },
+    [audio],
+  );
+  const keepPreview = useCallback(() => {
+    const engine = audio.getState().engine;
+    setPreview(null);
+    if (!engine) return;
+    settings.save({ ...settings.load(), mode: engine.mode });
+    void personalisation.open().then((facade) => facade.recordModeSelected(engine.mode));
+  }, [audio, settings, personalisation]);
+  const endPreview = useCallback(() => {
+    setPreview((current) => {
+      if (current) audio.setMode(current.back.mode, current.back.preset ?? undefined);
+      return null;
+    });
+  }, [audio]);
   const onMode = useCallback((next: ModeId) => selectMode(next), [selectMode]);
   useShortcuts({ onToggle: toggle, onMode });
 
@@ -281,7 +339,7 @@ export function ListeningView() {
                 className={styles.side}
                 aria-label="Save as favourite"
                 disabled={!engine}
-                onClick={() => overlays.open('save-favourite')}
+                onClick={saveFavourite}
               >
                 <HeartIcon />
               </button>
@@ -296,6 +354,11 @@ export function ListeningView() {
                 : `Paused, ${shown.modeName}`}
           </p>
           <StorageNotice />
+          {savedAs && (
+            <p className={styles.saved} aria-live="polite">
+              Saved to Favourites as “{savedAs}”.
+            </p>
+          )}
           <UpdatePrompt sounding={sounding} />
           {session.ended && (
             <RatingPrompt
@@ -312,12 +375,21 @@ export function ListeningView() {
           {overlays.top === 'settings' && <SettingsSheet />}
           {overlays.top === 'history' && <HistorySheet onResume={resume} />}
           {overlays.top === 'favourites' && <FavouritesSheet onStart={startFavourite} />}
-          {overlays.top === 'save-favourite' && <SaveFavouriteSheet overrides={currentOverrides} />}
           {overlays.top === 'advanced' && <AdvancedSheet />}
           {overlays.top === 'profile' && <ProfileSheet />}
           {overlays.top === 'privacy' && <PrivacySheet />}
           {overlays.top === 'explorer' && (
-            <ExplorerSheet onSelect={(preset) => playSoundscape(preset.mode, preset.id)} />
+            <ExplorerSheet
+              onSelect={(preset) => {
+                setPreview(null);
+                playSoundscape(preset.mode, preset.id);
+              }}
+              onSave={saveFavourite}
+              previewing={preview?.presetId ?? null}
+              onPreview={startPreview}
+              onKeep={keepPreview}
+              onBack={endPreview}
+            />
           )}
         </div>
       </PlaybackContext.Provider>

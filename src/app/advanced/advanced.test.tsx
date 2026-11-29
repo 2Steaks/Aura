@@ -147,10 +147,6 @@ describe('sound design', () => {
     const level = test.engine()?.getState().layerLevels['deep-drone'];
     await page.getByRole('button', { name: 'Close' }).click();
     await page.getByRole('button', { name: 'Save as favourite' }).click();
-    await page
-      .getByRole('dialog', { name: 'Save as favourite' })
-      .getByRole('button', { name: 'Save' })
-      .click();
     await expect
       .poll(async () => (await test.services.personalisation.favourites())[0]?.overrides)
       .toEqual({ layerLevels: { 'deep-drone': level }, parameters: {} });

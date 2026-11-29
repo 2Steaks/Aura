@@ -70,11 +70,15 @@ for (const engine of ENGINES) {
         await tap(harness, page.getByRole('button', { name: 'Sound controls' }));
         await page.getByRole('slider', { name: 'Movement', exact: true }).focus();
         await page.keyboard.press('Home');
-        // A favourite, named.
+        // A favourite in one tap, then named in the list.
         await tap(harness, page.getByRole('button', { name: 'Save as favourite' }));
-        await page.getByRole('dialog').getByLabel('Name').fill('Quiet desk');
-        await tap(harness, page.getByRole('dialog').getByRole('button', { name: 'Save' }));
-        await page.getByRole('dialog').waitFor({ state: 'detached' });
+        await page.getByText(/^Saved to Favourites as/).waitFor();
+        await open(harness, page, /^Favourites/);
+        await tap(harness, page.getByRole('dialog').getByRole('button', { name: 'Rename' }));
+        await page.getByRole('dialog').getByLabel('New name').fill('Quiet desk');
+        await tap(harness, page.getByRole('dialog').getByRole('button', { name: 'Save name' }));
+        await page.getByRole('dialog').getByRole('listitem', { name: 'Quiet desk' }).waitFor();
+        await close(harness, page);
         // A session ended, then rated in History.
         await tap(harness, page.getByRole('button', { name: 'Pause' }));
         await page.waitForTimeout(E2E_SESSION_GRACE_MS + 500);
