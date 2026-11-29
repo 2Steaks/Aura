@@ -110,6 +110,8 @@ export interface PersonalisationHost {
   /** The learning controls. */
   settings(): Promise<PersonalisationSettings>;
   setLearning(learning: boolean): Promise<void>;
+  /** How strongly the profile shapes the sound; resolves with the bias to play now. */
+  setStrength(mode: ModeId, strength: number): Promise<PreferenceBias>;
   /** Personalisation on or off; resolves with the bias to play now. */
   setApplied(mode: ModeId, applied: boolean): Promise<PreferenceBias>;
   /** "Don't learn from this session", for the session playing. */
@@ -242,6 +244,10 @@ export function createPersonalisationHost(
     setLearning: async (learning) => (await facade()).setLearning(learning),
     async setApplied(mode, applied) {
       await (await facade()).setApplied(applied);
+      return appliedNow(mode);
+    },
+    async setStrength(mode, strength) {
+      await (await facade()).setStrength(strength);
       return appliedNow(mode);
     },
     async excludeSession() {

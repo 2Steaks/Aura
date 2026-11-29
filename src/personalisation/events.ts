@@ -128,6 +128,18 @@ export interface PersonalisationSettings {
   readonly learning: boolean;
   /** Off: the designed sound plays (a neutral bias), and the profile is kept. */
   readonly applied: boolean;
+  /**
+   * How strongly the profile shapes the sound (handoff 5), `INFLUENCE.min` to 1: it scales the
+   * learned lean, narrowing and texture weights (a ban stays a ban). Absent in older data: 1.
+   */
+  readonly strength?: number;
 }
 
-export const DEFAULT_SETTINGS: PersonalisationSettings = { learning: true, applied: true };
+export const DEFAULT_SETTINGS: PersonalisationSettings = {
+  learning: true,
+  applied: true,
+  strength: 1,
+};
+
+/** The range of the influence strength: even the gentlest keeps a quarter of what's learned. */
+export const INFLUENCE = { min: 0.25, max: 1 } as const;

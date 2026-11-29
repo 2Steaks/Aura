@@ -1,6 +1,7 @@
 /** The personalisation module's public surface (handoff 4). A pure re-export. */
 export {
   createPersonalisation,
+  scaleBias,
   type Personalisation,
   type PersonalisationOptions,
   type SessionSummary,
@@ -50,6 +51,7 @@ export {
 } from './favourites.ts';
 export {
   DEFAULT_SETTINGS,
+  INFLUENCE,
   SESSION_END_REASONS,
   type PersonalisationSettings,
   type PersonalisationEvent,

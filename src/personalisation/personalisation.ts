@@ -12,6 +12,7 @@ import {
   NEUTRAL_PREFERENCE,
   type EngineSnapshot,
   type ModeId,
+  type PerDimension,
   type PreferenceBias,
   type PreferenceDimension,
   type TextureSource,
@@ -26,12 +27,13 @@ import {
   type FavouriteDetails,
 } from './favourites.ts';
 import { fingerprintOf, type SoundscapeFingerprint } from './fingerprint.ts';
-import type {
-  PersonalisationEvent,
-  PersonalisationSettings,
-  SessionEndReason,
-  SessionRecord,
-  StoredEvent,
+import {
+  INFLUENCE,
+  type PersonalisationEvent,
+  type PersonalisationSettings,
+  type SessionEndReason,
+  type SessionRecord,
+  type StoredEvent,
 } from './events.ts';
 import { profileView, type ProfileView } from './profile.ts';
 import {
@@ -173,6 +175,8 @@ export interface Personalisation {
   setLearning(learning: boolean): Promise<void>;
   /** Personalisation off: the designed sound plays; the profile is kept. */
   setApplied(applied: boolean): Promise<void>;
+  /** How strongly the profile shapes the sound, clamped to `INFLUENCE`. */
+  setStrength(strength: number): Promise<void>;
   /** "Don't learn from this session": its signals and its own votes never count. */
   excludeSession(id: string): Promise<void>;
   /** Delete one Mode's signals, sessions and favourites. */
@@ -226,9 +230,14 @@ export function createPersonalisation({
       texturePreference(log.events, mode, clock(), log.favourites),
     );
   };
-  /** The bias to play: the learned one, or the designed sound when personalisation is off. */
-  const biasFor = async (mode: ModeId) =>
-    (await store.settings()).applied ? learnedBias(mode) : NEUTRAL_PREFERENCE;
+  /**
+   * The bias to play: the learned one at the listener's strength, or the designed sound when
+   * personalisation is off.
+   */
+  const biasFor = async (mode: ModeId) => {
+    const { applied, strength } = await store.settings();
+    return applied ? scaleBias(await learnedBias(mode), strength ?? 1) : NEUTRAL_PREFERENCE;
+  };
   const anchors = async (mode: ModeId) => {
     const log = await learnable();
     return anchorsFor(log.events, log.favourites, mode);
@@ -444,6 +453,11 @@ export function createPersonalisation({
     async setApplied(applied) {
       await store.putSettings({ ...(await store.settings()), applied });
     },
+    async setStrength(strength) {
+      if (!Number.isFinite(strength)) return;
+      const clamped = Math.min(INFLUENCE.max, Math.max(INFLUENCE.min, strength));
+      await store.putSettings({ ...(await store.settings()), strength: clamped });
+    },
     async excludeSession(id) {
       const session = (await store.sessions()).find((each) => each.id === id);
       if (session) await store.putSession({ ...session, learn: false });
@@ -462,6 +476,32 @@ export function createPersonalisation({
 }
 
 /** The last moment a session is known to have been running: its last event, or its start. */
+/**
+ * A bias at `strength` (0–1): the lean and narrowing scaled, each texture weight moved that far
+ * from the design (1) towards what was learned. A ban (0) is the listener's explicit choice and
+ * stays whatever the strength.
+ */
+export function scaleBias(bias: PreferenceBias, strength: number): PreferenceBias {
+  if (strength >= 1) return bias;
+  const scale = (values: PerDimension) =>
+    Object.fromEntries(
+      Object.entries(values).map(([dimension, value]) => [dimension, value * strength]),
+    ) as PerDimension;
+  const textures = bias.textures
+    ? Object.fromEntries(
+        Object.entries(bias.textures).map(([texture, weight]) => [
+          texture,
+          weight === 0 ? 0 : 1 + ((weight ?? 1) - 1) * strength,
+        ]),
+      )
+    : undefined;
+  return {
+    lean: scale(bias.lean),
+    narrowing: scale(bias.narrowing),
+    ...(textures ? { textures } : {}),
+  };
+}
+
 function lastMoment(session: SessionRecord, events: readonly StoredEvent[]): number {
   let last = Math.max(session.startedAt, session.lastSeenAt ?? 0);
   for (const event of events) if (event.sessionId === session.id) last = Math.max(last, event.at);

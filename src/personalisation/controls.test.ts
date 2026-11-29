@@ -139,3 +139,41 @@ describe('reset', () => {
     }
   });
 });
+
+describe('influence strength (handoff 5)', () => {
+  it('scales the lean and narrowing, keeps bans, and is clamped and kept', async () => {
+    const { personalisation } = facade();
+    for (let i = 0; i < 10; i++) await personalisation.recordFeedback('relax', 'movement', -1);
+    for (let i = 0; i < 20; i++) await personalisation.recordTextureDistracting('relax', 'glint');
+    await personalisation.setTextureBanned('relax', 'grain', true);
+    const full = await personalisation.bias('relax');
+    await personalisation.setStrength(0.5);
+    const half = await personalisation.bias('relax');
+    expect(half.lean.movement).toBeCloseTo(full.lean.movement * 0.5, 9);
+    expect(half.narrowing.movement).toBeCloseTo(full.narrowing.movement * 0.5, 9);
+    const fullGlint = full.textures?.glint ?? 1;
+    expect(fullGlint).toBeLessThan(1);
+    expect(half.textures?.glint).toBeCloseTo(1 + (fullGlint - 1) * 0.5, 9);
+    expect(half.textures?.grain).toBe(0);
+    // The profile itself is unchanged: strength is how it's applied, not what was learned.
+    expect((await personalisation.preference('relax')).movement.lean).toBeLessThan(0);
+
+    await personalisation.setStrength(0);
+    expect((await personalisation.settings()).strength).toBe(0.25);
+    await personalisation.setStrength(7);
+    expect((await personalisation.settings()).strength).toBe(1);
+    await personalisation.setStrength(Number.NaN);
+    expect((await personalisation.settings()).strength).toBe(1);
+    expect(await personalisation.bias('relax')).toEqual(full);
+  });
+
+  it('survives export and import', async () => {
+    const { personalisation } = facade();
+    await personalisation.setStrength(0.4);
+    const text = JSON.stringify(await personalisation.exportData());
+    await personalisation.resetAll();
+    expect((await personalisation.settings()).strength).toBe(1);
+    await personalisation.importData(text);
+    expect((await personalisation.settings()).strength).toBe(0.4);
+  });
+});

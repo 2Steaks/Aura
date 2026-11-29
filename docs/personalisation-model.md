@@ -120,3 +120,7 @@ A session's votes go to its Mode, on each dimension that was leaned when it star
 | 10 | 0.86 | 0.86 |
 | 4 one way, then 4 the other | 0.80 | 0 (agreement 0) |
 | 5 taps, 21 days later | 0.39 | 0.39 |
+
+## Influence strength (handoff 5)
+
+The listener chooses how strongly the profile shapes the sound: Gentle (0.35), Balanced (0.65) or Full (1), stored as `strength` with the learning controls (0.25 to 1; older data reads as 1). It is applied when the bias is handed to the engine, never to the evidence: the lean and narrowing are multiplied by it, and each texture weight moves that fraction of the way from the design (1) to what was learned. A ban stays a ban at any strength, because it is an explicit choice rather than a learned tendency. The Mode's `personalisation.maxShift` caps apply after it as before, so strength can only reduce how far a Mode is moved.

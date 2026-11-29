@@ -217,6 +217,11 @@ export function readImport(text: string): ImportCheck {
     need(isObject(parsed.settings), 'the settings are missing');
     need(typeof parsed.settings.learning === 'boolean', 'the learning setting is missing');
     need(typeof parsed.settings.applied === 'boolean', 'the applied setting is missing');
+    const { strength } = parsed.settings;
+    need(
+      optional(strength, (v) => finite(v) && v >= 0 && v <= 1),
+      'the influence strength is out of range',
+    );
     for (const list of ['events', 'sessions', 'favourites'] as const) {
       need(Array.isArray(parsed[list]), `the ${list} are missing`);
     }
@@ -227,7 +232,11 @@ export function readImport(text: string): ImportCheck {
     sessions.forEach(session);
     favourites.forEach(favourite);
     const data = {
-      settings: { learning: parsed.settings.learning, applied: parsed.settings.applied },
+      settings: {
+        learning: parsed.settings.learning,
+        applied: parsed.settings.applied,
+        ...(strength === undefined ? {} : { strength }),
+      },
       events,
       sessions,
       favourites,

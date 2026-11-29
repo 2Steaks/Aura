@@ -17,6 +17,7 @@ const ENTRIES: readonly MenuEntry[] = [
   { id: 'explorer', label: 'Soundscapes', hint: 'Every curated Soundscape, by Mode' },
   { id: 'favourites', label: 'Favourites', hint: 'Soundscapes you saved' },
   { id: 'advanced', label: 'Sound design', hint: 'Layers, levels and the finer controls' },
+  { id: 'profile', label: 'Your sound', hint: 'What AURA has learned you like' },
   { id: 'history', label: 'History', hint: 'Your past sessions' },
   { id: 'settings', label: 'Settings', hint: 'How AURA looks and behaves' },
 ];
