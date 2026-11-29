@@ -4,10 +4,14 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Loudness helper returns integrated loudness for a rendered buffer; tests confirm a known level difference between two synthetic signals is measured within tolerance
-- [ ] Repetition helper flags a buffer built by looping a short segment, and passes a non-repeating evolving signal
-- [ ] Band-energy helper reports ratios for the five bands; tests confirm a harsh presence-heavy signal and a sub-heavy signal are identified
-- [ ] Stereo helper flags an out-of-phase stereo signal (large mono-sum loss, negative correlation) and passes a mono-safe signal
-- [ ] All helpers work on facade renders through the existing offline harness; no helper inspects engine internals
+- [x] Loudness helper returns integrated loudness for a rendered buffer; tests confirm a known level difference between two synthetic signals is measured within tolerance
+- [x] Repetition helper flags a buffer built by looping a short segment, and passes a non-repeating evolving signal
+- [x] Band-energy helper reports ratios for the five bands; tests confirm a harsh presence-heavy signal and a sub-heavy signal are identified
+- [x] Stereo helper flags an out-of-phase stereo signal (large mono-sum loss, negative correlation) and passes a mono-safe signal
+- [x] All helpers work on facade renders through the existing offline harness; no helper inspects engine internals
+
+## Comments
+
+- 2026-11-29: The helpers existed from sound-design ticket 02, each proven on synthetic defects; added the five listening bands and their proofs.

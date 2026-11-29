@@ -17,7 +17,8 @@
     "e2e": "npm run build && npm run e2e:run",
     "e2e:run": "node --test --test-concurrency=1 \"e2e/**/*.test.ts\"",
     "e2e:webkit": "npm run build && node --test e2e/webkit-smoke.webkit.ts",
-    "audit": "AURA_AUDIT=1 vitest run && npm run build && node --test --test-concurrency=1 \"e2e/**/*.test.ts\" \"e2e/audit/**/*.audit.ts\""
+    "audit": "AURA_AUDIT=1 vitest run && npm run build && node --test --test-concurrency=1 \"e2e/**/*.test.ts\" \"e2e/audit/**/*.audit.ts\"",
+    "audition": "AURA_AUDITION=1 AURA_WRITE_RENDERS=1 vitest run src/audition"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.0",

@@ -85,6 +85,45 @@ Measured with every dimension at full lean and full narrowing (flagship Presets,
 
 So a full preference moves a Mode by about −2.6 to +1.7 LU and −24% to +6% in centroid. "Less" moves further than "more" because the macros' reaches are asymmetric, and sound design has already narrowed Sleep's. Air above 4 kHz stays at or under 0.11%. Renders `preference-<mode>-less` and `-more`. Each Mode's caps are data for sound design to tighten wherever listening finds a lean that makes the Mode worse.
 
+## Milestone M8: Final refinement (handoff 8)
+
+Started 2026-11-29. The pre-refinement state is tagged `pre-refinement`. No person has listened yet, so every sound decision here is provisional until the listening log says otherwise.
+
+| Ticket | Scope | State | Evidence |
+| --- | --- | --- | --- |
+| 01 | Baseline snapshot and audition renders | Done, except the human listening log (**PENDING**) | Tag `pre-refinement`; `npm run audition` (`src/audition/audition.test.ts`) writes `renders/audition-<mode>-seed-<n>-<length>.wav` for every Mode at Seeds 1–3 for 2 min and Seed 1 for 15 min, with `renders/audition-<mode>-measurements.json`; baseline below |
+| 02 | Listening-audit helpers | Done | Loudness, repetition, band energy and stereo helpers exist from sound-design ticket 02, each proven against a synthetic defect in `src/testing/audio-assertions.test.ts`; added `LISTENING_BANDS` (sub, low, low-mid, presence, air), shown to identify a presence-heavy and a sub-heavy signal, and a 6 dB level difference measured as 6.0 LU |
+
+### Baseline audition measurements (pre-refinement, 2026-11-29)
+
+Flagship Presets with their conductors, from 2 s after the fade-in. True peak over the first minute. Band shares of total energy: sub 20–60 Hz, low 60–250, low-mid 250–800, mid 800 Hz–4 kHz, high above 4 kHz.
+
+| Mode | Seed | Length | LUFS | True peak (dBFS) | RMS (dBFS) | Centroid (Hz) | Sub | Low | Low-mid | Mid | High |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| creative | 1 | 2 min | -19.8 | -9.0 | -21.8 | 361 | 0.1% | 52.6% | 43.7% | 3.5% | 0.1% |
+| creative | 2 | 2 min | -20.7 | -9.3 | -23.0 | 364 | 0.0% | 43.0% | 52.9% | 4.0% | 0.1% |
+| creative | 3 | 2 min | -20.3 | -9.9 | -22.4 | 327 | 0.0% | 57.2% | 40.0% | 2.7% | 0.1% |
+| creative | 1 | 15 min | -19.5 | -9.0 | -21.6 | 350 | 0.1% | 53.5% | 41.4% | 4.9% | 0.1% |
+| deep-focus | 1 | 2 min | -19.9 | -8.0 | -21.3 | 179 | 2.6% | 79.8% | 16.9% | 0.7% | 0.0% |
+| deep-focus | 2 | 2 min | -20.9 | -11.2 | -22.6 | 198 | 4.4% | 76.3% | 17.8% | 1.5% | 0.0% |
+| deep-focus | 3 | 2 min | -20.2 | -10.0 | -21.9 | 198 | 4.1% | 77.7% | 17.5% | 0.7% | 0.0% |
+| deep-focus | 1 | 15 min | -20.1 | -8.0 | -21.6 | 203 | 2.8% | 70.0% | 26.4% | 0.8% | 0.0% |
+| relax | 1 | 2 min | -20.3 | -10.0 | -22.0 | 229 | 0.3% | 74.4% | 23.9% | 1.4% | 0.0% |
+| relax | 2 | 2 min | -20.7 | -10.8 | -22.4 | 198 | 0.5% | 81.6% | 16.5% | 1.3% | 0.0% |
+| relax | 3 | 2 min | -18.9 | -9.0 | -20.7 | 236 | 0.3% | 74.6% | 24.1% | 0.9% | 0.0% |
+| relax | 1 | 15 min | -19.6 | -10.0 | -21.4 | 253 | 0.2% | 67.7% | 30.8% | 1.3% | 0.0% |
+| sleep | 1 | 2 min | -19.8 | -8.5 | -20.9 | 139 | 0.4% | 88.6% | 10.4% | 0.6% | 0.0% |
+| sleep | 2 | 2 min | -20.4 | -9.4 | -21.9 | 163 | 0.6% | 82.0% | 16.7% | 0.6% | 0.0% |
+| sleep | 3 | 2 min | -19.6 | -9.1 | -21.2 | 164 | 0.5% | 85.5% | 13.5% | 0.5% | 0.0% |
+| sleep | 1 | 15 min | -20.1 | -8.5 | -21.1 | 135 | 1.9% | 87.2% | 10.4% | 0.5% | 0.0% |
+
+**Numeric worklist (an agent's reading of the numbers, not a listening log).** For a person to confirm or dismiss by ear:
+
+- **Low-band crowding.** Deep Focus, Relax and Sleep put 70–89% of their energy in 60–250 Hz and under 1.5% above 800 Hz (audio-engine ticket 12). On a phone speaker, which barely reproduces below about 150 Hz, these Modes may nearly vanish. The likely fix is more low-mid and lower-mid body, not more treble.
+- **Creative's low-mid** reaches 53% on Seed 2: possibly warm, possibly muddy.
+- **Loudness is matched** (−18.9 to −20.9 LUFS); whether Sleep should sit lower is a listening question (ticket 03).
+- **Headroom is generous** (true peaks −8 to −11 dBFS); the limiter is idle.
+
 ## Milestone M7: Integration and QA audit (handoff 7)
 
 Started 2026-11-29. Much of what the audit asks for was built as each phase's own tests; this milestone fills the gaps and records the evidence.

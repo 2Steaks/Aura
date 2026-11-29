@@ -86,6 +86,8 @@ export default defineConfig(({ command, mode }) => ({
       writeRenders: process.env.AURA_WRITE_RENDERS === '1',
       // The slow QA audit (`npm run audit`): full sweeps instead of their fast subsets.
       audit: process.env.AURA_AUDIT === '1',
+      // Audition renders for the refinement pass (`npm run audition`).
+      audition: process.env.AURA_AUDITION === '1',
     },
     browser: {
       enabled: true,

@@ -1492,3 +1492,16 @@ export function assertNoLoudnessJump(
   }
   return jumpLu;
 }
+
+/**
+ * The five bands the listening audit reads (handoff 8): sub (felt, not heard on small
+ * speakers), low (body), low-mid (warmth, or mud), presence (where harshness lives) and air.
+ * Gaps between them are deliberate: the audit asks about these regions, not the whole spectrum.
+ */
+export const LISTENING_BANDS: readonly NamedBand[] = [
+  { name: 'sub', fromHz: 20, toHz: 60 },
+  { name: 'low', fromHz: 60, toHz: 250 },
+  { name: 'lowMid', fromHz: 250, toHz: 800 },
+  { name: 'presence', fromHz: 2000, toHz: 5000 },
+  { name: 'air', fromHz: 10_000, toHz: 20_000 },
+];

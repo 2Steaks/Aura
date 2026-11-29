@@ -722,3 +722,31 @@ describe('loudness jumps (QA, handoff 7)', () => {
     expect(assertNoLoudnessJump(glide, 1.5)).toBeLessThan(1);
   });
 });
+
+describe('listening bands (refinement, handoff 8)', () => {
+  it('identify a harsh, presence-heavy signal and a sub-heavy one', async () => {
+    const { bandProfile, LISTENING_BANDS } = await import('./audio-assertions.ts');
+    const harsh = signal(
+      1,
+      (t) => 0.05 * Math.sin(2 * Math.PI * 400 * t) + 0.4 * Math.sin(2 * Math.PI * 3200 * t),
+    );
+    const boomy = signal(
+      1,
+      (t) => 0.5 * Math.sin(2 * Math.PI * 45 * t) + 0.05 * Math.sin(2 * Math.PI * 500 * t),
+    );
+    const h = bandProfile(harsh, LISTENING_BANDS);
+    const b = bandProfile(boomy, LISTENING_BANDS);
+    expect(h.presence).toBeGreaterThan(0.9);
+    expect(h.sub).toBeLessThan(0.01);
+    expect(b.sub).toBeGreaterThan(0.9);
+    expect(b.presence).toBeLessThan(0.01);
+  });
+
+  it('measure a known 6 dB level difference as about 6 LU', async () => {
+    const { integratedLoudness } = await import('./audio-assertions.ts');
+    const tone = (amplitude: number) =>
+      signal(4, (t) => amplitude * Math.sin(2 * Math.PI * 1000 * t));
+    const difference = integratedLoudness(tone(0.2)) - integratedLoudness(tone(0.1));
+    expect(difference).toBeCloseTo(6.02, 1);
+  });
+});

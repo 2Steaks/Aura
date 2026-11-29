@@ -22,6 +22,8 @@ declare module 'vitest' {
     writeRenders: boolean;
     /** True under `npm run audit`: audit-only sweeps run in full. */
     audit: boolean;
+    /** True under `npm run audition`: the audition renders run. */
+    audition: boolean;
   }
 }
 
