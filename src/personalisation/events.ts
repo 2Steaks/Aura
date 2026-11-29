@@ -114,7 +114,7 @@ export interface SessionRecord {
   /** The Preset playing when it started (handoff 5: to resume it), or null; absent before. */
   readonly preset?: string | null;
   /**
-   * The last time the app confirmed it was still playing (a heartbeat while playing), so a
+   * The last time the app confirmed it was still playing (a checkpoint every 30 s while playing, and on hiding), so a
    * session left open by a closed tab is recovered with its real length.
    */
   readonly lastSeenAt?: number;

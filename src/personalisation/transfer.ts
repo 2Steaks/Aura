@@ -144,7 +144,7 @@ function session(value: unknown, index: number): void {
     optional(value.preset, (v) => v === null || typeof v === 'string'),
     `${what} Preset`,
   );
-  need(optional(value.lastSeenAt, finite), `${what} has an invalid heartbeat`);
+  need(optional(value.lastSeenAt, finite), `${what} has an invalid checkpoint`);
   if (value.fingerprint !== undefined) fingerprint(value.fingerprint, `${what} fingerprint`);
 }
 

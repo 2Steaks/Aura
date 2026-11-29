@@ -1,15 +1,18 @@
 /**
  * The listening session in the UI (ticket 06): it follows actual playback. It opens when sound
- * starts (with the Mode's bias applied), keeps a heartbeat while playing so a closed tab still
- * records its real length, and ends on stop, at the sleep timer's end, or when the page goes
+ * starts (with the Mode's bias applied), is checkpointed every 30 seconds and when the page is
+ * hidden so a killed page still records its real length, and ends on stop, at the sleep timer's end, or when the page goes
  * away. A session long enough to have an opinion about offers a rating afterwards.
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { SHORT_SESSION_MS } from '../../personalisation/index.ts';
 import { useServices } from '../services.ts';
 
-/** How often a playing session confirms it is still playing. */
-export const HEARTBEAT_MS = 60_000;
+/**
+ * How often a playing session is checkpointed (it confirms it is still playing), so a page the
+ * system kills is recovered with at most this much listening missing, never extra.
+ */
+export const CHECKPOINT_MS = 30_000;
 
 export interface EndedSession {
   readonly id: string;
@@ -49,7 +52,7 @@ function createSessionView() {
 }
 
 export function useListeningSession(playing: boolean): ListeningSession {
-  const { audio, personalisation, now } = useServices();
+  const { audio, personalisation, now, storage } = useServices();
   const [store] = useState(createSessionView);
   const { startedAt, ended } = useSyncExternalStore(store.subscribe, store.get);
   /** The listener asked to stop: anything else ending playback was the sleep timer. */
@@ -80,15 +83,26 @@ export function useListeningSession(playing: boolean): ListeningSession {
     }
   }, [playing, audio, personalisation, now, store]);
 
-  // Heartbeat while playing.
+  // Checkpoints while playing, and whenever the page is hidden: a hidden page may be frozen or
+  // discarded without another chance to write.
   useEffect(() => {
     if (!playing) return;
-    const timer = setInterval(() => void personalisation.touchSession(), HEARTBEAT_MS);
-    return () => clearInterval(timer);
-  }, [playing, personalisation]);
+    const checkpoint = () => {
+      personalisation.touchSession().catch((error: unknown) => storage.report(error));
+    };
+    const timer = setInterval(checkpoint, CHECKPOINT_MS);
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') checkpoint();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [playing, personalisation, storage]);
 
   // The page going away (tab closed, app swiped away): record the ending if the browser lets
-  // the write finish; otherwise the heartbeat gives the next start its real length.
+  // the write finish; otherwise the last checkpoint gives the next start its real length.
   useEffect(() => {
     const onPageHide = () => {
       if (personalisation.sessionId() === null) return;

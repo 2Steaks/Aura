@@ -135,3 +135,29 @@ describe('History', () => {
     expect(test.engine()?.getState().mode).toBe('sleep');
   });
 });
+
+describe('session checkpoints (local-first ticket 03)', () => {
+  it('a hidden page checkpoints the session; a killed page is recovered at that checkpoint', async () => {
+    const test = await renderApp();
+    await page.getByRole('button', { name: 'Play' }).click();
+    await until(() => test.services.personalisation.sessionId() !== null);
+    test.advance(7 * MINUTE);
+    // The page is hidden (the screen locks, another app comes forward)…
+    const visibility = Object.getOwnPropertyDescriptor(Document.prototype, 'visibilityState');
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+    if (visibility) delete (document as { visibilityState?: unknown }).visibilityState;
+    await until(async () => {
+      const [session] = await test.store.sessions();
+      return session?.lastSeenAt !== undefined;
+    });
+    // …and then killed: no ending is ever written. The next start recovers it.
+    test.advance(20 * MINUTE);
+    const facade = await test.services.personalisation.open();
+    await facade.recoverSessions();
+    const [session] = await test.services.personalisation.history();
+    expect(session?.endReason).toBe('unexpected');
+    expect(session?.durationMs).toBeGreaterThanOrEqual(7 * MINUTE);
+    expect(session?.durationMs).toBeLessThan(7 * MINUTE + 5_000);
+  });
+});

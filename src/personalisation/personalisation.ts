@@ -122,7 +122,7 @@ export interface Personalisation {
    * rated later. Unknown or already-ended sessions are ignored.
    */
   endSession(id: string, reason: SessionEndReason, snapshot?: EngineSnapshot): Promise<void>;
-  /** The app is still playing this session (a heartbeat): its length survives a closed tab. */
+  /** Checkpoint: the app is still playing this session, so its length survives a killed page. */
   touchSession(id: string): Promise<void>;
   /**
    * Like or dislike a past session, as heard at its end. False (nothing recorded) when the

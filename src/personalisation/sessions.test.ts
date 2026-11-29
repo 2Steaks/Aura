@@ -180,7 +180,7 @@ describe('sessions for the interface (handoff 5)', () => {
     expect(session?.preset).toBe('relax.flagship');
   });
 
-  it('a heartbeat gives a session left open by a closed tab its real length', async () => {
+  it('the last checkpoint gives a session left open by a killed page its real length', async () => {
     const { clock, personalisation } = facade();
     const { id } = await personalisation.startSession('sleep');
     clock.now += 25 * MINUTE;
