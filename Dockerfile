@@ -4,7 +4,14 @@ WORKDIR /app
 # Playwright is a test-only devDependency; the build never needs its browsers.
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 COPY package.json package-lock.json ./
-RUN npm ci
+# Retry flaky registry connections, and keep npm's download cache between builds so a retry
+# (or the next deploy) only fetches what it hasn't already got.
+RUN --mount=type=cache,target=/root/.npm \
+    for attempt in 1 2 3; do \
+      npm ci --no-audit --no-fund --fetch-retries=5 \
+        --fetch-retry-mintimeout=20000 --fetch-retry-maxtimeout=120000 && exit 0; \
+      echo "npm ci failed (attempt $attempt), retrying"; sleep 10; \
+    done; exit 1
 COPY . .
 RUN npm run build
 
