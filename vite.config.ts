@@ -70,7 +70,11 @@ const pwa = VitePWA({
 
 export default defineConfig(({ command, mode }) => ({
   plugins: [react(), ...(command === 'build' && mode !== 'test' ? [pwa] : [])],
-  define: { __APP_VERSION__: JSON.stringify(version) },
+  define: {
+    __APP_VERSION__: JSON.stringify(version),
+    // A build stamp (e2e: two builds of one version must differ, to test updating).
+    __APP_BUILD__: JSON.stringify(process.env.AURA_BUILD ?? ''),
+  },
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
     // Long offline renders take well over the defaults (30 s for hooks, 15 s for tests) when

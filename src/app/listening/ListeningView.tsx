@@ -32,6 +32,7 @@ import { useListeningSession } from './session.ts';
 import { SessionTimer } from './SessionTimer.tsx';
 import { SleepControls } from './SleepControls.tsx';
 import { StorageNotice } from './StorageNotice.tsx';
+import { UpdatePrompt } from './UpdatePrompt.tsx';
 import { ModeSelector } from './ModeSelector.tsx';
 import { PlayButton } from './PlayButton.tsx';
 import { useShortcuts } from './shortcuts.ts';
@@ -277,6 +278,7 @@ export function ListeningView() {
             </div>
           </footer>
           <StorageNotice />
+          <UpdatePrompt sounding={sounding} />
           {session.ended && (
             <RatingPrompt
               session={session.ended}

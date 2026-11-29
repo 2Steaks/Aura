@@ -4,12 +4,16 @@
 
 **Blocked by:** 06, 07
 
-**Status:** ready-for-agent
+**Status:** done (manual check pending)
 
-- [ ] iOS install guidance shown only in iOS Safari when not running standalone; dismissible, and the dismissal remembered
-- [ ] Chromium install option in settings using the deferred install prompt; no nagging banner
-- [ ] Waiting service worker activates only when the user accepts the update prompt; the prompt is offered only while playback state is not playing, or on next launch
-- [ ] Offline indicator shown only where it matters, never implying the app needs a connection
-- [ ] e2e: a newer service worker waits and doesn't activate while playing; accepting the prompt while stopped activates it
-- [ ] ADR: service-worker update strategy
-- [ ] Typecheck, lint, tests, e2e and build pass
+- [x] iOS install guidance shown only in iOS Safari when not running standalone; dismissible, and the dismissal remembered
+- [x] Chromium install option in settings using the deferred install prompt; no nagging banner
+- [x] Waiting service worker activates only when the user accepts the update prompt; the prompt is offered only while playback state is not playing, or on next launch
+- [x] Offline indicator shown only where it matters, never implying the app needs a connection
+- [x] e2e: a newer service worker waits and doesn't activate while playing; accepting the prompt while stopped activates it
+- [x] ADR: service-worker update strategy
+- [x] Typecheck, lint, tests, e2e and build pass
+
+## Comments
+
+- 2026-11-29: Implemented in `src/app/pwa.ts` without `workbox-window`: the page watches its registration for a waiting worker and sends `SKIP_WAITING` when the listener accepts. The update e2e rebuilds `dist/` with a build stamp (`AURA_BUILD`) mid-test and rebuilds it plain afterwards.

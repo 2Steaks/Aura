@@ -8,6 +8,7 @@ import { Sheet } from '../overlays/Sheet.tsx';
 import { useServices, useUiSettings } from '../services.ts';
 import type { UiSettings } from '../settings.ts';
 import { BACKGROUND_NOTES, detectPlatform } from './background.ts';
+import { InstallSection } from './InstallSection.tsx';
 import styles from './SettingsSheet.module.css';
 
 /** Auto-hide delays offered, seconds. */
@@ -156,6 +157,7 @@ export function SettingsSheet() {
           </p>
         </div>
       </section>
+      <InstallSection />
       <section className={styles.group} aria-labelledby={`${delayId}-background`}>
         <h3 id={`${delayId}-background`} className={styles.heading}>
           Playing in the background

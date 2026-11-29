@@ -38,3 +38,14 @@
   line-height: 1.5;
   color: var(--text-tertiary);
 }
+
+.button {
+  justify-self: start;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-5);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--accent);
+  font-size: var(--text-sm);
+}

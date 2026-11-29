@@ -4,6 +4,7 @@
  */
 import { Sheet } from '../overlays/Sheet.tsx';
 import { useOverlays, type OverlayId } from '../overlays/overlays.ts';
+import { InstallHint } from './InstallHint.tsx';
 import styles from './MenuSheet.module.css';
 
 interface MenuEntry {
@@ -27,6 +28,7 @@ export function MenuSheet() {
   const { replace } = useOverlays();
   return (
     <Sheet title="Menu">
+      <InstallHint />
       <nav aria-label="Screens">
         <ul className={styles.list}>
           {ENTRIES.map((entry) => (
