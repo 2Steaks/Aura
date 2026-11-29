@@ -9,6 +9,7 @@ import {
 } from '../../personalisation/index.ts';
 import { createStorageService } from '../storage.ts';
 import { createEngineHost, type HostContext } from '../engine-host.ts';
+import type { PlatformSignals } from '../platform-signals.ts';
 import { createPersonalisationHost } from '../personalisation-host.ts';
 import type { AppServices } from '../services.ts';
 import { createMemorySettings, type UiSettings } from '../settings.ts';
@@ -24,6 +25,8 @@ export interface TestServicesOptions {
   readonly settings?: Partial<UiSettings>;
   /** The store reports that nothing can be saved (a private window refusing IndexedDB). */
   readonly noSaving?: boolean;
+  /** Scripted platform signals (device changes, lock screen, other tabs). */
+  readonly signals?: PlatformSignals;
   /** Wall-clock time for the App and personalisation, ms (default: a clock the test moves). */
   readonly clock?: () => number;
 }
@@ -71,6 +74,8 @@ export function createTestServices(options: TestServicesOptions = {}): TestServi
       return engine;
     },
     pollMs: TEST_POLL_MS,
+    ...(options.signals ? { signals: options.signals } : {}),
+    describe: (snapshot) => ({ title: snapshot.mode, artist: 'AURA' }),
     blockedAfterMs: TEST_BLOCKED_AFTER_MS,
   });
   const memory = createMemoryStore();

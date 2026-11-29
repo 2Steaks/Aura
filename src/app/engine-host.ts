@@ -21,6 +21,7 @@ import {
   type PreferenceBias,
   type QualityTier,
 } from '../engine/index.ts';
+import { NO_SIGNALS, type PlatformSignals } from './platform-signals.ts';
 
 /**
  * What can stand between the listener and sound, each mapped to a calm message by the UI:
@@ -77,7 +78,18 @@ export interface EngineHostOptions<C extends HostContext> {
   blockedAfterMs?: number;
   /** How often the snapshot is re-read while an engine exists (timers, Scenes, transitions). */
   pollMs?: number;
+  /** Device changes, lock-screen controls and other tabs (none by default). */
+  signals?: PlatformSignals;
+  /** What the lock screen shows for a snapshot: a title, and the artist line. */
+  describe?: (snapshot: EngineSnapshot) => { title: string; artist: string };
 }
+
+/**
+ * What happens when the output device changes while playing (ADR 0016): `pause` fades to the
+ * `device-changed` state, so unplugged headphones never become a loud phone speaker in public;
+ * `continue` carries on.
+ */
+export type DevicePolicy = 'pause' | 'continue';
 
 export interface EngineHost {
   getState(): HostState;
@@ -108,9 +120,14 @@ export interface EngineHost {
   outputLevel(): OutputLevel | null;
   /** The engine itself, for the developer view only. */
   engine(): Engine | null;
+  /** What a change of output device does while playing. */
+  setDevicePolicy(policy: DevicePolicy): void;
   /** Stop polling and release the engine (the context is left to its owner). */
   dispose(): void;
 }
+
+/** A device change, another tab, or the lock screen pausing: the short fade, not the Mode's. */
+const SIGNALLED_FADE_SECONDS = FADE_OUT_SECONDS;
 
 export const BLOCKED_AFTER_MS = 1500;
 export const POLL_MS = 250;
@@ -133,11 +150,18 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
   let ranSinceStart = false;
   let poll: ReturnType<typeof setInterval> | null = null;
   let state: HostState = { engine: null, problem: null, starting: false, playback: 'idle' };
+  const signals = options.signals ?? NO_SIGNALS;
+  let devicePolicy: DevicePolicy = 'pause';
+  /** Paused by a change of output device, until the next start. */
+  let deviceChanged = false;
+  /** This tab, to tell its own messages from other tabs'. */
+  const tab = `tab-${Math.random().toString(36).slice(2)}-${Date.now()}`;
 
   function playbackFrom(snapshot: EngineSnapshot | null): PlaybackState {
     if (problem === 'unsupported' || problem === 'failed') return 'unavailable';
     if (problem === 'blocked' || problem === 'interrupted') return 'interrupted';
     if (starting) return 'starting';
+    if (deviceChanged && !snapshot?.playing) return 'device-changed';
     if (!snapshot) return 'idle';
     if (snapshot.playing) return 'playing';
     const now = context?.currentTime;
@@ -157,9 +181,22 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
       engine.interrupt();
     }
     const snapshot = engine?.getState() ?? null;
-    state = { engine: snapshot, problem, starting, playback: playbackFrom(snapshot) };
+    const playback = playbackFrom(snapshot);
+    if (signals.media && playback !== state.playback) {
+      signals.media.setPlaying(playback === 'playing' || playback === 'starting');
+    }
+    if (signals.media && snapshot && options.describe) {
+      const { title, artist } = options.describe(snapshot);
+      if (title !== described) {
+        described = title;
+        signals.media.describe(title, artist);
+      }
+    }
+    state = { engine: snapshot, problem, starting, playback };
     for (const listener of listeners) listener();
   }
+
+  let described: string | null = null;
 
   function startPolling(): void {
     poll ??= setInterval(refresh, pollMs);
@@ -236,7 +273,7 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
     return ready;
   }
 
-  return {
+  const host: EngineHost = {
     getState: () => state,
     subscribe(listener) {
       listeners.add(listener);
@@ -246,6 +283,9 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
       // A context the browser closed or broke: start again on a new one, restoring the
       // Mode, Preset, controls and overrides from the last snapshot.
       if (context?.state === 'closed') recover();
+      deviceChanged = false;
+      // Only one AURA plays at a time: any other tab fades out.
+      signals.tabs?.post({ type: 'playing', from: tab });
       problem = null;
       ranSinceStart = false;
       starting = true;
@@ -284,6 +324,7 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
       if (fadeSeconds === undefined) engine?.stop();
       else engine?.stop(fadeSeconds);
       problem = null;
+      deviceChanged = false;
       refresh();
     },
     setMode: (mode, presetId) =>
@@ -337,7 +378,13 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
     },
     outputLevel: () => engine?.getOutputLevel() ?? null,
     engine: () => engine,
+    setDevicePolicy(policy) {
+      devicePolicy = policy;
+    },
     dispose() {
+      for (const stop of stopListening) stop();
+      signals.media?.onPlay(null);
+      signals.media?.onPause(null);
       if (poll) clearInterval(poll);
       poll = null;
       engine?.dispose();
@@ -345,4 +392,25 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
       listeners.clear();
     },
   };
+
+  // Signals: each only acts on what this tab is doing.
+  const stopListening = [
+    signals.onDeviceChange(() => {
+      if (devicePolicy !== 'pause' || !engine?.getState().playing) return;
+      deviceChanged = true;
+      engine.stop(SIGNALLED_FADE_SECONDS);
+      refresh();
+    }),
+    signals.tabs?.listen((message) => {
+      if (message.type !== 'playing' || message.from === tab) return;
+      if (engine?.getState().playing || starting) {
+        engine?.stop(SIGNALLED_FADE_SECONDS);
+        refresh();
+      }
+    }) ?? (() => {}),
+  ];
+  signals.media?.onPlay(() => host.start());
+  signals.media?.onPause(() => host.stop(SIGNALLED_FADE_SECONDS));
+
+  return host;
 }

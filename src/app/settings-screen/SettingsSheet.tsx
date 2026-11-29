@@ -154,6 +154,25 @@ export function SettingsSheet() {
         <h3 id={`${delayId}-background`} className={styles.heading}>
           Playing in the background
         </h3>
+        <div className={styles.field}>
+          <label htmlFor={`${delayId}-device`} className={styles.label}>
+            When headphones or speakers change
+          </label>
+          <select
+            id={`${delayId}-device`}
+            className={styles.select}
+            value={current.devicePolicy}
+            onChange={(event) =>
+              update({ devicePolicy: event.target.value as UiSettings['devicePolicy'] })
+            }
+          >
+            <option value="pause">Pause</option>
+            <option value="continue">Keep playing</option>
+          </select>
+          <p className={styles.hint}>
+            Pausing means unplugging headphones never turns the phone’s speaker on in public.
+          </p>
+        </div>
         <p className={styles.hint}>{BACKGROUND_NOTES[detectPlatform()]}</p>
       </section>
     </Sheet>

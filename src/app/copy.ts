@@ -81,6 +81,12 @@ export const PROBLEM_COPY: Readonly<Record<AudioProblem, ProblemCopy>> = {
   },
 };
 
+/** Paused because the output device changed (ADR 0016). */
+export const DEVICE_CHANGED_COPY: ProblemCopy = {
+  message: 'Your headphones or speakers changed, so AURA paused.',
+  action: 'Tap play to carry on.',
+};
+
 /**
  * Words that would claim an effect AURA can't stand behind. Every piece of copy is checked
  * against these (copy.test.ts); describe the sound, never what it does to the listener.

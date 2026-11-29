@@ -27,6 +27,8 @@ export interface UiSettings {
   readonly sleepFadeMinutes: number;
   /** Keep the screen awake while playing, where the browser supports it. */
   readonly keepAwake: boolean;
+  /** A change of headphones or speakers while playing: pause (default) or keep playing. */
+  readonly devicePolicy: 'pause' | 'continue';
   /** Wide screens: the sound design panel was left open, and opens again with the app. */
   readonly advancedOpen: boolean;
 }
@@ -43,6 +45,7 @@ export const DEFAULT_UI_SETTINGS: UiSettings = {
   sleepFadeMinutes: 3,
   keepAwake: false,
   advancedOpen: false,
+  devicePolicy: 'pause',
 };
 
 export const AUTO_HIDE_SECONDS = { min: 3, max: 30 } as const;
@@ -114,6 +117,7 @@ export function readSettings(stored: unknown): UiSettings {
       d.sleepFadeMinutes,
     ),
     keepAwake: typeof raw.keepAwake === 'boolean' ? raw.keepAwake : d.keepAwake,
+    devicePolicy: pick(raw.devicePolicy, ['pause', 'continue'], d.devicePolicy),
     advancedOpen: typeof raw.advancedOpen === 'boolean' ? raw.advancedOpen : d.advancedOpen,
   };
 }

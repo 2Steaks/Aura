@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useMemo, useState, type FocusEvent } from 'react';
 import type { EngineSnapshot, ModeId } from '../../engine/index.ts';
-import { MODE_COPY, PROBLEM_COPY } from '../copy.ts';
+import { DEVICE_CHANGED_COPY, MODE_COPY, PROBLEM_COPY } from '../copy.ts';
 import { nowPlaying } from '../now-playing.ts';
 import { useHostState, useServices, useUiSettings } from '../services.ts';
 import { HeartIcon, MenuIcon, SlidersIcon } from '../components/icons.tsx';
@@ -176,7 +176,12 @@ export function ListeningView() {
   const shown = nowPlaying(engine, chosen);
   const reducedMotion = useReducedMotion(live.reducedMotion);
   useWakeLock(live.keepAwake && sounding);
-  const trouble = problem ? PROBLEM_COPY[problem] : null;
+  useEffect(() => audio.setDevicePolicy(live.devicePolicy), [audio, live.devicePolicy]);
+  const trouble = problem
+    ? PROBLEM_COPY[problem]
+    : heard === 'device-changed'
+      ? DEVICE_CHANGED_COPY
+      : null;
   const playback = useMemo(() => ({ sounding, starting, toggle }), [sounding, starting, toggle]);
 
   // Sleep hides the controls sooner, so the screen goes dark quickly at night.

@@ -84,6 +84,10 @@ _Avoid_: Player, audio manager
 What the listener is hearing, as the lifecycle reports it: idle, starting, playing, pausing, paused, interrupted (a tap resumes), device-changed or unavailable. The interface renders playback from it alone, so it never shows "playing" over silence.
 _Avoid_: Status, isPlaying
 
+**Device-change policy**:
+What happens when headphones or speakers change while AURA plays: pause (the default, ADR 0016), fading to a "device changed" state that a tap resumes; or keep playing. The listener's choice, kept with their preferences.
+_Avoid_: Output routing, sink
+
 **Export file**:
 One readable, versioned JSON file holding everything in the Local Store, made only when the listener asks, and the only way data moves between devices. An import checks it completely, previews it and replaces the data only after confirmation.
 _Avoid_: Backup (it is one, but not automatic), sync

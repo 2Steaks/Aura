@@ -6,6 +6,8 @@ import {
   MODE_DEFINITIONS,
 } from '../engine/index.ts';
 import { createEngineHost, type EngineHost } from './engine-host.ts';
+import { nowPlaying } from './now-playing.ts';
+import { browserSignals } from './platform-signals.ts';
 
 /**
  * The production engine host: one live AudioContext, created inside the first tap.
@@ -22,6 +24,12 @@ interface AudioSessionNavigator {
 
 export function createLiveEngineHost(): EngineHost {
   return createEngineHost<AudioContext>({
+    signals: browserSignals(),
+    // The lock screen: the Soundscape, with the Mode and AURA beneath.
+    describe(snapshot) {
+      const shown = nowPlaying(snapshot, snapshot.mode);
+      return { title: shown.soundscape, artist: `${shown.modeName} · AURA` };
+    },
     openContext() {
       // Safari 17+: play through the ringer/silent switch like a media app would.
       const session = (navigator as AudioSessionNavigator).audioSession;
