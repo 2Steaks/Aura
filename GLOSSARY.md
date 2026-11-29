@@ -76,6 +76,14 @@ _Avoid_: Minimum, randomness
 The one place AURA keeps data, on this device only: IndexedDB where the browser allows it, otherwise an in-memory twin with the same contract that keeps nothing after the page closes. It holds the signals, sessions, favourites, learning settings and the interface's preferences, and reports its own status. Nothing else touches IndexedDB.
 _Avoid_: Database (an implementation detail), cache, cloud
 
+**Audio Lifecycle controller**:
+The one module that owns the live audio context and the engine (`src/app/engine-host.ts`): it unlocks audio inside the first tap, notices when the browser or system stops the sound, recovers a closed context, and reports a single Playback state. Distinct from a Session, which is a stretch of listening.
+_Avoid_: Player, audio manager
+
+**Playback state**:
+What the listener is hearing, as the lifecycle reports it: idle, starting, playing, pausing, paused, interrupted (a tap resumes), device-changed or unavailable. The interface renders playback from it alone, so it never shows "playing" over silence.
+_Avoid_: Status, isPlaying
+
 **Export file**:
 One readable, versioned JSON file holding everything in the Local Store, made only when the listener asks, and the only way data moves between devices. An import checks it completely, previews it and replaces the data only after confirmation.
 _Avoid_: Backup (it is one, but not automatic), sync

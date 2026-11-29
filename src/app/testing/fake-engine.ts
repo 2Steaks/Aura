@@ -63,6 +63,7 @@ export function createFakeEngine(seed = 1): FakeEngine {
   return {
     start: record('start'),
     stop: record('stop'),
+    interrupt: record('interrupt'),
     setSleepTimer: record('setSleepTimer'),
     extendSleepTimer: record('extendSleepTimer'),
     cancelSleepTimer: record('cancelSleepTimer'),

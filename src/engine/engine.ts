@@ -107,6 +107,11 @@ export interface EngineSnapshot {
    */
   readonly overrides: Overrides;
   /**
+   * After a stop: the context time the output is silent from (the fade's end); null while
+   * playing or before the first start. The lifecycle suspends the context once it has passed.
+   */
+  readonly silentAt: number | null;
+  /**
    * The Soundscape the Layers read, as validated: the Preset's, with the current Scene's
    * changes merged in while the conductor runs.
    */
@@ -203,6 +208,13 @@ export interface Engine {
    * 20 s), or the engine's short default.
    */
   stop(fadeSeconds?: number): void;
+  /**
+   * The system cut the output (a call, another app, the device locking): the context is
+   * suspended mid-sound. Silence the output at the current moment, which nobody hears, since
+   * nothing is sounding, and stop, so that when the context runs again the sound doesn't
+   * jump back in at full level: the next `start` fades in from silence. No-op if not playing.
+   */
+  interrupt(): void;
   /**
    * Stop on its own after `seconds`, on the audio clock. The last stretch is a wind-down (20%
    * of the timer, 2–5 minutes): quieter, darker and slower together, then silence and stop.
@@ -493,6 +505,10 @@ export function createEngineWithDrive(
       // Silent at the output, not just at the layers, by the end of the fade.
       stopOver(Math.min(STOP_FADE_SECONDS.max, Math.max(STOP_FADE_SECONDS.min, requested)));
     },
+    interrupt() {
+      if (disposed || !playing) return;
+      stopOver(0);
+    },
     setSleepTimer(seconds, windDownSeconds) {
       if (!disposed) sleepTimer.set(seconds, context.currentTime, windDownSeconds);
     },
@@ -632,6 +648,7 @@ export function createEngineWithDrive(
         preset: selected.presetId,
         volume,
         overrides,
+        silentAt: playing || !Number.isFinite(silentFrom) || silentFrom === 0 ? null : silentFrom,
         soundscape,
         scene: conductor?.state() ?? null,
         sleepTimer: sleepTimer.state(context.currentTime),

@@ -73,7 +73,13 @@ export function useListeningSession(playing: boolean): ListeningSession {
       const from = opened.current;
       opened.current = null;
       store.set({ startedAt: null });
-      const reason = requested.current ? 'user-stop' : 'sleep-timer';
+      // The system cutting the sound says nothing about the soundscape: it never counts.
+      const reason =
+        audio.getState().playback === 'interrupted'
+          ? 'interruption'
+          : requested.current
+            ? 'user-stop'
+            : 'sleep-timer';
       const snapshot = audio.getState().engine ?? undefined;
       void personalisation.endSession(reason, snapshot).then((id) => {
         const durationMs = now() - from;

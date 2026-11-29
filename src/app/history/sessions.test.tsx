@@ -161,3 +161,16 @@ describe('session checkpoints (local-first ticket 03)', () => {
     expect(session?.durationMs).toBeLessThan(7 * MINUTE + 5_000);
   });
 });
+
+describe('interruptions and sessions (local-first ticket 07)', () => {
+  it('the system cutting the sound ends the session as an interruption', async () => {
+    const test = await renderApp();
+    await page.getByRole('button', { name: 'Play' }).click();
+    await until(() => test.services.personalisation.sessionId() !== null);
+    test.advance(4 * MINUTE);
+    test.context.state = 'interrupted';
+    await until(() => test.services.personalisation.sessionId() === null);
+    const [session] = await test.services.personalisation.history();
+    expect(session?.endReason).toBe('interruption');
+  });
+});

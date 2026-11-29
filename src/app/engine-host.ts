@@ -29,18 +29,41 @@ import {
  */
 export type AudioProblem = 'unsupported' | 'blocked' | 'interrupted' | 'failed';
 
+/**
+ * What the listener is hearing (handoff 6): the one state the UI renders playback from.
+ * - `idle`: nothing started yet; `starting`: unlocking and fading in;
+ * - `playing`; `pausing`: the stop's fade-out; `paused`;
+ * - `interrupted`: the browser or system stopped the sound, and a tap resumes it;
+ * - `device-changed`: paused because the output device changed (local-first ticket 08);
+ * - `unavailable`: no Web Audio, or the engine couldn't start.
+ */
+export type PlaybackState =
+  | 'idle'
+  | 'starting'
+  | 'playing'
+  | 'pausing'
+  | 'paused'
+  | 'interrupted'
+  | 'device-changed'
+  | 'unavailable';
+
 export interface HostState {
   /** The engine's snapshot, or null before the first start (no context exists yet). */
   readonly engine: EngineSnapshot | null;
   readonly problem: AudioProblem | null;
   /** Between a start and the engine being ready (the worklet module loading). */
   readonly starting: boolean;
+  readonly playback: PlaybackState;
 }
 
 /** The parts of an audio context the host needs: real in the app, a stand-in in UI tests. */
 export interface HostContext {
   readonly state: string;
+  /** The context's clock, seconds (absent on test stand-ins: fades count as finished). */
+  readonly currentTime?: number;
   resume(): Promise<void>;
+  /** Suspend to save power while nothing sounds (absent on test stand-ins). */
+  suspend?(): Promise<void>;
 }
 
 export interface EngineHostOptions<C extends HostContext> {
@@ -109,7 +132,19 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
   /** The context has been seen running since the last start. */
   let ranSinceStart = false;
   let poll: ReturnType<typeof setInterval> | null = null;
-  let state: HostState = { engine: null, problem: null, starting: false };
+  let state: HostState = { engine: null, problem: null, starting: false, playback: 'idle' };
+
+  function playbackFrom(snapshot: EngineSnapshot | null): PlaybackState {
+    if (problem === 'unsupported' || problem === 'failed') return 'unavailable';
+    if (problem === 'blocked' || problem === 'interrupted') return 'interrupted';
+    if (starting) return 'starting';
+    if (!snapshot) return 'idle';
+    if (snapshot.playing) return 'playing';
+    const now = context?.currentTime;
+    return snapshot.silentAt !== null && now !== undefined && now < snapshot.silentAt
+      ? 'pausing'
+      : 'paused';
+  }
 
   function refresh(): void {
     // The system pausing a playing context is the one problem found by looking, not by a call.
@@ -118,8 +153,11 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
     const paused = context?.state === 'suspended' || context?.state === 'interrupted';
     if (engine?.getState().playing && paused && ranSinceStart && problem === null && !resuming) {
       problem = 'interrupted';
+      // Silence at this frozen moment, so the resume fades in rather than jumping back.
+      engine.interrupt();
     }
-    state = { engine: engine?.getState() ?? null, problem, starting };
+    const snapshot = engine?.getState() ?? null;
+    state = { engine: snapshot, problem, starting, playback: playbackFrom(snapshot) };
     for (const listener of listeners) listener();
   }
 
@@ -145,6 +183,34 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
       pending.set(key, apply);
     }
     refresh();
+  }
+
+  /** Discard a dead context and engine; the next engine is set up as the last one was. */
+  function recover(): void {
+    const last = engine?.getState();
+    engine?.dispose();
+    engine = null;
+    context = null;
+    ready = null;
+    if (!last) return;
+    const restore = (each: Engine) => {
+      each.setMode(last.mode, last.preset ?? undefined);
+      for (const [id, value] of Object.entries(last.macros)) each.setMacro(id as MacroId, value);
+      for (const [layer, level] of Object.entries(last.overrides.layerLevels)) {
+        each.setLayerLevel(layer as LayerId, level);
+      }
+      for (const [id, value] of Object.entries(last.overrides.parameters)) {
+        each.setParameter(id as ParameterId, value);
+      }
+      each.setVolume(last.volume);
+      each.setQualityTier(last.qualityTier);
+      each.setPreferenceBias(last.preferenceBias);
+    };
+    // First, so any control moved since applies on top.
+    const queued = [...pending.entries()];
+    pending.clear();
+    pending.set('restore', restore);
+    for (const [key, apply] of queued) pending.set(key, apply);
   }
 
   function unlock(): Promise<void> {
@@ -177,6 +243,9 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
       return () => listeners.delete(listener);
     },
     start() {
+      // A context the browser closed or broke: start again on a new one, restoring the
+      // Mode, Preset, controls and overrides from the last snapshot.
+      if (context?.state === 'closed') recover();
       problem = null;
       ranSinceStart = false;
       starting = true;

@@ -58,7 +58,7 @@ function freshSeed(): number {
 
 export function ListeningView() {
   const { audio, personalisation, settings } = useServices();
-  const { engine, problem, starting } = useHostState();
+  const { engine, problem, starting, playback: heard } = useHostState();
   const [initial] = useState(() => settings.load());
   /** The Mode chosen before the engine exists; afterwards the snapshot says. */
   const [chosen, setChosen] = useState(initial.mode);
@@ -81,7 +81,8 @@ export function ListeningView() {
     audio.setVolume(initial.volume);
   }, [audio, initial]);
 
-  const sounding = (playing && problem !== 'interrupted') || starting;
+  // What the listener hears, from the lifecycle's one playback state.
+  const sounding = heard === 'playing' || heard === 'starting';
 
   const toggle = useCallback(() => {
     if (sounding) {

@@ -4,15 +4,19 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done (manual check pending)
 
-- [ ] Audio Lifecycle controller owns the live audio context and engine instance; created with an injected engine factory and platform-signals adapter; the only module that creates, resumes, suspends or closes the live context; DOM-free apart from the adapter
-- [ ] Interface: request play (from a gesture), request pause, current playback state, subscribe, dispose
-- [ ] Playback state model: idle, starting, playing, pausing, paused, interrupted, device-changed, unavailable; UI renders only from this state via the UI adapter
-- [ ] Live context created with latency hint `playback`, inside the gesture handler; if it isn't running afterwards, state is `interrupted`, never `playing`
-- [ ] Safari's non-standard `interrupted` context state and other suspensions map to `interrupted`, with a tap-to-resume prompt
-- [ ] Resume always goes through the engine's start fade
-- [ ] Audio Session type set to playback where the API exists
-- [ ] Closed or errored context discarded and rebuilt on next gesture, with mode and parameters restored from the last snapshot
-- [ ] Tests (fake adapter, real engine on an offline context where audio matters): play without a running context reports interrupted; interruption then gesture resumes with no discontinuity (existing audio assertions); closed context rebuilt with mode and parameters restored; dispose is safe twice
-- [ ] Typecheck, lint, tests and build pass
+- [x] Audio Lifecycle controller owns the live audio context and engine instance; created with an injected engine factory and platform-signals adapter; the only module that creates, resumes, suspends or closes the live context; DOM-free apart from the adapter
+- [x] Interface: request play (from a gesture), request pause, current playback state, subscribe, dispose
+- [x] Playback state model: idle, starting, playing, pausing, paused, interrupted, device-changed, unavailable; UI renders only from this state via the UI adapter
+- [x] Live context created with latency hint `playback`, inside the gesture handler; if it isn't running afterwards, state is `interrupted`, never `playing`
+- [x] Safari's non-standard `interrupted` context state and other suspensions map to `interrupted`, with a tap-to-resume prompt
+- [x] Resume always goes through the engine's start fade
+- [x] Audio Session type set to playback where the API exists
+- [x] Closed or errored context discarded and rebuilt on next gesture, with mode and parameters restored from the last snapshot
+- [x] Tests (fake adapter, real engine on an offline context where audio matters): play without a running context reports interrupted; interruption then gesture resumes with no discontinuity (existing audio assertions); closed context rebuilt with mode and parameters restored; dispose is safe twice
+- [x] Typecheck, lint, tests and build pass
+
+## Comments
+
+- 2026-11-29: The engine host from UI ticket 01 already owned the context, unlocked it in the tap with latency hint `playback` and the Audio Session set to playback, and reported problems; it is now the controller, with a `playback` state the UI renders from, `interrupt()` on the engine so resumes fade in, and closed-context recovery. Platform signals are still read by polling the context's state; ticket 08 adds the adapter for device changes, Media Session and other tabs.

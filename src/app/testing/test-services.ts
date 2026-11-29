@@ -47,14 +47,21 @@ export const TEST_BLOCKED_AFTER_MS = 150;
 
 export function createTestServices(options: TestServicesOptions = {}): TestServices {
   const engines: FakeEngine[] = [];
-  const context = {
+  /** Every stand-in context opened; a closed one is replaced by a fresh one, as in a browser. */
+  const contexts: { state: string; resume(): Promise<void> }[] = [];
+  const freshContext = () => ({
     state: options.blocked ? 'suspended' : 'running',
     resume: () => Promise.resolve(),
-  };
+  });
+  contexts.push(freshContext());
   const audio = createEngineHost<HostContext>({
     openContext() {
       if (options.noWebAudio) throw new Error('AudioContext is not defined');
-      return context;
+      const latest = contexts.at(-1);
+      if (latest && latest.state !== 'closed') return latest;
+      const next = freshContext();
+      contexts.push(next);
+      return next;
     },
     prepare: () =>
       options.failPrepare ? Promise.reject(new Error('module failed')) : Promise.resolve(),
@@ -97,7 +104,9 @@ export function createTestServices(options: TestServicesOptions = {}): TestServi
     },
     engine: () => engines.at(-1) ?? null,
     engines,
-    context,
+    get context() {
+      return contexts.at(-1) ?? freshContext();
+    },
     store,
   };
 }
