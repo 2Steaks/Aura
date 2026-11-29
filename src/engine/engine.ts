@@ -390,6 +390,8 @@ export function createEngineWithDrive(
   let overrides: Overrides = { layerLevels: {}, parameters: {} };
   /** Context time the output is silent from (a stop's fade done); Infinity while playing. */
   let silentFrom = 0;
+  /** Nothing is sounding: changes can apply at once, with nothing to glide. */
+  const silentNow = () => !playing && context.currentTime >= silentFrom;
   /** The density macro as the director takes it, with the tier's event rate applied. */
   const densityFor = (target: Soundscape) => {
     const macro = densityMacro(effectiveMacros(target), target);
@@ -577,7 +579,9 @@ export function createEngineWithDrive(
     },
     setLayerLevel(layer, level) {
       if (disposed || !isLayerId(layer) || !Number.isFinite(level)) return;
-      layers.setLevel(layer, level);
+      // Nothing sounding: at once, so a Layer muted before play is silent from the first
+      // sample rather than gliding down while the sound fades in.
+      layers.setLevel(layer, level, silentNow() ? 0 : undefined);
       overrides = {
         ...overrides,
         layerLevels: { ...overrides.layerLevels, [layer]: layers.levels()[layer] },
@@ -586,7 +590,7 @@ export function createEngineWithDrive(
     setParameter(id, value) {
       const target = parseParameterId(id);
       if (disposed || !target || !Number.isFinite(value)) return;
-      layers.setParameter(target.id, value);
+      layers.setParameter(target.id, value, silentNow() ? 0 : undefined);
       overrides = {
         ...overrides,
         parameters: { ...overrides.parameters, [target.id]: layers.parameters()[target.id] },

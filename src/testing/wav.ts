@@ -20,6 +20,8 @@ declare module 'vitest' {
   export interface ProvidedContext {
     /** True when the run should write rendered buffers to `renders/` as WAV files. */
     writeRenders: boolean;
+    /** True under `npm run audit`: audit-only sweeps run in full. */
+    audit: boolean;
   }
 }
 

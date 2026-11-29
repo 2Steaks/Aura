@@ -38,8 +38,8 @@ export interface LayerBank {
   stop(fadeSeconds: number): void;
   /** Fade every Layer out over `fadeSeconds`, then release all Layer nodes. */
   dispose(fadeSeconds: number): void;
-  setLevel(id: LayerId, level: number): void;
-  setParameter(id: ParameterId, value: number): void;
+  setLevel(id: LayerId, level: number, smoothingSeconds?: number): void;
+  setParameter(id: ParameterId, value: number, smoothingSeconds?: number): void;
   /**
    * Make `soundscape` the one Layers read, and glide every Layer level and Parameter to its
    * starting values (`fresh`, nothing playing: set them at once, as a newly created engine

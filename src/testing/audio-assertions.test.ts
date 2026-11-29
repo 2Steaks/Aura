@@ -678,3 +678,47 @@ describe('assertNoRepetition', () => {
     expect(() => assertNoRepetition(signal(72, sine(220, 0.1)), options)).not.toThrow();
   });
 });
+
+describe('true peak (QA, handoff 7)', () => {
+  it('finds an inter-sample over that the sample peak misses', async () => {
+    const { truePeak, assertTruePeakBelow, assertPeakBelow } =
+      await import('./audio-assertions.ts');
+    // A quarter-rate sine at 45°: every sample sits at ±0.707, the waveform reaches ±1.
+    const over = signal(0.5, (t) => Math.sin(2 * Math.PI * (SAMPLE_RATE / 4) * t + Math.PI / 4));
+    assertPeakBelow(over, 0.72);
+    expect(truePeak(over)).toBeGreaterThan(0.97);
+    expect(() => assertTruePeakBelow(over, 10 ** (-1 / 20))).toThrow(/True peak/);
+  });
+
+  it('agrees with the sample peak on smooth, low signals', async () => {
+    const { truePeak } = await import('./audio-assertions.ts');
+    const low = signal(0.5, (t) => 0.5 * Math.sin(2 * Math.PI * 220 * t));
+    expect(truePeak(low)).toBeCloseTo(0.5, 2);
+  });
+
+  it('band shares flag boomy bass and harsh treble in synthetic signals', async () => {
+    const { bandShare } = await import('./audio-assertions.ts');
+    const boomy = signal(
+      1,
+      (t) => 0.5 * Math.sin(2 * Math.PI * 40 * t) + 0.05 * Math.sin(2 * Math.PI * 500 * t),
+    );
+    const harsh = signal(
+      1,
+      (t) => 0.1 * Math.sin(2 * Math.PI * 300 * t) + 0.4 * Math.sin(2 * Math.PI * 7000 * t),
+    );
+    expect(bandShare(boomy, { toHz: 60 })).toBeGreaterThan(0.9);
+    expect(bandShare(harsh, { fromHz: 4000 })).toBeGreaterThan(0.9);
+  });
+});
+
+describe('loudness jumps (QA, handoff 7)', () => {
+  it('catch a 6 dB step, and pass a 6 dB glide over ten seconds', async () => {
+    const { assertNoLoudnessJump, largestLoudnessJump } = await import('./audio-assertions.ts');
+    const tone = (t: number) => Math.sin(2 * Math.PI * 1000 * t);
+    const step = signal(12, (t) => (t < 6 ? 0.1 : 0.2) * tone(t));
+    expect(largestLoudnessJump(step).jumpLu).toBeGreaterThan(5);
+    expect(() => assertNoLoudnessJump(step, 2)).toThrow(/Loudness jumps/);
+    const glide = signal(12, (t) => 0.1 * 2 ** Math.min(1, t / 10) * tone(t));
+    expect(assertNoLoudnessJump(glide, 1.5)).toBeLessThan(1);
+  });
+});

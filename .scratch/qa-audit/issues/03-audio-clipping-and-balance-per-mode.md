@@ -6,13 +6,17 @@ Spec: `.scratch/qa-audit/spec.md` (stories 26–28, 33–36; Audio-assertion lib
 
 **Blocked by:** 01 (Engine observability snapshot and test hook)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] New assertions are themselves tested against synthetic signals with known defects (inter-sample overs, boomy bass, harsh treble)
-- [ ] Each mode has a written acceptance profile next to its mode definition
-- [ ] Every mode passes true-peak ceiling, band-energy and HF limits at defaults, all extreme corners and the random sample
-- [ ] Limiter engagement stays under each profile's limit: gain staging, not the limiter, keeps levels safe
-- [ ] Content below the useful audible range is checked and limited
-- [ ] Fast subset in the default suite; full sweep in the audit suite
-- [ ] Defects fixed with regression tests (objective defects only; subjective notes go to the listening log for handoff 8)
-- [ ] Verify command passes
+- [x] New assertions are themselves tested against synthetic signals with known defects (inter-sample overs, boomy bass, harsh treble)
+- [x] Each mode has a written acceptance profile next to its mode definition
+- [x] Every mode passes true-peak ceiling, band-energy and HF limits at defaults, all extreme corners and the random sample
+- [x] Limiter engagement stays under each profile's limit: gain staging, not the limiter, keeps levels safe
+- [x] Content below the useful audible range is checked and limited
+- [x] Fast subset in the default suite; full sweep in the audit suite
+- [x] Defects fixed with regression tests (objective defects only; subjective notes go to the listening log for handoff 8)
+- [x] Verify command passes
+
+## Comments
+
+- 2026-11-29: Acceptance profiles live in `src/engine/modes/acceptance.ts`. Fast: defaults and the all-low and all-high corners per Mode; audit (`npm run audit`): all 64 macro corners and 8 seeded random points per Mode. Volume is left at full: it sits after the limiter and only ever lowers the level. No objective defects found.

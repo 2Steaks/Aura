@@ -82,7 +82,11 @@ export default defineConfig(({ command, mode }) => ({
     hookTimeout: 120_000,
     testTimeout: 60_000,
     // Opt-in WAV export of test renders (see src/testing/wav.ts and `npm run test:renders`).
-    provide: { writeRenders: process.env.AURA_WRITE_RENDERS === '1' },
+    provide: {
+      writeRenders: process.env.AURA_WRITE_RENDERS === '1',
+      // The slow QA audit (`npm run audit`): full sweeps instead of their fast subsets.
+      audit: process.env.AURA_AUDIT === '1',
+    },
     browser: {
       enabled: true,
       headless: true,

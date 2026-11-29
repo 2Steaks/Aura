@@ -1386,3 +1386,109 @@ export function assertNoRepetition(
   }
   return result;
 }
+
+/**
+ * Oversampling factor for true-peak estimation. 4× catches inter-sample peaks to within about
+ * 0.5 dB, the margin ITU-R BS.1770's true-peak meter works to.
+ */
+export const TRUE_PEAK_OVERSAMPLING = 4;
+/** Taps either side of each interpolated point (windowed sinc). */
+const TRUE_PEAK_HALF_TAPS = 16;
+
+/** One phase of a Hann-windowed sinc interpolator, for the point `fraction` past a sample. */
+function interpolatorPhase(fraction: number): Float64Array {
+  const taps = new Float64Array(2 * TRUE_PEAK_HALF_TAPS);
+  for (let i = 0; i < taps.length; i++) {
+    const x = i - TRUE_PEAK_HALF_TAPS + 1 - fraction;
+    const sinc = x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x);
+    const window = 0.5 + 0.5 * Math.cos((Math.PI * x) / TRUE_PEAK_HALF_TAPS);
+    taps[i] = sinc * window;
+  }
+  return taps;
+}
+
+/**
+ * True peak (linear, all channels): the largest magnitude of the signal reconstructed between
+ * samples, by 4× windowed-sinc oversampling. A sample peak can sit well under 0 dBFS while
+ * the waveform between samples goes over, which is what clips a DAC or a lossy encoder.
+ */
+export function truePeak(buffer: AudioBuffer, window?: TimeWindow): number {
+  const [from, to] = sampleRange(buffer, window);
+  const phases = Array.from({ length: TRUE_PEAK_OVERSAMPLING - 1 }, (_, k) =>
+    interpolatorPhase((k + 1) / TRUE_PEAK_OVERSAMPLING),
+  );
+  let peak = 0;
+  for (const data of channels(buffer)) {
+    for (let n = from; n < to; n++) {
+      peak = Math.max(peak, Math.abs(data[n] ?? 0));
+      for (const taps of phases) {
+        let sum = 0;
+        for (let i = 0; i < taps.length; i++) {
+          sum += (data[n + i - TRUE_PEAK_HALF_TAPS + 1] ?? 0) * (taps[i] ?? 0);
+        }
+        peak = Math.max(peak, Math.abs(sum));
+      }
+    }
+  }
+  return peak;
+}
+
+/** Fail unless the true peak in the window stays under `ceiling` (linear). Returns it. */
+export function assertTruePeakBelow(
+  buffer: AudioBuffer,
+  ceiling: number,
+  window?: TimeWindow,
+): number {
+  const peak = truePeak(buffer, window);
+  if (!(peak < ceiling)) {
+    throw new Error(`True peak ${dbfs(peak)} reaches the ceiling ${dbfs(ceiling)}.`);
+  }
+  return peak;
+}
+
+/**
+ * Largest jump in loudness between consecutive short windows (LU), the measure of an abrupt
+ * change the ear hears as a jolt even when no single sample clicks. Windows of `windowSeconds`
+ * (1 s by default: short enough to catch a step, long enough to ignore a texture event).
+ */
+export function largestLoudnessJump(
+  buffer: AudioBuffer,
+  windowSeconds = 1,
+  span?: TimeWindow,
+): {
+  readonly jumpLu: number;
+  readonly at: number;
+} {
+  const windows = shortTermLoudness(buffer, windowSeconds, span);
+  let jumpLu = 0;
+  let at = 0;
+  for (let i = 1; i < windows.length; i++) {
+    const [before, after] = [windows[i - 1], windows[i]];
+    // Below the absolute gate is silence: fading into or out of it isn't a jump in what's heard.
+    const heard = (lufs: number | undefined) =>
+      lufs !== undefined && Number.isFinite(lufs) && lufs > LOUDNESS_ABSOLUTE_GATE_LUFS;
+    if (!before || !after || !heard(before.lufs) || !heard(after.lufs)) continue;
+    const jump = Math.abs(after.lufs - before.lufs);
+    if (jump > jumpLu) {
+      jumpLu = jump;
+      at = after.from;
+    }
+  }
+  return { jumpLu, at };
+}
+
+/** Fail if loudness jumps more than `maxLu` between consecutive windows. Returns the largest. */
+export function assertNoLoudnessJump(
+  buffer: AudioBuffer,
+  maxLu: number,
+  span?: TimeWindow,
+  windowSeconds = 1,
+): number {
+  const { jumpLu, at } = largestLoudnessJump(buffer, windowSeconds, span);
+  if (jumpLu > maxLu) {
+    throw new Error(
+      `Loudness jumps ${jumpLu.toFixed(2)} LU at ${at.toFixed(1)}s (limit ${maxLu} LU).`,
+    );
+  }
+  return jumpLu;
+}

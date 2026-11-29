@@ -43,6 +43,12 @@ export function smoothTo(
   context: BaseAudioContext,
   smoothingSeconds: number,
 ): void {
+  if (smoothingSeconds <= 0) {
+    // At once: nothing is sounding (see the engine's setLayerLevel and setParameter).
+    param.cancelScheduledValues(context.currentTime);
+    param.setValueAtTime(target, context.currentTime);
+    return;
+  }
   param.setTargetAtTime(target, context.currentTime, smoothingSeconds / 3);
 }
 
@@ -64,6 +70,11 @@ export function smoothGainTo(
   smoothingSeconds: number,
 ): void {
   const now = context.currentTime;
+  if (smoothingSeconds <= 0) {
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(target, now);
+    return;
+  }
   const timeConstant = smoothingSeconds / 3;
   // Drops a pending exact-zero step from an earlier glide to 0; the glide in progress (an
   // event that started before now) carries on until the new one takes over.

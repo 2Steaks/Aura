@@ -1,0 +1,136 @@
+/**
+ * Every Mode within its acceptance profile across the controls' range (QA, handoff 7, ticket
+ * 03): defaults, the extreme corners of the six macros (volume at full: it only ever lowers
+ * the level), and a seeded random sample. The fast run takes defaults and the all-low and
+ * all-high corners; `npm run audit` takes all 64 corners and the random sample.
+ */
+import { describe, expect, inject, it } from 'vitest';
+import {
+  bandShare,
+  assertNoClicks,
+  assertNumericallyClean,
+  integratedLoudness,
+  truePeak,
+} from '../../testing/audio-assertions.ts';
+import { at, offlineContext } from '../../testing/render-harness.ts';
+import {
+  createEngine,
+  createRandomSource,
+  FLAGSHIP_PRESETS,
+  MACRO_IDS,
+  MODE_DEFINITIONS,
+  MODE_IDS,
+  type MacroValues,
+  type ModeId,
+} from '../index.ts';
+import { ACCEPTANCE } from './acceptance.ts';
+
+const AUDIT = inject('audit');
+const SECONDS = 30;
+/** After the fade-in and the macros' glide. */
+const SPAN = { from: 8 };
+const dbfs = (linear: number) => 20 * Math.log10(linear);
+
+type Point = Partial<MacroValues>;
+
+function corners(): Point[] {
+  const all: Point[] = [];
+  for (let mask = 0; mask < 2 ** MACRO_IDS.length; mask++) {
+    all.push(Object.fromEntries(MACRO_IDS.map((id, i) => [id, (mask >> i) & 1])));
+  }
+  return all;
+}
+
+function randomPoints(count: number, seed: number): Point[] {
+  const random = createRandomSource(seed);
+  return Array.from({ length: count }, () =>
+    Object.fromEntries(MACRO_IDS.map((id) => [id, random.next()])),
+  );
+}
+
+const low = Object.fromEntries(MACRO_IDS.map((id) => [id, 0])) as Point;
+const high = Object.fromEntries(MACRO_IDS.map((id) => [id, 1])) as Point;
+
+async function render(mode: ModeId, macros: Point) {
+  const context = offlineContext(SECONDS);
+  const engine = createEngine({
+    context,
+    random: createRandomSource(1),
+    presets: FLAGSHIP_PRESETS,
+    modes: MODE_DEFINITIONS,
+  });
+  engine.setMode(mode);
+  for (const [id, value] of Object.entries(macros)) engine.setMacro(id as keyof MacroValues, value);
+  engine.start();
+  const limiter: number[] = [];
+  for (let t = SPAN.from; t < SECONDS; t += 0.25) {
+    at(context, t, () => limiter.push(engine.getState().observed.limiterReductionDb));
+  }
+  const rendered = await context.startRendering();
+  assertNumericallyClean(rendered);
+  return { rendered, limiter };
+}
+
+function check(
+  mode: ModeId,
+  label: string,
+  rendered: AudioBuffer,
+  limiter: number[],
+  defaults: boolean,
+) {
+  const profile = ACCEPTANCE[mode];
+  const peak = dbfs(truePeak(rendered, SPAN));
+  expect(peak, `${mode} ${label} true peak`).toBeLessThan(
+    defaults ? profile.defaultTruePeakDbfs : profile.maxTruePeakDbfs,
+  );
+  expect(bandShare(rendered, { toHz: 60 }, SPAN), `${mode} ${label} sub`).toBeLessThan(
+    profile.maxSubShare,
+  );
+  expect(bandShare(rendered, { toHz: 25 }, SPAN), `${mode} ${label} infrasonic`).toBeLessThan(
+    profile.maxInfrasonicShare,
+  );
+  expect(bandShare(rendered, { fromHz: 4000 }, SPAN), `${mode} ${label} high`).toBeLessThan(
+    profile.maxHighShare,
+  );
+  const engaged = limiter.filter((reduction) => reduction > 0.5).length / limiter.length;
+  expect(engaged, `${mode} ${label} limiter`).toBeLessThanOrEqual(
+    defaults ? 0 : profile.maxLimiterEngagement,
+  );
+}
+
+describe('acceptance profiles', () => {
+  for (const mode of MODE_IDS) {
+    it(`${mode}: at its defaults, within loudness, true peak, bands; limiter idle`, async () => {
+      const { rendered, limiter } = await render(mode, {});
+      check(mode, 'defaults', rendered, limiter, true);
+      const loudness = integratedLoudness(rendered, SPAN);
+      const { min, max } = ACCEPTANCE[mode].loudnessLufs;
+      expect(loudness).toBeGreaterThan(min);
+      expect(loudness).toBeLessThan(max);
+      assertNoClicks(rendered, undefined, SPAN);
+    }, 120_000);
+
+    const points: [string, Point][] = AUDIT
+      ? [
+          ...corners().map((point, i): [string, Point] => [`corner ${i}`, point]),
+          ...randomPoints(8, MODE_IDS.indexOf(mode) + 11).map((point, i): [string, Point] => [
+            `random ${i}`,
+            point,
+          ]),
+        ]
+      : [
+          ['all low', low],
+          ['all high', high],
+        ];
+    it(
+      `${mode}: across the controls (${points.length} points), within its profile`,
+      async () => {
+        for (const [label, point] of points) {
+          const { rendered, limiter } = await render(mode, point);
+          check(mode, label, rendered, limiter, false);
+        }
+      },
+      AUDIT ? 3_600_000 : 300_000,
+    );
+  }
+});
