@@ -199,3 +199,7 @@ Each is `{ min, max }`: the effect at macro 0 and at macro 1.
 ## Observed state (QA, handoff 7)
 
 `getState().observed` is read from the graph, not the settings: `limiterReductionDb` (the safety limiter's gain reduction now, dB; 0 at normal levels, by design), `volume` (the volume gain now, back through the taper) and `layerLevels` (each Layer's level gain now, back through the taper). Mid-glide they sit between the old value and the target. `events.nodes` counts the texture-event nodes alive; it returns to its baseline after a stop.
+
+## Mono bass (refinement, handoff 8)
+
+The master bus centres everything below `MONO_BASS_HZ` (100 Hz): after the tilt shelf, the signal is split into mid and side, the side is high-passed (two Butterworth sections, 24 dB/octave), and the two are recombined. Above 100 Hz the stereo image is untouched. It is linear and sits before the limiter.

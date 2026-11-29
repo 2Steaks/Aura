@@ -147,6 +147,56 @@ export const VOLUME_SMOOTHING_SECONDS = 0.06;
  */
 export const volumeGain = (volume: number) => Math.min(1, Math.max(0, volume)) ** 3;
 
+/**
+ * Below this the image is mono (refinement, handoff 8, ticket 06): a single speaker or one
+ * earbud keeps all the bass, and low frequencies never wander between the ears.
+ */
+export const MONO_BASS_HZ = 100;
+
+/**
+ * Mono bass: the stereo signal split into mid and side, the side high-passed (4th order) at
+ * `MONO_BASS_HZ`, then recombined. Above it the image is untouched; below it, centred. Linear,
+ * so everything downstream behaves as before.
+ */
+function createMonoBass(context: BaseAudioContext) {
+  const input = new GainNode(context, { gain: 1, channelCount: 2, channelCountMode: 'explicit' });
+  const split = new ChannelSplitterNode(context, { numberOfOutputs: 2 });
+  const mid = new GainNode(context, { gain: 0.5 });
+  const sideLeft = new GainNode(context, { gain: 0.5 });
+  const sideRight = new GainNode(context, { gain: -0.5 });
+  const side = new GainNode(context, { gain: 1 });
+  const highpass = [0, 1].map(
+    () =>
+      new BiquadFilterNode(context, {
+        type: 'highpass',
+        frequency: MONO_BASS_HZ,
+        // Butterworth: Web Audio's high-pass Q is in dB.
+        Q: SUBSONIC_Q,
+      }),
+  );
+  const invert = new GainNode(context, { gain: -1 });
+  const merge = new ChannelMergerNode(context, { numberOfInputs: 2 });
+  input.connect(split);
+  split.connect(mid, 0);
+  split.connect(mid, 1);
+  split.connect(sideLeft, 0);
+  split.connect(sideRight, 1);
+  sideLeft.connect(side);
+  sideRight.connect(side);
+  const [first, second] = highpass as [BiquadFilterNode, BiquadFilterNode];
+  side.connect(first).connect(second);
+  // Left = mid + side; right = mid − side.
+  mid.connect(merge, 0, 0);
+  mid.connect(merge, 0, 1);
+  second.connect(merge, 0, 0);
+  second.connect(invert).connect(merge, 0, 1);
+  return {
+    input,
+    output: merge,
+    nodes: [input, split, mid, sideLeft, sideRight, side, first, second, invert, merge],
+  };
+}
+
 const SILENT: OutputLevel = { peakDbfs: -Infinity, rmsDbfs: -Infinity };
 
 export interface MasterBus {
@@ -236,10 +286,10 @@ export function createMasterBus(
           ? target
           : start + ((target - start) * (time - from)) / (to - from);
   }
-  master
-    .connect(subsonic)
-    .connect(guardrail)
-    .connect(tilt)
+  master.connect(subsonic).connect(guardrail).connect(tilt);
+  const monoBass = createMonoBass(context);
+  tilt.connect(monoBass.input);
+  monoBass.output
     .connect(limiter)
     .connect(backstop)
     .connect(volume)
@@ -309,6 +359,7 @@ export function createMasterBus(
           subsonic,
           guardrail,
           tilt,
+          ...monoBass.nodes,
           limiter,
           backstop,
           volume,

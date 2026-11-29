@@ -4,10 +4,14 @@
 
 **Blocked by:** 01, 02
 
-**Status:** ready-for-agent
+**Status:** done (listening pending)
 
-- [ ] An audit test renders each mode for a long, minutes-long window at several seeds and confirms no strong autocorrelation peak in the loudness or spectral-centroid envelopes beyond the minimum lag
-- [ ] Texture events never fire on a fixed interval; a test confirms inter-onset intervals vary and respect the minimum spacing
-- [ ] Mode character holds across the long render (frequency envelope from 04, or its interim ranges, still met throughout)
+- [x] An audit test renders each mode for a long, minutes-long window at several seeds and confirms no strong autocorrelation peak in the loudness or spectral-centroid envelopes beyond the minimum lag
+- [x] Texture events never fire on a fixed interval; a test confirms inter-onset intervals vary and respect the minimum spacing
+- [x] Mode character holds across the long render (frequency envelope from 04, or its interim ranges, still met throughout)
 - [ ] Repetitive or artificial items from the baseline listening log are resolved or removed, with removals recorded in the changelog
-- [ ] Typecheck, lint, tests and build pass
+- [x] Typecheck, lint, tests and build pass
+
+## Comments
+
+- 2026-11-29: `src/engine/modes/character.test.ts`. Found that the low end wasn't centred at maximum movement and added mono bass below 100 Hz on the master bus. The listening items need a person.

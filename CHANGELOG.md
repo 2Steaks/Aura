@@ -7,6 +7,7 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 ## [Unreleased]
 
 ### Added
+- The bass is now centred (final-refinement tickets 05–06): below 100 Hz the sound is mono, so a single speaker or one earbud keeps all of it, and the lows never drift between the ears. Above that, the stereo movement is unchanged. Tests now check every Mode over long renders for loops, for its spectral envelope minute by minute, and for mono safety at maximum movement.
 - Each Mode now declares its spectral envelope (final-refinement ticket 04): a ceiling on the presence band where harshness lives, on sub-bass against the low-mids, and on how much of the sound may sit in the low band. Tested at minimum and maximum intensity across Seeds. Opening up the low-heavy Modes is left for a listening session.
 - Level-matched Modes (final-refinement ticket 03): one loudness target in the sound design (−20 LUFS, ±1.5 LU), Deep Focus and Creative each 0.3 dB louder so every waking Mode is centred on it across Seeds, and Sleep now 2 dB quieter than the others, as the brief asks. Provisional until listened to.
 - Refinement baseline (final-refinement tickets 01–02): the pre-refinement state is tagged, `npm run audition` renders every Mode at three Seeds and at 15 minutes with measurements for A/B comparison, and the audio checks gain the five listening bands (sub, low, low-mid, presence, air).

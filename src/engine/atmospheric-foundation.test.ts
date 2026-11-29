@@ -21,6 +21,7 @@ import {
 import { beforeTrim, dry, solo } from '../testing/engine-helpers.ts';
 import { at, offlineContext, onQuantum } from '../testing/render-harness.ts';
 import { saveRender } from '../testing/wav.ts';
+import { MONO_BASS_HZ } from './master-bus.ts';
 import {
   createEngine,
   createRandomSource,
@@ -36,6 +37,19 @@ const SEED = 1;
 const MASTER_BUS_DELAY_SECONDS = 0.03;
 const LONG_RENDER_SECONDS = 180;
 const STEADY_FROM = FADE_IN_SECONDS + 1;
+
+/** A copy of `buffer` high-passed at `hz` (two Butterworth sections), rendered offline. */
+async function highPassed(buffer: AudioBuffer, hz: number): Promise<AudioBuffer> {
+  const context = new OfflineAudioContext(2, buffer.length, buffer.sampleRate);
+  const source = new AudioBufferSourceNode(context, { buffer });
+  const butterworth = 20 * Math.log10(Math.SQRT1_2);
+  const [first, second] = [0, 1].map(
+    () => new BiquadFilterNode(context, { type: 'highpass', frequency: hz, Q: butterworth }),
+  ) as [BiquadFilterNode, BiquadFilterNode];
+  source.connect(first).connect(second).connect(context.destination);
+  source.start();
+  return context.startRendering();
+}
 /** Windows for "how does it change over time": long enough to average out the pairs' beating. */
 const WINDOW_SECONDS = 6;
 
@@ -114,8 +128,12 @@ describe('atmospheric foundation, soloed for three minutes', () => {
     expect(Math.max(...steps)).toBeLessThan(2);
   });
 
-  it('moves in stereo and stays mono-compatible', () => {
-    assertStereoMovement(rendered, 1, WINDOW_SECONDS, { from: STEADY_FROM });
+  it('moves in stereo and stays mono-compatible', async () => {
+    // The master bus centres everything below MONO_BASS_HZ by design, so the movement is
+    // measured above it, where the image is free to move.
+    assertStereoMovement(await highPassed(rendered, MONO_BASS_HZ), 1, WINDOW_SECONDS, {
+      from: STEADY_FROM,
+    });
     assertMonoCompatible(rendered, 1.5, { from: STEADY_FROM });
   });
 });
