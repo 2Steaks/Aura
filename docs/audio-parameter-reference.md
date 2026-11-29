@@ -195,3 +195,7 @@ Each is `{ min, max }`: the effect at macro 0 and at macro 1.
 | Fade-in, fade-out, dispose | 3.5 s, 2.5 s, 30 ms | `fade-envelope.ts`, `master-bus.ts` |
 | Filter Q caps | Low- and high-pass Butterworth; band-pass Q ≤ 1 | `params/filter-limits.ts` |
 | Budgets | 32 sounding oscillators (42 during a transition), 16 LFOs, 1 convolver, 275-node sanity cap | `docs/architecture.md` §11 |
+
+## Observed state (QA, handoff 7)
+
+`getState().observed` is read from the graph, not the settings: `limiterReductionDb` (the safety limiter's gain reduction now, dB; 0 at normal levels, by design), `volume` (the volume gain now, back through the taper) and `layerLevels` (each Layer's level gain now, back through the taper). Mid-glide they sit between the old value and the target. `events.nodes` counts the texture-event nodes alive; it returns to its baseline after a stop.

@@ -85,6 +85,14 @@ Measured with every dimension at full lean and full narrowing (flagship Presets,
 
 So a full preference moves a Mode by about −2.6 to +1.7 LU and −24% to +6% in centroid. "Less" moves further than "more" because the macros' reaches are asymmetric, and sound design has already narrowed Sleep's. Air above 4 kHz stays at or under 0.11%. Renders `preference-<mode>-less` and `-more`. Each Mode's caps are data for sound design to tighten wherever listening finds a lean that makes the Mode worse.
 
+## Milestone M7: Integration and QA audit (handoff 7)
+
+Started 2026-11-29. Much of what the audit asks for was built as each phase's own tests; this milestone fills the gaps and records the evidence.
+
+| Ticket | Scope | State | Evidence |
+| --- | --- | --- | --- |
+| 01 | Engine observability | Done | `src/engine/observability.test.ts` (the snapshot's `observed` block, read from the graph: no limiter reduction at normal levels over 8 s, more than 3 dB when the bus is driven 30×; volume and a Layer level mid-glide between old and new, settled on the target; event nodes back at baseline after a stop and 0 after dispose); `e2e/offline.test.ts` (the read-only test hook is in the e2e build and absent from the production bundle). The e2e suites now build their own `dist-e2e` with the hook (`VITE_AURA_TEST_HOOK=1`) |
+
 ## Milestone M6: Local-first, offline and audio lifecycle (handoff 6)
 
 Started 2026-11-29. The store personalisation built in M4 is the Local Store (ADR 0014).

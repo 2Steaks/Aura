@@ -1,20 +1,13 @@
 /**
  * Updating (local-first ticket 11, ADR 0017), against the production build: a new version
  * installs in the background and waits while sound plays; it is offered once paused, and
- * accepting reloads into it. Builds a second version into dist/ mid-test, then restores it.
+ * accepting reloads into it. Builds a second version into the e2e build mid-test.
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { build } from 'vite';
-import { startHarness, type Harness } from './preview.ts';
+import { buildForTests, startHarness, type Harness } from './preview.ts';
 
 let harness: Harness;
-
-async function buildVersion(stamp: string): Promise<void> {
-  process.env.AURA_BUILD = stamp;
-  await build({ logLevel: 'silent' });
-  delete process.env.AURA_BUILD;
-}
 
 before(async () => {
   harness = await startHarness();
@@ -22,8 +15,6 @@ before(async () => {
 
 after(async () => {
   await harness.close();
-  // Leave dist/ as an ordinary build.
-  await buildVersion('');
 });
 
 describe('updates', () => {
@@ -44,7 +35,7 @@ describe('updates', () => {
     await page.getByRole('button', { name: 'Pause' }).waitFor();
 
     // A new version is published, and the open app finds it.
-    await buildVersion(`e2e-${Date.now()}`);
+    await buildForTests(`e2e-${Date.now()}`);
     await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.getRegistration();
       await registration?.update();

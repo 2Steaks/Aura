@@ -10,7 +10,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import type { Page } from 'playwright';
-import { startHarness, type Harness } from './preview.ts';
+import { E2E_OUT_DIR, startHarness, type Harness } from './preview.ts';
 
 let harness: Harness;
 
@@ -83,7 +83,7 @@ describe('offline app shell', () => {
   });
 
   it('precaches every built file', () => {
-    const dist = join(import.meta.dirname, '..', 'dist');
+    const dist = join(import.meta.dirname, '..', E2E_OUT_DIR);
     const worker = readFileSync(join(dist, 'sw.js'), 'utf8');
     const files = (function walk(dir: string): string[] {
       return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
@@ -103,6 +103,20 @@ describe('offline app shell', () => {
       files.some((file) => file.endsWith('.woff2')),
       'font built',
     );
+  });
+
+  it('the production build has no test hook; the e2e build has it', async () => {
+    const assets = join(import.meta.dirname, '..', 'dist', 'assets');
+    const production = readdirSync(assets)
+      .filter((file) => file.endsWith('.js'))
+      .map((file) => readFileSync(join(assets, file), 'utf8'))
+      .join('');
+    assert.ok(!production.includes('__aura'), 'test hook in the production bundle');
+    const context = await harness.browser.newContext();
+    const page = await context.newPage();
+    await page.goto(harness.url);
+    await page.waitForFunction(() => (window as { __aura?: unknown }).__aura !== undefined);
+    await context.close();
   });
 
   it('has a valid manifest, and Chromium finds the app installable', async () => {

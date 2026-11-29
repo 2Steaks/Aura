@@ -112,6 +112,16 @@ export interface EngineSnapshot {
    */
   readonly silentAt: number | null;
   /**
+   * What the graph is doing right now, read from it rather than from the settings (QA,
+   * handoff 7): the safety limiter's gain reduction (dB, 0 when idle, which it should be at
+   * normal levels), and the volume and each Layer's level as currently heard, mid-glide.
+   */
+  readonly observed: {
+    readonly limiterReductionDb: number;
+    readonly volume: number;
+    readonly layerLevels: Readonly<Record<LayerId, number>>;
+  };
+  /**
    * The Soundscape the Layers read, as validated: the Preset's, with the current Scene's
    * changes merged in while the conductor runs.
    */
@@ -648,6 +658,11 @@ export function createEngineWithDrive(
         preset: selected.presetId,
         volume,
         overrides,
+        observed: {
+          limiterReductionDb: bus.limiterReductionDb(),
+          volume: bus.heardVolume(),
+          layerLevels: layers.heardLevels(),
+        },
         silentAt: playing || !Number.isFinite(silentFrom) || silentFrom === 0 ? null : silentFrom,
         soundscape,
         scene: conductor?.state() ?? null,

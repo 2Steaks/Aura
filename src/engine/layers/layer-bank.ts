@@ -59,6 +59,11 @@ export interface LayerBank {
   adopt(soundscape: Soundscape): void;
   levels(): Record<LayerId, number>;
   /**
+   * Each Layer's level as it is right now in the graph (QA observability): the level gain's
+   * current value, back through the taper, mid-glide included.
+   */
+  heardLevels(): Record<LayerId, number>;
+  /**
    * How much each Layer is sounding, 0–1: its level (through the taper, so a muted Layer is
    * 0) times its own fade state. From schedules, not audio analysis.
    */
@@ -315,6 +320,11 @@ export function createLayerBank(
     },
     levels() {
       return { ...levels };
+    },
+    heardLevels() {
+      return Object.fromEntries(
+        LAYER_IDS.map((id) => [id, Math.cbrt(Math.max(0, entries[id].levelGain.gain.value))]),
+      ) as Record<LayerId, number>;
     },
     events() {
       const total = { active: 0, scheduled: 0, nodes: 0 };

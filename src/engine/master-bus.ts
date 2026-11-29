@@ -154,6 +154,10 @@ export interface MasterBus {
   readonly input: AudioNode;
   /** Sample peak and RMS of what is leaving the bus now (after the limiter and backstop). */
   level(): OutputLevel;
+  /** How much the safety limiter is pulling the level down now, dB (0 when it isn't). */
+  limiterReductionDb(): number;
+  /** The listener's volume as it is right now (0–1), mid-glide included. */
+  heardVolume(): number;
   /**
    * Set the listener's volume, 0–1 (handoff 5), after the limiter: it scales what leaves the
    * bus without changing how anything before it behaves. Glides briefly, never steps, unless
@@ -273,6 +277,8 @@ export function createMasterBus(
       const toDbfs = (level: number) => 20 * Math.log10(level);
       return { peakDbfs: toDbfs(peak), rmsDbfs: toDbfs(rms) };
     },
+    limiterReductionDb: () => (disposed ? 0 : Math.abs(limiter.reduction)),
+    heardVolume: () => Math.cbrt(Math.max(0, volume.gain.value)),
     setVolume(next, immediate = false) {
       if (disposed) return;
       const now = context.currentTime;
