@@ -6,13 +6,17 @@ Spec: `.scratch/qa-audit/spec.md` (stories 45–49).
 
 **Blocked by:** 01 (Engine observability snapshot and test hook), 02 (Playwright tracer against the production build)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Seam A: suspend → resume produces no discontinuity or loudness jump on resume
-- [ ] Seam A: dispose during any lifecycle state releases all nodes
-- [ ] Seam B: forced suspension is reflected in the UI within a defined time, in all three engines
-- [ ] Seam B: page hide/show and simulated interruption leave UI and engine in agreement
-- [ ] Seam B: resume path works, including re-unlock by gesture where the engine requires it
-- [ ] List of behaviours that can't be automated handed to ticket 12
-- [ ] Defects fixed with regression tests
-- [ ] Verify command passes
+- [x] Seam A: suspend → resume produces no discontinuity or loudness jump on resume
+- [x] Seam A: dispose during any lifecycle state releases all nodes
+- [x] Seam B: forced suspension is reflected in the UI within a defined time, in all three engines
+- [x] Seam B: page hide/show and simulated interruption leave UI and engine in agreement
+- [x] Seam B: resume path works, including re-unlock by gesture where the engine requires it
+- [x] List of behaviours that can't be automated handed to ticket 12
+- [x] Defects fixed with regression tests
+- [x] Verify command passes
+
+## Comments
+
+- 2026-11-29: The e2e suspends the real context through an init script that keeps a handle on it. Re-unlock by a real gesture is exercised in Chromium and Firefox; WebKit taps are dispatched (Playwright's WebKit mouse reaches no page here). The device-only behaviours are listed in the status row for ticket 12. No defects found.
