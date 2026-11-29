@@ -7,6 +7,7 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 ## [Unreleased]
 
 ### Added
+- A performance baseline (qa-audit ticket 11, `docs/performance-baseline.md`): sound about 0.3 s after the tap, every Mode within its node budget, the visualisation keeping pace under a slowed CPU and stopping when hidden, and no memory or listener growth over long use. Nothing needed optimising.
 - Lifecycle tested in real browsers and at the engine (qa-audit ticket 10): the system suspending the sound is shown within a second in Chromium, Firefox and WebKit and a tap brings it back; closing the engine from any state (fading in, mid-transition, mid-fade, winding down) is silent at once and releases everything.
 - Accessibility audit (qa-audit ticket 09): automated axe scans of every screen and key state, touch-target sizes at iPhone size, and announcements. Screen readers now hear "Playing Relax" or "Paused" as playback and Modes change. Fixed: Sleep no longer dims its text below readable contrast (it darkens through the visualisation and by hiding controls sooner), and "+15 min" is now called what it says.
 - Offline tested in Firefox and WebKit as well as Chromium (qa-audit ticket 08): after the first visit each boots and plays with the network off, with the bundled font. An update is now also checked to keep your Mode and history.
