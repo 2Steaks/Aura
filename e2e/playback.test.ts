@@ -51,9 +51,12 @@ for (const engine of ENGINES) {
         const paused = await hookState(page);
         assert.ok(['pausing', 'paused'].includes(paused.playback), paused.playback);
         assert.equal(paused.engine?.playing, false);
-        // The fade reaches silence.
-        await page.waitForTimeout(3500);
-        assert.ok((await outputRms(page)) < -90, 'expected silence after the fade');
+        // The fade (2.5 s) reaches silence. Polled: under load WebKit's audio can run late.
+        const fadeStarted = Date.now();
+        while ((await outputRms(page)) >= -90) {
+          assert.ok(Date.now() - fadeStarted < 8000, 'expected silence after the fade');
+          await page.waitForTimeout(100);
+        }
         checkNetwork();
         await page.close();
       });

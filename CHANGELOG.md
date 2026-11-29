@@ -7,7 +7,7 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 ## [Unreleased]
 
 ### Added
-- **Soft Noise**, a second Deep Focus Soundscape: a soft bed of coloured noise, balanced between dark and bright, over a faint low drone. No chords; only the colour drifts, very slowly. Find it in Menu → Soundscapes. Soundscapes can now evolve through their own scenes (ADR 0018).
+- **Soft Noise**, a second Deep Focus Soundscape: organic noise alone, balanced between dark and bright, with no drone or chords; only the colour drifts, very slowly. Find it in Menu → Soundscapes. Soundscapes can now evolve through their own scenes (ADR 0018).
 - The documentation set (final-refinement ticket 16): an install guide (running locally, building, installing on iPhone, Android and desktop), a user guide, and an audio-engine overview; the architecture document now describes the app as built, and the roadmap looks ahead, ordered by what matters most to the sound. Device runs and the final listening pass still need a person and are listed as not run.
 - Exploring is lower-commitment (final-refinement ticket 13): while something plays, Soundscapes can be previewed: the preview cross-fades in, Keep makes it your choice, and going back (or closing the explorer) cross-fades back to what you were hearing. Saving a favourite is now one tap, from the main screen or the explorer, named from the Mode and time; rename it in Favourites.
 - Data stays local, end to end (final-refinement ticket 12): a full session in three browsers never contacts another server, and an export imported into a fresh browser brings back your Mode, favourites and history. Fixed: after importing, the Listening view now shows the imported Mode straight away instead of after a reload.

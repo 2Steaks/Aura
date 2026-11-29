@@ -8,7 +8,7 @@ A Preset (`ModePreset`) may declare `scenes`. When it does, the conductor moves 
 
 ## Context
 
-The second Deep Focus Soundscape, Soft Noise, is a coloured-noise bed over a faint drone with no chords at all. Scene overrides are absolute values merged onto the playing Preset's Soundscape (ADR 0011). Deep Focus's "Open fifth" Scene sets the harmonic pad to 0.95, so under the Mode's Scenes Soft Noise would bring the chords back every few minutes, undoing the Preset's whole character.
+The second Deep Focus Soundscape, Soft Noise, is organic noise alone: no drone and no chords. Scene overrides are absolute values merged onto the playing Preset's Soundscape (ADR 0011). Deep Focus's "Open fifth" Scene sets the harmonic pad to 0.95, so under the Mode's Scenes Soft Noise would bring the chords back every few minutes, undoing the Preset's whole character.
 
 ## Decision
 

@@ -153,20 +153,21 @@ sound becomes distant.
 
 ## Soft Noise (second Soundscape, 2026-11-29)
 
-**Why it exists.** For working inside a steady bed of sound rather than over music: a coloured-noise Soundscape, at the owner's request, balanced between dark and bright (the middle of the colour range is the setting they use) with a faint low drone for warmth. It's the noise-led counterpart to the flagship's held chords, inside the same Mode, the same limits and the same restraint.
+**Why it exists.** For working inside a steady bed of sound rather than over music: a coloured-noise Soundscape, at the owner's request, balanced between dark and bright (the middle of the colour range is the setting they use). It's the noise-led counterpart to the flagship's held chords, inside the same Mode, limits and restraint.
 
-**Design.**
+**Design.** Organic noise alone; every other Layer is silent, in every Scene.
 
 - **Colour.** The organic-noise Layer's two wide bands: brown "wind" around 320 Hz and pink "rain" around 900 Hz, each about two octaves wide, with no "air" band (2–5 kHz is where noise becomes tiring). The Layer's brightness slides both bands up or down an octave; 0.5 is the middle.
 - **Steady, not weather.** The bands' own gusts are held back by a low modulation depth (0.3, against the flagship's 0.58) and a slow rate. The swell walk moves at most −1.5 to +0.75 dB.
-- **Drone.** The deep drone only, at 0.68 (about 10 dB below full through the cubic taper), with a quiet fifth, on roots an octave down at 41–49 Hz. Chords change every 5–10 minutes, and since nothing voices them, a change is only the drone gliding to a neighbouring root.
-- **Silent:** harmonic pad, atmospheric foundation (root, fifth and octave: too tonal here) and environmental texture (its events would draw attention).
 - **Space.** A short, dark room (3 s, damped at 3 kHz) and no delay: delay on noise reads as comb filtering.
-- **Its own Scenes** ([ADR 0018](../adr/0018-presets-may-bring-their-own-scenes.md)): Middle (weight 1), Darker (noise brightness 0.4, drone a touch up), Lighter (0.58, drone a touch down) and Slow swell, on the Mode's 150–360 s dwell and 30–60 s ramps. The colour drifts a little either side of the middle and never far.
+- **Its own Scenes** ([ADR 0018](../adr/0018-presets-may-bring-their-own-scenes.md)): Middle (weight 1), Darker (noise brightness 0.4), Lighter (0.58) and Slow swell, on the Mode's 150–360 s dwell and 30–60 s ramps. The colour drifts a little either side of the middle, never far.
+- **Harmony** is present only because the schema requires it; nothing voices it.
 
-**Measured** (Seeds 1–3, 2 min; Seed 1, 15 min; `npm run audition`): −19.8 to −20.3 LUFS (output trim +4.5 dB), true peak −8.0 to −8.9 dBFS, centroid about 440 Hz; sub 1.2–1.5%, low (60–250 Hz) 37–43%, low-mid (250–800 Hz) 43–47%, 800 Hz–4 kHz 12–14%, above 4 kHz 0.2%. Within every Deep Focus limit, at the defaults, at the control corners and at the extreme personal profiles. Much more open in the low band than the flagship (69–81%).
+**Listening log.** 2026-11-29, owner: first version (noise over a faint low drone at 41–49 Hz): "the noise sounds great, but I want the undertone removed"; "it should just be organic noise". The drone was removed; the noise is unchanged.
 
-**Listen for** (`renders/audition-deep-focus.soft-noise-*.wav`): whether the middle colour is the right middle; whether the slow colour drift is noticeable (it should be felt over minutes, not heard happening); whether the drone is warmth or a note you start listening to; any hiss, whoosh or pumping; fatigue after 15 minutes.
+**Measured, without the drone** (Seeds 1–3, 2 min; Seed 1, 15 min; `npm run audition`): −19.9 to −20.5 LUFS (output trim +4.5 dB, unchanged: the drone had added under 0.2 LU), true peak −8.4 to −9.4 dBFS, centroid 457–493 Hz; below 60 Hz 1.1–1.4% (the low edge of the noise itself), 60–250 Hz 35–39%, 250–800 Hz 45–49%, 800 Hz–4 kHz 13–15%, above 4 kHz 0.2%. Within every Deep Focus limit at the defaults, the control corners and the extreme personal profiles.
+
+**Listen for** (`renders/audition-deep-focus.soft-noise-*.wav`): whether the slow colour drift is felt over minutes rather than heard happening; any hiss, whoosh or pumping; fatigue after 15 minutes.
 
 ## Tuned values (2026-11-28)
 

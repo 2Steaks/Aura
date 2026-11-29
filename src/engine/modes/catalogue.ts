@@ -798,9 +798,10 @@ export const FLAGSHIP_SOUNDSCAPES: Readonly<Partial<Record<ModeId, ModePreset['s
   Object.fromEntries(FLAGSHIP_PRESETS.map(({ mode, soundscape }) => [mode, soundscape]));
 
 /**
- * Soft Noise (Deep Focus): a coloured-noise bed, balanced between dark and bright, over a
- * faint low drone. No chords and no texture events: the noise is the sound, and it moves
- * only in colour and in slow swells, like weather a long way off. Design:
+ * Soft Noise (Deep Focus): a coloured-noise bed, balanced between dark and bright, and nothing
+ * else: no drone, no chords, no texture events. The noise is the sound, and it moves only in
+ * colour and in slow swells, like weather a long way off. (A faint drone under it was tried
+ * first; the owner's listening, 2026-11-29: the noise great, the undertone removed.) Design:
  * docs/modes/deep-focus.md, "Soft Noise".
  *
  * Colour is the noise Layer's two wide bands (brown "wind" around 320 Hz, pink "rain" around
@@ -817,9 +818,7 @@ const SOFT_NOISE = {
   soundscape: {
     id: 'deep-focus.soft-noise',
     harmony: {
-      // The drone only: an octave below these roots, 41–49 Hz, with a quiet fifth. Chords
-      // change rarely and nothing voices them (the pad is silent), so a change is only the
-      // drone's slow glide to a neighbouring root.
+      // Required by the schema, inaudible here: every tonal Layer is silent.
       rootsHz: [82.41, 87.31, 98],
       pitchSet: [1, 3 / 2],
       chordShapes: [
@@ -852,17 +851,11 @@ const SOFT_NOISE = {
       levels: {
         'atmospheric-foundation': 0,
         'harmonic-pad': 0,
-        'deep-drone': 0.68,
+        'deep-drone': 0,
         'organic-noise': 1,
         'environmental-texture': 0,
       },
       parameters: {
-        'deep-drone.sub': 0.55,
-        'deep-drone.fifth': 0.3,
-        'deep-drone.brightness': 0.4,
-        'deep-drone.movement': 0.25,
-        'deep-drone.reverb-send': 0.35,
-        'deep-drone.delay-send': 0,
         'organic-noise.brightness': 0.5,
         'organic-noise.movement': 0.3,
         // A little room, no echoes: delay on noise reads as a comb.
@@ -911,10 +904,7 @@ const SOFT_NOISE = {
       weight: 0.7,
       overrides: {
         variation: { brightness: { min: 0.34, max: 0.48, maxChangePerMinute: 0.03 } },
-        layers: {
-          levels: { 'deep-drone': 0.73 },
-          parameters: { 'organic-noise.brightness': 0.4 },
-        },
+        layers: { parameters: { 'organic-noise.brightness': 0.4 } },
       },
     },
     {
@@ -923,10 +913,7 @@ const SOFT_NOISE = {
       weight: 0.6,
       overrides: {
         variation: { brightness: { min: 0.46, max: 0.6, maxChangePerMinute: 0.03 } },
-        layers: {
-          levels: { 'deep-drone': 0.63 },
-          parameters: { 'organic-noise.brightness': 0.58 },
-        },
+        layers: { parameters: { 'organic-noise.brightness': 0.58 } },
       },
     },
     {
