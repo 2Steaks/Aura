@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import type { Page } from 'playwright';
 import {
+  E2E_SESSION_GRACE_MS,
   ENGINES,
   guardNetwork,
   installed,
@@ -113,6 +114,8 @@ for (const engine of ENGINES) {
       it('the session timer keeps real time', async () => {
         await tap(harness, page.getByRole('button', { name: 'Pause' }));
         await until(page, (state) => state.engine?.playing === false);
+        // Past the pause grace, so the next play starts a new session from 0:00.
+        await page.waitForTimeout(E2E_SESSION_GRACE_MS + 500);
         await tap(harness, page.getByRole('button', { name: 'Play' }));
         await until(page, (state) => state.playback === 'playing');
         const started = Date.now();

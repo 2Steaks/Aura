@@ -236,8 +236,8 @@ export function ListeningView() {
           <section className={styles.centre} aria-label="Now playing">
             <p className={styles.mode}>{shown.modeName}</p>
             <p className={styles.soundscape}>{shown.soundscape}</p>
-            {live.sessionTimerVisible && session.startedAt !== null && sounding && (
-              <SessionTimer startedAt={session.startedAt} />
+            {live.sessionTimerVisible && session.listened !== null && sounding && (
+              <SessionTimer listened={session.listened} />
             )}
             <p className={styles.description} data-shown={!sounding}>
               {MODE_COPY[shown.mode].description}

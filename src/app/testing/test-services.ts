@@ -25,6 +25,8 @@ export interface TestServicesOptions {
   readonly settings?: Partial<UiSettings>;
   /** The store reports that nothing can be saved (a private window refusing IndexedDB). */
   readonly noSaving?: boolean;
+  /** A pause's grace before the session ends, ms (default 0 in tests: a pause ends it). */
+  readonly sessionGraceMs?: number;
   /** Scripted platform signals (device changes, lock screen, other tabs). */
   readonly signals?: PlatformSignals;
   /** Wall-clock time for the App and personalisation, ms (default: a clock the test moves). */
@@ -125,6 +127,7 @@ export function createTestServices(options: TestServicesOptions = {}): TestServi
       settings: createMemorySettings({ visualisation: 'off', ...options.settings }),
       now: clock,
       storage: createStorageService(store),
+      sessionGraceMs: options.sessionGraceMs ?? 0,
     },
     advance: (ms) => {
       offset += ms;

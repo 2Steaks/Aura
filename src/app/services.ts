@@ -17,6 +17,8 @@ export interface AppServices {
   readonly now: () => number;
   /** The Local Store's status and problems. */
   readonly storage: StorageService;
+  /** How long a pause may last and still continue the session, ms (default a minute). */
+  readonly sessionGraceMs?: number;
 }
 
 export const ServicesContext = createContext<AppServices | null>(null);

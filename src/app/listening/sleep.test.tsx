@@ -84,3 +84,14 @@ describe('Sleep Mode', () => {
     });
   });
 });
+
+describe('a timer in every Mode (refinement ticket 10)', () => {
+  it('is two taps from the main view: Sound controls, then Timer', async () => {
+    const test = await renderApp({ settings: { mode: 'deep-focus', sleepTimerMinutes: 60 } });
+    await page.getByRole('button', { name: 'Sound controls' }).click();
+    await page.getByRole('button', { name: 'Timer · 1 hour' }).click();
+    await until(() => test.engine()?.getState().playing === true);
+    expect(test.engine()?.callsTo('setSleepTimer')[0]?.[0]).toBe(3600);
+    await expect.element(page.getByRole('group', { name: 'Timer' })).toBeVisible();
+  });
+});

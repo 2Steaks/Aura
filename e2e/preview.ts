@@ -9,6 +9,8 @@ import { build, preview, type PreviewServer } from 'vite';
 
 /** The e2e build: the production build plus the read-only test hook (src/app/test-hook.ts). */
 export const E2E_OUT_DIR = 'dist-e2e';
+/** The e2e build's pause grace, ms: after this, a paused session has ended. */
+export const E2E_SESSION_GRACE_MS = 1000;
 
 export type BrowserEngine = 'chromium' | 'firefox' | 'webkit';
 export const ENGINES: readonly BrowserEngine[] = ['chromium', 'firefox', 'webkit'];
@@ -16,11 +18,15 @@ export const ENGINES: readonly BrowserEngine[] = ['chromium', 'firefox', 'webkit
 /** Build the app for the e2e suites, optionally stamped (two builds that differ). */
 export async function buildForTests(stamp = ''): Promise<void> {
   process.env.VITE_AURA_TEST_HOOK = '1';
+  // A one-second pause grace instead of a minute (src/listening/session.ts), so suites don't
+  // wait for a paused session to end.
+  process.env.VITE_AURA_SESSION_GRACE_MS = String(E2E_SESSION_GRACE_MS);
   process.env.AURA_BUILD = stamp;
   try {
     await build({ logLevel: 'silent', build: { outDir: E2E_OUT_DIR, emptyOutDir: true } });
   } finally {
     delete process.env.VITE_AURA_TEST_HOOK;
+    delete process.env.VITE_AURA_SESSION_GRACE_MS;
     delete process.env.AURA_BUILD;
   }
 }

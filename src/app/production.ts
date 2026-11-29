@@ -23,5 +23,9 @@ export async function createProductionServices(): Promise<AppServices> {
     settings: await createStoreSettings(store, storage),
     now: () => Date.now(),
     storage,
+    // The e2e build shortens the pause grace so suites needn't wait a minute; the app keeps it.
+    ...(import.meta.env.VITE_AURA_SESSION_GRACE_MS
+      ? { sessionGraceMs: Number(import.meta.env.VITE_AURA_SESSION_GRACE_MS) }
+      : {}),
   };
 }

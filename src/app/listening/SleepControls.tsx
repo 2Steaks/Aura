@@ -11,7 +11,7 @@ import styles from './SleepControls.module.css';
 /** What +15 adds, seconds. */
 const EXTEND_SECONDS = 15 * 60;
 
-export function SleepControls() {
+export function SleepControls({ label = 'Sleep timer' }: { readonly label?: string }) {
   const { audio } = useServices();
   const { engine } = useHostState();
   const settings = useUiSettings();
@@ -26,7 +26,7 @@ export function SleepControls() {
     return (
       <div className={styles.sleep}>
         <button type="button" className={styles.start} onClick={start}>
-          Sleep timer · {duration(settings.sleepTimerMinutes * 60_000)}
+          {label} · {duration(settings.sleepTimerMinutes * 60_000)}
         </button>
       </div>
     );
@@ -34,7 +34,7 @@ export function SleepControls() {
 
   const remaining = timer.remaining * 1000;
   return (
-    <div className={styles.sleep} role="group" aria-label="Sleep timer">
+    <div className={styles.sleep} role="group" aria-label={label}>
       <p className={styles.remaining}>
         <span className={styles.label}>{timer.progress > 0 ? 'Winding down' : 'Ends in'}</span>{' '}
         <span aria-label={duration(remaining)} className={styles.time}>

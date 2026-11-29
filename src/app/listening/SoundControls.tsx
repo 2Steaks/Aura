@@ -5,6 +5,7 @@
  */
 import type { ModeId } from '../../engine/index.ts';
 import { Slider } from '../components/Slider.tsx';
+import { SleepControls } from './SleepControls.tsx';
 import { useHostState, useServices } from '../services.ts';
 import styles from './SoundControls.module.css';
 import {
@@ -56,6 +57,8 @@ export function SoundControls({ mode, id }: SoundControlsProps) {
         />
       ))}
       <Slider label="Volume" value={volume} onChange={setVolume} />
+      {/* In every Mode, a timer two taps from the main view (Sleep has its own on the view). */}
+      {mode !== 'sleep' && <SleepControls label="Timer" />}
     </section>
   );
 }

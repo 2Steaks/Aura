@@ -12,7 +12,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
 import type { Page } from 'playwright';
-import { ENGINES, guardNetwork, installed, startHarness, tap, type Harness } from './preview.ts';
+import {
+  E2E_SESSION_GRACE_MS,
+  ENGINES,
+  guardNetwork,
+  installed,
+  startHarness,
+  tap,
+  type Harness,
+} from './preview.ts';
 
 const playback = (page: Page) =>
   page.evaluate(
@@ -87,7 +95,8 @@ for (const engine of ENGINES) {
         await until(async () => (await playback(page)) === 'playing');
         await page.waitForTimeout(2000);
         await tap(harness, page.getByRole('button', { name: 'Pause' }));
-        await page.waitForTimeout(500);
+        // The session ends once the pause outlasts the grace.
+        await page.waitForTimeout(E2E_SESSION_GRACE_MS + 500);
         await open(harness, page, /^History/);
         const entry = page.getByRole('dialog').getByRole('listitem').first();
         const text = (await entry.textContent()) ?? '';
@@ -121,6 +130,7 @@ for (const engine of ENGINES) {
         await tap(harness, page.getByRole('switch', { name: 'Learn from my listening' }));
         await close(harness, page);
         await tap(harness, page.getByRole('button', { name: 'Pause' }));
+        await page.waitForTimeout(E2E_SESSION_GRACE_MS + 500);
       });
 
       it('export, delete everything, import: the data comes back; deleted leaves nothing', async () => {
