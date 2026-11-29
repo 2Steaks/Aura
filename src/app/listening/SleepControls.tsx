@@ -44,7 +44,6 @@ export function SleepControls() {
       <button
         type="button"
         className={styles.action}
-        aria-label="Add 15 minutes"
         onClick={() => audio.extendSleepTimer(EXTEND_SECONDS)}
       >
         +15 min

@@ -44,7 +44,7 @@ describe('Sleep Mode', () => {
     await expect.element(group).toMatchTextContent(/Winding down\s*2:30/);
     engine.push({});
 
-    await group.getByRole('button', { name: 'Add 15 minutes' }).click();
+    await group.getByRole('button', { name: '+15 min' }).click();
     expect(engine.callsTo('extendSleepTimer')).toEqual([[900]]);
     await group.getByRole('button', { name: 'Cancel timer' }).click();
     expect(engine.callsTo('cancelSleepTimer')).toHaveLength(1);

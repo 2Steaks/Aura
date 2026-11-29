@@ -197,20 +197,11 @@
   color: var(--text-tertiary);
 }
 
-/* Sleep: everything a step dimmer, so the screen doesn't light the room. */
-.root[data-mode='sleep'] .chrome {
-  opacity: 0.7;
-}
-
-.root[data-mode='sleep'] .centre {
-  opacity: 0.75;
-}
-
-.root[data-mode='sleep'][data-idle='fading'] .chrome,
-.root[data-mode='sleep'][data-idle='hidden'] .chrome {
-  opacity: 0;
-}
-
+/*
+ * Sleep: the screen goes dark through its dim, slow visualisation and controls that hide
+ * sooner, never by fading text below AA contrast while it's shown (QA ticket 09). Once hidden,
+ * the Soundscape's name fades further than in other Modes.
+ */
 .root[data-mode='sleep'][data-idle='fading'] .centre,
 .root[data-mode='sleep'][data-idle='hidden'] .centre {
   opacity: 0.2;

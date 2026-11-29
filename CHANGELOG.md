@@ -7,6 +7,7 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 ## [Unreleased]
 
 ### Added
+- Accessibility audit (qa-audit ticket 09): automated axe scans of every screen and key state, touch-target sizes at iPhone size, and announcements. Screen readers now hear "Playing Relax" or "Paused" as playback and Modes change. Fixed: Sleep no longer dims its text below readable contrast (it darkens through the visualisation and by hiding controls sooner), and "+15 min" is now called what it says.
 - Offline tested in Firefox and WebKit as well as Chromium (qa-audit ticket 08): after the first visit each boots and plays with the network off, with the bundled font. An update is now also checked to keep your Mode and history.
 - Persistence and personalisation tested end to end in Chromium, Firefox and WebKit (qa-audit ticket 07): preferences across reloads, History, learning on and off, export and import, and nothing left after deleting. Fixed: Delete all my data left the default settings stored afterwards; now nothing at all remains.
 - Core features tested end to end in Chromium, Firefox and WebKit (qa-audit ticket 06): every Mode, every sound control, the volume at the real output, and the session timer against real time. Fixed: in Firefox, pressing play after pausing during a Mode change could fail with "The sound engine couldn't start"; AURA used a stop time Firefox doesn't accept. When the engine does fail to start, the reason is now logged to the browser console.

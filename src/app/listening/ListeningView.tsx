@@ -277,6 +277,14 @@ export function ListeningView() {
               </button>
             </div>
           </footer>
+          {/* For screen readers: playback and Mode changes, announced as they happen. */}
+          <p className="visually-hidden" aria-live="polite">
+            {sounding
+              ? `Playing ${shown.modeName}`
+              : heard === 'idle'
+                ? ''
+                : `Paused, ${shown.modeName}`}
+          </p>
           <StorageNotice />
           <UpdatePrompt sounding={sounding} />
           {session.ended && (
