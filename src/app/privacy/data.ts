@@ -48,8 +48,10 @@ export async function importAll(services: AppServices, text: string): Promise<Fu
 /** Delete everything AURA keeps; the sound plays as designed from now. */
 export async function deleteAll({ audio, personalisation, settings }: AppServices): Promise<void> {
   const mode = audio.getState().engine?.mode ?? settings.load().mode;
-  const bias = await personalisation.resetAll(mode);
+  // Settings back to the defaults first, so their write lands before the store is emptied:
+  // afterwards nothing at all is kept, the defaults included.
   settings.save(DEFAULT_UI_SETTINGS);
+  const bias = await personalisation.resetAll(mode);
   if (audio.getState().engine) audio.setPreferenceBias(bias);
 }
 
