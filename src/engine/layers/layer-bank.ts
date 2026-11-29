@@ -3,6 +3,7 @@
  * values the facade reports in its snapshot.
  */
 import { afterAudioTime } from '../audio-clock.ts';
+import type { ControlClock } from '../clock/control-clock.ts';
 import { connectSummed } from '../mix.ts';
 import type { Director } from '../director/director.ts';
 import type { HarmonicCentre } from '../harmony/harmonic-centre.ts';
@@ -115,6 +116,7 @@ export function createLayerBank(
   destinations: LayerBankDestinations,
   initial: Soundscape,
   shared: {
+    readonly clock: ControlClock;
     readonly harmony: HarmonicCentre;
     readonly modulation: ModulationBank;
     readonly director: Director;
@@ -132,6 +134,7 @@ export function createLayerBank(
         context,
         random: random.fork(id),
         soundscape: () => soundscape,
+        clock: shared.clock,
         harmony: shared.harmony,
         modulation: shared.modulation,
         director: shared.director,
@@ -169,6 +172,7 @@ export function createLayerBank(
     if (!send) entries[layer].layer.setParameter(name, composed(name, values[id]));
   }
   const all = LAYER_IDS.map((id) => entries[id]);
+  for (const id of LAYER_IDS) entries[id].layer.levelChanged?.(levels[id]);
   // The space macro scales everything sent to the room, after the per-Layer sends are summed.
   const spaceGains = {
     reverb: new GainNode(context, { gain: spaceGain(macros, initial) }),
@@ -226,6 +230,7 @@ export function createLayerBank(
     const clamped = accept(layer ? LAYER_LEVEL : undefined, level);
     if (!layer || clamped === null) return;
     levels[layer] = clamped;
+    entries[layer].layer.levelChanged?.(clamped);
     const { gain } = entries[layer].levelGain;
     smoothGainTo(
       gain,

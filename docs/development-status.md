@@ -8,6 +8,19 @@ Last updated: 2026-11-29 (M7, the QA audit, done: tickets 01–13; every device 
 
 **M8: Final refinement (handoff 8)**: every ticket an agent can do is done; what remains needs a person (the listening pass and the device runs, ticket 15). See [Milestone M8](#milestone-m8-final-refinement-handoff-8) below and the [future roadmap](./roadmap.md#after-m8-future-roadmap).
 
+## Beats and a busier focus Soundscape (after M8, branch `beats`)
+
+Asked for on 2026-11-29: beats in several configurable kinds, and a stimulating soundscape for restless attention. Endel's activity (Move) soundscapes are out of scope.
+
+| Step | State | Evidence / notes |
+| --- | --- | --- |
+| 1. ADR and the Pulse Layer | Implemented, verified by automated tests; **not yet listened to: PENDING** | [ADR 0019](./adr/0019-rhythm-lives-in-the-pulse-layer.md); `src/engine/layers/pulse.ts`; `src/engine/pulse.test.ts` (17 tests: each Style clean, click-free, gentle highs, every hit on its sixteenth grid within 20 ms, no repeated bar; off and out of the delay in every Mode; no hits built while muted; tempo and Style changes heard within a beat without a flam; nothing left after a stop). Full suite: 738 passed, reference renders unchanged. |
+| 2. Beat controls (style, tempo, level) in Sound controls, stored per Mode, learned from | Not started | Today only Menu → Sound design reaches the Pulse, with Style as a plain slider. |
+| 3. The busier Deep Focus Soundscape, with a beat on by default | Not started | Needs the periodicity, loop and acceptance checks to measure its bed with the Pulse silenced, and the Pulse on its own terms (ADR 0019). |
+| Headphone (binaural) beat | Not decided | Not rhythmic, so not a Pulse Style. Its copy can't use "binaural" or "Hz" (`CLAIM_WORDS`). |
+
+**Pulse levels (2026-11-29, Seed 1, soloed and dry, after the master bus, tempo 0.5):** Heartbeat peak −19.0 dBFS, RMS −38.3 dBFS; Soft pulse −22.9 / −40.5; Minimal −18.1 / −35.8. That is well under a Mode's bed at −20 LUFS. Step 3 sets the level a Preset uses, by measurement and then by ear.
+
 ## Milestone M1: Foundation (handoff 1)
 
 See the [roadmap](./roadmap.md#m1-foundation-handoff-1).

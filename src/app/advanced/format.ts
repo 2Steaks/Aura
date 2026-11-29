@@ -22,5 +22,7 @@ export function formatValue(value: number, unit: ParameterUnit): string {
       return `${value.toFixed(1)} s`;
     case 'ratio':
       return `${Math.round(value * 100)}%`;
+    case 'choice':
+      return `${Math.round(value) + 1}`;
   }
 }

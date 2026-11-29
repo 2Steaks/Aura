@@ -12,7 +12,9 @@ Related: [`architecture.md`](./architecture.md) (engine and signal path),
 ## The sound in one paragraph
 
 AURA is a deep, dark, slowly moving ambient instrument. Its sound sits low and spacious, with
-a soft top end, no rhythmic pulse and no melodic phrases: sustained tones, slow harmonic
+a soft top end, no rhythmic pulse outside the Pulse Layer (an optional beat, off unless
+chosen, [ADR 0019](./adr/0019-rhythm-lives-in-the-pulse-layer.md)) and no melodic phrases:
+sustained tones, slow harmonic
 shifts, filtered air and occasional soft texture events, all inside one large room. It should
 feel inhabited rather than generated, and after an hour it should not have announced a single
 thing. Four environments share this language but are structurally different: Deep Focus,
@@ -202,7 +204,9 @@ documented limitation, owned by handoff 6.
 
 ## What is out of bounds
 
-- No rhythmic pulse, no arpeggios, no melodic hooks, no chord stabs.
+- No rhythmic pulse outside the Pulse Layer (ADR 0019), no arpeggios, no melodic hooks, no
+  chord stabs. The Pulse itself holds a steady tempo, sits under the bed, and is never fed to
+  the long delay.
 - No raw oscillator tone, no unfiltered noise, no bright hiss, no resonant whistle.
 - No sudden level, filter or pan changes; no scene changes that read as events.
 - No recorded samples or field recordings.
@@ -226,6 +230,7 @@ then, treat them as starting points to refine by ear.
 - [ADR 0009: just intonation over equal temperament](./adr/0009-just-intonation-over-equal-temperament.md)
 - [ADR 0010: procedural textures over samples](./adr/0010-procedural-textures-over-samples.md)
 - [ADR 0011: the conductor and scene model](./adr/0011-conductor-scene-model.md)
+- [ADR 0019: rhythm lives in the Pulse Layer](./adr/0019-rhythm-lives-in-the-pulse-layer.md)
 
 ## Shared tuned values (2026-11-28)
 

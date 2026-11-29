@@ -73,15 +73,20 @@ const INTENSITY_SHARE: Readonly<Record<LayerId, number>> = {
   'harmonic-pad': 1,
   'organic-noise': 1,
   'environmental-texture': 1,
+  pulse: 1,
 };
 
-/** Which side of the texture balance each Layer is on: +1 textural, −1/3 tonal. */
+/**
+ * Which side of the texture balance each Layer is on: +1 textural, −1/3 tonal. The beat is on
+ * neither side: smooth or grainy, it keeps its level.
+ */
 const TEXTURE_SHARE: Readonly<Record<LayerId, number>> = {
   'atmospheric-foundation': -1 / 3,
   'deep-drone': -1 / 3,
   'harmonic-pad': -1 / 3,
   'organic-noise': 1,
   'environmental-texture': 1,
+  pulse: 0,
 };
 
 /**

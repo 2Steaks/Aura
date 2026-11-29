@@ -10,9 +10,10 @@ import type { Range } from '../range.ts';
 
 /**
  * Unit of a Parameter's value, for display and documentation. `ratio` is a unitless 0–1
- * control; `level` is the 0–1 control mapped through the level taper.
+ * control; `level` is the 0–1 control mapped through the level taper; `choice` is an index
+ * into a list the Layer defines (a Style), applied rounded.
  */
-export type ParameterUnit = 'ratio' | 'level' | 'Hz' | 'dB' | 'cents' | 'seconds';
+export type ParameterUnit = 'ratio' | 'level' | 'Hz' | 'dB' | 'cents' | 'seconds' | 'choice';
 
 /** A Parameter's definition; `min`/`max` are its inclusive safe range. */
 export interface ParameterDefinition extends Range {

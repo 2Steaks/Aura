@@ -31,6 +31,7 @@ const LAYER_NAMES: Readonly<Record<LayerId, string>> = {
   'deep-drone': 'Deep drone and sub-bass',
   'organic-noise': 'Organic noise',
   'environmental-texture': 'Environmental texture',
+  pulse: 'Beat',
 };
 
 const PARAMETER_NAMES: Readonly<Record<string, string>> = {
@@ -39,6 +40,8 @@ const PARAMETER_NAMES: Readonly<Record<string, string>> = {
   width: 'Stereo width',
   sub: 'Sub-bass',
   fifth: 'Fifth',
+  style: 'Style',
+  tempo: 'Tempo',
   'reverb-send': 'Reverb',
   'delay-send': 'Echo',
 };

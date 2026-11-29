@@ -2,6 +2,7 @@
  * The layer contract (architecture §6). Every Layer implements it; the facade knows only
  * this contract and the registry, never a concrete Layer.
  */
+import type { ControlClock } from '../clock/control-clock.ts';
 import type { ParameterDefinition } from '../params/parameter.ts';
 import type { Director } from '../director/director.ts';
 import type { HarmonicCentre } from '../harmony/harmonic-centre.ts';
@@ -24,6 +25,11 @@ export interface LayerContext {
   readonly harmony: HarmonicCentre;
   /** The generative director: the chord progression the pads follow. */
   readonly director: Director;
+  /**
+   * The engine's control clock (ADR 0007), for a Layer that schedules on its own grid (the
+   * pulse). Most Layers follow the director or the modulation bank instead.
+   */
+  readonly clock: ControlClock;
   /** Shared slow-movement sources a Layer routes to its AudioParams (routing table). */
   readonly modulation: ModulationBank;
   /**
@@ -59,6 +65,12 @@ export interface Layer<P extends string = string> {
    * `smoothingSeconds` when given (a macro's slower glide).
    */
   setParameter(name: P, value: number, smoothingSeconds?: number): void;
+  /**
+   * The Layer's level target (0–1, already clamped), whenever it changes, and once at creation.
+   * For a Layer that can rest while muted (the pulse stops scheduling hits at 0); the engine
+   * still owns the level gain itself.
+   */
+  levelChanged?(level: number): void;
   /**
    * How much the Layer is sounding right now, 0–1, from its own fade schedule (not from
    * analysing audio): 0 when silent, 1 when fully faded in. Cheap: read for the snapshot.
@@ -96,5 +108,9 @@ export interface EventStats {
 /** A Layer type: its typed parameter set plus a factory. */
 export interface LayerDefinition<P extends string = string> {
   readonly parameters: Readonly<Record<P, ParameterDefinition>>;
+  /** Level when a Soundscape doesn't set one (the engine default, 1, when absent). */
+  readonly defaultLevel?: number;
+  /** Send defaults when a Soundscape doesn't set them (the engine-wide ones when absent). */
+  readonly defaultSends?: Readonly<Partial<Record<'reverb-send' | 'delay-send', number>>>;
   create(layerContext: LayerContext): Layer<P>;
 }

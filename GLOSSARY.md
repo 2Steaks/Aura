@@ -107,8 +107,16 @@ The single public interface to the audio engine (start, stop, set mode, set laye
 _Avoid_: Audio manager, player, engine API, AudioService
 
 **Layer**:
-An independently controllable sound source in the engine (for example atmospheric foundation, harmonic pad, drone, organic noise, environmental texture) that implements the layer contract and feeds the mix bus.
+An independently controllable sound source in the engine (for example atmospheric foundation, harmonic pad, drone, organic noise, environmental texture, pulse) that implements the layer contract and feeds the mix bus.
 _Avoid_: Track, voice (a voice is one sounding oscillator inside a Layer), stem, channel
+
+**Pulse**:
+The one Layer allowed to be rhythmic (ADR 0019): an optional, steady, soft beat on a sixteenth-note grid, off unless a Preset or the listener turns it up. Called "Beat" in the app.
+_Avoid_: Drums, metronome, binaural beat (not rhythmic, and not part of the Pulse)
+
+**Style**:
+One kind of beat the Pulse can play (Heartbeat, Soft pulse, Minimal): a one-bar pattern of synthesised voices and its own tempo range.
+_Avoid_: Preset (a Preset is a whole Soundscape), groove, kit
 
 **Bloom**:
 One start's worth of a Layer's sound: the graph a Layer builds when it starts, which fades in, lives, and on stop fades out and releases itself. A start during a fade-out reverses that Bloom's fade from its current level, so a restart never cuts sound off and a Layer never sounds two Blooms at once.

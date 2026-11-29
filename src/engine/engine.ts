@@ -162,9 +162,10 @@ export interface EngineSnapshot {
    */
   readonly activity: Readonly<Record<LayerId, number>>;
   /**
-   * Texture events: sounding now (at most 4), built and waiting for their start (cued up to
-   * 5 s ahead), and the AudioNodes both hold. Each event's nodes are released when it ends,
-   * so over a long session these stay small.
+   * Short-lived events, the texture's and the pulse's hits: sounding now (at most 4 texture
+   * events and 8 hits), built and waiting for their start (cued up to 5 s ahead, hits up to
+   * 4 s), and the AudioNodes both hold. Each event's nodes are released when it ends, so over
+   * a long session these stay small. A muted pulse builds no hits.
    */
   readonly events: { readonly active: number; readonly scheduled: number; readonly nodes: number };
   /** Each Macro's value, 0–1 (0.5 neutral), as clamped: the target, not mid-glide. */
@@ -361,7 +362,7 @@ export function createEngineWithDrive(
     random,
     { dry, reverb: space.reverbInput, delay: space.delayInput },
     soundscape,
-    { harmony, modulation, director, worklets, quality: () => QUALITY_LIMITS[tier] },
+    { clock, harmony, modulation, director, worklets, quality: () => QUALITY_LIMITS[tier] },
     NEUTRAL_MACROS,
   );
   let macros = NEUTRAL_MACROS;

@@ -3,13 +3,14 @@
  * by adding one entry here; `LayerId` and `ParameterId` follow, and the facade doesn't
  * change.
  */
-import type { ParameterDefinition } from '../params/parameter.ts';
+import { LAYER_LEVEL, type ParameterDefinition } from '../params/parameter.ts';
 import type { LayerDefinition } from './layer.ts';
 import { atmosphericFoundationLayer } from './atmospheric-foundation.ts';
 import { deepDroneLayer } from './deep-drone.ts';
 import { environmentalTextureLayer } from './environmental-texture.ts';
 import { harmonicPadLayer } from './harmonic-pad.ts';
 import { organicNoiseLayer } from './organic-noise.ts';
+import { pulseLayer } from './pulse.ts';
 
 export const LAYERS = {
   'atmospheric-foundation': atmosphericFoundationLayer,
@@ -17,6 +18,7 @@ export const LAYERS = {
   'harmonic-pad': harmonicPadLayer,
   'organic-noise': organicNoiseLayer,
   'environmental-texture': environmentalTextureLayer,
+  pulse: pulseLayer,
 } satisfies Record<string, LayerDefinition>;
 
 export type LayerId = keyof typeof LAYERS;
@@ -47,6 +49,11 @@ export function isLayerId(value: string): value is LayerId {
 
 export const LAYER_IDS: readonly LayerId[] = Object.keys(LAYERS).filter(isLayerId);
 
+/** A Layer's level when a Soundscape doesn't set one. */
+export function defaultLevel(layer: LayerId): number {
+  return (LAYERS[layer] as LayerDefinition).defaultLevel ?? LAYER_LEVEL.default;
+}
+
 /** What a Parameter id refers to: its Layer, its name within the Layer and its definition. */
 export interface ParameterTarget {
   readonly id: ParameterId;
@@ -69,10 +76,13 @@ const PARAMETER_TARGETS: ReadonlyMap<string, ParameterTarget> = new Map(
       const id = `${layer}.${name}` as ParameterId;
       return [id, { id, layer, name, definition }];
     });
+    const { defaultSends } = LAYERS[layer] as LayerDefinition;
     const sends = (Object.keys(SEND_PARAMETERS) as SendParameter[]).map(
       (send): [string, ParameterTarget] => {
         const id = `${layer}.${send}` as ParameterId;
-        return [id, { id, layer, name: send, definition: SEND_PARAMETERS[send], send }];
+        const shared = SEND_PARAMETERS[send];
+        const definition = { ...shared, default: defaultSends?.[send] ?? shared.default };
+        return [id, { id, layer, name: send, definition, send }];
       },
     );
     return [...own, ...sends];

@@ -5,7 +5,7 @@
  * fields come from the neutral default. The result is frozen.
  */
 import { LAYER_LEVEL } from '../params/parameter.ts';
-import { LAYER_IDS, PARAMETERS, recordOf } from '../layers/registry.ts';
+import { defaultLevel, LAYER_IDS, PARAMETERS, recordOf } from '../layers/registry.ts';
 import type { Range } from '../range.ts';
 import { NEUTRAL_SOUNDSCAPE } from './default-soundscape.ts';
 import type {
@@ -250,7 +250,7 @@ function validateLayers(input: SoundscapeInput['layers']): Soundscape['layers'] 
   const parameters: Partial<Record<string, number>> = input?.parameters ?? {};
   return {
     levels: recordOf(
-      LAYER_IDS.map((id) => [id, clamp(levels[id], LAYER_LEVEL, LAYER_LEVEL.default)] as const),
+      LAYER_IDS.map((id) => [id, clamp(levels[id], LAYER_LEVEL, defaultLevel(id))] as const),
     ),
     parameters: recordOf(
       PARAMETERS.map(
