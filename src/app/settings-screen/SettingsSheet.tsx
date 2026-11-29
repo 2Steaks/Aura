@@ -97,6 +97,12 @@ export function SettingsSheet() {
           </select>
         </div>
         <Switch
+          label="Battery saver"
+          checked={current.batterySaver}
+          onChange={(batterySaver) => update({ batterySaver })}
+          hint="AURA does less work: fewer pad voices, sparser texture and a shorter room. It sounds a little thinner and drier, and stays smooth."
+        />
+        <Switch
           label="Keep screen awake while playing"
           checked={current.keepAwake}
           onChange={(keepAwake) => update({ keepAwake })}

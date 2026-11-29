@@ -164,3 +164,25 @@ describe('accessibility and copy sweep', () => {
     }
   });
 });
+
+describe('battery saver (local-first ticket 10)', () => {
+  it('switches the engine to its reduced tier and back, and is kept', async () => {
+    const test = await renderApp();
+    await page.getByRole('button', { name: 'Play' }).click();
+    await until(() => test.engine()?.getState().playing === true);
+    expect(test.engine()?.getState().qualityTier).toBe('full');
+    await openScreen(/^Settings/);
+    await page.getByRole('switch', { name: 'Battery saver' }).click();
+    await until(() => test.engine()?.getState().qualityTier === 'reduced');
+    expect(test.services.settings.load().batterySaver).toBe(true);
+    await page.getByRole('switch', { name: 'Battery saver' }).click();
+    await until(() => test.engine()?.getState().qualityTier === 'full');
+  });
+
+  it('applies before the first start when it was left on', async () => {
+    const test = await renderApp({ settings: { batterySaver: true } });
+    await page.getByRole('button', { name: 'Play' }).click();
+    await until(() => test.engine()?.getState().playing === true);
+    expect(test.engine()?.getState().qualityTier).toBe('reduced');
+  });
+});

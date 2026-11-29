@@ -62,6 +62,8 @@ describe('the reduced tier', () => {
       await render(120),
       await render(120, () => {}, { qualityTier: 'reduced' }),
     ];
+    // A pair for the listening check: the same Seed at each tier.
+    await saveRender(full, `full-tier-seed-${SEED}-120s`);
     await saveRender(reduced, `reduced-tier-seed-${SEED}-120s`);
     assertNumericallyClean(reduced);
     assertNoClicks(reduced);

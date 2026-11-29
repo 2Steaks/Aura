@@ -177,6 +177,11 @@ export function ListeningView() {
   const reducedMotion = useReducedMotion(live.reducedMotion);
   useWakeLock(live.keepAwake && sounding);
   useEffect(() => audio.setDevicePolicy(live.devicePolicy), [audio, live.devicePolicy]);
+  // Battery saver: the engine's reduced tier, from the next chord, cue or start (never a jump).
+  useEffect(
+    () => audio.setQualityTier(live.batterySaver ? 'reduced' : 'full'),
+    [audio, live.batterySaver],
+  );
   const trouble = problem
     ? PROBLEM_COPY[problem]
     : heard === 'device-changed'
