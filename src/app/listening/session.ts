@@ -79,6 +79,8 @@ export function useListeningSession(playing: boolean): ListeningSession {
         const durationMs = now() - from;
         // A few seconds' listening has nothing to rate; never ask about those.
         if (id && durationMs >= SHORT_SESSION_MS) store.set({ ended: { id, durationMs } });
+        // A first session kept: a meaningful moment to ask the browser to keep the data.
+        if (id) void storage.requestPersistence();
       });
     }
   }, [playing, audio, personalisation, now, store]);

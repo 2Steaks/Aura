@@ -177,3 +177,42 @@ describe('influence strength (handoff 5)', () => {
     expect((await personalisation.settings()).strength).toBe(0.4);
   });
 });
+
+describe('reset with a scope (handoff 6)', () => {
+  it('profile only: forgets what was learned, keeps history and favourites', async () => {
+    const { personalisation, clock } = facade();
+    const { id } = await personalisation.startSession('sleep');
+    for (let i = 0; i < 6; i++) await personalisation.recordFeedback('sleep', 'movement', -1, id);
+    await personalisation.setTextureBanned('sleep', 'glint', true);
+    clock.now += LONG_SESSION_MS * 2;
+    await personalisation.endSession(id, 'user-stop');
+    await personalisation.addFavourite(lowMovement());
+    await personalisation.setStrength(0.5);
+    expect((await personalisation.preference('sleep')).movement.lean).toBeLessThan(0);
+
+    await personalisation.resetProfile();
+    // Everything learned is gone: the designed sound, every dimension and texture.
+    expect(await personalisation.bias('sleep')).toEqual(NEUTRAL_PREFERENCE);
+    expect((await personalisation.textures('sleep')).glint.banned).toBe(false);
+    expect(await personalisation.anchors('sleep')).toEqual([]);
+    // History, favourites and the settings stay.
+    expect(await personalisation.history()).toHaveLength(1);
+    expect(await personalisation.favourites()).toHaveLength(1);
+    expect((await personalisation.settings()).strength).toBe(0.5);
+    // And they stay out of the profile from now on.
+    expect((await personalisation.preference('sleep')).movement.evidence).toBe(0);
+  });
+
+  it('everything: every store is empty', async () => {
+    const { personalisation, store } = facade();
+    await personalisation.addFavourite(lowMovement());
+    await personalisation.recordFeedback('sleep', 'movement', -1);
+    await store.putPreferences({ volume: 0.2 });
+    await personalisation.resetAll();
+    expect(await store.events()).toEqual([]);
+    expect(await store.sessions()).toEqual([]);
+    expect(await store.favourites()).toEqual([]);
+    expect(await store.preferences()).toBeUndefined();
+    expect(await personalisation.settings()).toEqual(DEFAULT_SETTINGS);
+  });
+});

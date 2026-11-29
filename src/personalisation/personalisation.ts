@@ -183,6 +183,12 @@ export interface Personalisation {
   resetMode(mode: ModeId): Promise<void>;
   /** Delete everything: signals, sessions, favourites and settings. */
   resetAll(): Promise<void>;
+  /**
+   * Forget what was learned, keeping history and favourites (handoff 6): every signal is
+   * deleted, and past sessions and favourites stop counting as evidence. The learning settings
+   * and the interface's preferences stay. One transaction: all of it, or nothing.
+   */
+  resetProfile(): Promise<void>;
   /** The preference bias for a Mode now: all 0 for a new profile (the designed sound). */
   bias(mode: ModeId): Promise<PreferenceBias>;
   /** What the model concludes for a Mode now, per dimension: lean, confidence, evidence. */
@@ -464,6 +470,19 @@ export function createPersonalisation({
     },
     resetMode: (mode) => store.deleteMode(mode),
     resetAll: () => store.deleteAll(),
+    async resetProfile() {
+      const [settings, sessions, favourites] = [
+        await store.settings(),
+        await store.sessions(),
+        await store.favourites(),
+      ];
+      await store.replaceAll({
+        settings,
+        events: [],
+        sessions: sessions.map((session) => ({ ...session, learn: false })),
+        favourites: favourites.map((favourite) => ({ ...favourite, signal: false })),
+      });
+    },
     async undo(mode, dimension) {
       await store.append({ type: 'undo', mode, dimension, at: clock() });
     },

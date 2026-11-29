@@ -16,7 +16,7 @@ interface SaveFavouriteSheetProps {
 }
 
 export function SaveFavouriteSheet({ overrides }: SaveFavouriteSheetProps) {
-  const { personalisation, now } = useServices();
+  const { personalisation, now, storage } = useServices();
   const { engine } = useHostState();
   const { close } = useOverlays();
   const fieldId = useId();
@@ -28,9 +28,17 @@ export function SaveFavouriteSheet({ overrides }: SaveFavouriteSheetProps) {
     if (!engine || saving) return;
     setSaving(true);
     const extra = overrides?.();
-    void personalisation
-      .addFavourite(engine, extra ? { name, overrides: extra } : { name })
-      .then(close);
+    void personalisation.addFavourite(engine, extra ? { name, overrides: extra } : { name }).then(
+      () => {
+        // Something worth keeping: ask the browser to keep AURA's data.
+        void storage.requestPersistence();
+        close();
+      },
+      (error: unknown) => {
+        storage.report(error);
+        setSaving(false);
+      },
+    );
   }
 
   return (

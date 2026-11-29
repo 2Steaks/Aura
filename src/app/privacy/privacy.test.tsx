@@ -174,3 +174,55 @@ describe('export on iPhone (local-first ticket 04)', () => {
     }
   });
 });
+
+describe('status and reset with a scope (local-first ticket 05)', () => {
+  it('shows whether data is saved here and whether the browser keeps it', async () => {
+    await renderApp();
+    const dialog = await openPrivacy();
+    const status = dialog.getByRole('definition').first();
+    await expect.element(status).toHaveTextContent('Yes');
+    await expect.element(dialog).toMatchTextContent(/Kept by the browser/);
+  });
+
+  it('where nothing can be saved, the status says so', async () => {
+    await renderApp({ noSaving: true });
+    const dialog = await openPrivacy();
+    await expect.element(dialog).toMatchTextContent(/No: this browser isn’t allowing it/);
+  });
+
+  it('reset what was learned keeps history and favourites, offering an export first', async () => {
+    const test = await withData();
+    await page.getByRole('button', { name: 'Pause' }).click();
+    await until(() => test.services.personalisation.sessionId() === null);
+    const dialog = await openPrivacy();
+    await dialog.getByRole('button', { name: 'Reset what AURA learned' }).click();
+    const confirm = dialog.getByRole('alertdialog', { name: 'Reset what AURA learned?' });
+    await confirm.getByRole('button', { name: 'Export first' }).click();
+    await until(() => caught.length === 1);
+    await confirm.getByRole('button', { name: 'Yes, reset' }).click();
+    await expect.element(dialog.getByRole('status')).toMatchTextContent(/plays as designed/);
+    expect((await test.services.personalisation.preference('relax')).brightness.lean).toBe(0);
+    expect(await test.services.personalisation.favourites()).toHaveLength(1);
+    expect(await test.services.personalisation.history()).toHaveLength(1);
+    // Heard at once.
+    expect(test.engine()?.getState().preferenceBias.lean.brightness).toBe(0);
+  });
+
+  it('asks the browser to keep the data once a session has been kept, not on first load', async () => {
+    const test = await renderApp();
+    let asked = 0;
+    const original = test.services.storage.requestPersistence;
+    Object.assign(test.services.storage, {
+      requestPersistence: () => {
+        asked += 1;
+        return original();
+      },
+    });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(asked).toBe(0);
+    await page.getByRole('button', { name: 'Play' }).click();
+    await until(() => test.services.personalisation.sessionId() !== null);
+    await page.getByRole('button', { name: 'Pause' }).click();
+    await until(() => asked > 0);
+  });
+});

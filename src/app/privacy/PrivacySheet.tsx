@@ -4,7 +4,9 @@
  * Nothing here talks to a server: there isn't one.
  */
 import { useCallback, useEffect, useId, useState, type ChangeEvent } from 'react';
+import type { StoreStatus } from '../../personalisation/index.ts';
 import { when } from '../format.ts';
+import { detectPlatform } from '../settings-screen/background.ts';
 import { Sheet } from '../overlays/Sheet.tsx';
 import { useServices } from '../services.ts';
 import {
@@ -13,10 +15,18 @@ import {
   download,
   exportAll,
   importAll,
+  resetLearned,
   type ExportFile,
   type FullCheck,
 } from './data.ts';
 import styles from './PrivacySheet.module.css';
+
+const megabytes = (bytes: number) =>
+  bytes < 1_000_000
+    ? `${Math.max(1, Math.round(bytes / 1000))} kB`
+    : bytes < 1e9
+      ? `${(bytes / 1e6).toFixed(1)} MB`
+      : `${(bytes / 1e9).toFixed(1)} GB`;
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -28,13 +38,17 @@ export function PrivacySheet() {
   const [shown, setShown] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
   const [message, setMessage] = useState<{ text: string; problem: boolean } | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirming, setConfirming] = useState<'learned' | 'all' | null>(null);
+  const [status, setStatus] = useState<StoreStatus | null>(null);
   /**
    * The export, ready before it's asked for: the iOS share sheet only opens straight from a tap,
    * so the tap mustn't wait on the store first.
    */
   const [prepared, setPrepared] = useState<ExportFile | null>(null);
-  const prepare = useCallback(() => void exportAll(services).then(setPrepared), [services]);
+  const prepare = useCallback(() => {
+    void exportAll(services).then(setPrepared);
+    void services.storage.status().then(setStatus);
+  }, [services]);
   useEffect(prepare, [prepare]);
 
   async function chooseFile(event: ChangeEvent<HTMLInputElement>) {
@@ -77,6 +91,37 @@ export function PrivacySheet() {
           its own. To move it, export it here and import the file on the other device. Clearing this
           site's data in your browser deletes it.
         </p>
+        {detectPlatform() === 'ios' && (
+          <p className={styles.text}>
+            On iPhone and iPad, Safari may clear data for web apps that aren’t on the Home Screen
+            and haven’t been used for a while. Adding AURA to your Home Screen and exporting now and
+            then keeps it safe.
+          </p>
+        )}
+        {status && (
+          <dl className={styles.status} aria-label="Storage status">
+            <dt>Saved on this device</dt>
+            <dd>
+              {status.implementation === 'memory' ? 'No: this browser isn’t allowing it' : 'Yes'}
+            </dd>
+            {status.usage && (
+              <>
+                <dt>Space used</dt>
+                <dd>
+                  {megabytes(status.usage.used)} of {megabytes(status.usage.quota)} available
+                </dd>
+              </>
+            )}
+            <dt>Kept by the browser</dt>
+            <dd>
+              {status.persisted === true
+                ? 'Yes, it won’t be cleared to free space'
+                : status.persisted === false
+                  ? 'Not guaranteed: it may be cleared if space runs low'
+                  : 'This browser doesn’t say'}
+            </dd>
+          </dl>
+        )}
       </section>
 
       <section className={styles.section} aria-label="Your data">
@@ -152,42 +197,70 @@ export function PrivacySheet() {
         </section>
       )}
 
-      <section className={styles.section} aria-label="Delete">
-        {confirmDelete ? (
-          <div className={styles.confirm} role="alertdialog" aria-label="Delete everything?">
+      <section className={styles.section} aria-label="Start again">
+        {confirming === null ? (
+          <div className={styles.actions}>
+            <button
+              type="button"
+              className={styles.action}
+              onClick={() => setConfirming('learned')}
+            >
+              Reset what AURA learned
+            </button>
+            <button type="button" className={styles.danger} onClick={() => setConfirming('all')}>
+              Delete all my data
+            </button>
+          </div>
+        ) : (
+          <div
+            className={styles.confirm}
+            role="alertdialog"
+            aria-label={confirming === 'all' ? 'Delete everything?' : 'Reset what AURA learned?'}
+          >
             <p className={styles.text}>
-              Delete everything AURA keeps on this device: feedback, sessions, favourites, what it
-              learned, and your settings? This can't be undone. Export first if you might want it
-              back.
+              {confirming === 'all'
+                ? 'Delete everything AURA keeps on this device: feedback, sessions, favourites, what it learned, and your settings? This can’t be undone.'
+                : 'Forget everything AURA has learned about how you like each Mode? Your history, favourites and settings stay. This can’t be undone.'}{' '}
+              You can export your data first.
             </p>
             <div className={styles.actions}>
               <button
                 type="button"
-                className={styles.danger}
+                className={styles.action}
                 onClick={() =>
-                  void deleteAll(services).then(() => {
-                    setConfirmDelete(false);
-                    setShown(null);
-                    prepare();
-                    setMessage({ text: 'Everything was deleted.', problem: false });
-                  })
+                  void (prepared
+                    ? download(prepared)
+                    : exportAll(services).then((file) => download(file)))
                 }
               >
-                Yes, delete everything
+                Export first
               </button>
               <button
                 type="button"
-                className={styles.action}
-                onClick={() => setConfirmDelete(false)}
+                className={styles.danger}
+                onClick={() => {
+                  const scope = confirming;
+                  void (scope === 'all' ? deleteAll(services) : resetLearned(services)).then(() => {
+                    setConfirming(null);
+                    setShown(null);
+                    prepare();
+                    setMessage({
+                      text:
+                        scope === 'all'
+                          ? 'Everything was deleted.'
+                          : 'What AURA learned was reset. Every Mode now plays as designed.',
+                      problem: false,
+                    });
+                  });
+                }}
               >
+                {confirming === 'all' ? 'Yes, delete everything' : 'Yes, reset'}
+              </button>
+              <button type="button" className={styles.action} onClick={() => setConfirming(null)}>
                 Cancel
               </button>
             </div>
           </div>
-        ) : (
-          <button type="button" className={styles.danger} onClick={() => setConfirmDelete(true)}>
-            Delete all my data
-          </button>
         )}
       </section>
     </Sheet>

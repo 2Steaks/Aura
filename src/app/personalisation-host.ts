@@ -118,6 +118,8 @@ export interface PersonalisationHost {
   excludeSession(): Promise<void>;
   /** Delete one Mode's personal data; resolves with the bias to play now (the designed sound). */
   resetMode(mode: ModeId): Promise<PreferenceBias>;
+  /** Forget what was learned, keeping history and favourites; resolves with the bias now. */
+  resetProfile(mode: ModeId): Promise<PreferenceBias>;
   /** Delete all personal data and settings; the session playing is no longer recorded. */
   resetAll(mode: ModeId): Promise<PreferenceBias>;
   /** All personal data as a readable JSON file's text, and a file name for it. */
@@ -255,6 +257,10 @@ export function createPersonalisationHost(
     },
     async resetMode(mode) {
       await (await facade()).resetMode(mode);
+      return appliedNow(mode);
+    },
+    async resetProfile(mode) {
+      await (await facade()).resetProfile();
       return appliedNow(mode);
     },
     async resetAll(mode) {

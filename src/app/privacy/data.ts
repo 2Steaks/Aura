@@ -53,6 +53,17 @@ export async function deleteAll({ audio, personalisation, settings }: AppService
   if (audio.getState().engine) audio.setPreferenceBias(bias);
 }
 
+/** Forget what was learned, keeping history, favourites and settings; heard at once. */
+export async function resetLearned({
+  audio,
+  personalisation,
+  settings,
+}: AppServices): Promise<void> {
+  const mode = audio.getState().engine?.mode ?? settings.load().mode;
+  const bias = await personalisation.resetProfile(mode);
+  if (audio.getState().engine) audio.setPreferenceBias(bias);
+}
+
 interface ShareNavigator {
   canShare?(data: { files: File[] }): boolean;
   share?(data: { files: File[]; title: string }): Promise<void>;
