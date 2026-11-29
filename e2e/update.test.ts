@@ -31,6 +31,8 @@ describe('updates', () => {
       );
     const before = await bundle();
 
+    // Something of the listener's to keep through the update: a Mode, and a session.
+    await page.getByRole('radio', { name: 'Relax' }).click();
     await page.getByRole('button', { name: 'Play' }).click();
     await page.getByRole('button', { name: 'Pause' }).waitFor();
 
@@ -61,6 +63,12 @@ describe('updates', () => {
     ]);
     await page.getByRole('button', { name: 'Play' }).waitFor();
     assert.notEqual(await bundle(), before);
+    // Nothing lost: the Mode and the session are still there.
+    await page.getByRole('radio', { name: 'Relax', checked: true }).waitFor();
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('button', { name: /^History/ }).click();
+    await page.getByRole('dialog').getByRole('listitem').first().waitFor();
+    assert.match((await page.getByRole('dialog').textContent()) ?? '', /Relax/);
     await context.close();
   });
 });
