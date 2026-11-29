@@ -101,6 +101,34 @@ Started 2026-11-29. The store personalisation built in M4 is the Local Store (AD
 | 09 | Backgrounding and the sleep timer | Implemented; **manual check PENDING on iPhone: a 15-minute Sleep timer with the screen locked (does the sound stop, and does History show 15 minutes?)** | `src/app/backgrounding.test.tsx` (the context is suspended once a stop's fade is over, never while playing, and play resumes it without being mistaken for an interruption; a sleep timer whose wall-clock deadline passed while the page was frozen ends playback on waking and the session ends exactly at the deadline, as `sleep-timer`; a cancelled timer ends nothing); `src/app/history/sessions.test.tsx` (a hidden page checkpoints the session, from ticket 03). Desktop: hiding changes nothing; the visualisation stops while hidden (UI ticket 04); no keep-alive tricks, and the background note in Settings says what each platform does (UI ticket 13) |
 | 10 | Battery saver | Implemented; **listening check PENDING: `npm run test:renders`, then compare `renders/full-tier-seed-1-120s.wav` with `renders/reduced-tier-seed-1-120s.wav`; live CPU on an iPhone at each tier still PENDING (audio-engine ticket 10)** | `src/app/settings-screen/settings.test.tsx` (the Battery saver switch moves the engine to its reduced tier and back through the controller and is kept; left on, it applies before the first start); `src/engine/quality.test.ts` (from audio-engine ticket 10: the reduced tier keeps every guardrail and stays within 2 LU of full; switching tiers while playing is click-free with no step beyond the unswitched render; what each tier reduces is in `docs/audio-parameter-reference.md` §4) |
 | 11 | Install and update prompt | Implemented; **manual check PENDING: Chrome's install from Settings on desktop and Android; the Home Screen hint and install on iPhone; an update offered on a real device** | `e2e/update.test.ts` (production build: a second version published mid-test installs and waits; while playing nothing is offered and the bundle is unchanged; once paused the update is offered, and Update now reloads into the new bundle); `e2e/offline.test.ts` (installability). The iOS hint shows only in iOS Safari when not installed, in the Menu, until dismissed; Chromium's install is a button in Settings (no banner); offline is mentioned only in Settings, beside updates. Strategy: ADR 0017 |
+| 12 | Device verification and docs | **Device verification NOT DONE: no iPhone or Android device was available to the agent (Claude, 2026-11-29)**; everything else done | Device test log below (every item unverified, stated as such). WebKit smoke: `npm run e2e:webkit` (Playwright WebKit 27.2 on macOS: the build opens, plays above −60 dBFS and opens every screen without a page error) — a smoke test, not iOS verification. Known limitations below and in the app (Settings' background note, Privacy & data's iOS storage note). ADRs 0014 (Local Store, and why no `idb`), 0015 (import replaces), 0016 (device change), 0017 (updates); dependency strategy entries for `idb` (decided against) and `vite-plugin-pwa`; glossary terms Local Store, Audio Lifecycle controller, Playback state, Export file, Quality tier, Device-change policy |
+
+### M6 device test log
+
+Verified by: **nobody yet**. The agent that built M6 (Claude, 2026-11-29) had no iPhone or Android device; only desktop Chromium and WebKit under Playwright. Each line needs a person, the device, and the OS and browser versions.
+
+| Check | iOS Safari (tab) | iOS (Home Screen) | Chromium desktop | Chromium Android |
+| --- | --- | --- | --- | --- |
+| First-tap unlock | unverified | unverified | headless only (e2e) | unverified |
+| Silent switch on | unverified | unverified | n/a | n/a |
+| Phone call or Siri mid-session, tap to resume with a fade | unverified | unverified | n/a | unverified |
+| Lock screen: what happens, and the lock-screen controls | unverified | unverified | n/a | unverified |
+| Backgrounding (another app, another tab) | unverified | unverified | unverified | unverified |
+| AirPods / headphones connect and disconnect (does `devicechange` fire?) | unverified | unverified | unverified | unverified |
+| Offline launch | unverified | unverified | headless only (e2e) | unverified |
+| Install | unverified (Add to Home Screen) | — | unverified (Settings button) | unverified |
+| Export through the share sheet / download; import | unverified | unverified | headless only (tests) | unverified |
+| Reset (what was learned; everything) | unverified | unverified | headless only (tests) | unverified |
+| Update offered while paused, never while playing | unverified | unverified | headless only (e2e) | unverified |
+| Sleep timer with the screen locked ends on time | unverified | unverified | n/a | unverified |
+
+**Known platform limitations** (also in the app's Settings and Privacy & data):
+
+- iOS Safari may pause Web Audio when the screen locks or another app comes forward, and a web app can't prevent it. AURA doesn't rely on keep-alive tricks and says so. The sleep timer is also kept on the wall clock, so a timer that runs out while frozen ends the session on time.
+- Safari may clear a site's data after a period without use unless it's on the Home Screen. AURA asks for persistent storage after the first kept session or favourite, and recommends Home Screen and regular export.
+- The Audio Session API (play through the silent switch) is Safari 17 and later; earlier iOS may mute AURA with the switch.
+- `devicechange` support for AirPods and the headphone socket on iOS is unknown until checked (ADR 0016).
+- Playwright's WebKit is not iOS: its mouse clicks didn't reach any page in this environment, so the smoke dispatches clicks.
 
 ## Milestone M5: UI and product experience (handoff 5)
 

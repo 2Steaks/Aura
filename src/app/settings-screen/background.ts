@@ -17,7 +17,7 @@ export function detectPlatform(
 }
 
 export const BACKGROUND_NOTES: Readonly<Record<Platform, string>> = {
-  ios: 'On iPhone and iPad, Safari may pause the sound when the screen locks or you switch to another app, and AURA can’t prevent that. Leave AURA open in front while you listen; Keep screen awake helps. The sleep timer still ends the sound gently.',
+  ios: 'On iPhone and iPad, Safari may pause the sound when the screen locks or you switch to another app, and AURA can’t prevent that. Leave AURA open in front while you listen; Keep screen awake helps. The sleep timer still ends the sound gently. AURA asks Safari to play even with the ring/silent switch on; on iOS before 17 the switch may still mute it.',
   android:
     'On Android the sound usually keeps playing with the screen off or in another app, but battery saving can pause it. If it stops, open AURA and tap play.',
   desktop:
