@@ -49,6 +49,8 @@ import { createRandomSource, randomSeed, type RandomSource } from './random/rand
 import type { Soundscape, SoundscapeInput } from './soundscape/soundscape.ts';
 import { createSpaceStage } from './space/space-stage.ts';
 import { noiseWorkletAvailable } from './noise/noise-source.ts';
+import type { NatureBlend } from './nature/grid.ts';
+import { createNatureBus, type NatureState } from './nature/nature-bus.ts';
 
 /**
  * The Engine facade's implementation (architecture §4). Other modules import the public
@@ -187,6 +189,8 @@ export interface EngineSnapshot {
     readonly endsAt: number;
     readonly progress: number;
   } | null;
+  /** The Nature blender (ADR 0019): the blend, each source's weight, and what is built. */
+  readonly nature: NatureState;
 }
 
 /** A transition's length without Mode definitions: several seconds, never a cut. */
@@ -291,6 +295,14 @@ export interface Engine {
    * ones count as 0. The engine knows nothing of how the bias was learned.
    */
   setPreferenceBias(bias: PreferenceBias): void;
+  /**
+   * The Nature blender (ADR 0019): where the marker sits on the 3×3 grid (`x`, `y`, 0–1, cell
+   * centres at 0, 0.5 and 1) and how loud nature is (`level`, 0–1 through the level taper), or
+   * null for off. The four sources around the marker blend on equal-power curves; moving it
+   * glides. Independent of the Mode and kept across Mode changes. Values are clamped; a blend
+   * with a non-finite value is ignored.
+   */
+  setNature(blend: NatureBlend | null): void;
   getState(): EngineSnapshot;
   /**
    * Sample peak and RMS of the engine's actual output over its most recent
@@ -350,12 +362,14 @@ export function createEngineWithDrive(
   const modulation = createModulationBank(context, random.fork('modulation'), clock, soundscape);
   const director = createDirector(context, random.fork('director'), clock, harmony, soundscape);
   const space = createSpaceStage(context, random.fork('space-stage'), soundscape.space);
+  const nature = createNatureBus(context, random.fork('nature'), clock, worklets);
   const dry = new GainNode(context);
   // Dry mix and wet return meet in a fixed order (see mix.ts).
   // The sleep timer's wind-down gain, after the dry/wet sum (exactly 1 unless winding down).
   const windDownGain = new GainNode(context);
   windDownGain.connect(bus.input);
-  const returnNodes = connectSummed(context, [dry, space.output], windDownGain);
+  // Nature sums in after the room: it has no sends, it is outdoors (ADR 0019).
+  const returnNodes = connectSummed(context, [dry, space.output, nature.output], windDownGain);
   const layers = createLayerBank(
     context,
     random,
@@ -466,6 +480,7 @@ export function createEngineWithDrive(
     silentFrom = context.currentTime + fadeSeconds;
     layers.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
     space.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
+    nature.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
     bus.silenceBy(context.currentTime + fadeSeconds);
   }
 
@@ -513,6 +528,7 @@ export function createEngineWithDrive(
       bus.open();
       layers.start();
       space.start();
+      nature.start();
     },
     stop(fadeSeconds) {
       const requested =
@@ -651,6 +667,9 @@ export function createEngineWithDrive(
         layers.adopt(heard);
       }
     },
+    setNature(blend) {
+      if (!disposed) nature.set(blend, silentNow());
+    },
     getState() {
       const transitionState = () => {
         const now = context.currentTime;
@@ -690,6 +709,7 @@ export function createEngineWithDrive(
         preferenceBias: preference,
         appliedMacros: effectiveMacros(soundscape),
         transition: transitionState(),
+        nature: nature.state(),
       };
     },
     getOutputLevel() {
@@ -703,6 +723,7 @@ export function createEngineWithDrive(
       layers.dispose(DISPOSE_FADE_SECONDS);
       space.stop(DISPOSE_FADE_SECONDS);
       space.dispose(DISPOSE_FADE_SECONDS);
+      nature.dispose(DISPOSE_FADE_SECONDS);
       modulation.dispose(DISPOSE_FADE_SECONDS);
       clock.dispose();
       bus.dispose();

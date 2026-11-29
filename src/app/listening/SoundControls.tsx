@@ -3,11 +3,12 @@
  * engine's macros: the UI only sets their value, and sound design decides what each moves in
  * every Mode. Volume is loudness alone. Values are remembered per Mode (volume across Modes).
  * A Soundscape that declares a Colour control (Soft Noise) also gets a Colour slider, remembered
- * per Soundscape.
+ * per Soundscape. Below them, the Nature blender (ADR 0019), the same in every Mode.
  */
 import type { ModeId } from '../../engine/index.ts';
 import { Slider } from '../components/Slider.tsx';
 import { colourControlFor, colourOf, toParameter } from './colour.ts';
+import { NatureBlender } from './NatureBlender.tsx';
 import { SleepControls } from './SleepControls.tsx';
 import { useHostState, useServices } from '../services.ts';
 import styles from './SoundControls.module.css';
@@ -78,6 +79,7 @@ export function SoundControls({ mode, id }: SoundControlsProps) {
         />
       )}
       <Slider label="Volume" value={volume} onChange={setVolume} />
+      <NatureBlender />
       {/* In every Mode, a timer two taps from the main view (Sleep has its own on the view). */}
       {mode !== 'sleep' && <SleepControls label="Timer" />}
     </section>

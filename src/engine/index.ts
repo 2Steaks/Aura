@@ -55,4 +55,15 @@ export type {
 export { NEUTRAL_SOUNDSCAPE } from './soundscape/default-soundscape.ts';
 export { SOUNDSCAPE_BOUNDS } from './soundscape/validate.ts';
 export { loadEngineWorklets } from './noise/worklets.ts';
+export {
+  AVAILABLE_NATURE_SOURCES,
+  DEFAULT_NATURE_LEVEL,
+  NATURE_GRID,
+  NATURE_SOURCES,
+  natureWeights,
+  type NatureBlend,
+  type NatureSourceId,
+  type NatureWeights,
+} from './nature/grid.ts';
+export type { NatureState } from './nature/nature-bus.ts';
 export type { Range } from './range.ts';

@@ -21,7 +21,9 @@ The engine is the heart of AURA: a self-contained module in `src/engine/` with n
         ├──────────────► dry mix (fixed-order summing)
         └─ sends ──────► space stage: procedural-IR reverb + two cross-fed delays (own fade envelope)
                               │
- dry + wet ─► master gain (+4 dB trim, + the Soundscape's own output trim)
+ Nature bus (ADR 0019): up to four source Blooms ─► grid weights (equal power) ─► level (cubic taper)
+                              │
+ dry + wet + nature ─► master gain (+4 dB trim, + the Soundscape's own output trim)
            ─► sub-sonic high-pass (25 Hz, Butterworth)
            ─► guardrail low-pass (1.5 × the Soundscape's high-cut) ─► tilt shelf (2 kHz)
            ─► mono bass below 100 Hz (mid/side; side high-passed, 2 × Butterworth)
@@ -31,6 +33,8 @@ The engine is the heart of AURA: a self-contained module in `src/engine/` with n
 ```
 
 The whole path is described stage by stage in [architecture.md §5](./architecture.md#5-signal-path-and-master-output-stage).
+
+**Nature** (`src/engine/nature/`, ADR 0019) sits beside the Layers rather than among them: the listener's blend of outdoor sounds, set with `setNature({ x, y, level })` or `null`. The grid's geometry and equal-power weights are in `grid.ts`. Each available source (rain, wind, waves so far) is a Bloom built only while it has weight, behind its own weight gain. Rain's drop field runs in its own AudioWorklet (`rain-processor.ts`, generator in `rain-generator.ts`), with a looping-buffer fallback. Wind and waves are native nodes over the noise generators, automated on the control clock (gust breakpoints, and one scheduled gesture per wave). Nature has no reverb sends, sums in after the room, and passes through the wind-down and the master bus, so the Mode's guardrail darkens it in Sleep. Every source is calibrated to −22 LUFS at full weight and level (`nature.test.ts`).
 
 ## Layers and the contract
 

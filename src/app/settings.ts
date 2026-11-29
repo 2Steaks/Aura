@@ -4,7 +4,13 @@
  * profile) is personalisation's, never here. Behind a repository so tests use memory and the
  * app uses the Local Store (`storage.ts`).
  */
-import { MACRO_IDS, MODE_IDS, type MacroId, type ModeId } from '../engine/index.ts';
+import {
+  DEFAULT_NATURE_LEVEL,
+  MACRO_IDS,
+  MODE_IDS,
+  type MacroId,
+  type ModeId,
+} from '../engine/index.ts';
 
 export type VisualisationSetting = 'full' | 'dim' | 'off';
 export type ReducedMotionSetting = 'system' | 'on' | 'off';
@@ -18,6 +24,11 @@ export interface UiSettings {
   readonly volume: number;
   /** The Colour slider (0–1) per Preset that offers one, by Preset id. */
   readonly colours: Readonly<Record<string, number>>;
+  /**
+   * The Nature blender (ADR 0019): on or off, where the marker was left (0–1 across and down
+   * the grid) and nature's level, kept across Modes like the volume.
+   */
+  readonly nature: NatureSetting;
   readonly sessionTimerVisible: boolean;
   /** Seconds of inactivity before the controls fade back (Sleep uses less). */
   readonly autoHideSeconds: number;
@@ -37,11 +48,20 @@ export interface UiSettings {
   readonly advancedOpen: boolean;
 }
 
+export interface NatureSetting {
+  readonly on: boolean;
+  readonly x: number;
+  readonly y: number;
+  readonly level: number;
+}
+
 export const DEFAULT_UI_SETTINGS: UiSettings = {
   mode: 'deep-focus',
   macros: {},
   volume: 0.8,
   colours: {},
+  // Off until the listener turns it on; then it opens on rain.
+  nature: { on: false, x: 1, y: 0, level: DEFAULT_NATURE_LEVEL },
   sessionTimerVisible: true,
   autoHideSeconds: 6,
   visualisation: 'full',
@@ -101,11 +121,20 @@ export function readSettings(stored: unknown): UiSettings {
         colours[id] = clamp(value, 0, 1, 0.5);
     }
   }
+  const nature = (
+    typeof raw.nature === 'object' && raw.nature !== null ? raw.nature : {}
+  ) as Record<string, unknown>;
   return {
     mode: pick(raw.mode, MODE_IDS, d.mode),
     macros,
     volume: clamp(raw.volume, 0, 1, d.volume),
     colours,
+    nature: {
+      on: typeof nature.on === 'boolean' ? nature.on : d.nature.on,
+      x: clamp(nature.x, 0, 1, d.nature.x),
+      y: clamp(nature.y, 0, 1, d.nature.y),
+      level: clamp(nature.level, 0, 1, d.nature.level),
+    },
     sessionTimerVisible:
       typeof raw.sessionTimerVisible === 'boolean'
         ? raw.sessionTimerVisible

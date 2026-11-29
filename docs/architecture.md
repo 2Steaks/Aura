@@ -158,6 +158,7 @@ interface Engine {
   extendSleepTimer(seconds: number): void;
   cancelSleepTimer(): void;                        // a wind-down under way recovers smoothly
   setPreferenceBias(bias: PreferenceBias): void;   // personalisation's nudge to generation
+  setNature(blend: NatureBlend | null): void;      // the Nature blender (ADR 0019), or off
   getState(): EngineSnapshot;                      // serialisable snapshot, incl. observed levels
   getOutputLevel(): OutputLevel;                   // { peakDbfs, rmsDbfs } of the actual output
   dispose(): void;                                 // idempotent; leaves the engine inert

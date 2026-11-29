@@ -8,6 +8,10 @@ Last updated: 2026-11-29 (M7, the QA audit, done: tickets 01–13; every device 
 
 **M8: Final refinement (handoff 8)**: every ticket an agent can do is done; what remains needs a person (the listening pass and the device runs, ticket 15). See [Milestone M8](#milestone-m8-final-refinement-handoff-8) below and the [future roadmap](./roadmap.md#after-m8-future-roadmap).
 
+## Nature blender (after M8, ADR 0019)
+
+**Implemented, tested by machine; listening pending.** Rain, wind and ocean waves on a 3×3 Nature grid with one marker, equal-power blending of the four sources around it, its own level, kept across Modes and sessions. Evidence: `src/engine/nature/grid.test.ts` (at most four sources, constant power, layout), `src/engine/nature.test.ts` (each source soloed for 60 s: clean, click-free, never silent, high band ≤ 15%, mono loss ≤ 2 dB, −22 ± 1.5 LUFS; rain wanders 0.5–6 dB, wind gusts 3–14 dB, waves move > 8 dB and more than wind; rain fallback path as healthy; reproducible from a Seed; a slow drag from rain to wind has no click or jump over 3 LU; release after the marker leaves; nothing changes, sample for sample, while off; fades to exact silence with a stop; carries on through a Mode change), `src/app/listening/nature-blender.test.tsx` (switch, drag at most once a frame, a tap at a cell centre lands on its source, arrow keys, level, unavailable sources marked, remembered). Measured at full weight and level: rain −22.0 LUFS (centroid 1.3 kHz, high band 8%), wind −22.0 LUFS, waves −21.9 LUFS (peaks −2.8 dBFS at the break). **Pending:** a critical listen of `npm run test:renders` → `renders/nature-*.wav` (do rain, wind and waves read as the real thing; is the default level right under each Mode); a phone check of the grid drag. The other six sources are not built.
+
 ## Milestone M1: Foundation (handoff 1)
 
 See the [roadmap](./roadmap.md#m1-foundation-handoff-1).
