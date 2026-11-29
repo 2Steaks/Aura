@@ -1,0 +1,27 @@
+# Known limitations
+
+Everything AURA doesn't do, or can't yet show it does, stated plainly (QA, handoff 7). Each line says why, and what would change it.
+
+## Platform
+
+- **iOS may pause the sound when the screen locks or another app comes forward.** A web app can't prevent it, and AURA doesn't rely on keep-alive tricks. The app says so in Settings. The sleep timer is also kept on the wall clock, so a timer that runs out while frozen still ends the session on time.
+- **The ring/silent switch** is respected by iOS before 17; from 17 AURA asks Safari to play through it (Audio Session API).
+- **Safari may clear a site's data** after a period without use unless it's on the Home Screen. AURA asks the browser to keep its data after the first kept session or favourite, and recommends the Home Screen and regular exports (Privacy & data).
+- **Whether iOS reports headphone changes** (`devicechange` for AirPods and the socket) is unknown until checked on a device (ADR 0016).
+- **Installability is checked automatically in Chromium only.** Firefox desktop has no install; iOS installs through Add to Home Screen.
+- **Playwright's WebKit is not iOS Safari**, and its mouse clicks reach no page in this environment, so the WebKit suites dispatch clicks; the real-gesture unlock in WebKit is untested.
+- **No cross-device sync, ever.** Data moves only through an export file, and an import replaces rather than merges (ADR 0015).
+
+## Unverified until a person checks
+
+- **No human listening pass yet**: the engine isn't signed off (audio-engine ticket 11), and every Mode, transition and personalisation extreme awaits the critical-listening log (`docs/qa/manual-checklist.md`).
+- **No device run yet**: iPhone Safari (tab and Home Screen), Android Chrome, desktop Safari and VoiceOver are all not run (local-first ticket 12, QA ticket 12).
+- **Live CPU and battery on a phone** are unmeasured at either quality tier.
+
+## Deferred
+
+- **Muted Layers are not pruned**: they keep running at zero gain so unmuting is seamless; cost is within budget (`docs/performance-baseline.md`).
+- **Adjustments in the first moment of a session** (before it opens, a fraction of a second after play) aren't learned.
+- **The developer view stays at `?dev`**, holding controls the interface doesn't (less/more taps, texture "distracting" and ban, the Seed, the quality tier).
+- **Engine follow-ups from the M2 critique**: low-band crowding, movement/beat coupling at low movement, loaded-run reproducibility, and transition details (audio-engine tickets 12–15), all waiting on listening.
+- **One Preset per Mode**: the explorer lists the four flagships; more Presets are a sound-design decision.

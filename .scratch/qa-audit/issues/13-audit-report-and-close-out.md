@@ -6,13 +6,17 @@ Spec: `.scratch/qa-audit/spec.md` (stories 1, 55–56, 76–81).
 
 **Blocked by:** 03, 04, 05, 06, 07, 08, 09, 10, 11, 12
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Feature verification matrix complete; no feature marked done without evidence
-- [ ] Audit report written, covering functional, audio, lifecycle, browser, accessibility and performance
-- [ ] Known-limitations document lists every deferral and browser restriction
-- [ ] Content sweep finds no scientific or health claims (or they're removed)
-- [ ] Every defect issue under this spec is resolved or explicitly deferred to known limitations
-- [ ] Changelog and development status updated
-- [ ] CLAUDE.md documents the audit-suite command
-- [ ] Verify command and audit suite both pass, with output recorded in the report
+- [x] Feature verification matrix complete; no feature marked done without evidence
+- [x] Audit report written, covering functional, audio, lifecycle, browser, accessibility and performance
+- [x] Known-limitations document lists every deferral and browser restriction
+- [x] Content sweep finds no scientific or health claims (or they're removed)
+- [x] Every defect issue under this spec is resolved or explicitly deferred to known limitations
+- [x] Changelog and development status updated
+- [x] CLAUDE.md documents the audit-suite command
+- [x] Verify command and audit suite both pass, with output recorded in the report
+
+## Comments
+
+- 2026-11-29: Closed with ticket 12's device and listening checks honestly recorded as not run, in the report, the matrix and the known limitations. Six defects found during the audit, all fixed with regression tests.
