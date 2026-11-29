@@ -22,6 +22,7 @@ import {
   MACRO_IDS,
   MODE_DEFINITIONS,
   MODE_IDS,
+  PREFERENCE_DIMENSIONS,
   type MacroValues,
   type ModeId,
 } from '../index.ts';
@@ -53,7 +54,12 @@ function randomPoints(count: number, seed: number): Point[] {
 const low = Object.fromEntries(MACRO_IDS.map((id) => [id, 0])) as Point;
 const high = Object.fromEntries(MACRO_IDS.map((id) => [id, 1])) as Point;
 
-async function render(mode: ModeId, macros: Point, seed = 1) {
+async function render(
+  mode: ModeId,
+  macros: Point,
+  seed = 1,
+  bias?: Parameters<ReturnType<typeof createEngine>['setPreferenceBias']>[0],
+) {
   const context = offlineContext(SECONDS);
   const engine = createEngine({
     context,
@@ -63,6 +69,7 @@ async function render(mode: ModeId, macros: Point, seed = 1) {
   });
   engine.setMode(mode);
   for (const [id, value] of Object.entries(macros)) engine.setMacro(id as keyof MacroValues, value);
+  if (bias) engine.setPreferenceBias(bias);
   engine.start();
   const limiter: number[] = [];
   for (let t = SPAN.from; t < SECONDS; t += 0.25) {
@@ -123,6 +130,43 @@ describe('spectral envelope (refinement ticket 04)', () => {
       },
       AUDIT ? 600_000 : 120_000,
     );
+  }
+});
+
+/**
+ * How far a full personal lean may move a Mode's loudness from its target (LU): the designed
+ * reach of the intensity preference (preference.test.ts measured −2.6 to +1.7 LU at the caps),
+ * with margin. Personalisation shapes the sound inside the Mode, never outside it.
+ */
+const PERSONAL_LOUDNESS_REACH_LU = { less: 3.5, more: 2.5 };
+
+describe('personalisation stays in character (refinement ticket 08)', () => {
+  for (const mode of MODE_IDS) {
+    it(`${mode}: at the most extreme personal profiles, within its envelope and loudness reach`, async () => {
+      for (const lean of [-1, 1]) {
+        const full = Object.fromEntries(
+          PREFERENCE_DIMENSIONS.map((each) => [each, lean]),
+        ) as Record<(typeof PREFERENCE_DIMENSIONS)[number], number>;
+        const narrowing = Object.fromEntries(
+          PREFERENCE_DIMENSIONS.map((each) => [each, 1]),
+        ) as typeof full;
+        const { rendered, limiter } = await render(mode, {}, 1, { lean: full, narrowing });
+        const label = `${mode} lean ${lean}`;
+        check(mode, label, rendered, limiter, false);
+        const bands = bandProfile(rendered, LISTENING_BANDS, SPAN);
+        const { envelope, loudnessLufs } = ACCEPTANCE[mode];
+        expect(bands.presence, `${label} presence`).toBeLessThan(envelope.maxPresenceShare);
+        expect(bands.low, `${label} low`).toBeLessThan(envelope.maxLowShare);
+        const loudness = integratedLoudness(rendered, SPAN);
+        expect(loudness, `${label} loudness`).toBeGreaterThan(
+          loudnessLufs.min - PERSONAL_LOUDNESS_REACH_LU.less,
+        );
+        expect(loudness, `${label} loudness`).toBeLessThan(
+          loudnessLufs.max + PERSONAL_LOUDNESS_REACH_LU.more,
+        );
+        assertNoClicks(rendered, undefined, SPAN);
+      }
+    }, 300_000);
   }
 });
 

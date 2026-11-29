@@ -15,6 +15,7 @@ import {
   assertPeakBelow,
   largestLoudnessJump,
   levelOverTime,
+  shortTermLoudness,
 } from '../testing/audio-assertions.ts';
 import { at, offlineContext } from '../testing/render-harness.ts';
 import { saveRender } from '../testing/wav.ts';
@@ -129,6 +130,15 @@ describe('transition matrix: start, stop, pause, resume, sleep fade', () => {
     assertNoClicks(rendered);
     expect(jump(rendered)).toBeLessThan(MAX_JUMP_LU);
     assertPeakBelow(rendered, 1e-6, { from: 135 });
+    // The wind-down (its last 120 s) falls steadily: no 5 s window louder than the one before
+    // by more than the material's own breathing.
+    const windows = shortTermLoudness(rendered, 5, { from: 10, to: 130 }).filter(
+      ({ lufs }) => Number.isFinite(lufs) && lufs > -70,
+    );
+    for (let i = 1; i < windows.length; i++) {
+      expect((windows[i]?.lufs ?? 0) - (windows[i - 1]?.lufs ?? 0)).toBeLessThan(1);
+    }
+    expect((windows.at(-1)?.lufs ?? 0) - (windows[0]?.lufs ?? 0)).toBeLessThan(-20);
   }, 300_000);
 });
 
