@@ -37,11 +37,19 @@ export interface TestServices {
   engine(): FakeEngine | null;
   readonly engines: readonly FakeEngine[];
   /** The stand-in context: set its state to simulate the system pausing audio. */
-  readonly context: { state: string; resume(): Promise<void> };
+  readonly context: StandInContext;
   /** The Local Store behind personalisation and preferences. */
   readonly store: PersonalisationStore;
   /** Move the default clock forward, ms. */
   advance(ms: number): void;
+}
+
+/** A context without audio: its state is what tests script, and suspensions are counted. */
+export interface StandInContext extends HostContext {
+  state: string;
+  suspensions: number;
+  resume(): Promise<void>;
+  suspend(): Promise<void>;
 }
 
 /** Short enough for tests to wait on. */
@@ -51,11 +59,24 @@ export const TEST_BLOCKED_AFTER_MS = 150;
 export function createTestServices(options: TestServicesOptions = {}): TestServices {
   const engines: FakeEngine[] = [];
   /** Every stand-in context opened; a closed one is replaced by a fresh one, as in a browser. */
-  const contexts: { state: string; resume(): Promise<void> }[] = [];
-  const freshContext = () => ({
-    state: options.blocked ? 'suspended' : 'running',
-    resume: () => Promise.resolve(),
-  });
+  const contexts: StandInContext[] = [];
+  const freshContext = (): StandInContext => {
+    const context: StandInContext = {
+      state: options.blocked ? 'suspended' : 'running',
+      suspensions: 0,
+      resume() {
+        // A browser holding sound back never lets the context run.
+        if (!options.blocked && context.state === 'suspended') context.state = 'running';
+        return Promise.resolve();
+      },
+      suspend() {
+        context.suspensions += 1;
+        context.state = 'suspended';
+        return Promise.resolve();
+      },
+    };
+    return context;
+  };
   contexts.push(freshContext());
   const audio = createEngineHost<HostContext>({
     openContext() {
@@ -76,6 +97,7 @@ export function createTestServices(options: TestServicesOptions = {}): TestServi
     pollMs: TEST_POLL_MS,
     ...(options.signals ? { signals: options.signals } : {}),
     describe: (snapshot) => ({ title: snapshot.mode, artist: 'AURA' }),
+    now: () => clock(),
     blockedAfterMs: TEST_BLOCKED_AFTER_MS,
   });
   const memory = createMemoryStore();

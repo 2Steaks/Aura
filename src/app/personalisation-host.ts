@@ -54,7 +54,11 @@ export interface PersonalisationHost {
    * End the session playing, if any, and say why; `snapshot` (what was audible) lets it be
    * rated afterwards. Resolves with the ended session's id, or null if none was open.
    */
-  endSession(reason?: SessionEndReason, snapshot?: EngineSnapshot): Promise<string | null>;
+  endSession(
+    reason?: SessionEndReason,
+    snapshot?: EngineSnapshot,
+    at?: number,
+  ): Promise<string | null>;
   /** Heartbeat for the session playing: its length survives the tab closing. */
   touchSession(): Promise<void>;
   /** Like or dislike a past session (as heard at its end). False if it can't be rated. */
@@ -182,13 +186,13 @@ export function createPersonalisationHost(
       lastApplied = now();
       return started.bias;
     },
-    async endSession(reason = 'user-stop', snapshot) {
+    async endSession(reason = 'user-stop', snapshot, at) {
       if (pending) clearTimeout(pending);
       pending = null;
       if (!session) return null;
       const { id } = session;
       session = null;
-      await (await facade()).endSession(id, reason, snapshot);
+      await (await facade()).endSession(id, reason, snapshot, at);
       return id;
     },
     async touchSession() {

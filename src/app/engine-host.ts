@@ -55,6 +55,12 @@ export interface HostState {
   /** Between a start and the engine being ready (the worklet module loading). */
   readonly starting: boolean;
   readonly playback: PlaybackState;
+  /**
+   * The sleep timer's end on the wall clock (ms), or null. Kept outside the audio clock, which
+   * stops while a page is frozen: if the page wakes after it, playback ends there and then,
+   * and the session is recorded as ending at the deadline.
+   */
+  readonly sleepDeadline: number | null;
 }
 
 /** The parts of an audio context the host needs: real in the app, a stand-in in UI tests. */
@@ -80,6 +86,8 @@ export interface EngineHostOptions<C extends HostContext> {
   pollMs?: number;
   /** Device changes, lock-screen controls and other tabs (none by default). */
   signals?: PlatformSignals;
+  /** Wall-clock time, ms (for the sleep deadline). */
+  now?: () => number;
   /** What the lock screen shows for a snapshot: a title, and the artist line. */
   describe?: (snapshot: EngineSnapshot) => { title: string; artist: string };
 }
@@ -149,7 +157,17 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
   /** The context has been seen running since the last start. */
   let ranSinceStart = false;
   let poll: ReturnType<typeof setInterval> | null = null;
-  let state: HostState = { engine: null, problem: null, starting: false, playback: 'idle' };
+  let state: HostState = {
+    engine: null,
+    problem: null,
+    starting: false,
+    playback: 'idle',
+    sleepDeadline: null,
+  };
+  const now = options.now ?? (() => Date.now());
+  let sleepDeadline: number | null = null;
+  /** A suspend asked for after a stop: not to be mistaken for an interruption. */
+  let suspended = false;
   const signals = options.signals ?? NO_SIGNALS;
   let devicePolicy: DevicePolicy = 'pause';
   /** Paused by a change of output device, until the next start. */
@@ -180,8 +198,20 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
       // Silence at this frozen moment, so the resume fades in rather than jumping back.
       engine.interrupt();
     }
-    const snapshot = engine?.getState() ?? null;
+    // A sleep timer that ran out while the page was frozen: end now, with the short fade.
+    if (sleepDeadline !== null && now() >= sleepDeadline && engine?.getState().playing) {
+      engine.stop(SIGNALLED_FADE_SECONDS);
+    }
+    // (The deadline stays in the state after the sound stops, for the session to read; the
+    // next start clears it.)
+    let snapshot = engine?.getState() ?? null;
     const playback = playbackFrom(snapshot);
+    // Idle: once a stop's fade has finished, suspend the context to save power.
+    if (playback === 'paused' && context?.state === 'running' && context.suspend && !suspended) {
+      suspended = true;
+      void context.suspend().catch(() => {});
+    }
+    snapshot = engine?.getState() ?? null;
     if (signals.media && playback !== state.playback) {
       signals.media.setPlaying(playback === 'playing' || playback === 'starting');
     }
@@ -192,7 +222,7 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
         signals.media.describe(title, artist);
       }
     }
-    state = { engine: snapshot, problem, starting, playback };
+    state = { engine: snapshot, problem, starting, playback, sleepDeadline };
     for (const listener of listeners) listener();
   }
 
@@ -284,6 +314,8 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
       // Mode, Preset, controls and overrides from the last snapshot.
       if (context?.state === 'closed') recover();
       deviceChanged = false;
+      suspended = false;
+      if (sleepDeadline !== null && now() >= sleepDeadline) sleepDeadline = null;
       // Only one AURA plays at a time: any other tab fades out.
       signals.tabs?.post({ type: 'playing', from: tab });
       problem = null;
@@ -346,14 +378,22 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
     },
     setQualityTier: (tier) => call('tier', (each) => each.setQualityTier(tier)),
     setVolume: (volume) => call('volume', (each) => each.setVolume(volume)),
-    setSleepTimer: (seconds, windDownSeconds) =>
+    setSleepTimer: (seconds, windDownSeconds) => {
+      if (seconds > 0 && Number.isFinite(seconds)) sleepDeadline = now() + seconds * 1000;
       call('sleep', (each) =>
         windDownSeconds === undefined
           ? each.setSleepTimer(seconds)
           : each.setSleepTimer(seconds, windDownSeconds),
-      ),
-    extendSleepTimer: (seconds) => call('sleep-extend', (each) => each.extendSleepTimer(seconds)),
+      );
+    },
+    extendSleepTimer: (seconds) => {
+      if (seconds > 0 && Number.isFinite(seconds)) {
+        sleepDeadline = (sleepDeadline ?? now()) + seconds * 1000;
+      }
+      call('sleep-extend', (each) => each.extendSleepTimer(seconds));
+    },
     cancelSleepTimer: () => {
+      sleepDeadline = null;
       pending.delete('sleep');
       pending.delete('sleep-extend');
       if (engine) engine.cancelSleepTimer();

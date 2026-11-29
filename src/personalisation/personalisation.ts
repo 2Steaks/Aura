@@ -121,7 +121,13 @@ export interface Personalisation {
    * A session ends, and why; with `snapshot`, what was audible at the end is kept so it can be
    * rated later. Unknown or already-ended sessions are ignored.
    */
-  endSession(id: string, reason: SessionEndReason, snapshot?: EngineSnapshot): Promise<void>;
+  endSession(
+    id: string,
+    reason: SessionEndReason,
+    snapshot?: EngineSnapshot,
+    /** When it really ended, if earlier than now (a sleep timer that ran out while frozen). */
+    at?: number,
+  ): Promise<void>;
   /** Checkpoint: the app is still playing this session, so its length survives a killed page. */
   touchSession(id: string): Promise<void>;
   /**
@@ -325,10 +331,11 @@ export function createPersonalisation({
       await store.putSession({ id, mode, startedAt, lean: bias.lean, learn: learning, preset });
       return { id, bias };
     },
-    async endSession(id, reason, snapshot) {
+    async endSession(id, reason, snapshot, at) {
       const session = (await store.sessions()).find((each) => each.id === id);
       if (!session || session.endedAt !== undefined) return;
-      const ended = { ...session, endedAt: clock(), endReason: reason };
+      const endedAt = Math.max(session.startedAt, Math.min(clock(), at ?? Infinity));
+      const ended = { ...session, endedAt, endReason: reason };
       await store.putSession(snapshot ? { ...ended, fingerprint: fingerprintOf(snapshot) } : ended);
     },
     async touchSession(id) {

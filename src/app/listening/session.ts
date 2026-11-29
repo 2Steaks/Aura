@@ -81,8 +81,11 @@ export function useListeningSession(playing: boolean): ListeningSession {
             ? 'user-stop'
             : 'sleep-timer';
       const snapshot = audio.getState().engine ?? undefined;
-      void personalisation.endSession(reason, snapshot).then((id) => {
-        const durationMs = now() - from;
+      // A sleep timer that ran out while the page was frozen ended the session at its deadline.
+      const deadline = audio.getState().sleepDeadline;
+      const at = reason === 'sleep-timer' && deadline !== null ? deadline : undefined;
+      void personalisation.endSession(reason, snapshot, at).then((id) => {
+        const durationMs = (at ?? now()) - from;
         // A few seconds' listening has nothing to rate; never ask about those.
         if (id && durationMs >= SHORT_SESSION_MS) store.set({ ended: { id, durationMs } });
         // A first session kept: a meaningful moment to ask the browser to keep the data.
