@@ -38,6 +38,8 @@ npm run preview    # serves dist/ at http://localhost:4173
 
 `dist/` is a static site. Any static host that serves over HTTPS will do. The service worker, and so offline use and installation, needs HTTPS or `localhost`. Fonts and all other assets are bundled, so nothing is fetched from anywhere else.
 
+For a container host such as Coolify, the `Dockerfile` builds the app and serves it with nginx on port 80 (`nginx.conf`). It always revalidates `sw.js`, `index.html` and the manifest, so a redeploy reaches people at their next visit, and caches the hashed files in `assets/` for good. The host still has to provide HTTPS.
+
 ## Install it as an app
 
 Installing puts AURA on your home screen or dock, opens it without browser chrome, and makes iOS much less likely to clear its data. Open AURA once while online first, so it can store itself for offline use.

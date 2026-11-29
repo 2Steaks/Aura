@@ -1,0 +1,10 @@
+.git
+node_modules
+dist
+dist-e2e
+renders
+coverage
+.vite
+.vitest
+__screenshots__
+.DS_Store
