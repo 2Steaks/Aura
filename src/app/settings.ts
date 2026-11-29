@@ -5,6 +5,7 @@
  * app uses the Local Store (`storage.ts`).
  */
 import { MACRO_IDS, MODE_IDS, type MacroId, type ModeId } from '../engine/index.ts';
+import { detectPlatform, type Platform } from './settings-screen/background.ts';
 
 export type VisualisationSetting = 'full' | 'dim' | 'off';
 export type ReducedMotionSetting = 'system' | 'on' | 'off';
@@ -27,13 +28,27 @@ export interface UiSettings {
   readonly sleepFadeMinutes: number;
   /** Keep the screen awake while playing, where the browser supports it. */
   readonly keepAwake: boolean;
-  /** Battery saver: the engine's reduced quality tier (fewer voices, a shorter room). */
+  /**
+   * Battery saver: the engine's reduced quality tier (fewer pad voices and panners, sparser
+   * texture, the algorithmic room). On by default on phones and tablets (`defaultBatterySaver`).
+   */
   readonly batterySaver: boolean;
   /** A change of headphones or speakers while playing: pause (default) or keep playing. */
   readonly devicePolicy: 'pause' | 'continue';
   /** Wide screens: the sound design panel was left open, and opens again with the app. */
   readonly advancedOpen: boolean;
 }
+
+/**
+ * Battery saver starts on for phones and tablets: their audio thread has the least headroom,
+ * and a glitch-free sound matters more there than the full tier's last few voices (ADR 0020).
+ * The listener can still turn it off; the choice is kept like any other setting.
+ */
+export function defaultBatterySaver(platform: Platform): boolean {
+  return platform !== 'desktop';
+}
+
+const platform: Platform = typeof navigator === 'undefined' ? 'desktop' : detectPlatform();
 
 export const DEFAULT_UI_SETTINGS: UiSettings = {
   mode: 'deep-focus',
@@ -48,7 +63,7 @@ export const DEFAULT_UI_SETTINGS: UiSettings = {
   keepAwake: false,
   advancedOpen: false,
   devicePolicy: 'pause',
-  batterySaver: false,
+  batterySaver: defaultBatterySaver(platform),
 };
 
 export const AUTO_HIDE_SECONDS = { min: 3, max: 30 } as const;

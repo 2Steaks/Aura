@@ -101,7 +101,7 @@ export function SettingsSheet() {
           label="Battery saver"
           checked={current.batterySaver}
           onChange={(batterySaver) => update({ batterySaver })}
-          hint="AURA does less work: fewer pad voices, sparser texture and a shorter room. It sounds a little thinner and drier, and stays smooth."
+          hint="AURA does less work: fewer pad voices, sparser texture and a lighter reverb. It sounds a little thinner, and stays smooth. On by default on phones and tablets."
         />
         <Switch
           label="Keep screen awake while playing"

@@ -5,12 +5,16 @@
  * creates and starts the engine. Layers detect a loaded module when they build a Bloom and
  * fall back to buffer-based sources if it isn't there.
  */
+import reverbProcessorUrl from '../space/reverb-processor.ts?worker&url';
 import noiseProcessorUrl from './noise-processor.ts?worker&url';
 
 /** Load every engine worklet into `context`. Resolves true if they loaded, false if not. */
 export async function loadEngineWorklets(context: BaseAudioContext): Promise<boolean> {
   try {
-    await context.audioWorklet.addModule(noiseProcessorUrl);
+    await Promise.all([
+      context.audioWorklet.addModule(noiseProcessorUrl),
+      context.audioWorklet.addModule(reverbProcessorUrl),
+    ]);
     return true;
   } catch {
     return false;

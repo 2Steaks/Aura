@@ -6,6 +6,9 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 
 ## [Unreleased]
 
+### Changed
+- **Battery saver is lighter, closer to the full sound, and on by default on phones and tablets** (ADR 0020). It now swaps the reverb for an algorithmic room built for low cost, so the room keeps its full length instead of being cut to 2.5 s, and pans each pad voice once instead of twice. Measured on a desktop, the engine does about 28% less work than at full quality (it was 15%). If you already turned Battery saver off, AURA keeps your choice. Why the sound could break up on a phone, and how other soundscape apps handle it: `docs/research/mobile-audio-processing.md`.
+
 ### Added
 - **Soft Noise**, a second Deep Focus Soundscape: organic noise alone, balanced between dark and bright, with no drone or chords; only the colour drifts, very slowly. Find it in Menu → Soundscapes. Soundscapes can now evolve through their own scenes (ADR 0018).
 - The documentation set (final-refinement ticket 16): an install guide (running locally, building, installing on iPhone, Android and desktop), a user guide, and an audio-engine overview; the architecture document now describes the app as built, and the roadmap looks ahead, ordered by what matters most to the sound. Device runs and the final listening pass still need a person and are listed as not run.
