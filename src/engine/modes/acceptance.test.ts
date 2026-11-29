@@ -6,7 +6,9 @@
  */
 import { describe, expect, inject, it } from 'vitest';
 import {
+  bandProfile,
   bandShare,
+  LISTENING_BANDS,
   assertNoClicks,
   assertNumericallyClean,
   integratedLoudness,
@@ -97,6 +99,32 @@ function check(
     defaults ? 0 : profile.maxLimiterEngagement,
   );
 }
+
+describe('spectral envelope (refinement ticket 04)', () => {
+  const seeds = AUDIT ? [1, 2, 3] : [1];
+  for (const mode of MODE_IDS) {
+    it(
+      `${mode}: presence, sub against low-mid, and low within its envelope at min and max intensity`,
+      async () => {
+        const { envelope } = ACCEPTANCE[mode];
+        for (const seed of seeds) {
+          for (const intensity of [0, 1]) {
+            const { rendered } = await render(mode, { intensity }, seed);
+            const bands = bandProfile(rendered, LISTENING_BANDS, SPAN);
+            const label = `${mode} seed ${seed} intensity ${intensity}`;
+            expect(bands.presence, `${label} presence`).toBeLessThan(envelope.maxPresenceShare);
+            expect(
+              (bands.sub ?? 0) / Math.max(1e-9, bands.lowMid ?? 0),
+              `${label} sub/low-mid`,
+            ).toBeLessThan(envelope.maxSubToLowMid);
+            expect(bands.low, `${label} low`).toBeLessThan(envelope.maxLowShare);
+          }
+        }
+      },
+      AUDIT ? 600_000 : 120_000,
+    );
+  }
+});
 
 describe.skipIf(!AUDIT)('loudness across Seeds (refinement ticket 03)', () => {
   for (const mode of MODE_IDS) {

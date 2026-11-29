@@ -24,6 +24,17 @@ export interface AcceptanceProfile {
   readonly maxHighShare: number;
   /** Share of limiter readings above half a dB of reduction, anywhere in the range. */
   readonly maxLimiterEngagement: number;
+  /**
+   * The Mode's spectral envelope (refinement, handoff 8, ticket 04), in the listening bands:
+   * presence (2–5 kHz) is where harshness lives; sub against low-mid is boom against warmth;
+   * the low band's ceiling guards against the crowding the baseline found (60–250 Hz holding
+   * most of the energy), pending the listening pass that decides how to open it up.
+   */
+  readonly envelope: {
+    readonly maxPresenceShare: number;
+    readonly maxSubToLowMid: number;
+    readonly maxLowShare: number;
+  };
 }
 
 const COMMON = {
@@ -35,9 +46,29 @@ const COMMON = {
 } as const;
 
 export const ACCEPTANCE: Readonly<Record<ModeId, AcceptanceProfile>> = {
-  'deep-focus': { ...COMMON, loudnessLufs: loudnessRange('deep-focus'), maxHighShare: 0.05 },
-  creative: { ...COMMON, loudnessLufs: loudnessRange('creative'), maxHighShare: 0.07 },
-  relax: { ...COMMON, loudnessLufs: loudnessRange('relax'), maxHighShare: 0.05 },
+  'deep-focus': {
+    ...COMMON,
+    loudnessLufs: loudnessRange('deep-focus'),
+    maxHighShare: 0.05,
+    envelope: { maxPresenceShare: 0.03, maxSubToLowMid: 0.5, maxLowShare: 0.92 },
+  },
+  creative: {
+    ...COMMON,
+    loudnessLufs: loudnessRange('creative'),
+    maxHighShare: 0.07,
+    envelope: { maxPresenceShare: 0.05, maxSubToLowMid: 0.3, maxLowShare: 0.8 },
+  },
+  relax: {
+    ...COMMON,
+    loudnessLufs: loudnessRange('relax'),
+    maxHighShare: 0.05,
+    envelope: { maxPresenceShare: 0.03, maxSubToLowMid: 0.3, maxLowShare: 0.92 },
+  },
   // Sleep is the darkest, and the quietest, by design.
-  sleep: { ...COMMON, loudnessLufs: loudnessRange('sleep'), maxHighShare: 0.03 },
+  sleep: {
+    ...COMMON,
+    loudnessLufs: loudnessRange('sleep'),
+    maxHighShare: 0.03,
+    envelope: { maxPresenceShare: 0.015, maxSubToLowMid: 0.5, maxLowShare: 0.95 },
+  },
 };
