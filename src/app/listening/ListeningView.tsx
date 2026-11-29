@@ -25,6 +25,7 @@ import { OverlayContext, PlaybackContext, useOverlayStack } from '../overlays/ov
 import { SettingsSheet } from '../settings-screen/SettingsSheet.tsx';
 import { useReducedMotion } from '../reduced-motion.ts';
 import { Visualisation } from '../visualisation/Visualisation.tsx';
+import { useWakeLock } from '../wake-lock.ts';
 import { useIdle } from './idle.ts';
 import { RatingPrompt } from './RatingPrompt.tsx';
 import { useListeningSession } from './session.ts';
@@ -172,6 +173,7 @@ export function ListeningView() {
 
   const shown = nowPlaying(engine, chosen);
   const reducedMotion = useReducedMotion(live.reducedMotion);
+  useWakeLock(live.keepAwake && sounding);
   const trouble = problem ? PROBLEM_COPY[problem] : null;
   const playback = useMemo(() => ({ sounding, starting, toggle }), [sounding, starting, toggle]);
 

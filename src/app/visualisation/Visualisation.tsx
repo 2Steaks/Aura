@@ -167,6 +167,7 @@ export function Visualisation({ mode, setting, reducedMotion }: VisualisationPro
       ref={layer}
       className={styles.layer}
       data-setting={setting}
+      data-reduced-motion={reducedMotion}
       data-testid="visualisation"
       aria-hidden="true"
     />
