@@ -190,3 +190,12 @@ design phase's measurements. The numbers above are the design targets these were
 - **Listener macros, reach at 0 and 1:** intensity −6 to +3 dB; brightness −0.2 to +0.1; movement ×0.4–1.3; density −0.2 to +0.15; no event-rate reach (no events); space −12 to +3 dB; texture −6 to +4 dB.
 - **Personalisation caps, less/more in macro units:** intensity 0.25/0.25; movement 0.25/0.15; brightness 0.25/0.15; density 0.25/0.2.
 - **Nature (ADR 0021):** birds −4 dB, thunder −4 dB, leaves −2 dB, bonfire −2 dB, crickets −2 dB from their design (`natureTrimDb`): birdsong, a roll, a pop, a skitter of leaves or a near cricket pulls attention, so they sit back. Level only.
+
+## ADHD (third Soundscape, 2026-11-30)
+
+The owner asked for an ADHD option in Deep Focus. It is the flagship's key, harmony and room with more going on, for a listener who finds the flagship too still (`src/engine/modes/catalogue.ts`, `ADHD`). Named as the owner asked; described only by how it sounds (`CLAIM_WORDS`).
+
+- **A beat from the start**: the Pulse at level 0.7, Minimal on the drum machine (ADR 0019, ADR 0022), tempo 0.3 (about 107 BPM), reverb send 0.3, no delay. The listener can change or switch it off in Sound controls; that choice is kept for this Soundscape alone.
+- **More events**: grains, the odd low resonance and rare glints, 4–8 a minute (the flagship has none), the event-rate macro 0.6–1.4.
+- **Faster harmony and movement**: chords change every 35–80 s (the flagship 60–150 s), modulation rate 0.85 and depth 0.7 (0.62 and 0.58), the pad, foundation and noise movement 0.5, a little air in the noise.
+- **Checked like every Soundscape**: loudness, spectral envelope, safety and the no-loop check over 180 s, with its beat playing (`acceptance.test.ts`, `character.test.ts`). **Listening PENDING.**
