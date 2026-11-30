@@ -126,6 +126,10 @@ _Avoid_: Voice (one sounding oscillator), instance, note
 The shared acoustic space after the Layers: one reverb (a convolver with a procedurally generated impulse response) and one subtle cross-fed stereo delay, both filtered on the return. Each Layer feeds it through its own `reverb-send` and `delay-send` Parameters, after its level. The return fades with the Layers, so a stop silences the tails too.
 _Avoid_: Effects chain, FX bus, reverb (the reverb is one part of it)
 
+**Nature blender**:
+The listener's blend of literal outdoor sounds (ADR 0021): nine sources on a 3×3 grid and one marker, whose four neighbouring sources blend on equal-power curves. Each source is a Bloom on the Nature bus, which sums in beside the Layers, after the space stage. It isn't part of a Soundscape: the listener sets it, like the volume.
+_Avoid_: Ambience layer, soundscape (a Soundscape is the Mode's music), environmental texture (that is a Layer)
+
 **Worklet fallback**:
 The native source a Layer uses when its AudioWorklet module isn't loaded or is disabled, and which must sound the same: for organic noise, seamlessly looping buffers from the same generators. The snapshot says which path is active.
 _Avoid_: Degraded mode, legacy path

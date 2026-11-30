@@ -21,7 +21,9 @@ The engine is the heart of AURA: a self-contained module in `src/engine/` with n
         ├──────────────► dry mix (fixed-order summing)
         └─ sends ──────► space stage: procedural-IR reverb + two cross-fed delays (own fade envelope)
                               │
- dry + wet ─► master gain (+4 dB trim, + the Soundscape's own output trim)
+ Nature bus (ADR 0021): up to four source Blooms ─► grid weights (equal power) ─► level (cubic taper)
+                              │
+ dry + wet + nature ─► master gain (+4 dB trim, + the Soundscape's own output trim)
            ─► sub-sonic high-pass (25 Hz, Butterworth)
            ─► guardrail low-pass (1.5 × the Soundscape's high-cut) ─► tilt shelf (2 kHz)
            ─► mono bass below 100 Hz (mid/side; side high-passed, 2 × Butterworth)
@@ -31,6 +33,8 @@ The engine is the heart of AURA: a self-contained module in `src/engine/` with n
 ```
 
 The whole path is described stage by stage in [architecture.md §5](./architecture.md#5-signal-path-and-master-output-stage).
+
+**Nature** (`src/engine/nature/`, ADR 0021) sits beside the Layers rather than among them: the listener's blend of outdoor sounds, set with `setNature({ x, y, level })` or `null`. The grid's geometry and equal-power weights are in `grid.ts`. Each source is a Bloom built only while it has weight, behind its own weight gain and the Mode's trim for it (`ModeDefinition.natureTrimDb`). Sounds made of many tiny events run in one AudioWorklet (`nature-processor.ts`): the drop field (`drop-field.ts`: rain, brook, the fire's crackle), the cricket chorus (`crickets-generator.ts`), the birds (`birds-generator.ts`) and the leaves (`leaves-generator.ts`), each with a looping-buffer fallback (`generated-source.ts`). Wind, waves, thunder and the fire's roar and hiss are native nodes over the noise generators, automated on the control clock (gust and flicker breakpoints, one scheduled gesture per wave and per roll of thunder). Nature has no reverb sends, sums in after the room, and passes through the wind-down and the master bus, so the Mode's guardrail darkens it in Sleep. Every source is calibrated to −22 LUFS at full weight and level (`nature.test.ts`).
 
 ## Layers and the contract
 

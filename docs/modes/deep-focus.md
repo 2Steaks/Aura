@@ -162,6 +162,9 @@ sound becomes distant.
 - **Space.** A short, dark room (3 s, damped at 3 kHz) and no delay: delay on noise reads as comb filtering.
 - **Its own Scenes** ([ADR 0018](../adr/0018-presets-may-bring-their-own-scenes.md)): Middle (weight 1), Darker (noise brightness 0.4), Lighter (0.58) and Slow swell, on the Mode's 150–360 s dwell and 30–60 s ramps. The colour drifts a little either side of the middle, never far.
 - **Harmony** is present only because the schema requires it; nothing voices it.
+- **Colour control** (Sound controls → Colour, Dark to Bright). The slider's centre is the design's middle (noise brightness 0.5); its ends are 0, deep brown (centroid about 270 Hz), and 0.75, brighter (about 600 Hz). Set, the colour holds against the Scenes; untouched, it drifts. Remembered per Soundscape, and a favourite saved afterwards keeps it.
+- **Its own presence ceiling at the bright end.** The middle measures 2.0–2.6% in 2–5 kHz; the bright end 4–4.6%, past Deep Focus's 3%. Soft Noise's bright end is allowed up to 5% (`SOFT_NOISE_MAX_PRESENCE`), its defaults still within 3%.
+- **Listening log, colour.** 2026-11-29, owner, comparing 0.25, 0.50, 0.54, 0.65 and 0.75: "0.75 I guess, but that sounded the same." The bright clips were close together (centroid about 480–600 Hz) and the change sits mostly in the lows and low-mids, which laptop and phone speakers barely reproduce; so the range was widened to 0–0.75 (centroid 270–600 Hz) rather than only raised. Worth a check on headphones.
 
 **Listening log.** 2026-11-29, owner: first version (noise over a faint low drone at 41–49 Hz): "the noise sounds great, but I want the undertone removed"; "it should just be organic noise". The drone was removed; the noise is unchanged.
 
@@ -186,3 +189,4 @@ design phase's measurements. The numbers above are the design targets these were
   transition to end. Each chord change moves at most two voices.
 - **Listener macros, reach at 0 and 1:** intensity −6 to +3 dB; brightness −0.2 to +0.1; movement ×0.4–1.3; density −0.2 to +0.15; no event-rate reach (no events); space −12 to +3 dB; texture −6 to +4 dB.
 - **Personalisation caps, less/more in macro units:** intensity 0.25/0.25; movement 0.25/0.15; brightness 0.25/0.15; density 0.25/0.2.
+- **Nature (ADR 0021):** birds −4 dB, thunder −4 dB, leaves −2 dB, bonfire −2 dB, crickets −2 dB from their design (`natureTrimDb`): birdsong, a roll, a pop, a skitter of leaves or a near cricket pulls attention, so they sit back. Level only.

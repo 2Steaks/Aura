@@ -10,6 +10,8 @@ import { useHostState, useServices, useUiSettings } from '../services.ts';
 import { HeartIcon, MenuIcon, SlidersIcon } from '../components/icons.tsx';
 import { FavouritesSheet } from '../favourites/FavouritesSheet.tsx';
 import { suggestedName } from '../favourites/names.ts';
+import { applyRememberedColour } from './colour.ts';
+import { natureBlend } from './nature.ts';
 import { AdvancedSheet } from '../advanced/AdvancedSheet.tsx';
 import { ExplorerSheet } from '../explorer/ExplorerSheet.tsx';
 import { HistorySheet } from '../history/HistorySheet.tsx';
@@ -80,6 +82,7 @@ export function ListeningView() {
       audio.setMacro(id as ListeningMacro, value);
     }
     audio.setVolume(initial.volume);
+    audio.setNature(natureBlend(initial.nature));
   }, [audio, initial]);
 
   // What the listener hears, from the lifecycle's one playback state.
@@ -201,6 +204,13 @@ export function ListeningView() {
       return null;
     });
   }, [audio]);
+  // A Soundscape with a Colour control starts with the listener's remembered colour, whichever
+  // way it started (chosen, previewed, a favourite without one, a new engine).
+  const startedAs = engine ? `${engine.preset ?? ''}|${engine.seed}` : null;
+  useEffect(() => {
+    if (startedAs !== null) applyRememberedColour(audio, settings);
+  }, [startedAs, audio, settings]);
+
   const onMode = useCallback((next: ModeId) => selectMode(next), [selectMode]);
   useShortcuts({ onToggle: toggle, onMode });
 

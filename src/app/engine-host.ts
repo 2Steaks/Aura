@@ -16,6 +16,7 @@ import {
   type LayerId,
   type MacroId,
   type ModeId,
+  type NatureBlend,
   type OutputLevel,
   type ParameterId,
   type PreferenceBias,
@@ -117,6 +118,8 @@ export interface EngineHost {
   setPreferenceBias(bias: PreferenceBias): void;
   setQualityTier(tier: QualityTier): void;
   setVolume(volume: number): void;
+  /** The Nature blender (ADR 0021): the marker and level, or null for off. */
+  setNature(blend: NatureBlend | null): void;
   setSleepTimer(seconds: number, windDownSeconds?: number): void;
   extendSleepTimer(seconds: number): void;
   cancelSleepTimer(): void;
@@ -282,6 +285,7 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
         each.setParameter(id as ParameterId, value);
       }
       each.setVolume(last.volume);
+      each.setNature(last.nature.blend);
       each.setQualityTier(last.qualityTier);
       each.setPreferenceBias(last.preferenceBias);
     };
@@ -392,6 +396,7 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
     },
     setQualityTier: (tier) => call('tier', (each) => each.setQualityTier(tier)),
     setVolume: (volume) => call('volume', (each) => each.setVolume(volume)),
+    setNature: (blend) => call('nature', (each) => each.setNature(blend)),
     setSleepTimer: (seconds, windDownSeconds) => {
       if (seconds > 0 && Number.isFinite(seconds)) sleepDeadline = now() + seconds * 1000;
       call('sleep', (each) =>
