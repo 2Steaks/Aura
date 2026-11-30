@@ -30,7 +30,7 @@ Tap **Sound controls** under the Play button:
 - **Movement**: from still to evolving.
 - **Colour** (Soft Noise only): from dark to bright. The centre is the design's own colour; untouched, the colour drifts slowly, and once set it stays where you put it.
 - **Volume**.
-- **Nature**: turn it on to blend outdoor sounds under the music. Drag the marker across the grid of nine (birds, brook, rain, branches, wind, thunder, bonfire, crickets, waves); the sounds around it blend, up to four at once, and a tap in the middle of a square plays that sound alone. **Level** sets how loud nature sits. Deep Focus and Sleep keep the sounds that catch the ear (birdsong, thunder, the fire's pops, creaking branches, crickets) a little further back. Nature stays as you left it across Modes and next time.
+- **Nature**: turn it on to blend outdoor sounds under the music. Drag the marker across the grid of nine (birds, brook, rain, leaves, wind, thunder, bonfire, crickets, waves); the sounds around it blend, up to four at once, and a tap in the middle of a square plays that sound alone. **Level** sets how loud nature sits. Deep Focus and Sleep keep the sounds that catch the ear (birdsong, thunder, the fire's pops, skittering leaves, crickets) a little further back. Nature stays as you left it across Modes and next time.
 - **Timer** (every Mode except Sleep, which has its own on the main screen).
 
 Each Mode remembers its own controls. Every change glides rather than jumps.

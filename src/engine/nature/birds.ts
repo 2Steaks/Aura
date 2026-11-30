@@ -9,7 +9,7 @@ import { createGeneratedSource } from './generated-source.ts';
 import { seedFrom, type NatureSourceBuilder } from './source.ts';
 
 /** Calibrated so the birds at full weight sit at the same loudness as the other sources. */
-const TRIM = 0.3;
+const TRIM = 0.345;
 
 export const buildBirds: NatureSourceBuilder = (context, random, { envelope }, worklets) => {
   const highPass = new BiquadFilterNode(context, { type: 'highpass', frequency: 300, Q: 0.6 });

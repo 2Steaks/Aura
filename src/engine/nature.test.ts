@@ -59,7 +59,7 @@ const SOURCES = [
   'birds',
   'brook',
   'rain',
-  'branches',
+  'leaves',
   'wind',
   'thunder',
   'bonfire',
@@ -188,11 +188,14 @@ describe('how each source moves', () => {
     }
   });
 
-  it('wind and the branches gust: clearly rising and falling', () => {
-    for (const id of ['wind', 'branches'] as const) {
-      expect(movement[id]).toBeGreaterThan(3);
-      expect(movement[id]).toBeLessThan(14);
-    }
+  it('wind gusts: clearly rising and falling', () => {
+    expect(movement.wind).toBeGreaterThan(3);
+    expect(movement.wind).toBeLessThan(14);
+  });
+
+  it('leaves swish with the gusts: more movement than wind, never static', () => {
+    expect(movement.leaves).toBeGreaterThan(4);
+    expect(movement.leaves).toBeLessThan(20);
   });
 
   it('the fire flickers and the crickets come and go, within bounds', () => {

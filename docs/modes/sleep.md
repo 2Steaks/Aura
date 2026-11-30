@@ -195,4 +195,4 @@ design phase's measurements. The numbers above are the design targets these were
 - **Stop fade:** 20 s by default.
 - **Sleep timer:** wind-down 20% of the timer, clamped to 2–5 minutes. Level linear in dB to −60, high-cut to 1.5 kHz, modulation to 40%, then silence and stop. Cancel or extend recovers at 0.75 dB a second.
 - **Session curve:** declared (high-cut 3.5 → 2.2 kHz over 90 minutes) but **not yet implemented**.
-- **Nature (ADR 0019):** birds −6 dB, thunder −6 dB, branches −3 dB, bonfire −3 dB, crickets −3 dB from their design (`natureTrimDb`), so nothing in the blend could wake. Level only. Nature also passes through the darker guardrail and the wind-down.
+- **Nature (ADR 0019):** birds −6 dB, thunder −6 dB, leaves −3 dB, bonfire −3 dB, crickets −3 dB from their design (`natureTrimDb`), so nothing in the blend could wake. Level only. Nature also passes through the darker guardrail and the wind-down.

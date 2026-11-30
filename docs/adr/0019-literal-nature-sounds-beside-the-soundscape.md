@@ -4,7 +4,7 @@ Status: accepted
 
 # Literal nature sounds, synthesised, beside the Soundscape
 
-AURA gets a Nature blender: nine recognisable outdoor sounds (running brook, forest branches,
+AURA gets a Nature blender: nine recognisable outdoor sounds (running brook, wind-blown leaves,
 singing birds, bonfire, wind, rain, night crickets, distant thunder, ocean waves) on a 3×3 grid.
 The listener drags one marker across it, and the four sources around the marker blend together.
 This amends [ADR 0010](./0010-procedural-textures-over-samples.md), which kept textures abstract.
@@ -23,7 +23,7 @@ separate, optional bus the listener controls, so the Soundscape stays abstract.
 Most of these sources are classic procedural audio and can match recordings when done well:
 rain (a dense field of drop transients over a bed), wind (band-limited noise with gusts),
 waves (scheduled swell, break and wash envelopes), brook, thunder and fire. Crickets are
-straightforward. Birds and creaking branches are hard to synthesise without sounding like toys.
+straightforward. Birds and creaking branches are hard to synthesise without sounding like toys (forest branches were the grid's first plan for this cell; see below).
 
 ## Decision
 
@@ -40,7 +40,7 @@ straightforward. Birds and creaking branches are hard to synthesise without soun
 - **Synthesised and seeded.** Each source is synthesised from the engine's seeded Random source
   and noise generators, so renders reproduce sample for sample and the sound never repeats.
   Sounds made of many small events (rain, the brook, the fire's crackle, the cricket chorus,
-  the birds, the branches) run in one nature AudioWorklet with a buffer fallback, the pattern from
+  the birds, the leaves) run in one nature AudioWorklet with a buffer fallback, the pattern from
   [ADR 0008](./0008-native-first-worklet-for-noise-with-fallback.md). Wind, waves, thunder and
   the fire's roar and hiss are native nodes automated by the control clock.
 - **Sources arrive in slices, each judged by ear.** A source joins the grid once it is built and
@@ -48,11 +48,14 @@ straightforward. Birds and creaking branches are hard to synthesise without soun
   status; one that fails the listen leaves the grid until it is reworked. Until a source is
   built, its cell shows as not yet available and stays silent. The first slice was rain, wind
   and waves; the second, the brook, thunder, the bonfire and crickets; the third, birds and
-  branches. Birds are synthesised as a distant chorus, where pitched tones carry well; close,
-  complex song is not attempted.
+  forest branches. Birds are synthesised as a distant chorus, where pitched tones carry well;
+  close, complex song is not attempted. By ear, the branches (rustle bursts, creaks and knocks
+  over a noise bed) read as static, so that cell became **leaves**: wind through a canopy in
+  swishing clumps, with dry leaves skittering on the ground. The doves were dropped from the
+  birds, as their low hoots read as an owl.
 - **The Mode tempers nature** (`ModeDefinition.natureTrimDb`): sources that pull attention or
   could wake someone sit a few dB further back in Deep Focus and Sleep (birdsong, thunder, the
-  fire's pops, creaking branches, a near cricket). This is level only; event rates are as designed.
+  fire's pops, skittering leaves, a near cricket). This is level only; event rates are as designed.
 
 ## Consequences
 

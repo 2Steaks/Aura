@@ -14,7 +14,7 @@ export const NATURE_NAMES: Readonly<Record<NatureSourceId, string>> = {
   birds: 'Birds',
   brook: 'Brook',
   rain: 'Rain',
-  branches: 'Branches',
+  leaves: 'Leaves',
   wind: 'Wind',
   thunder: 'Thunder',
   bonfire: 'Bonfire',

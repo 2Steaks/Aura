@@ -7,7 +7,7 @@
  * The layout is designed so that each 2×2 cell is a believable place:
  *
  *   Birds     Brook     Rain        top left:     daytime woodland
- *   Branches  Wind      Thunder     top right:    a storm over the stream
+ *   Leaves    Wind      Thunder     top right:    a storm over the stream
  *   Bonfire   Crickets  Waves       bottom left:  a night camp in the trees
  *                                   bottom right: a night coast, a storm far off
  *
@@ -20,7 +20,7 @@ export const NATURE_SOURCES = [
   'birds',
   'brook',
   'rain',
-  'branches',
+  'leaves',
   'wind',
   'thunder',
   'bonfire',
@@ -33,7 +33,7 @@ export type NatureSourceId = (typeof NATURE_SOURCES)[number];
 /** The grid in rows, top to bottom; `NATURE_SOURCES` is the same order read row by row. */
 export const NATURE_GRID: readonly (readonly NatureSourceId[])[] = [
   ['birds', 'brook', 'rain'],
-  ['branches', 'wind', 'thunder'],
+  ['leaves', 'wind', 'thunder'],
   ['bonfire', 'crickets', 'waves'],
 ];
 
@@ -45,7 +45,7 @@ export const NATURE_GRID: readonly (readonly NatureSourceId[])[] = [
 export const AVAILABLE_NATURE_SOURCES: ReadonlySet<NatureSourceId> = new Set([
   'birds',
   'brook',
-  'branches',
+  'leaves',
   'rain',
   'wind',
   'thunder',

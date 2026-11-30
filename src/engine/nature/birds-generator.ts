@@ -5,10 +5,10 @@
  *
  * Close, complex song is where synthesis sounds like a toy, so this chorus keeps its birds at
  * a distance and its songs to what pitched tones carry well. Each note is a tone gliding from
- * one pitch to another, sometimes warbling, with a soft rise and fall and a trace of its second
- * harmonic. Five kinds of singer:
+ * one pitch to another, sometimes warbling, wavering a little in pitch and level as a real
+ * voice does, with a soft rise and fall and a trace of its second harmonic. Four kinds of
+ * singer (doves were tried and dropped: by ear their low hoots read as an owl):
  *
- * - **Doves**: a low, soft phrase of hoots, the second one leaning longest and loudest.
  * - **Phrase singers** (robin- or thrush-like): short phrases of varied whistled notes, each
  *   bird singing from its own repertoire of a few phrases, rarely the same twice running.
  * - **Trillers**: a run of quick falling notes, sometimes ending a little higher.
@@ -52,34 +52,6 @@ const between = (random: Random, [low, high]: Between) => low + (high - low) * r
 const logBetween = (random: Random, [low, high]: Between) => low * (high / low) ** random();
 
 const SINGERS: readonly Singer[] = [
-  {
-    // Doves: hoo-HOO-hoo hoo, low and soft.
-    count: 2,
-    phrases: 1,
-    phraseEvery: [6, 16],
-    amplitude: 0.5,
-    harmonic: 0.12,
-    phrase: (random) => {
-      const base = logBetween(random, [420, 560]);
-      const shape = [
-        [0.3, 0.7],
-        [0.55, 1],
-        [0.3, 0.8],
-        [0.3, 0.7],
-        [0.28, 0.6],
-      ] as const;
-      const notes = Math.round(between(random, [3, 5]));
-      return shape.slice(0, notes).map(([seconds, level]) => ({
-        fromHz: base * between(random, [1, 1.05]),
-        toHz: base * 0.93,
-        seconds,
-        gap: between(random, [0.15, 0.3]),
-        vibrato: 0,
-        vibratoHz: 0,
-        level,
-      }));
-    },
-  },
   {
     // Phrase singers: a few varied whistled notes, from a repertoire of four phrases.
     count: 3,
@@ -192,6 +164,13 @@ const DISTANCE: Between = [0.25, 1];
 const ATTACK = 0.15;
 const RELEASE = 0.3;
 const BED_LEVEL = 0.22;
+/**
+ * A real syrinx never holds a pitch or a level quite steady: each note wavers a little,
+ * irregularly (noise smoothed to about 25 Hz). Depths as a share of pitch and of level.
+ */
+const WAVER_HZ = 25;
+const PITCH_WAVER = 0.004;
+const LEVEL_WAVER = 0.08;
 const OUTPUT_GAIN = 0.9;
 
 const MAX_PHRASES = 4;
@@ -232,6 +211,12 @@ export function birdsStream(seed: number, sampleRate: number): StereoStream {
   const phase = new Float64Array(total);
   const vibratoPhase = new Float64Array(total);
   const filtered = new Float32Array(total);
+  const pitchWaver = new Float32Array(total);
+  const levelWaver = new Float32Array(total);
+  const waverNoise = whiteNoise(seed ^ 0x510e527f);
+  const waverGlide = 1 - Math.exp((-2 * Math.PI * WAVER_HZ) / sampleRate);
+  /** Smoothed uniform noise has this standard deviation; dividing by it gives unit wander. */
+  const waverScale = 1 / Math.sqrt(waverGlide / (2 - waverGlide) / 3);
 
   let b = 0;
   SINGERS.forEach((singer, k) => {
@@ -346,7 +331,14 @@ export function birdsStream(seed: number, sampleRate: number): StereoStream {
             const vibrato = field(i, p, n, 4);
             const vp = (vibratoPhase[i] ?? 0) + (2 * Math.PI * field(i, p, n, 5)) / sampleRate;
             vibratoPhase[i] = vp;
-            const hz = fromHz * (toHz / fromHz) ** t * (1 + vibrato * Math.sin(vp));
+            const pw = (pitchWaver[i] ?? 0) + waverGlide * (waverNoise() - (pitchWaver[i] ?? 0));
+            pitchWaver[i] = pw;
+            const lw = (levelWaver[i] ?? 0) + waverGlide * (waverNoise() - (levelWaver[i] ?? 0));
+            levelWaver[i] = lw;
+            const hz =
+              fromHz *
+              (toHz / fromHz) ** t *
+              (1 + vibrato * Math.sin(vp) + PITCH_WAVER * waverScale * pw);
             const ph = (phase[i] ?? 0) + (2 * Math.PI * hz) / sampleRate;
             phase[i] = ph;
             // Raised-cosine rise and fall: no note starts or stops with a step.
@@ -360,6 +352,7 @@ export function birdsStream(seed: number, sampleRate: number): StereoStream {
               (Math.sin(ph) + singer.harmonic * Math.sin(2 * ph)) *
               envelope *
               field(i, p, n, 6) *
+              (1 + LEVEL_WAVER * waverScale * lw) *
               (amplitude[i] ?? 0);
             if (at + 1 >= length) {
               const silence = samples(field(i, p, n, 3));
