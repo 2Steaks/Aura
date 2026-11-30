@@ -26,6 +26,11 @@ export interface SelectedPreset {
   readonly scenes?: readonly SceneDefinition[];
   /** The Preset's designed nature scene (ADR 0024); absent for most. */
   readonly nature?: NatureScene;
+  /**
+   * The listener's Nature blend moves this Preset's scene (a Nature Soundscape, ticket 05): it
+   * carries a scene and shows the Nature control.
+   */
+  readonly blendMovesScene?: boolean;
 }
 
 export interface PresetSelection {
@@ -54,6 +59,7 @@ export function createPresetSelection(
       presetId: preset.id,
       ...(preset.scenes ? { scenes: preset.scenes } : {}),
       ...(preset.nature ? { nature: preset.nature } : {}),
+      ...(preset.nature && preset.controls?.includes('nature') ? { blendMovesScene: true } : {}),
     });
     byMode.set(preset.mode, existing);
   }

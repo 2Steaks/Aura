@@ -4,7 +4,7 @@
  */
 import { PRESETS, type SoundscapeControl } from '../../engine/index.ts';
 
-const MUSIC: readonly SoundscapeControl[] = ['intensity', 'texture', 'movement', 'beat', 'nature'];
+const MUSIC: readonly SoundscapeControl[] = ['intensity', 'texture', 'movement', 'beat'];
 
 export function controlsOf(soundscape: string | null | undefined): readonly SoundscapeControl[] {
   return PRESETS.find((each) => each.id === soundscape)?.controls ?? MUSIC;

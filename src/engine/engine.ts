@@ -50,7 +50,7 @@ import type { Soundscape, SoundscapeInput } from './soundscape/soundscape.ts';
 import { createSpaceStage, reverbWorkletAvailable } from './space/space-stage.ts';
 import type { BeatSampleBank } from './pulse/beat-bank.ts';
 import { noiseWorkletAvailable } from './noise/noise-source.ts';
-import type { NatureBlend } from './nature/grid.ts';
+import { natureWeights, type NatureBlend, type NatureScene } from './nature/grid.ts';
 import { createNatureBus, type NatureState } from './nature/nature-bus.ts';
 
 /**
@@ -198,6 +198,9 @@ export interface EngineSnapshot {
   /** The Nature blender (ADR 0021): the blend, each source's weight, and what is built. */
   readonly nature: NatureState;
 }
+
+/** How fast a Nature Soundscape's scene follows the blender's marker (as the blend does). */
+const BLEND_GLIDE_SECONDS = 0.25;
 
 /** A transition's length without Mode definitions: several seconds, never a cut. */
 export const DEFAULT_TRANSITION_SECONDS = 10;
@@ -381,7 +384,17 @@ export function createEngineWithDrive(
   );
   const nature = createNatureBus(context, random.fork('nature'), clock, worklets);
   nature.setTrims(modes[mode]?.natureTrimDb ?? {}, 0);
-  nature.setScene(selected.nature ?? null, 0);
+  /**
+   * The scene the selected Preset plays: its own, or, for a Nature Soundscape (ticket 05), the
+   * listener's blend at the scene's level once there is one.
+   */
+  const sceneFor = (preset: SelectedPreset): NatureScene | null => {
+    if (!preset.nature) return null;
+    const blend = nature.state().blend;
+    if (!preset.blendMovesScene || !blend) return preset.nature;
+    return { mix: natureWeights(blend.x, blend.y), level: preset.nature.level };
+  };
+  nature.setScene(sceneFor(selected), 0);
   const dry = new GainNode(context);
   // Dry mix and wet return meet in a fixed order (see mix.ts).
   // The sleep timer's wind-down gain, after the dry/wet sum (exactly 1 unless winding down).
@@ -629,7 +642,7 @@ export function createEngineWithDrive(
       );
       // A nature Soundscape's own scene, or the listener's blend again (ADR 0024).
       nature.setScene(
-        selected.nature ?? null,
+        sceneFor(selected),
         fresh ? 0 : transitionSeconds(modes[previous], modes[next]),
       );
       // A transition's conductor waits for it to end: its first Scene must not cut short the
@@ -710,7 +723,10 @@ export function createEngineWithDrive(
       }
     },
     setNature(blend) {
-      if (!disposed) nature.set(blend, silentNow());
+      if (disposed) return;
+      nature.set(blend, silentNow());
+      // In a Nature Soundscape the blender moves the Soundscape itself.
+      if (selected.blendMovesScene) nature.setScene(sceneFor(selected), BLEND_GLIDE_SECONDS);
     },
     getState() {
       const transitionState = () => {

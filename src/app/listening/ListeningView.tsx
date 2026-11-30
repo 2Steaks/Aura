@@ -88,7 +88,10 @@ export function ListeningView() {
   // left it; a Soundscape without one (Soft Noise) silences it until another brings it back.
   const soundscape = soundscapeOf(engine, chosen);
   useEffect(() => {
-    audio.setNature(shows(soundscape, 'nature') ? natureBlend(settings.load().nature) : null);
+    // Only a Nature Soundscape plays the blend (ticket 05): there, it is always on.
+    audio.setNature(
+      shows(soundscape, 'nature') ? natureBlend({ ...settings.load().nature, on: true }) : null,
+    );
   }, [soundscape, audio, settings]);
 
   // What the listener hears, from the lifecycle's one playback state.

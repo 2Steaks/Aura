@@ -53,7 +53,7 @@ describe('Soundscape explorer', () => {
   it('choosing one while paused starts the sound in it', async () => {
     const test = await renderApp();
     const dialog = await openExplorer();
-    await dialog.getByRole('button', { name: /^Play Sleep/ }).click();
+    await dialog.getByRole('button', { name: `Play Sleep: ${MODE_COPY.sleep.tagline}` }).click();
     await until(() => test.engine()?.getState().playing === true);
     expect(test.engine()?.getState().preset).toBe('sleep.flagship');
   });

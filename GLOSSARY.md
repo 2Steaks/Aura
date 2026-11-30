@@ -139,7 +139,7 @@ The shared acoustic space after the Layers: one reverb (a convolver with a proce
 _Avoid_: Effects chain, FX bus, reverb (the reverb is one part of it)
 
 **Nature blender**:
-The listener's blend of literal outdoor sounds (ADR 0021): nine sources on a 3×3 grid and one marker, whose four neighbouring sources blend on equal-power curves. Each source is a Bloom on the Nature bus, which sums in beside the Layers, after the space stage. It isn't part of a Soundscape: the listener sets it, like the volume.
+The listener's blend of literal outdoor sounds (ADR 0021): nine sources on a 3×3 grid and one marker, whose four neighbouring sources blend on equal-power curves. Each source is a Bloom on the Nature bus, which sums in beside the Layers, after the space stage. Since soundscape-library ticket 05 it is the one control of the Nature Soundscape (in Relax and Sleep), not an overlay under the music: the marker moves that Soundscape's Nature scene. Where the marker was left is remembered across both.
 _Avoid_: Ambience layer, soundscape (a Soundscape is the Mode's music), environmental texture (that is a Layer)
 
 **Worklet fallback**:

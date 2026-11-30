@@ -407,3 +407,25 @@ describe('a designed nature Soundscape (ADR 0024)', () => {
     expect(nature.sounding).toEqual(['waves']);
   });
 });
+
+describe('a Nature Soundscape (ticket 05)', () => {
+  it('starts on its own scene, then follows the blender’s marker, without a click', async () => {
+    const { rendered, engine } = await render(30, {
+      setup: (each, context) => {
+        each.setMode('relax', 'relax.nature');
+        at(context, 12, () => each.setNature(solo('waves')));
+      },
+    });
+    assertNumericallyClean(rendered);
+    assertNoClicks(rendered);
+    const { nature } = engine.getState();
+    expect(nature.scene?.level).toBe(1);
+    expect(nature.weights).toEqual(natureWeights(CENTRE.waves.x, CENTRE.waves.y));
+    expect(nature.sounding).toEqual(['waves']);
+  });
+
+  it('before any blend, plays its own scene (rain)', async () => {
+    const { engine } = await render(4, { setup: (each) => each.setMode('sleep', 'sleep.nature') });
+    expect(engine.getState().nature.weights).toEqual(sceneWeights({ rain: 1 }));
+  });
+});

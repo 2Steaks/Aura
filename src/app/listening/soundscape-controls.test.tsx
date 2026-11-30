@@ -37,13 +37,13 @@ const has = (role: 'slider' | 'switch', name: string) =>
   page.getByRole(role, { name, exact: true }).elements().length > 0;
 
 describe('a Soundscape’s own controls', () => {
-  it('a music Soundscape shows the macros, the beat and Nature', async () => {
+  it('a music Soundscape shows the macros and the beat, no Nature', async () => {
     await playFlagship();
     for (const name of ['Intensity', 'Texture', 'Movement', 'Volume']) {
       expect(has('slider', name), name).toBe(true);
     }
     expect(has('switch', 'Beat')).toBe(true);
-    expect(has('switch', 'Nature')).toBe(true);
+    expect(page.getByRole('group', { name: 'Nature blend' }).query()).toBeNull();
     expect(has('slider', 'Colour')).toBe(false);
   });
 
@@ -56,20 +56,26 @@ describe('a Soundscape’s own controls', () => {
     }
     expect(has('slider', 'Volume')).toBe(true);
     expect(has('switch', 'Beat')).toBe(false);
-    expect(has('switch', 'Nature')).toBe(false);
+    expect(page.getByRole('group', { name: 'Nature blend' }).query()).toBeNull();
   });
 
-  it('silences Nature under Soft Noise, and brings it back after', async () => {
+  it('plays the blend only in a Nature Soundscape, and silences it again after', async () => {
     const test = await playFlagship({ nature: NATURE });
     const blend = { x: NATURE.x, y: NATURE.y, level: NATURE.level };
-    await until(() => test.engine()?.callsTo('setNature').at(-1)?.[0] !== null);
-    expect(test.engine()?.callsTo('setNature').at(-1)).toEqual([blend]);
-    await playSoftNoise(test);
-    await until(() => test.engine()?.callsTo('setNature').at(-1)?.[0] === null);
+    await until(() => test.engine()?.callsTo('setNature').length !== 0);
+    expect(test.engine()?.callsTo('setNature').at(-1)).toEqual([null]);
+    await page.getByRole('button', { name: 'Sound controls' }).click();
     await page.getByRole('radio', { name: 'Relax' }).click();
-    await until(() => test.engine()?.getState().mode === 'relax');
+    await page
+      .getByRole('list', { name: 'Relax Soundscapes' })
+      .getByRole('button', { name: 'Nature' })
+      .click();
+    await until(() => test.engine()?.getState().preset === 'relax.nature');
     await until(() => test.engine()?.callsTo('setNature').at(-1)?.[0] !== null);
     expect(test.engine()?.callsTo('setNature').at(-1)).toEqual([blend]);
+    await page.getByRole('radio', { name: 'Sleep' }).click();
+    await until(() => test.engine()?.getState().mode === 'sleep');
+    await until(() => test.engine()?.callsTo('setNature').at(-1)?.[0] === null);
     // The listener's setting is untouched throughout.
     expect(test.services.settings.load().nature).toEqual(NATURE);
   });

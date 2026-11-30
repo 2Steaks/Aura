@@ -25,7 +25,7 @@ Switching Mode while playing cross-fades into the new one over several seconds. 
 
 ## Sound controls
 
-Tap **Sound controls** under the Play button. Each Soundscape shows only its own controls: the music Soundscapes have Intensity, Texture, Movement, the beat and Nature; Soft Noise has only its Colour. Volume and the timer are always there.
+Tap **Sound controls** under the Play button. Each Soundscape shows only its own controls: the music Soundscapes have Intensity, Texture, Movement and the beat; Soft Noise has only its Colour; Nature has only its blender. Volume and the timer are always there.
 
 - **Intensity**: from recessive to present.
 - **Texture**: from smooth to grainy.
@@ -33,7 +33,7 @@ Tap **Sound controls** under the Play button. Each Soundscape shows only its own
 - **Colour** (Soft Noise only): a field with the noise icon on it. Drag it left for darker noise and right for brighter; up for lighter (less of the low rumble) and down for deeper (more of it). The loudness stays the same wherever you put it. The centre is the design's own colour; untouched, the colour drifts slowly, and once set it stays where you put it. With a keyboard or screen reader, the field is two sliders, Colour and Depth.
 - **Volume**.
 - **Beat**: off unless you switch it on. Then choose **Heartbeat** (a muted frame drum, a double thump), **Soft pulse** (marimba notes in the Mode's key) or **Minimal** (a cajon, shaker and claves), its **Tempo** and its **Beat level**. In Deep Focus the drums are a soft drum machine instead. The hits are recordings; the rhythm is AURA's own, steady while each hit varies a little.
-- **Nature**: turn it on to blend outdoor sounds under the music. Drag the marker across the grid of nine (birds, brook, rain, leaves, wind, thunder, bonfire, crickets, waves); the sounds around it blend, up to four at once, and a tap in the middle of a square plays that sound alone. **Level** sets how loud nature sits. Deep Focus and Sleep keep the sounds that catch the ear (birdsong, thunder, the fire's pops, skittering leaves, crickets) a little further back. Nature stays as you left it across Modes and next time; a Soundscape without the Nature control (Soft Noise) plays without it.
+- **Nature** (the Nature Soundscape in Relax and Sleep): outdoor sounds alone, no music. Drag the marker across the grid of nine (birds, brook, rain, leaves, wind, thunder, bonfire, crickets, waves); the sounds around it blend, up to four at once, and a tap in the middle of a square plays that sound alone. Volume sets how loud it is. Sleep keeps the sounds that catch the ear (birdsong, thunder, the fire's pops, skittering leaves, crickets) a little further back. Where you leave the marker is remembered. The music Soundscapes no longer have nature under them.
 - **Timer** (every Mode except Sleep, which has its own on the main screen).
 
 Each Mode remembers its own controls. Every change glides rather than jumps.

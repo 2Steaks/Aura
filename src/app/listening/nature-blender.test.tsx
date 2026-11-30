@@ -1,8 +1,9 @@
 /**
- * The Nature blender through the whole App (ADR 0021): off by default; the switch sends the
- * saved blend, or null; dragging or tapping the grid moves the marker, at most once a frame,
- * landing exactly on a source at a cell's centre; the arrow keys nudge it; the level is its
- * own slider; sources not built yet are marked; and everything is remembered for next time.
+ * The Nature blender through the whole App (ADR 0021), as the Nature Soundscape's one control
+ * (ticket 05): no switch and no level; the saved blend plays as the Soundscape; dragging or
+ * tapping the grid moves the marker, at most once a frame, landing exactly on a source at a
+ * cell's centre; the arrow keys nudge it; sources not built yet are marked; and the marker is
+ * remembered for next time. Music Soundscapes have no blender and play no nature.
  */
 import { describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -14,11 +15,16 @@ import type { FakeEngine } from '../testing/fake-engine.ts';
 import { renderApp, until } from '../testing/render-app.tsx';
 
 const NATURE_ON = { ...DEFAULT_UI_SETTINGS.nature, on: true };
+const NATURE = { mode: 'relax' as const };
 
+/** Relax's Nature Soundscape, playing, with Sound controls open. */
 async function playing(settings = {}) {
-  const test = await renderApp({ settings });
-  await page.getByRole('button', { name: 'Play' }).click();
-  await until(() => test.engine()?.getState().playing === true);
+  const test = await renderApp({ settings: { ...NATURE, ...settings } });
+  await page
+    .getByRole('list', { name: 'Relax Soundscapes' })
+    .getByRole('button', { name: 'Nature' })
+    .click();
+  await until(() => test.engine()?.getState().preset === 'relax.nature');
   const engine = test.engine();
   if (!engine) throw new Error('No engine.');
   await page.getByRole('button', { name: 'Sound controls' }).click();
@@ -56,24 +62,23 @@ async function dragGrid(points: readonly (readonly [number, number])[]) {
 }
 
 describe('the Nature blender', () => {
-  it('is off by default, and the engine is told so', async () => {
+  it('is the Nature Soundscape’s one control: no switch, no level; it plays the saved blend', async () => {
     const { engine } = await playing();
-    await expect
-      .element(page.getByRole('switch', { name: 'Nature' }))
-      .toHaveAttribute('aria-checked', 'false');
-    expect(page.getByRole('group', { name: 'Nature blend' }).query()).toBeNull();
-    expect(engine.getState().nature.blend).toBeNull();
+    await expect.element(page.getByRole('group', { name: 'Nature blend' })).toBeVisible();
+    expect(page.getByRole('switch', { name: 'Nature' }).query()).toBeNull();
+    expect(page.getByRole('slider', { name: 'Nature level' }).query()).toBeNull();
+    const { x, y, level } = DEFAULT_UI_SETTINGS.nature;
+    expect(lastBlend(engine)).toEqual({ x, y, level });
+    expect(engine.getState().nature.sounding).toEqual(['rain']);
   });
 
-  it('turns on at the remembered blend, and off again, remembered', async () => {
-    const { test, engine } = await playing();
-    await page.getByRole('switch', { name: 'Nature' }).click();
-    expect(lastBlend(engine)).toEqual({ x: 1, y: 0, level: DEFAULT_UI_SETTINGS.nature.level });
-    expect(engine.getState().nature.sounding).toEqual(['rain']);
-    expect(test.services.settings.load().nature.on).toBe(true);
-    await page.getByRole('switch', { name: 'Nature' }).click();
-    expect(lastBlend(engine)).toBeNull();
-    expect(test.services.settings.load().nature.on).toBe(false);
+  it('a music Soundscape has no blender and plays no nature, even with an old overlay on', async () => {
+    const test = await renderApp({ settings: { mode: 'relax', nature: NATURE_ON } });
+    await page.getByRole('button', { name: 'Play' }).click();
+    await until(() => test.engine()?.getState().playing === true);
+    await page.getByRole('button', { name: 'Sound controls' }).click();
+    expect(page.getByRole('group', { name: 'Nature blend' }).query()).toBeNull();
+    expect(lastBlend(test.engine() as FakeEngine)).toBeNull();
   });
 
   it('a press in the middle of a cell lands exactly on its source', async () => {
@@ -132,18 +137,9 @@ describe('the Nature blender', () => {
     expect(lastBlend(engine)).toMatchObject({ x: 0.5, y: 0.5 });
   });
 
-  it('has its own level, kept apart from the volume', async () => {
-    const { test, engine } = await playing({ nature: NATURE_ON });
-    const level = page.getByRole('slider', { name: 'Nature level' });
-    (level.element() as HTMLElement).focus();
-    await userEvent.keyboard('{End}');
-    expect(lastBlend(engine)).toMatchObject({ level: 1 });
-    expect(test.services.settings.load().nature.level).toBe(1);
-    expect(engine.callsTo('setVolume').every(([volume]) => volume !== 1)).toBe(true);
-  });
-
   it('opens next time as it was left', async () => {
-    const saved = { on: true, x: 0.75, y: 0.75, level: 0.4 };
+    // Saved off (the old overlay's switch): the Nature Soundscape plays it all the same.
+    const saved = { on: false, x: 0.75, y: 0.75, level: 0.4 };
     const { engine } = await playing({ nature: saved });
     expect(engine.getState().nature.blend).toEqual({ x: 0.75, y: 0.75, level: 0.4 });
   });

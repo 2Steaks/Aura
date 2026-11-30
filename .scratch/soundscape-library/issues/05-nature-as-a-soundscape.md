@@ -1,6 +1,6 @@
 # 05: Nature becomes a Soundscape
 
-**Status:** ready-for-agent
+**Status:** resolved (2026-11-30)
 
 **Blocked by:** 01, 02
 

@@ -10,7 +10,7 @@
  */
 import type { ModeDefinition, ModePreset } from './mode-definition.ts';
 import type { ModeId } from './mode.ts';
-import { designedPresets } from './soundscapes/designed.ts';
+import { designedPreset, designedPresets } from './soundscapes/designed.ts';
 
 /** Deep Focus's Scenes, which ADHD shares: the same key and room, so the same places to go. */
 const FOCUS_SCENES = [
@@ -240,7 +240,7 @@ const WRITTEN_FLAGSHIPS = [
     mode: 'deep-focus',
     name: 'Deep Focus',
     icon: 'mountain',
-    controls: ['intensity', 'texture', 'movement', 'beat', 'nature'],
+    controls: ['intensity', 'texture', 'movement', 'beat'],
     soundscape: {
       id: 'deep-focus.flagship',
       harmony: {
@@ -370,7 +370,7 @@ const WRITTEN_FLAGSHIPS = [
     mode: 'relax',
     name: 'Relax',
     icon: 'sun',
-    controls: ['intensity', 'texture', 'movement', 'beat', 'nature'],
+    controls: ['intensity', 'texture', 'movement', 'beat'],
     soundscape: {
       id: 'relax.flagship',
       harmony: {
@@ -492,7 +492,7 @@ const WRITTEN_FLAGSHIPS = [
     mode: 'sleep',
     name: 'Sleep',
     icon: 'moon',
-    controls: ['intensity', 'texture', 'movement', 'beat', 'nature'],
+    controls: ['intensity', 'texture', 'movement', 'beat'],
     soundscape: {
       id: 'sleep.flagship',
       harmony: {
@@ -620,7 +620,7 @@ const ADHD = {
   mode: 'adhd',
   name: 'ADHD',
   icon: 'pulse',
-  controls: ['intensity', 'texture', 'movement', 'beat', 'nature'],
+  controls: ['intensity', 'texture', 'movement', 'beat'],
   soundscape: {
     ...FOCUS,
     id: 'adhd.flagship',
@@ -842,9 +842,38 @@ const SOFT_NOISE = {
  * Soundscapes. `FLAGSHIP_PRESETS` stays one default per Mode.
  */
 
+/**
+ * Nature (ADR 0023, soundscape-library ticket 05): the Nature blender as a Soundscape of its own
+ * in Relax and Sleep, in place of an overlay under the music. No music; its scene starts on rain
+ * and follows the listener's marker on the grid (the engine's `blendMovesScene`), at full level,
+ * levelled with its Mode by `gainDb`, tempered by the Mode's `natureTrimDb`.
+ */
+function naturePreset(mode: 'relax' | 'sleep', gainDb: number): ModePreset {
+  const flagship = WRITTEN_FLAGSHIPS.find((each) => each.mode === mode);
+  if (!flagship) throw new Error(`No flagship for ${mode}.`);
+  return {
+    ...designedPreset(
+      {
+        id: 'nature',
+        category: mode,
+        title: 'Nature',
+        icon: 'forest',
+        description:
+          'Outdoor sounds alone, no music: drag the marker across birds, a brook, rain, wind, fire, crickets and the sea to blend them.',
+        nature: { mix: { rain: 1 }, level: 1 },
+        gainDb,
+      },
+      flagship,
+    ),
+    controls: ['nature'],
+  };
+}
+
 export const PRESETS: readonly ModePreset[] = [
   ...FLAGSHIP_PRESETS,
   SOFT_NOISE,
+  naturePreset('relax', 2),
+  naturePreset('sleep', 2.5),
   // Designed with the soundscape tool, one file each (ADR 0024).
   ...designedPresets(FLAGSHIP_PRESETS),
 ];
