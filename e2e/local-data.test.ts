@@ -63,7 +63,7 @@ for (const engine of ENGINES) {
         await page.goto(harness.url);
         await tap(harness, page.getByRole('button', { name: 'Play' }));
         await until(async () => (await playback(page)) === 'playing');
-        for (const name of ['Creative', 'Sleep', 'Deep Focus', 'Relax']) {
+        for (const name of ['Sleep', 'Deep Focus', 'Relax']) {
           await tap(harness, page.getByRole('radio', { name }));
           await page.waitForTimeout(200);
         }

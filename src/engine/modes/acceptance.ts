@@ -52,12 +52,6 @@ export const ACCEPTANCE: Readonly<Record<ModeId, AcceptanceProfile>> = {
     maxHighShare: 0.05,
     envelope: { maxPresenceShare: 0.03, maxSubToLowMid: 0.5, maxLowShare: 0.92 },
   },
-  creative: {
-    ...COMMON,
-    loudnessLufs: loudnessRange('creative'),
-    maxHighShare: 0.07,
-    envelope: { maxPresenceShare: 0.05, maxSubToLowMid: 0.3, maxLowShare: 0.8 },
-  },
   relax: {
     ...COMMON,
     loudnessLufs: loudnessRange('relax'),

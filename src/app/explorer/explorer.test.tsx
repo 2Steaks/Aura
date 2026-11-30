@@ -20,7 +20,7 @@ describe('Soundscape explorer', () => {
   it('lists every curated Preset, grouped by Mode, with character and Scenes', async () => {
     await renderApp();
     const dialog = await openExplorer();
-    for (const name of ['Deep Focus', 'Creative', 'Relax', 'Sleep']) {
+    for (const name of ['Deep Focus', 'Relax', 'Sleep']) {
       await expect.element(dialog.getByRole('region', { name })).toBeVisible();
     }
     expect(dialog.getByRole('listitem').elements()).toHaveLength(PRESETS.length);
@@ -88,7 +88,7 @@ describe('previewing a Soundscape (refinement ticket 13)', () => {
     await until(() => test.engine()?.getState().playing === true);
     const dialog = await openExplorer();
     await dialog
-      .getByRole('button', { name: /^Preview Creative/ })
+      .getByRole('button', { name: /^Preview Relax/ })
       .first()
       .click();
     await dialog.getByRole('button', { name: 'Go back' }).click();

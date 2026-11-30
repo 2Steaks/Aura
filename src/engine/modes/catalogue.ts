@@ -1,5 +1,5 @@
 /**
- * The four Mode definitions and their flagship Presets (sound design, handoff 3).
+ * The Mode definitions and their flagship Presets (sound design, handoff 3).
  *
  * This is the data the design sheets in docs/modes/ describe. Numbers here are the starting
  * design targets, not measurements; the listening passes in tickets 03-12 refine them. Every
@@ -11,7 +11,7 @@
 import type { ModeDefinition, ModePreset } from './mode-definition.ts';
 import type { ModeId } from './mode.ts';
 
-/** The four definitions, keyed by Mode. */
+/** The definitions, keyed by Mode. */
 export const MODE_DEFINITIONS = {
   'deep-focus': {
     id: 'deep-focus',
@@ -76,79 +76,6 @@ export const MODE_DEFINITIONS = {
             parameters: {
               'harmonic-pad.reverb-send': 0.9,
               'harmonic-pad.delay-send': 0.4,
-            },
-          },
-        },
-      },
-    ],
-  },
-  creative: {
-    id: 'creative',
-    name: 'Creative',
-    character: 'Expansive, harmonically varied, organic; wider colours and textures.',
-    transitionSeconds: 14,
-    sceneDwellSeconds: { min: 60, max: 180 },
-    sceneRampSeconds: { min: 20, max: 45 },
-    maxChangePerMinute: { brightness: 0.12, density: 0.12, swellDb: 1.5 },
-    macroDefaults: { intensity: 0.5, movement: 0.5, texture: 0.5 },
-    scenes: [
-      {
-        id: 'open-sky',
-        name: 'Open sky',
-        weight: 1,
-        overrides: {
-          layers: {
-            parameters: {
-              'harmonic-pad.brightness': 0.6,
-              'atmospheric-foundation.width': 1,
-              'environmental-texture.width': 1,
-            },
-          },
-          texture: { noiseColours: { air: 0.45 } },
-        },
-      },
-      {
-        id: 'six-nine',
-        name: 'Six-nine',
-        weight: 0.85,
-        overrides: {
-          variation: { brightness: { min: 0.48, max: 0.72, maxChangePerMinute: 0.12 } },
-          layers: { parameters: { 'harmonic-pad.brightness': 0.63 } },
-        },
-      },
-      {
-        id: 'grain-drift',
-        name: 'Grain drift',
-        weight: 0.7,
-        overrides: {
-          texture: {
-            events: { glint: 0.4, grain: 0.9, resonance: 0.2 },
-            eventsPerMinute: { min: 2, max: 4.5 },
-          },
-          layers: { levels: { 'organic-noise': 0.95 } },
-        },
-      },
-      {
-        id: 'harmonic-seventh',
-        name: 'Harmonic seventh',
-        weight: 0.6,
-        overrides: {
-          space: { reverbSeconds: 6.5 },
-          layers: { parameters: { 'harmonic-pad.brightness': 0.5 } },
-          texture: { noiseColours: { air: 0.25 } },
-        },
-      },
-      {
-        id: 'deep-space',
-        name: 'Deep space',
-        weight: 0.55,
-        overrides: {
-          texture: { eventsPerMinute: { min: 0.8, max: 2.5 } },
-          layers: {
-            levels: { 'harmonic-pad': 0.95 },
-            parameters: {
-              'harmonic-pad.reverb-send': 0.92,
-              'environmental-texture.reverb-send': 1,
             },
           },
         },
@@ -419,136 +346,6 @@ export const FLAGSHIP_PRESETS = [
     },
   },
   {
-    id: 'creative.flagship',
-    mode: 'creative',
-    name: 'Creative',
-    soundscape: {
-      id: 'creative.flagship',
-      harmony: {
-        rootsHz: [82.41, 98, 110, 130.81, 146.83],
-        pitchSet: [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 7 / 4, 15 / 8],
-        chordShapes: [
-          {
-            weight: 0.35,
-            tones: [
-              { ratio: 1, weight: 0.7 },
-              { ratio: 5 / 4, weight: 0.55 },
-              { ratio: 3 / 2, weight: 0.6 },
-              { ratio: 9 / 4, weight: 0.35 },
-            ],
-          },
-          {
-            weight: 0.25,
-            tones: [
-              { ratio: 1, weight: 0.7 },
-              { ratio: 3 / 2, weight: 0.55 },
-              { ratio: 5 / 3, weight: 0.45 },
-              { ratio: 9 / 4, weight: 0.3 },
-            ],
-          },
-          {
-            weight: 0.2,
-            tones: [
-              { ratio: 1, weight: 0.75 },
-              { ratio: 9 / 8, weight: 0.35 },
-              { ratio: 3 / 2, weight: 0.6 },
-              { ratio: 2, weight: 0.55 },
-            ],
-          },
-          {
-            weight: 0.2,
-            tones: [
-              { ratio: 1, weight: 0.7 },
-              { ratio: 5 / 4, weight: 0.5 },
-              { ratio: 3 / 2, weight: 0.55 },
-              { ratio: 7 / 4, weight: 0.3 },
-            ],
-          },
-        ],
-        voicingHz: { min: 90, max: 900 },
-        chordChangeSeconds: { min: 30, max: 75 },
-      },
-      frequency: { lowCutHz: 35, highCutHz: 7800, tiltDbPerOctave: -1.2 },
-      modulation: { rateScale: 1.25, depthScale: 1.12, stereoWidth: 1 },
-      texture: {
-        noiseColours: { pink: 0.45, brown: 0.15, air: 0.4 },
-        events: { glint: 0.5, grain: 0.7, resonance: 0.35 },
-        eventsPerMinute: { min: 1.5, max: 4.5 },
-      },
-      variation: {
-        brightness: { min: 0.42, max: 0.72, maxChangePerMinute: 0.12 },
-        density: { min: 0.55, max: 0.85, maxChangePerMinute: 0.12 },
-        swellDb: { min: -3, max: 2, maxChangePerMinute: 1.5 },
-      },
-      layers: {
-        levels: {
-          'atmospheric-foundation': 0.9,
-          'harmonic-pad': 1,
-          'deep-drone': 0.8,
-          'organic-noise': 0.9,
-          'environmental-texture': 0.95,
-        },
-        parameters: {
-          'atmospheric-foundation.brightness': 0.62,
-          'atmospheric-foundation.movement': 0.65,
-          'atmospheric-foundation.width': 1,
-          'harmonic-pad.brightness': 0.62,
-          'harmonic-pad.movement': 0.72,
-          'deep-drone.sub': 0.5,
-          'deep-drone.fifth': 0.55,
-          'deep-drone.brightness': 0.5,
-          'deep-drone.movement': 0.5,
-          'organic-noise.brightness': 0.68,
-          'organic-noise.movement': 0.65,
-          'environmental-texture.brightness': 0.7,
-          'environmental-texture.width': 1,
-          'atmospheric-foundation.reverb-send': 0.8,
-          'atmospheric-foundation.delay-send': 0.35,
-          'harmonic-pad.reverb-send': 0.85,
-          'harmonic-pad.delay-send': 0.45,
-          'deep-drone.reverb-send': 0.55,
-          'deep-drone.delay-send': 0.15,
-          'organic-noise.reverb-send': 0.85,
-          'organic-noise.delay-send': 0.45,
-          'environmental-texture.reverb-send': 0.95,
-          'environmental-texture.delay-send': 0.55,
-        },
-      },
-      // Mode-relative macro reach (docs/modes/creative.md, Macros): the widest of any Mode.
-      // Movement at 0 is a still chord wash; events never faster than 6/min (×1.33 of 4.5).
-      // Texture tops out at +4.5 dB (the sheet asks ~+3 for events/noise): at +6 the glints
-      // lifted the centroid 0.6 octave and peaks to −5 dBFS.
-      macros: {
-        intensityDb: { min: -6, max: 3 },
-        brightness: { min: -0.3, max: 0.3 },
-        movement: { min: 0.15, max: 1.3 },
-        density: { min: -0.35, max: 0.35 },
-        eventRate: { min: 0.5, max: 1.33 },
-        spaceDb: { min: -12, max: 4 },
-        textureDb: { min: -9, max: 4.5 },
-      },
-      // How far listening history may lean this Mode, in macro units each way (personalisation
-      // handoff 4). The widest: Creative is meant to be shaped.
-      personalisation: {
-        maxShift: {
-          intensity: { less: 0.25, more: 0.25 },
-          movement: { less: 0.25, more: 0.25 },
-          brightness: { less: 0.25, more: 0.25 },
-          density: { less: 0.25, more: 0.3 },
-        },
-      },
-      // Levels the Mode at the common −20 LUFS target: the mean over Seeds 1–3 (refinement baseline).
-      output: { gainDb: 3.0 },
-      space: {
-        reverbSeconds: 6,
-        reverbDampingHz: 5500,
-        preDelaySeconds: 0.05,
-        delaySeconds: 0.77,
-        delayFeedback: 0.35,
-      },
-    },
-  },
-  {
     id: 'relax.flagship',
     mode: 'relax',
     name: 'Relax',
@@ -799,7 +596,7 @@ export function presetById(id: string): ModePreset | null {
 }
 
 /**
- * The four flagship Soundscapes keyed by Mode, ready for `createEngine({ soundscapes })` when
+ * The flagship Soundscapes keyed by Mode, ready for `createEngine({ soundscapes })` when
  * an engine only needs the default Preset per Mode.
  */
 export const FLAGSHIP_SOUNDSCAPES: Readonly<Partial<Record<ModeId, ModePreset['soundscape']>>> =

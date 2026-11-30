@@ -92,13 +92,13 @@ describe('evidence model', () => {
 
   it('alternating contradictory feedback lowers confidence and keeps the lean near zero', async () => {
     const { clock, personalisation } = facade(createMemoryStore());
-    for (let i = 0; i < 4; i++) await personalisation.recordFeedback('creative', 'density', 1);
-    const sure = (await personalisation.preference('creative')).density;
+    for (let i = 0; i < 4; i++) await personalisation.recordFeedback('deep-focus', 'density', 1);
+    const sure = (await personalisation.preference('deep-focus')).density;
     for (let i = 0; i < 4; i++) {
       clock.now += DAY / 24;
-      await personalisation.recordFeedback('creative', 'density', -1);
+      await personalisation.recordFeedback('deep-focus', 'density', -1);
     }
-    const unsure = (await personalisation.preference('creative')).density;
+    const unsure = (await personalisation.preference('deep-focus')).density;
     expect(unsure.confidence).toBeLessThan(sure.confidence / 3);
     expect(Math.abs(unsure.lean)).toBeLessThan(0.1);
     expect(unsure.evidence).toBeGreaterThan(sure.evidence);
@@ -108,7 +108,7 @@ describe('evidence model', () => {
     const { personalisation } = facade(createMemoryStore());
     for (let i = 0; i < 8; i++) await personalisation.recordFeedback('sleep', 'brightness', -1);
     const sleep = (await personalisation.bias('sleep')).lean.brightness;
-    for (const mode of ['deep-focus', 'creative', 'relax'] as const) {
+    for (const mode of ['deep-focus', 'relax'] as const) {
       const other = (await personalisation.bias(mode)).lean.brightness;
       expect(other).toBeLessThan(0);
       expect(Math.abs(other)).toBeLessThan(Math.abs(sleep) / 2);

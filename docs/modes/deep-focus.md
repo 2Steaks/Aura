@@ -128,8 +128,6 @@ sound becomes distant.
 ## Transition behaviour
 
 - Transition into Deep Focus: 16 s.
-- From Creative: the brighter pads crossfade down and the fifth-based voicing takes over by
-  voice-leading; the room shortens.
 - From Sleep: the dark low pedal opens gradually; avoid a momentary bass build-up when the two
   drones overlap.
 

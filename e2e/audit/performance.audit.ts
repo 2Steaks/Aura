@@ -116,7 +116,7 @@ describe('performance (chromium)', () => {
       const counters = (await cdp.send('Memory.getDOMCounters')) as { jsEventListeners: number };
       return { heap: usedSize / 1e6, listeners: counters.jsEventListeners };
     };
-    const modes = ['Creative', 'Relax', 'Sleep', 'Deep Focus'];
+    const modes = ['Relax', 'Sleep', 'Deep Focus'];
     const cycle = async (i: number) => {
       await page.getByRole('radio', { name: modes[i % modes.length] }).click();
       await page.getByRole('button', { name: 'Pause' }).click();

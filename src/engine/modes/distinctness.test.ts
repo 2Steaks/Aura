@@ -167,11 +167,9 @@ describe('four distinct environments at one loudness', () => {
     }
   });
 
-  it('keeps the brightness order: Creative brightest, Sleep darkest', () => {
+  it('keeps Sleep the darkest', () => {
     const brightness = (mode: ModeId) => of(mode).features.brightness;
-    const middle = Math.max(brightness('deep-focus'), brightness('relax'));
     const middleLow = Math.min(brightness('deep-focus'), brightness('relax'));
-    expect(brightness('creative')).toBeGreaterThan(middle);
     expect(brightness('sleep')).toBeLessThan(middleLow);
   });
 

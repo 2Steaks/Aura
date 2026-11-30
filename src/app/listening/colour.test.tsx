@@ -36,8 +36,8 @@ describe('Colour (Soft Noise)', () => {
     expect(test.services.settings.load().colours['deep-focus.soft-noise']).toBe(1);
 
     // Away to the flagship (overrides clear with the Soundscape), then back: it returns.
-    await page.getByRole('radio', { name: 'Creative' }).click();
-    await until(() => test.engine()?.getState().mode === 'creative');
+    await page.getByRole('radio', { name: 'Relax' }).click();
+    await until(() => test.engine()?.getState().mode === 'relax');
     expect(page.getByRole('slider', { name: 'Colour' }).elements()).toHaveLength(0);
     await playSoftNoise();
     await until(() => test.engine()?.getState().preset === 'deep-focus.soft-noise');

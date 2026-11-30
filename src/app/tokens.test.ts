@@ -46,7 +46,6 @@ const TEXT = [
   '--text-secondary',
   '--text-tertiary',
   '--accent-deep-focus',
-  '--accent-creative',
   '--accent-relax',
   '--accent-sleep',
   '--color-cyan',

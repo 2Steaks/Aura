@@ -132,6 +132,41 @@ describe('Local Store on IndexedDB', () => {
     expect(migrations).toEqual([expect.objectContaining({ from: 4, to: DATABASE_VERSION })]);
   });
 
+  it('drops the removed Creative Mode’s records on upgrade, keeping the rest', async () => {
+    const name = uniqueName();
+    // A version-5 database from before Creative was removed (ADR 0023).
+    await new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open(name, 5);
+      open.onupgradeneeded = () => {
+        const db = open.result;
+        for (const each of ['sessions', 'favourites'])
+          db.createObjectStore(each, { keyPath: 'id' });
+        db.createObjectStore('events', { keyPath: 'id', autoIncrement: true });
+        for (const each of ['settings', 'preferences', 'meta']) db.createObjectStore(each);
+      };
+      open.onsuccess = () => {
+        const db = open.result;
+        const transaction = db.transaction(['events', 'sessions', 'favourites'], 'readwrite');
+        const events = transaction.objectStore('events');
+        events.add({ type: 'mode-selected', mode: 'creative', at: 1 });
+        events.add({ type: 'mode-selected', mode: 'relax', at: 2 });
+        transaction.objectStore('sessions').add({ id: 'gone', mode: 'creative', startedAt: 1 });
+        transaction.objectStore('sessions').add({ id: 'kept', mode: 'sleep', startedAt: 2 });
+        transaction.objectStore('favourites').add({ id: 'gone', mode: 'creative', savedAt: 1 });
+        transaction.oncomplete = () => {
+          db.close();
+          resolve();
+        };
+      };
+      open.onerror = () => reject(open.error);
+    });
+    const store = await createIndexedDbStore(name);
+    opened.push(store);
+    expect((await store.events()).map((each) => each.mode)).toEqual(['relax']);
+    expect((await store.sessions()).map((each) => each.id)).toEqual(['kept']);
+    expect(await store.favourites()).toEqual([]);
+  });
+
   it('steps aside for another tab’s upgrade, then says why it can’t save', async () => {
     const name = uniqueName();
     const store = await createIndexedDbStore(name);

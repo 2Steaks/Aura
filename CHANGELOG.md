@@ -6,6 +6,9 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 
 ## [Unreleased]
 
+### Removed
+- **The Creative Mode** (ADR 0023). AURA now has Deep Focus, Relax and Sleep, with ADHD to come as its own category. Anything you saved in Creative (sessions, favourites, what AURA learned there) is removed the next time AURA opens, and left out when you import an older export file; everything else is kept. The number keys now choose Deep Focus (1), Relax (2) and Sleep (3).
+
 ### Changed
 - **Battery saver is lighter, closer to the full sound, and on by default on phones and tablets** (ADR 0020). It now swaps the reverb for an algorithmic room built for low cost, so the room keeps its full length instead of being cut to 2.5 s, and pans each pad voice once instead of twice. Measured on a desktop, the engine does about 28% less work than at full quality (it was 15%). If you already turned Battery saver off, AURA keeps your choice. Why the sound could break up on a phone, and how other soundscape apps handle it: `docs/research/mobile-audio-processing.md`.
 

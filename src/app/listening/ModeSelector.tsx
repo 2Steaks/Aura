@@ -1,5 +1,5 @@
 /**
- * The Mode selector (ticket 02): the four Modes as one radio group. Arrow keys move between
+ * The Mode selector (ticket 02): the Modes as one radio group. Arrow keys move between
  * them (one tab stop for the group), and each Mode's description is its accessible description.
  */
 import { useRef, type KeyboardEvent } from 'react';

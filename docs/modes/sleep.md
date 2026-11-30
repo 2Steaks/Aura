@@ -150,9 +150,6 @@ particular); this is a documented limitation owned by handoff 6 and is not promi
 ## Transition behaviour
 
 - Transition into Sleep: 20 s, the slowest.
-- From Creative: the largest change in the product. Brightness closes from 7–8 kHz to
-  2.5–3.5 kHz, events drop to zero, the root falls, and the image narrows. The transition must
-  feel like a dimming room, not like a filter closing.
 - From Deep Focus: a small change; keep the low end from building up when both drones overlap.
 
 ## What to listen for

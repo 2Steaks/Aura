@@ -67,7 +67,6 @@ for (const engine of ENGINES) {
 
       it('every Mode can be chosen, and the engine plays it', async () => {
         for (const [name, id] of [
-          ['Creative', 'creative'],
           ['Relax', 'relax'],
           ['Sleep', 'sleep'],
           ['Deep Focus', 'deep-focus'],

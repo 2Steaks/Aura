@@ -10,12 +10,11 @@ On a computer: **Space** plays and pauses; **1–4** choose the Modes.
 
 If the system stops the sound (a phone call, another app taking the audio, the browser putting the page to sleep), AURA says so and waits for a tap to carry on. If your headphones or speakers change, it pauses rather than suddenly playing out loud. You can change that in Settings.
 
-## The four Modes
+## The Modes
 
 Each Mode is its own sound world, not the same sound at a different speed:
 
 - **Deep Focus**: a low drone under open, unhurried harmony. Restrained and even; it changes slowly and stays in the background.
-- **Creative**: wider harmony, brighter colours and more organic texture, always gently on the move.
 - **Relax**: rounded chords in the low mids with long, spacious tails and a soft, breathing pace.
 - **Sleep**: a quiet low pedal over a soft bed of noise that slowly darkens and settles. The quietest and darkest Mode, by design.
 

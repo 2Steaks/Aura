@@ -13,9 +13,6 @@
 .heading[data-mode='deep-focus'] {
   color: var(--accent-deep-focus);
 }
-.heading[data-mode='creative'] {
-  color: var(--accent-creative);
-}
 .heading[data-mode='relax'] {
   color: var(--accent-relax);
 }

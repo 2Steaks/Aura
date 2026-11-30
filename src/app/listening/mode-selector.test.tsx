@@ -10,9 +10,9 @@ import { renderApp, until } from '../testing/render-app.tsx';
 const radio = (name: string) => page.getByRole('radio', { name });
 
 describe('Mode selector', () => {
-  it('shows the four Modes, the active one checked, each described by its character', async () => {
+  it('shows every Mode, the active one checked, each described by its character', async () => {
     await renderApp();
-    for (const name of ['Deep Focus', 'Creative', 'Relax', 'Sleep']) {
+    for (const name of ['Deep Focus', 'Relax', 'Sleep']) {
       await expect.element(radio(name)).toBeVisible();
     }
     await expect.element(radio('Deep Focus')).toBeChecked();
@@ -47,25 +47,25 @@ describe('Mode selector', () => {
     await until(() => test.engine() !== null);
     (radio('Deep Focus').element() as HTMLElement).focus();
     await userEvent.keyboard('{ArrowRight}');
-    await expect.element(radio('Creative')).toBeChecked();
-    await expect.element(radio('Creative')).toHaveFocus();
+    await expect.element(radio('Relax')).toBeChecked();
+    await expect.element(radio('Relax')).toHaveFocus();
     await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
     await expect.element(radio('Sleep')).toBeChecked();
   });
 });
 
 describe('desktop shortcuts', () => {
-  it('1–4 select Modes', async () => {
+  it('number keys select Modes', async () => {
     const test = await renderApp();
     await page.getByRole('button', { name: 'Play' }).click();
     await until(() => test.engine() !== null);
     (document.activeElement as HTMLElement | null)?.blur();
     await userEvent.keyboard('3');
-    await expect.element(radio('Relax')).toBeChecked();
+    await expect.element(radio('Sleep')).toBeChecked();
     await userEvent.keyboard('2');
-    await expect.element(radio('Creative')).toBeChecked();
+    await expect.element(radio('Relax')).toBeChecked();
     expect(test.engine()?.callsTo('setMode')).toEqual(
-      expect.arrayContaining([['relax'], ['creative']]),
+      expect.arrayContaining([['sleep'], ['relax']]),
     );
   });
 

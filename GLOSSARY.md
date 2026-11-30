@@ -5,7 +5,7 @@ AURA is a personal, local-first generative ambient audio instrument. It generate
 ## Listening experience
 
 **Mode**:
-One of AURA's four designed sound environments: Deep Focus, Creative, Relax or Sleep. Each has its own harmonic vocabulary, frequency profile, modulation character, textures and variation ranges.
+One of AURA's designed sound environments: Deep Focus, Relax or Sleep (Creative was removed, ADR 0023). Each has its own harmonic vocabulary, frequency profile, modulation character, textures and variation ranges.
 _Avoid_: Program, scene, channel, "focus music"
 
 **Mode definition**:

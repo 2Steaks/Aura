@@ -47,7 +47,7 @@ for (const engine of ENGINES) {
       });
 
       it('a control, a one-tap favourite and the last Mode survive a reload', async () => {
-        await tap(harness, page.getByRole('radio', { name: 'Creative' }));
+        await tap(harness, page.getByRole('radio', { name: 'Sleep' }));
         await tap(harness, page.getByRole('button', { name: 'Play' }));
         await until(page, (state) => state.playback === 'playing');
         await tap(harness, page.getByRole('button', { name: 'Sound controls' }));
@@ -57,13 +57,13 @@ for (const engine of ENGINES) {
         await tap(harness, page.getByRole('button', { name: 'Save as favourite' }));
         // Polled on a timer: the confirmation lasts only a few seconds.
         await page.waitForFunction(
-          () => document.body.innerText.includes('Saved to Favourites as “Creative, '),
+          () => document.body.innerText.includes('Saved to Favourites as “Sleep, '),
           undefined,
           { polling: 100 },
         );
         await page.waitForTimeout(300);
         await page.reload();
-        await page.getByRole('radio', { name: 'Creative', checked: true }).waitFor();
+        await page.getByRole('radio', { name: 'Sleep', checked: true }).waitFor();
         await tap(harness, page.getByRole('button', { name: 'Sound controls' }));
         assert.equal(
           await page
@@ -75,7 +75,7 @@ for (const engine of ENGINES) {
         await tap(harness, page.getByRole('button', { name: /^Favourites/ }));
         await page
           .getByRole('dialog')
-          .getByRole('listitem', { name: /^Creative, / })
+          .getByRole('listitem', { name: /^Sleep, / })
           .waitFor();
       });
 
@@ -92,7 +92,7 @@ for (const engine of ENGINES) {
         );
         const state = await until(
           page,
-          (each) => each.playback === 'playing' && each.engine?.mode === 'creative',
+          (each) => each.playback === 'playing' && each.engine?.mode === 'sleep',
         );
         assert.equal(state.engine?.macros.movement, 0);
         await page.waitForTimeout(4000);

@@ -33,7 +33,6 @@ export type ProfileView = Readonly<Record<PreferenceDimension, DimensionProfile>
 
 const MODE_NAMES: Readonly<Record<ModeId, string>> = {
   'deep-focus': 'Deep Focus',
-  creative: 'Creative',
   relax: 'Relax',
   sleep: 'Sleep',
 };

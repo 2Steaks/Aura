@@ -217,7 +217,7 @@ Every change the listener makes is a glide. The design constants, in one place:
 | Pause, stop (default) | 2.5 s | linear fall at the Layers, the output gate closing in the last 10 ms | `FADE_OUT_SECONDS` |
 | Stop in Sleep | 20 s | as above | Sleep's `stopFadeSeconds` |
 | Stop, allowed range | 2.5–120 s | — | `STOP_FADE_SECONDS` |
-| Mode change | 14–20 s (the longer of the two Modes': Deep Focus 16, Creative 14, Relax 18, Sleep 20) | equal-power cross-fade of Blooms; levels, Parameters and spectrum glide exponentially | `transitionSeconds` |
+| Mode change | 14–20 s (the longer of the two Modes': Deep Focus 16, Relax 18, Sleep 20) | equal-power cross-fade of Blooms; levels, Parameters and spectrum glide exponentially | `transitionSeconds` |
 | Macros (intensity, texture, movement…) | about 4 s | exponential approach | `MACRO.smoothingSeconds` |
 | Layer levels, Parameters | each Parameter's own (0.5–2 s) | exponential approach | `smoothingSeconds` per definition |
 | Volume | 60 ms time constant | exponential approach | `VOLUME_SMOOTHING_SECONDS` |

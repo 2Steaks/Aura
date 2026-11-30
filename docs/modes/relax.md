@@ -10,7 +10,7 @@ tests use looser bounds. See the shared language in
 
 ## Why this mode exists
 
-Deep Focus is restrained and Creative is open; Relax is *warm*. Its identity comes from
+Deep Focus is restrained; Relax is *warm*. Its identity comes from
 thirds, sixths and added ninths in the low-mid register, a long soft room, and breathing
 movement that never hurries. It is led by pads and foundation rather than the drone, so the
 sound sits closer to the listener even while the reverb is long. Nothing in it should startle,
@@ -28,7 +28,7 @@ including scene changes.
   - *Major sixth* (weight 0.35): 1/1 (0.75), 5/4 (0.55), 3/2 (0.55), 5/3 (0.40).
   - *Warm open* (weight 0.25): 1/1 (0.80), 3/2 (0.60), 2/1 (0.50), 9/4 (0.25).
 - **Voicing register**: 65–700 Hz. The warm register; upper tones stay soft.
-- **Chord changes**: 50–120 s. Slower than Creative, a little faster than Sleep.
+- **Chord changes**: 50–120 s. Faster than Deep Focus, much faster than Sleep.
 
 ## Frequency profile
 
@@ -55,7 +55,7 @@ warmth or mud is a listening question (ticket 12).
 
 ## Modulation
 
-Slow breathing, deeper than Deep Focus but much gentler than Creative. The swell is the
+Slow breathing, deeper than Deep Focus, never lively. The swell is the
 signature: long, smooth, and never periodic.
 
 - Modulation rate scale: 0.65–0.80.
@@ -67,7 +67,7 @@ signature: long, smooth, and never periodic.
 
 ## Textures
 
-Soft and airy, but sparser than Creative.
+Soft, airy and sparse.
 
 - Noise colours: pink 0.40, brown 0.25, air 0.35.
 - Texture events: glint 0.25, grain 0.50, resonance 0.15; 0.8–2.5 events per minute.
@@ -121,8 +121,6 @@ The longest soft room after Sleep: long tails, gentle damping, a sense of enclos
 ## Transition behaviour
 
 - Transition into Relax: 18 s, slow.
-- From Creative: the palette narrows to warm thirds and sixths; the top closes gently from
-  7–8 kHz to 4.5–5.5 kHz; the room lengthens.
 - From Sleep: the low pedal rises into the low-mid; density and brightness increase; the event
   layer arrives quietly. Watch for a momentary low-mid build-up during the overlap.
 

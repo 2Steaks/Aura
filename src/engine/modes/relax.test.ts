@@ -1,6 +1,6 @@
 /**
  * Relax, through the facade, on its flagship Preset: warm, soft and spacious, with the top end
- * gentler than Creative and more low-mid body than Deep Focus. It must be healthy over a long
+ * gentle, with more low-mid body than Deep Focus. It must be healthy over a long
  * render, sit inside the shared spectral and mono guardrails, land in the common loudness
  * region and not loop.
  */

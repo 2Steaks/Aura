@@ -1,5 +1,5 @@
 /**
- * Desktop keyboard shortcuts (ticket 02): space plays or pauses, 1–4 choose a Mode. Neither
+ * Desktop keyboard shortcuts (ticket 02): space plays or pauses, the number keys choose a Mode. Neither
  * fires while typing; space also leaves alone any control that handles it itself (a focused
  * button or slider), so it never acts twice.
  */

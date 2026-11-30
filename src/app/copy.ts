@@ -20,12 +20,6 @@ export const MODE_COPY: Readonly<Record<ModeId, ModeCopy>> = {
     description:
       'A low drone under open, unhurried harmony. Restrained and even, it changes slowly and stays in the background.',
   },
-  creative: {
-    name: 'Creative',
-    tagline: 'Open and colourful',
-    description:
-      'Wider harmony, brighter colours and more organic texture, always gently on the move.',
-  },
   relax: {
     name: 'Relax',
     tagline: 'Warm and soft',
@@ -47,8 +41,6 @@ export const MODE_COPY: Readonly<Record<ModeId, ModeCopy>> = {
 export const PRESET_COPY: Readonly<Record<string, string>> = {
   'deep-focus.flagship':
     'A held low pedal under open fifths and fourths. Long, even chords that change rarely and never pull at your attention.',
-  'creative.flagship':
-    'Wider harmony with sixths, ninths and the odd seventh, grainy textures and a brighter, more open sky that keeps shifting.',
   'relax.flagship':
     'Warm ninths and sixths in the low mids, a soft breath of noise and long tails in a generous room.',
   'deep-focus.soft-noise':

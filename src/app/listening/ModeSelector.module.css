@@ -39,9 +39,6 @@
 .mode[data-mode='deep-focus'] {
   --accent: var(--accent-deep-focus);
 }
-.mode[data-mode='creative'] {
-  --accent: var(--accent-creative);
-}
 .mode[data-mode='relax'] {
   --accent: var(--accent-relax);
 }

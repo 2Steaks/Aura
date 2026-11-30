@@ -17,8 +17,8 @@ chosen, [ADR 0019](./adr/0019-rhythm-lives-in-the-pulse-layer.md)) and no melodi
 sustained tones, slow harmonic
 shifts, filtered air and occasional soft texture events, all inside one large room. It should
 feel inhabited rather than generated, and after an hour it should not have announced a single
-thing. Four environments share this language but are structurally different: Deep Focus,
-Creative, Relax and Sleep each have their own harmonic vocabulary, frequency profile,
+thing. The environments share this language but are structurally different: Deep Focus,
+Relax and Sleep each have their own harmonic vocabulary, frequency profile,
 modulation character, textures, movement and generative variation. Difference in settings alone
 is not enough; if two modes could be made to sound alike by moving a few sliders, they are not
 designed yet.
@@ -37,12 +37,12 @@ The ratio vocabulary, named and shared across modes:
 | ------------------- | -------- | --------------- | ----------------------------------------- |
 | Unison              | 1/1      | 0               | The root pedal. Present in every mode.    |
 | Major second        | 9/8      | 204             | A soft opening colour; used sparingly.    |
-| Major third         | 5/4      | 386             | Warmth; Relax and Creative.               |
+| Major third         | 5/4      | 386             | Warmth; Relax.                            |
 | Perfect fourth      | 4/3      | 498             | Open, neutral; Deep Focus and Relax.      |
 | Perfect fifth       | 3/2      | 702             | Open and stable; the core of every mode.  |
-| Major sixth         | 5/3      | 884             | Warm lift; Relax and Creative.            |
-| Harmonic seventh    | 7/4      | 969             | A soft, slightly smoky colour; Creative.  |
-| Major seventh       | 15/8     | 1088            | Rare, bright colour; Creative only.       |
+| Major sixth         | 5/3      | 884             | Warm lift; Relax.                         |
+| Harmonic seventh    | 7/4      | 969             | Smoky; allowed, no Mode uses it now.      |
+| Major seventh       | 15/8     | 1088            | Bright; allowed, no Mode uses it now.     |
 | Octave              | 2/1      | 1200            | Doubling; always available.               |
 
 No mode uses equal-tempered chords, and no mode adds a minor second, tritone or minor seventh
@@ -59,8 +59,8 @@ the listener keeps on for hours without attending to it.
 - **Chord shapes are open.** Voicings favour root, fifth and octave, with colour tones placed
   high and soft. Low-register spacing is wide (no interval below a fifth under 120 Hz) so the
   low end stays round instead of muddy.
-- **Change is slow by design.** Chord changes sit inside each mode's range, from 30 s at the
-  fastest (Creative) to three minutes at the slowest (Sleep). A listener who checks the clock
+- **Change is slow by design.** Chord changes sit inside each mode's range, from 50 s at the
+  fastest (Relax) to several minutes at the slowest (Sleep). A listener who checks the clock
   should not be able to predict the next change.
 
 The **generative director** owns chord choice and timing (see `GLOSSARY.md`). The **conductor**
@@ -107,8 +107,8 @@ them:
 - choices are weighted, and the last two scenes are excluded, so the same sequence never comes
   back; every Mode therefore has at least four scenes (with three, excluding two would force a
   repeating cycle);
-- each scene holds for a dwell time inside the mode's range (60 s for Creative up to 10 min for
-  Sleep), varied by the seeded Random source;
+- each scene holds for a dwell time inside the mode's range (two minutes for Relax up to 10 min
+  for Sleep), varied by the seeded Random source;
 - every change is a long ramp, measured in tens of seconds; nothing is triggered rhythmically;
 - the conductor respects the mode's variation ranges and maximum rate of change.
 
@@ -163,7 +163,7 @@ Changing Mode is a designed transition, never a cut. Set mode runs it internally
 coordinates crossfades.
 
 - Duration is mode-dependent and always between 10 and 20 s. Transitions into Sleep are the
-  slowest (20 s), then Relax (18 s), Deep Focus (16 s) and Creative (14 s); a transition uses
+  slowest (20 s), then Relax (18 s) and Deep Focus (16 s); a transition uses
   the longer of the two modes' times.
 - Harmony moves by voice-leading towards the new mode while layers, spectral balance and space
   crossfade. The old and new tonal centres must not clash: the new root is reached through
@@ -188,19 +188,19 @@ Sleep has two product behaviours beyond its sound design:
 Background and screen-locked playback on mobile cannot be guaranteed by the browser; this is a
 documented limitation, owned by handoff 6.
 
-## The four environments at a glance
+## The environments at a glance
 
-| Aspect                | Deep Focus          | Creative              | Relax                 | Sleep                 |
-| --------------------- | ------------------- | --------------------- | --------------------- | --------------------- |
-| Character             | Stable, deep        | Expansive, exploratory| Warm, spacious        | Minimal, low          |
-| Harmonic colour       | Open fifths/fourths | Seconds, sixths, ninths | Ninths, sixths      | Root, fifth, octave   |
-| Brightness rank       | 3 (≈ Relax)         | 1 (brightest)         | 2                     | 4 (darkest)           |
-| Layer emphasis        | Drone, foundation   | Pads, texture         | Pads, foundation      | Drone, noise          |
-| Change rate           | Very slow           | Slow but liveliest    | Slow                  | Slowest               |
-| Texture events/min    | 0 (steady bed)      | 1.5–4.5               | 0.8–2.5               | 0                     |
-| Stereo width          | Narrow-ish          | Widest                | Medium-wide           | Narrow                |
-| Space                 | Shortest, open      | Long, open            | Long, soft            | Longest, darkest      |
-| Transition into       | 16 s                | 14 s                  | 18 s                  | 20 s                  |
+| Aspect                | Deep Focus          | Relax                 | Sleep                 |
+| --------------------- | ------------------- | --------------------- | --------------------- |
+| Character             | Stable, deep        | Warm, spacious        | Minimal, low          |
+| Harmonic colour       | Open fifths/fourths | Ninths, sixths        | Root, fifth, octave   |
+| Brightness rank       | 2 (≈ Relax)         | 1                     | 3 (darkest)           |
+| Layer emphasis        | Drone, foundation   | Pads, foundation      | Drone, noise          |
+| Change rate           | Very slow           | Slow                  | Slowest               |
+| Texture events/min    | 0 (steady bed)      | 0.8–2.5               | 0                     |
+| Stereo width          | Narrow-ish          | Medium-wide           | Narrow                |
+| Space                 | Shortest, open      | Long, soft            | Longest, darkest      |
+| Transition into       | 16 s                | 18 s                  | 20 s                  |
 
 ## What is out of bounds
 
@@ -224,7 +224,6 @@ then, treat them as starting points to refine by ear.
 ## Documents and decisions
 
 - [`modes/deep-focus.md`](./modes/deep-focus.md)
-- [`modes/creative.md`](./modes/creative.md)
 - [`modes/relax.md`](./modes/relax.md)
 - [`modes/sleep.md`](./modes/sleep.md)
 - [ADR 0009: just intonation over equal temperament](./adr/0009-just-intonation-over-equal-temperament.md)

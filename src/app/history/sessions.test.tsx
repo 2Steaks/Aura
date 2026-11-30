@@ -124,7 +124,7 @@ describe('History', () => {
     const test = await renderApp({ settings: { mode: 'sleep' } });
     await listen(test, 15 * MINUTE);
     await page.getByRole('button', { name: 'No thanks' }).click();
-    await page.getByRole('radio', { name: 'Creative' }).click();
+    await page.getByRole('radio', { name: 'Relax' }).click();
     await openHistory();
     await page
       .getByRole('dialog', { name: 'History' })

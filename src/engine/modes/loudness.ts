@@ -15,7 +15,6 @@ export const LOUDNESS_TOLERANCE_LU = 1.5;
 /** Each Mode's offset from the common target (LU): Sleep sits lower. */
 export const MODE_LOUDNESS_OFFSET_LU: Readonly<Record<ModeId, number>> = {
   'deep-focus': 0,
-  creative: 0,
   relax: 0,
   sleep: -2,
 };

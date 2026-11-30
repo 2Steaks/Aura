@@ -96,9 +96,9 @@ describe('history and recovery', () => {
     clock.now += 30 * MINUTE;
     await personalisation.endSession(first.id, 'user-stop');
     clock.now += MINUTE;
-    const second = await personalisation.startSession('creative');
+    const second = await personalisation.startSession('relax');
     const [latest, earlier] = await personalisation.history();
-    expect(latest).toMatchObject({ id: second.id, mode: 'creative', durationMs: null });
+    expect(latest).toMatchObject({ id: second.id, mode: 'relax', durationMs: null });
     expect(earlier).toMatchObject({
       id: first.id,
       endReason: 'user-stop',

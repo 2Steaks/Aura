@@ -96,20 +96,6 @@ export const MODE_PROFILES: Readonly<Record<ModeId, ModeProfile>> = {
     spread: 0.5,
     breathingRate: 0.05,
   },
-  creative: {
-    palette: {
-      deep: [10, 9, 30],
-      body: [52, 40, 110],
-      glow: [96, 96, 190],
-      accent: [165, 168, 242],
-    },
-    flowSpeed: 0.5,
-    turbulence: 0.55,
-    density: 0.6,
-    brightness: 0.62,
-    spread: 0.75,
-    breathingRate: 0.07,
-  },
   relax: {
     palette: {
       deep: [12, 9, 28],

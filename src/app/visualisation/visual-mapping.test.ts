@@ -86,15 +86,14 @@ describe('visual mapping', () => {
         expect(motion(x)).not.toEqual(motion(y));
       }
     }
-    // Sleep is the slowest and dimmest; Creative the liveliest.
+    // Sleep is the slowest and dimmest.
     const by = Object.fromEntries(MODE_IDS.map((mode, i) => [mode, looks[i]])) as Record<
       ModeId,
       VisualParams
     >;
-    for (const mode of ['deep-focus', 'creative', 'relax'] as const) {
+    for (const mode of ['deep-focus', 'relax'] as const) {
       expect(by.sleep.flowSpeed).toBeLessThan(by[mode].flowSpeed);
       expect(by.sleep.brightness).toBeLessThan(by[mode].brightness);
-      expect(by.creative.flowSpeed).toBeGreaterThanOrEqual(by[mode].flowSpeed);
     }
   });
 

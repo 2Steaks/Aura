@@ -22,6 +22,15 @@ Asked for on 2026-11-29: beats in several configurable kinds, and a stimulating 
 
 **Pulse levels (2026-11-29, Seed 1, soloed and dry, after the master bus, tempo 0.5):** Heartbeat peak −19.0 dBFS, RMS −38.3 dBFS; Soft pulse −22.9 / −40.5; Minimal −18.1 / −35.8. That is well under a Mode's bed at −20 LUFS. Step 3 sets the level a Preset uses, by measurement and then by ear.
 
+## Soundscape library (after M8, ADR 0023)
+
+Asked for on 2026-11-30: categories (ADHD, Sleep, Focus, Relax), each a grid of Soundscapes with icons, each Soundscape with only its own controls. Spec and tickets: `.scratch/soundscape-library/`.
+
+| Ticket | State | Evidence / notes |
+| --- | --- | --- |
+| 08. Remove Creative | Done (2026-11-30), verified by `npm run verify` | `MODE_IDS` is Deep Focus, Relax, Sleep; `RETIRED_MODE_IDS` keeps `creative` so old data is recognised. Local Store schema 6 deletes Creative events, sessions and favourites on upgrade (`local-store.test.ts`); imports drop them instead of refusing the file (`transfer.test.ts`). Tests that ranked Creative brightest or fastest now check only what still holds (Sleep darkest and slowest); the transition matrix is now six pairs and its tolerances need re-measuring. `docs/modes/creative.md` deleted. |
+| 01–07 | Not started | See the tickets. |
+
 ## Nature blender (after M8, ADR 0021)
 
 **First listen (owner, 2026-11-30), and the changes it led to.** Birds: "okay, a little fake at times", and the owl should go. There is no owl; the doves' low hoots were read as one, so the doves are gone, and every bird's note now wavers a little in pitch (0.4%) and level (8%), smoothed to 25 Hz, so no whistle is perfectly steady. Branches: "pure static", so that cell is now **leaves** (`leaves-generator.ts`): overlapping swishes of band-limited noise, 0.1–0.35 s long with a Hann envelope, each centred at 600 Hz–2.6 kHz and fluttering at 6–22 Hz, from 4 a second in a lull to about 44 at the top of a gust; sparse crisp ticks; runs of dry leaves skittering across the stereo field in strong gusts; and a far quieter, darker bed than before. Measured alone in Deep Focus, two Seeds: leaves about −22 LUFS untrimmed (trim 2.17), high band 9%, movement 13–15 dB, peaks about −4 dBFS; birds without doves about −22 LUFS untrimmed (trim 0.345), centroid 2.7 kHz, high band 3–4%. A slip to note: the first calibration of both was measured with Deep Focus's trims already applied, 4.8 and 1.5 dB off; the nature tests caught it. **Pending:** a second listen to `renders/nature-birds-seed-1.wav` and `nature-leaves-seed-1.wav`.
