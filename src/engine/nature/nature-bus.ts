@@ -3,8 +3,9 @@
  * available source is a Bloom lifecycle behind a weight gain, the weights come from the grid
  * (`grid.ts`), and the summed sources pass through one level gain.
  *
- *   source Bloom → weight gain (the grid's equal-power weight, gliding as the marker moves) ─┐
- *   … one per available source, summed in a fixed order …                                    ├→ level gain → output
+ *   source Bloom → weight gain (the grid's equal-power weight, gliding as the marker moves)
+ *   → Mode trim (how the Mode tempers this source) ─┐
+ *   … one per available source, summed in a fixed order …  ├→ level gain → output
  *
  * A source is built only while it is heard: the engine is playing, nature is on, and the
  * marker gives it weight. Moving the marker off a source keeps it alive for a few seconds, so
@@ -29,14 +30,22 @@ import {
   type NatureSourceId,
   type NatureWeights,
 } from './grid.ts';
+import { buildBonfire } from './bonfire.ts';
+import { buildBrook } from './brook.ts';
+import { buildCrickets } from './crickets.ts';
 import { buildRain } from './rain.ts';
 import type { NatureControls, NatureSourceBuilder } from './source.ts';
+import { buildThunder } from './thunder.ts';
 import { buildWaves } from './waves.ts';
 import { buildWind } from './wind.ts';
 
 const BUILDERS: Partial<Record<NatureSourceId, NatureSourceBuilder>> = {
+  brook: buildBrook,
   rain: buildRain,
   wind: buildWind,
+  thunder: buildThunder,
+  bonfire: buildBonfire,
+  crickets: buildCrickets,
   waves: buildWaves,
 };
 
@@ -64,6 +73,11 @@ export interface NatureState {
 export interface NatureBus {
   readonly output: AudioNode;
   /**
+   * How the Mode tempers each source, dB (≤ 0, clamped to −24), gliding over `seconds` (0: at
+   * once). Sources not named are as designed.
+   */
+  setTrims(trims: NatureTrims, seconds: number): void;
+  /**
    * The listener's blend, or null for off. Values are clamped; non-finite blends are ignored.
    * `atOnce` (nothing is sounding): no glide, so the next start begins at the new blend.
    */
@@ -74,9 +88,15 @@ export interface NatureBus {
   state(): NatureState;
 }
 
+export type NatureTrims = Readonly<Partial<Record<NatureSourceId, number>>>;
+
+/** The deepest a Mode may temper a source, dB. */
+const MAX_TRIM_DB = 24;
+
 interface Source {
   readonly id: NatureSourceId;
   readonly weight: GainNode;
+  readonly trim: GainNode;
   readonly lifecycle: BloomLifecycle<NatureControls>;
   /** Whether its lifecycle is started (it may be fading in, sounding, or held). */
   started: boolean;
@@ -102,16 +122,18 @@ export function createNatureBus(
     const build = BUILDERS[id];
     if (!build || !AVAILABLE_NATURE_SOURCES.has(id)) return [];
     const weight = new GainNode(context, { gain: 0 });
+    const trim = new GainNode(context);
+    weight.connect(trim);
     const lifecycle = createBloomLifecycle<NatureControls>(context, weight, (shell) => {
       const graph = build(context, random.fork(`${id}-${++blooms}`), shell, worklets);
       graph.controls.schedule(shell.startAt + LOOKAHEAD_SECONDS);
       return graph;
     });
-    return [{ id, weight, lifecycle, started: false, idleSince: null }];
+    return [{ id, weight, trim, lifecycle, started: false, idleSince: null }];
   });
   const summing = connectSummed(
     context,
-    sources.map(({ weight }) => weight),
+    sources.map(({ trim }) => trim),
     output,
   );
 
@@ -164,6 +186,14 @@ export function createNatureBus(
 
   return {
     output,
+    setTrims(trims, seconds) {
+      if (disposed) return;
+      for (const source of sources) {
+        const db = trims[source.id] ?? 0;
+        const clamped = Number.isFinite(db) ? Math.max(-MAX_TRIM_DB, Math.min(0, db)) : 0;
+        smoothGainTo(source.trim.gain, 10 ** (clamped / 20), context, seconds);
+      }
+    },
     set(next, atOnce) {
       if (disposed) return;
       const clamped = next === null ? null : clampNatureBlend(next);
@@ -198,7 +228,9 @@ export function createNatureBus(
       disposed = true;
       for (const source of sources) source.lifecycle.dispose();
       afterAudioTime(context, fadeSeconds, () => {
-        for (const node of [output, ...summing]) node.disconnect();
+        for (const node of [output, ...summing, ...sources.map(({ trim }) => trim)]) {
+          node.disconnect();
+        }
       });
     },
     state() {

@@ -39,12 +39,19 @@ straightforward. Birds and creaking branches are hard to synthesise without soun
   the stream, a night camp in the trees, a night coast with a distant storm.
 - **Synthesised and seeded.** Each source is synthesised from the engine's seeded Random source
   and noise generators, so renders reproduce sample for sample and the sound never repeats.
-  Rain's dense drop field runs in an AudioWorklet with a buffer fallback, the pattern from
-  [ADR 0008](./0008-native-first-worklet-for-noise-with-fallback.md). Wind and waves are native
-  nodes automated by the control clock.
-- **Sources arrive one at a time, judged by ear.** A source joins the grid only once it passes a
-  critical listen. Until then its cell shows as not yet available and stays silent. The first
-  slice ships rain, wind and waves.
+  Sounds made of thousands of tiny events (rain, the brook, the fire's crackle, the cricket
+  chorus) run in one nature AudioWorklet with a buffer fallback, the pattern from
+  [ADR 0008](./0008-native-first-worklet-for-noise-with-fallback.md). Wind, waves, thunder and
+  the fire's roar and hiss are native nodes automated by the control clock.
+- **Sources arrive in slices, each judged by ear.** A source joins the grid once it is built and
+  passes the automated checks, with its listening check recorded as pending in the development
+  status; one that fails the listen leaves the grid until it is reworked. Until a source is
+  built, its cell shows as not yet available and stays silent. The first slice was rain, wind
+  and waves; the second, the brook, thunder, the bonfire and crickets. Birds and branches are
+  last.
+- **The Mode tempers nature** (`ModeDefinition.natureTrimDb`): sources that pull attention or
+  could wake someone sit a few dB further back in Deep Focus and Sleep (thunder, the fire's
+  pops, a near cricket). This is level only; event rates are as designed.
 
 ## Consequences
 
@@ -53,9 +60,9 @@ straightforward. Birds and creaking branches are hard to synthesise without soun
   acceptance test is unaffected.
 - Nature sounds pass through the Mode's guardrail low-pass, so rain is darker in Sleep than in
   Deep Focus. That is intended: the Mode shapes the place.
-- Per-Mode limits (thinning attention-grabbing events in Deep Focus, capping thunder in Sleep)
-  are left for when birds and thunder arrive, because rain, wind and waves have no sharp events
-  to cap.
+- Per-Mode limits are levels, not event rates: Deep Focus doesn't yet thin the number of pops or
+  rolls, only sets them back. If listening finds them still too present, the next step is a
+  per-Mode event-rate scale passed to the builders.
 - **If a source fails synthesis** (birds are the likely case), the fallback is a small set of
   CC0 recordings of single calls, scheduled one at a time at random times, pitches and pan
   positions, never looped. That needs its own ADR covering size, caching and provenance.

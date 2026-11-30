@@ -38,12 +38,17 @@ export const NATURE_GRID: readonly (readonly NatureSourceId[])[] = [
 ];
 
 /**
- * The sources the engine can synthesise so far. Each one joins only after it passes a critical
- * listen (ADR 0019); the others have a place on the grid but stay silent.
+ * The sources the engine can synthesise so far; the others have a place on the grid but stay
+ * silent. A source's listening check is tracked in the development status, and one that fails
+ * it leaves this set until it is reworked (ADR 0019).
  */
 export const AVAILABLE_NATURE_SOURCES: ReadonlySet<NatureSourceId> = new Set([
+  'brook',
   'rain',
   'wind',
+  'thunder',
+  'bonfire',
+  'crickets',
   'waves',
 ]);
 

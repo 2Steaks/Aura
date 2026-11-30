@@ -363,6 +363,7 @@ export function createEngineWithDrive(
   const director = createDirector(context, random.fork('director'), clock, harmony, soundscape);
   const space = createSpaceStage(context, random.fork('space-stage'), soundscape.space);
   const nature = createNatureBus(context, random.fork('nature'), clock, worklets);
+  nature.setTrims(modes[mode]?.natureTrimDb ?? {}, 0);
   const dry = new GainNode(context);
   // Dry mix and wet return meet in a fixed order (see mix.ts).
   // The sleep timer's wind-down gain, after the dry/wet sum (exactly 1 unless winding down).
@@ -594,6 +595,10 @@ export function createEngineWithDrive(
       layers.setMacros(effectiveMacros(soundscape));
       space.load(soundscape.space);
       bus.follow(audible(soundscape), fresh, transitionSeconds(modes[previous], modes[next]));
+      nature.setTrims(
+        modes[next]?.natureTrimDb ?? {},
+        fresh ? 0 : transitionSeconds(modes[previous], modes[next]),
+      );
       // A transition's conductor waits for it to end: its first Scene must not cut short the
       // transition's glides of levels, Parameters and the master spectrum.
       conduct(fresh, transition?.endsAt);

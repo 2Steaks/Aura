@@ -109,7 +109,7 @@ describe('the Nature blender', () => {
 
   it('names every source, marking the ones not built yet, and describes the blend', async () => {
     await playing({ nature: { ...NATURE_ON, x: 1, y: 0.25 } });
-    for (const name of ['Rain', 'Wind', 'Waves']) {
+    for (const name of ['Brook', 'Rain', 'Wind', 'Thunder', 'Bonfire', 'Crickets', 'Waves']) {
       await expect.element(page.getByRole('button', { name, exact: true })).toBeInTheDocument();
     }
     await expect
@@ -117,7 +117,7 @@ describe('the Nature blender', () => {
       .toBeInTheDocument();
     await expect
       .element(page.getByRole('group', { name: 'Nature blend' }))
-      .toHaveAccessibleDescription('Rain 50%, Thunder 50% (not yet available)');
+      .toHaveAccessibleDescription('Rain 50%, Thunder 50%');
   });
 
   it('a source activated without a pointer moves the marker onto it', async () => {

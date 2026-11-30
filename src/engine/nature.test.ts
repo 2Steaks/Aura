@@ -1,6 +1,7 @@
 /**
  * The Nature blender through the facade (ADR 0019): each available source heard on its own is
- * healthy, gentle and alive; they share one loudness; the blend follows the marker without a
+ * healthy, gentle and alive; they share one loudness (thunder's rolls reach it); the Mode
+ * tempers what it should; the blend follows the marker without a
  * click or a jolt; nature fades with the engine, survives a Mode change, releases what it no
  * longer plays, and changes nothing at all while it is off.
  */
@@ -15,6 +16,7 @@ import {
   assertSpectralBalance,
   integratedLoudness,
   levelOverTime,
+  shortTermLoudness,
 } from '../testing/audio-assertions.ts';
 import { maxSampleDifference } from '../testing/engine-helpers.ts';
 import { at, offlineContext } from '../testing/render-harness.ts';
@@ -26,25 +28,38 @@ import {
   LAYER_IDS,
   loadEngineWorklets,
   MODE_DEFINITIONS,
+  NATURE_GRID,
   PRESETS,
   type Engine,
+  type EngineOptions,
   type NatureBlend,
   type NatureSourceId,
 } from './index.ts';
 
 const SEED = 1;
 const STEADY = { from: FADE_IN_SECONDS + 2 };
-/** Every source at full weight and level lands here (LUFS), so the blend never lurches. */
+/** Every steady source at full weight and level lands here (LUFS), so the blend never lurches. */
 const SOURCE_LOUDNESS = { min: -23.5, max: -20.5 };
+/** Thunder is events: its rolls peak near the others' loudness, over a faint murmur. */
+const THUNDER_ROLL_PEAK = { min: -23, max: -17 };
+const THUNDER_MURMUR = { min: -45, max: -32 };
 /** Outdoor sound is never bright: rain's patter is the brightest, and still mostly mid. */
 const MAX_NATURE_HIGH_BAND_SHARE = 0.15;
+/**
+ * The calibration renders play in the default Mode, Deep Focus: the Mode's guardrail and tilt
+ * shape nature too (ADR 0019), so calibrating in one Mode keeps the sources level with each
+ * other in it. Deep Focus tempers a few sources; their expected loudness allows for that.
+ */
+const DEEP_FOCUS_TRIMS: Readonly<Partial<Record<NatureSourceId, number>>> =
+  MODE_DEFINITIONS['deep-focus'].natureTrimDb;
+const temperDb = (id: Available) => DEEP_FOCUS_TRIMS[id] ?? 0;
+
+const SOURCES = ['brook', 'rain', 'wind', 'thunder', 'bonfire', 'crickets', 'waves'] as const;
+type Available = (typeof SOURCES)[number];
 /** Each source's own centre on the grid. */
-type Available = 'rain' | 'wind' | 'waves';
-const CENTRE: Readonly<Record<Available, { x: number; y: number }>> = {
-  rain: { x: 1, y: 0 },
-  wind: { x: 0.5, y: 0.5 },
-  waves: { x: 1, y: 1 },
-};
+const CENTRE = Object.fromEntries(
+  NATURE_GRID.flatMap((row, r) => row.map((id, c) => [id, { x: c / 2, y: r / 2 }])),
+) as Readonly<Record<NatureSourceId, { x: number; y: number }>>;
 
 /** Mute every Layer: the room returns nothing, so only nature is heard. */
 function natureOnly(engine: Engine): Engine {
@@ -54,13 +69,14 @@ function natureOnly(engine: Engine): Engine {
 
 interface RenderOptions {
   readonly worklets?: boolean;
+  readonly modes?: EngineOptions['modes'];
   readonly seed?: number;
   readonly setup?: (engine: Engine, context: OfflineAudioContext) => void;
 }
 
 async function render(
   seconds: number,
-  { worklets = true, seed = SEED, setup = () => {} }: RenderOptions = {},
+  { worklets = true, seed = SEED, modes = MODE_DEFINITIONS, setup = () => {} }: RenderOptions = {},
 ): Promise<{ rendered: AudioBuffer; engine: Engine }> {
   const context = offlineContext(seconds);
   if (worklets) expect(await loadEngineWorklets(context)).toBe(true);
@@ -68,7 +84,7 @@ async function render(
     context,
     random: createRandomSource(seed),
     presets: PRESETS,
-    modes: MODE_DEFINITIONS,
+    modes,
     disableWorklets: !worklets,
   });
   setup(engine, context);
@@ -77,6 +93,19 @@ async function render(
 }
 
 const solo = (id: Available, level = 1): NatureBlend => ({ ...CENTRE[id], level });
+
+/** Each source alone, for a minute (thunder for two, to hear several rolls); rendered once. */
+const solos = new Map<Available, Promise<{ rendered: AudioBuffer; engine: Engine }>>();
+function soloRender(id: Available) {
+  let pending = solos.get(id);
+  if (!pending) {
+    pending = render(id === 'thunder' ? 120 : 60, {
+      setup: (each) => natureOnly(each).setNature(solo(id)),
+    });
+    solos.set(id, pending);
+  }
+  return pending;
+}
 
 function assertHealthyNature(rendered: AudioBuffer): void {
   assertNumericallyClean(rendered);
@@ -93,15 +122,19 @@ function movementDb(rendered: AudioBuffer): number {
   return Math.max(...levels) - Math.min(...levels);
 }
 
-describe.each(['rain', 'wind', 'waves'] as const)('%s on its own for a minute', (id) => {
+/** Loudness of each 3 s window (LUFS), the heard ones only. */
+const windows = (rendered: AudioBuffer) =>
+  shortTermLoudness(rendered, 3, STEADY)
+    .map(({ lufs }) => lufs)
+    .filter(Number.isFinite);
+
+describe.each(SOURCES)('%s on its own', (id) => {
   let rendered: AudioBuffer;
   let engine: Engine;
 
   beforeAll(async () => {
-    ({ rendered, engine } = await render(60, {
-      setup: (each) => natureOnly(each).setNature(solo(id)),
-    }));
-    await saveRender(rendered, `nature-${id}-seed-${SEED}-60s`);
+    ({ rendered, engine } = await soloRender(id));
+    await saveRender(rendered, `nature-${id}-seed-${SEED}`);
   });
 
   it('runs in its AudioWorklet path and is built alone', () => {
@@ -113,28 +146,35 @@ describe.each(['rain', 'wind', 'waves'] as const)('%s on its own for a minute', 
     assertHealthyNature(rendered);
   });
 
-  it('sits at the shared nature loudness', () => {
-    const lufs = integratedLoudness(rendered, STEADY);
-    expect(lufs).toBeGreaterThan(SOURCE_LOUDNESS.min);
-    expect(lufs).toBeLessThan(SOURCE_LOUDNESS.max);
-  });
+  if (id === 'thunder') {
+    it('rolls up to the shared loudness, over a faint murmur that never drops to nothing', () => {
+      const heard = windows(rendered).map((lufs) => lufs - temperDb(id));
+      expect(Math.max(...heard)).toBeGreaterThan(THUNDER_ROLL_PEAK.min);
+      expect(Math.max(...heard)).toBeLessThan(THUNDER_ROLL_PEAK.max);
+      expect(Math.min(...heard)).toBeGreaterThan(THUNDER_MURMUR.min);
+      expect(Math.min(...heard)).toBeLessThan(THUNDER_MURMUR.max);
+    });
+  } else {
+    it('sits at the shared nature loudness', () => {
+      const lufs = integratedLoudness(rendered, STEADY) - temperDb(id);
+      expect(lufs).toBeGreaterThan(SOURCE_LOUDNESS.min);
+      expect(lufs).toBeLessThan(SOURCE_LOUDNESS.max);
+    });
+  }
 });
 
 describe('how each source moves', () => {
-  const movement: Partial<Record<NatureSourceId, number>> = {};
+  const movement: Partial<Record<Available, number>> = {};
 
   beforeAll(async () => {
-    for (const id of ['rain', 'wind', 'waves'] as const) {
-      const { rendered } = await render(60, {
-        setup: (each) => natureOnly(each).setNature(solo(id)),
-      });
-      movement[id] = movementDb(rendered);
-    }
+    for (const id of SOURCES) movement[id] = movementDb((await soloRender(id)).rendered);
   });
 
-  it('rain wanders gently, heavier and lighter, never surging', () => {
-    expect(movement.rain).toBeGreaterThan(0.5);
-    expect(movement.rain).toBeLessThan(6);
+  it('rain and the brook wander gently, never surging', () => {
+    for (const id of ['rain', 'brook'] as const) {
+      expect(movement[id]).toBeGreaterThan(0.5);
+      expect(movement[id]).toBeLessThan(6);
+    }
   });
 
   it('wind gusts: clearly rising and falling', () => {
@@ -142,21 +182,49 @@ describe('how each source moves', () => {
     expect(movement.wind).toBeLessThan(14);
   });
 
-  it('waves break and wash: the deepest movement of the three', () => {
+  it('the fire flickers and the crickets come and go, within bounds', () => {
+    for (const id of ['bonfire', 'crickets'] as const) {
+      expect(movement[id]).toBeGreaterThan(2);
+      expect(movement[id]).toBeLessThan(10);
+    }
+  });
+
+  it('waves break and wash, deeper than the wind; thunder moves most of all', () => {
     expect(movement.waves).toBeGreaterThan(8);
     expect(movement.waves).toBeGreaterThan(movement.wind ?? Infinity);
+    expect(movement.thunder).toBeGreaterThan(12);
   });
 });
 
-describe('the rain fallback without worklets', () => {
+describe('how the Mode tempers nature', () => {
+  it('Sleep sets thunder 6 dB further back than its design', async () => {
+    const loudness = async (modes: EngineOptions['modes']) => {
+      const { rendered } = await render(40, {
+        modes,
+        setup: (each) => {
+          each.setMode('sleep');
+          natureOnly(each).setNature(solo('thunder'));
+        },
+      });
+      return integratedLoudness(rendered, STEADY);
+    };
+    const { natureTrimDb, ...untempered } = MODE_DEFINITIONS.sleep;
+    expect(natureTrimDb?.thunder).toBe(-6);
+    const tempered = await loudness(MODE_DEFINITIONS);
+    const asDesigned = await loudness({ ...MODE_DEFINITIONS, sleep: untempered });
+    expect(tempered - asDesigned).toBeCloseTo(-6, 0);
+  });
+});
+
+describe.each(['rain', 'bonfire'] as const)('%s on the fallback path, without worklets', (id) => {
   it('sounds as healthy, at the same loudness', async () => {
     const { rendered, engine } = await render(30, {
       worklets: false,
-      setup: (each) => natureOnly(each).setNature(solo('rain')),
+      setup: (each) => natureOnly(each).setNature(solo(id)),
     });
     expect(engine.getState().worklets).toBe('fallback');
     assertHealthyNature(rendered);
-    const lufs = integratedLoudness(rendered, STEADY);
+    const lufs = integratedLoudness(rendered, STEADY) - temperDb(id);
     expect(lufs).toBeGreaterThan(SOURCE_LOUDNESS.min);
     expect(lufs).toBeLessThan(SOURCE_LOUDNESS.max);
   });

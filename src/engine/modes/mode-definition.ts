@@ -13,6 +13,7 @@
  * See docs/sound-design-language.md and docs/modes/ for the design these implement.
  */
 import type { ParameterId } from '../layers/registry.ts';
+import type { NatureSourceId } from '../nature/grid.ts';
 import type { Range } from '../range.ts';
 import type { SoundscapeInput } from '../soundscape/soundscape.ts';
 import type { ModeId } from './mode.ts';
@@ -56,6 +57,12 @@ export interface ModeDefinition {
    * fade). Sleep's is long, so stopping never wakes anyone.
    */
   readonly stopFadeSeconds?: number;
+  /**
+   * How this Mode tempers the Nature blender's sources (ADR 0019), dB below as designed (≤ 0):
+   * sharp or looming sounds sit further back where they would pull attention or wake someone.
+   * Sources not named are as designed. The listener's blend and level are untouched.
+   */
+  readonly natureTrimDb?: Readonly<Partial<Record<NatureSourceId, number>>>;
   /** How long a Scene holds, seconds. */
   readonly sceneDwellSeconds: Range;
   /** How long a change into a Scene takes, seconds. */

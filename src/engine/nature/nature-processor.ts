@@ -1,12 +1,13 @@
 /**
- * AudioWorklet processor for the Nature blender's rain (ADR 0019): an endless, never-repeating
- * field of drops, one stereo output. Seeded, so offline renders reproduce. Allocation-free in
- * `process`.
+ * AudioWorklet processor for the Nature blender (ADR 0019): one endless, never-repeating
+ * generator (rain, brook, crackle or crickets), one stereo output. Seeded, so offline renders
+ * reproduce. Allocation-free in `process`.
  *
  * Loaded by `loadEngineWorklets` (noise/worklets.ts); never imported by engine code directly.
  */
-import { rainStream, type RainStream } from './rain-generator.ts';
-import { RAIN_PROCESSOR_NAME, type RainProcessorOptions } from './protocol.ts';
+import type { StereoStream } from './drop-field.ts';
+import { generatorStream } from './generators.ts';
+import { NATURE_PROCESSOR_NAME, type NatureProcessorOptions } from './protocol.ts';
 
 declare const registerProcessor: (
   name: string,
@@ -21,8 +22,8 @@ interface AudioWorkletProcessorLike {
   process(inputs: Float32Array[][], outputs: Float32Array[][]): boolean;
 }
 
-class RainProcessor extends AudioWorkletProcessor implements AudioWorkletProcessorLike {
-  private readonly stream: RainStream;
+class NatureProcessor extends AudioWorkletProcessor implements AudioWorkletProcessorLike {
+  private readonly stream: StereoStream;
   /** Cleared by the source's 'end' message, letting the processor be released. */
   private alive = true;
 
@@ -31,8 +32,8 @@ class RainProcessor extends AudioWorkletProcessor implements AudioWorkletProcess
     this.port.onmessage = () => {
       this.alive = false;
     };
-    const { seed } = options.processorOptions as RainProcessorOptions;
-    this.stream = rainStream(seed, sampleRate);
+    const { kind, seed } = options.processorOptions as NatureProcessorOptions;
+    this.stream = generatorStream(kind, seed, sampleRate);
   }
 
   process(_inputs: Float32Array[][], outputs: Float32Array[][]): boolean {
@@ -49,4 +50,4 @@ class RainProcessor extends AudioWorkletProcessor implements AudioWorkletProcess
   }
 }
 
-registerProcessor(RAIN_PROCESSOR_NAME, RainProcessor);
+registerProcessor(NATURE_PROCESSOR_NAME, NatureProcessor);
