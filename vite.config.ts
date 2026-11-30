@@ -60,7 +60,8 @@ const pwa = VitePWA({
     ],
   },
   workbox: {
-    // mp3: the beat's recorded hits (ADR 0021), about 1.2 MB, so the beat plays offline too.
+    // mp3: the beat's recorded hits (ADR 0022), about 1.2 MB, and the recorded stems (ADR 0025),
+    // at most 5 MB a Soundscape, so both play offline too.
     globPatterns: ['**/*.{js,css,html,woff2,png,svg,webmanifest,mp3}'],
     cleanupOutdatedCaches: true,
     skipWaiting: false,
@@ -89,6 +90,9 @@ export default defineConfig(({ command, mode }) => ({
       audit: process.env.AURA_AUDIT === '1',
       // Audition renders for the refinement pass (`npm run audition`).
       audition: process.env.AURA_AUDITION === '1',
+      // One designed Soundscape's preview render (`npm run soundscape`): its Preset id, or ''.
+      preview: process.env.AURA_PREVIEW ?? '',
+      previewSeconds: Number(process.env.AURA_PREVIEW_SECONDS ?? 120),
     },
     browser: {
       enabled: true,

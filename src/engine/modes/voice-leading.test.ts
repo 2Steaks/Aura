@@ -1,7 +1,7 @@
 /**
  * Voice-leading in every flagship vocabulary (sound design ticket 08): each chord change sounds
  * at most two new tones and holds the rest. Deep Focus is checked over fifteen minutes in
- * `deep-focus-evolution.test.ts`; this covers Creative, Relax and Sleep, each long enough for
+ * `deep-focus-evolution.test.ts`; this covers Relax and Sleep, each long enough for
  * several changes on its own chord-change range, with the conductor running.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -13,9 +13,9 @@ const SEED = 1;
 const SAMPLE_EVERY_SECONDS = 10;
 /** Long enough for at least four changes at each Mode's slowest chord-change gap. */
 const RENDER_SECONDS: Readonly<Record<Exclude<ModeId, 'deep-focus'>, number>> = {
-  creative: 360,
   relax: 600,
   sleep: 900,
+  adhd: 400,
 };
 const MIN_CHANGES = 4;
 /** The sound-design language's limit (and the director's `MAX_MOVING_VOICES`). */
@@ -54,7 +54,7 @@ async function chordsOf(mode: ModeId, seconds: number): Promise<number[][]> {
   return chords;
 }
 
-describe('voice-leading in the Creative, Relax and Sleep vocabularies', () => {
+describe('voice-leading in the Relax and Sleep vocabularies', () => {
   const chords: Partial<Record<ModeId, number[][]>> = {};
 
   beforeAll(async () => {

@@ -1,5 +1,5 @@
 ---
-Status: accepted
+Status: accepted, amended by ADR 0023 (Nature is a Soundscape, not an overlay; done in soundscape-library ticket 05)
 ---
 
 # Literal nature sounds, synthesised, beside the Soundscape

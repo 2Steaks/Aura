@@ -137,7 +137,7 @@ describe('sound controls', () => {
     await userEvent.keyboard('{End}');
     expect(test.engine()?.getState().macros.intensity).toBe(1);
 
-    await page.getByRole('radio', { name: 'Deep Focus' }).click();
+    await page.getByRole('radio', { name: 'Focus' }).click();
     expect(test.engine()?.getState().macros.intensity).toBe(0.5);
     await expect
       .element(page.getByRole('slider', { name: 'Intensity' }))
@@ -233,7 +233,7 @@ describe('beat controls', () => {
     await page.getByRole('switch', { name: 'Beat' }).click();
     await page.getByRole('radio', { name: 'Soft pulse' }).click();
 
-    await page.getByRole('radio', { name: 'Deep Focus' }).click();
+    await page.getByRole('radio', { name: 'Focus' }).click();
     await expect
       .element(page.getByRole('switch', { name: 'Beat' }))
       .toHaveAttribute('aria-checked', 'false');
@@ -286,6 +286,11 @@ describe('beat controls', () => {
     expect(beat).toEqual({ 'relax.flagship': { on: true, style: 2, tempo: 0, level: 0.8 } });
   });
 
+  it('a stored beat for the old ADHD Preset moves to the ADHD Mode’s', () => {
+    const on = { on: true, style: 1, tempo: 0.4, level: 0.6 };
+    expect(readSettings({ beat: { 'deep-focus.adhd': on } }).beat).toEqual({ 'adhd.flagship': on });
+  });
+
   it('a Soundscape with its own beat shows it, and keeps its own beat apart', async () => {
     const test = await renderApp();
     await page.getByRole('button', { name: 'Play' }).click();
@@ -298,7 +303,7 @@ describe('beat controls', () => {
     // ADHD keeps its own beat on: the controls show it as designed, Minimal.
     const engine = test.engine();
     if (!engine) throw new Error('No engine.');
-    engine.setMode('deep-focus', 'deep-focus.adhd');
+    engine.setMode('adhd', 'adhd.flagship');
     await expect
       .element(page.getByRole('switch', { name: 'Beat' }))
       .toHaveAttribute('aria-checked', 'true');

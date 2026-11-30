@@ -48,7 +48,7 @@ describe('createPresetSelection', () => {
 
   it('falls back to neutral when there is neither a soundscape nor a Preset', () => {
     const selection = createPresetSelection([], {});
-    const resolved = selection.defaultFor('creative');
+    const resolved = selection.defaultFor('relax');
     expect(resolved.presetId).toBeNull();
     expect(resolved.soundscape.id).toBe('neutral');
   });
@@ -65,14 +65,14 @@ describe('createPresetSelection', () => {
       [
         {
           id: 'hostile',
-          mode: 'creative',
+          mode: 'relax',
           name: 'Hostile',
           soundscape: { id: 'hostile', frequency: { highCutHz: 99_999, lowCutHz: 1 } },
         },
       ],
       {},
     );
-    const resolved = selection.defaultFor('creative');
+    const resolved = selection.defaultFor('relax');
     expect(resolved.soundscape.frequency.highCutHz).toBeLessThanOrEqual(12_000);
     expect(resolved.soundscape.frequency.lowCutHz).toBeGreaterThanOrEqual(25);
   });

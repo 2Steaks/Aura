@@ -169,7 +169,7 @@ describe('accessibility and copy sweep', () => {
       reached.add(active.getAttribute('aria-label') ?? active.textContent ?? '');
       expect(getComputedStyle(active).outlineStyle).not.toBe('none');
     }
-    for (const name of ['Menu', 'Deep Focus', 'Sound controls', 'Play']) {
+    for (const name of ['Menu', 'Focus', 'Sound controls', 'Play']) {
       expect([...reached]).toContain(name);
     }
   });

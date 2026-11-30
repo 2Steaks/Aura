@@ -109,6 +109,36 @@ export function natureWeights(x: number, y: number): NatureWeights {
   return weights;
 }
 
+/**
+ * A designed nature scene (ADR 0024): a fixed mix of sources, each 0–1 by amplitude, and how
+ * loud the scene sits (`level`, 0–1 through the level taper). A Soundscape that carries one
+ * plays it in place of the listener's blend.
+ */
+export interface NatureScene {
+  readonly mix: Readonly<Partial<Record<NatureSourceId, number>>>;
+  readonly level: number;
+}
+
+/** A scene plays at most this many sources, the same budget as a blend on the grid. */
+export const MAX_SCENE_SOURCES = 4;
+
+/**
+ * A scene's weights: its strongest `MAX_SCENE_SOURCES` sources (by the given mix, ignoring
+ * unknown, unavailable, non-finite or non-positive entries), scaled so their squares sum to 1,
+ * as a blend on the grid does, so a scene and a blend at the same level sit equally loud.
+ */
+export function sceneWeights(mix: NatureScene['mix']): NatureWeights {
+  const kept = NATURE_SOURCES.filter((id) => AVAILABLE_NATURE_SOURCES.has(id))
+    .map((id) => [id, mix[id] ?? 0] as const)
+    .filter(([, value]) => Number.isFinite(value) && value > 0)
+    .sort(([, a], [, b]) => b - a)
+    .slice(0, MAX_SCENE_SOURCES);
+  const power = Math.sqrt(kept.reduce((sum, [, value]) => sum + value * value, 0));
+  const weights: Record<NatureSourceId, number> = { ...SILENT_WEIGHTS };
+  for (const [id, value] of kept) weights[id] = value / power;
+  return weights;
+}
+
 /** A blend with every value clamped to its range, or null when any value is non-finite. */
 export function clampNatureBlend(blend: NatureBlend): NatureBlend | null {
   const { x, y, level } = blend;

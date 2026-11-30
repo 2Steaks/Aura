@@ -12,7 +12,7 @@ import { validateSoundscape } from '../soundscape/validate.ts';
 import { createConductor, type ConductorOptions } from './conductor.ts';
 
 const definition: ModeDefinition = {
-  id: 'creative',
+  id: 'relax',
   name: 'Test Mode',
   character: 'Test.',
   transitionSeconds: 14,

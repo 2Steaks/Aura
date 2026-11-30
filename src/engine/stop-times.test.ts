@@ -31,7 +31,6 @@ describe('stop times', () => {
       modes: MODE_DEFINITIONS,
     });
     engine.start();
-    at(context, 6, () => engine.setMode('creative'));
     at(context, 7, () => engine.setMode('relax'));
     at(context, 8, () => engine.setMode('sleep'));
     at(context, 9, () => engine.setMode('deep-focus'));

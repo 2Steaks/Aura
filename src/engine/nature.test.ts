@@ -36,6 +36,9 @@ import {
   type NatureBlend,
   type NatureSourceId,
 } from './index.ts';
+import { flagshipPreset } from './modes/catalogue.ts';
+import { designedPreset } from './modes/soundscapes/designed.ts';
+import { natureWeights, sceneWeights } from './nature/grid.ts';
 
 const SEED = 1;
 const STEADY = { from: FADE_IN_SECONDS + 2 };
@@ -82,19 +85,26 @@ interface RenderOptions {
   readonly worklets?: boolean;
   readonly modes?: EngineOptions['modes'];
   readonly seed?: number;
+  readonly presets?: EngineOptions['presets'];
   readonly setup?: (engine: Engine, context: OfflineAudioContext) => void;
 }
 
 async function render(
   seconds: number,
-  { worklets = true, seed = SEED, modes = MODE_DEFINITIONS, setup = () => {} }: RenderOptions = {},
+  {
+    worklets = true,
+    seed = SEED,
+    modes = MODE_DEFINITIONS,
+    presets = PRESETS,
+    setup = () => {},
+  }: RenderOptions = {},
 ): Promise<{ rendered: AudioBuffer; engine: Engine }> {
   const context = offlineContext(seconds);
   if (worklets) expect(await loadEngineWorklets(context)).toBe(true);
   const engine = createEngine({
     context,
     random: createRandomSource(seed),
-    presets: PRESETS,
+    presets,
     modes,
     disableWorklets: !worklets,
   });
@@ -342,5 +352,80 @@ describe('nature alongside the engine', () => {
     assertNoClicks(rendered);
     expect(engine.getState().nature.sounding).toEqual(['rain']);
     expect(engine.getState().nature.blend).toEqual(solo('rain', 0.8));
+  });
+});
+
+describe('a designed nature Soundscape (ADR 0024)', () => {
+  const designed = designedPreset(
+    {
+      id: 'test-stream',
+      category: 'relax',
+      title: 'Test stream',
+      icon: 'brook',
+      description: 'A stream with birds over it.',
+      nature: { mix: { brook: 1, birds: 0.5 }, level: 1 },
+      gainDb: 0,
+    },
+    flagshipPreset('relax'),
+  );
+  const presets = [...PRESETS, designed];
+
+  it('plays its own scene in place of the listener’s blend, with every Layer silent', async () => {
+    const { rendered, engine } = await render(30, {
+      presets,
+      setup: (each) => {
+        each.setNature(solo('waves'));
+        each.setMode('relax', designed.id);
+      },
+    });
+    assertNumericallyClean(rendered);
+    assertNoClicks(rendered);
+    assertNoSilence(rendered, { from: FADE_IN_SECONDS });
+    const { nature, preset } = engine.getState();
+    expect(preset).toBe(designed.id);
+    expect(nature.scene).toEqual(designed.nature);
+    expect(nature.weights).toEqual(sceneWeights({ brook: 1, birds: 0.5 }));
+    expect([...nature.sounding].sort()).toEqual(['birds', 'brook']);
+    // The listener's blend is kept, for when they leave.
+    expect(nature.blend).toEqual(solo('waves'));
+  });
+
+  it('gives the listener’s blend back when another Soundscape plays, without a click', async () => {
+    const { rendered, engine } = await render(40, {
+      presets,
+      setup: (each, context) => {
+        each.setNature(solo('waves'));
+        each.setMode('relax', designed.id);
+        at(context, 10, () => each.setMode('relax', 'relax.flagship'));
+      },
+    });
+    assertNumericallyClean(rendered);
+    assertNoClicks(rendered);
+    const { nature } = engine.getState();
+    expect(nature.scene).toBeNull();
+    expect(nature.weights).toEqual(natureWeights(CENTRE.waves.x, CENTRE.waves.y));
+    expect(nature.sounding).toEqual(['waves']);
+  });
+});
+
+describe('a Nature Soundscape (ticket 05)', () => {
+  it('starts on its own scene, then follows the blender’s marker, without a click', async () => {
+    const { rendered, engine } = await render(30, {
+      setup: (each, context) => {
+        each.setMode('relax', 'relax.nature');
+        at(context, 12, () => each.setNature(solo('waves')));
+      },
+    });
+    assertNumericallyClean(rendered);
+    assertNoClicks(rendered);
+    const { nature } = engine.getState();
+    expect(nature.scene?.level).toBe(1);
+    expect(nature.weights).toEqual(natureWeights(CENTRE.waves.x, CENTRE.waves.y));
+    expect(nature.sounding).toEqual(['waves']);
+  });
+
+  it('before any blend, plays its own scene (rain)', async () => {
+    const { engine } = await render(4, { setup: (each) => each.setMode('sleep', 'sleep.nature') });
+    expect(engine.getState().nature.weights).toEqual(sceneWeights({ rain: 1 }));
   });
 });

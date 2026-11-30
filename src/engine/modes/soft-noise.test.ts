@@ -6,6 +6,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  assertNoClicks,
+  assertNoLoudnessJump,
+  assertNumericallyClean,
   bandProfile,
   bandShare,
   integratedLoudness,
@@ -15,7 +18,7 @@ import {
 import { at, offlineContext } from '../../testing/render-harness.ts';
 import { createEngine, createRandomSource, MODE_DEFINITIONS, PRESETS } from '../index.ts';
 import { ACCEPTANCE } from './acceptance.ts';
-import { SOFT_NOISE_MAX_PRESENCE } from './catalogue.ts';
+import { SOFT_NOISE_LIGHT_MAX_PRESENCE, SOFT_NOISE_MAX_PRESENCE } from './catalogue.ts';
 
 const SECONDS = 600;
 
@@ -77,50 +80,82 @@ describe('Soft Noise', () => {
   }, 600_000);
 });
 
-describe('Soft Noise colour range', () => {
-  it('at both ends of the Colour control, within Deep Focus’s limits (presence: its own ceiling at the bright end)', async () => {
+describe('Soft Noise colour field', () => {
+  it('at every corner of the Colour field, on its loudness and within its limits', async () => {
     const preset = PRESETS.find((each) => each.id === 'deep-focus.soft-noise');
     const control = preset?.colour;
-    if (!control) throw new Error('Soft Noise has no Colour control.');
+    const depth = control?.depth;
+    if (!control || !depth) throw new Error('Soft Noise has no Colour field.');
     const { envelope, loudnessLufs, maxTruePeakDbfs, maxHighShare } = ACCEPTANCE['deep-focus'];
-    const presences: number[] = [];
     for (const seed of [1, 2, 3])
-      for (const value of [control.min, control.max]) {
-        for (const intensity of [0.5, 1]) {
-          const context = offlineContext(30);
-          const engine = createEngine({
-            context,
-            random: createRandomSource(seed),
-            presets: PRESETS,
-            modes: MODE_DEFINITIONS,
-          });
-          engine.setMode('deep-focus', 'deep-focus.soft-noise');
-          engine.setParameter(control.parameter, value);
-          engine.setMacro('intensity', intensity);
-          engine.start();
-          const rendered = await context.startRendering();
-          const span = { from: 8 };
-          const label = `seed ${seed} colour ${value} intensity ${intensity}`;
-          const bands = bandProfile(rendered, LISTENING_BANDS, span);
-          presences.push(bands.presence ?? 0);
-          // The dark half keeps the Mode's presence limit; the bright end has Soft Noise's own.
-          const presenceLimit =
-            value > control.centre ? SOFT_NOISE_MAX_PRESENCE : envelope.maxPresenceShare;
-          expect(bands.presence, `${label} presence`).toBeLessThan(presenceLimit);
-          expect(bands.low, `${label} low`).toBeLessThan(envelope.maxLowShare);
-          expect(bandShare(rendered, { fromHz: 4000 }, span), `${label} high`).toBeLessThan(
-            maxHighShare,
-          );
-          expect(20 * Math.log10(truePeak(rendered, span)), `${label} peak`).toBeLessThan(
-            maxTruePeakDbfs,
-          );
-          if (intensity === 0.5) {
-            // The colour moves the sound, not its level: still near the Mode's target.
-            const loudness = integratedLoudness(rendered, span);
-            expect(loudness, `${label} loudness`).toBeGreaterThan(loudnessLufs.min - 1.5);
-            expect(loudness, `${label} loudness`).toBeLessThan(loudnessLufs.max + 1.5);
+      for (const value of [control.min, control.max])
+        for (const low of [depth.min, depth.max]) {
+          for (const intensity of [0.5, 1]) {
+            const context = offlineContext(30);
+            const engine = createEngine({
+              context,
+              random: createRandomSource(seed),
+              presets: PRESETS,
+              modes: MODE_DEFINITIONS,
+            });
+            engine.setMode('deep-focus', 'deep-focus.soft-noise');
+            engine.setParameter(control.parameter, value);
+            engine.setParameter(depth.parameter, low);
+            engine.setMacro('intensity', intensity);
+            engine.start();
+            const rendered = await context.startRendering();
+            const span = { from: 8 };
+            const label = `seed ${seed} colour ${value} low ${low} intensity ${intensity}`;
+            const bands = bandProfile(rendered, LISTENING_BANDS, span);
+            // The dark, deep quarter keeps the Mode's presence limit; brighter, Soft Noise's
+            // own; lighter (the low band back), the field's.
+            const presenceLimit =
+              low < depth.centre
+                ? SOFT_NOISE_LIGHT_MAX_PRESENCE
+                : value > control.centre
+                  ? SOFT_NOISE_MAX_PRESENCE
+                  : envelope.maxPresenceShare;
+            expect(bands.presence, `${label} presence`).toBeLessThan(presenceLimit);
+            expect(bands.low, `${label} low`).toBeLessThan(envelope.maxLowShare);
+            expect(bandShare(rendered, { fromHz: 4000 }, span), `${label} high`).toBeLessThan(
+              maxHighShare,
+            );
+            expect(20 * Math.log10(truePeak(rendered, span)), `${label} peak`).toBeLessThan(
+              maxTruePeakDbfs,
+            );
+            if (intensity === 0.5) {
+              // The field moves the colour, not the level: on the Mode's target throughout.
+              const loudness = integratedLoudness(rendered, span);
+              expect(loudness, `${label} loudness`).toBeGreaterThan(loudnessLufs.min);
+              expect(loudness, `${label} loudness`).toBeLessThan(loudnessLufs.max);
+            }
           }
         }
-      }
-  }, 600_000);
+  }, 900_000);
+
+  it('follows a fast drag across the field without a click or a jump', async () => {
+    const context = offlineContext(20);
+    const engine = createEngine({
+      context,
+      random: createRandomSource(1),
+      presets: PRESETS,
+      modes: MODE_DEFINITIONS,
+    });
+    engine.setMode('deep-focus', 'deep-focus.soft-noise');
+    engine.start();
+    // A drag corner to corner and back, a new position every frame-ish, for four seconds.
+    for (let t = 8; t < 12; t += 0.02) {
+      const phase = (t - 8) / 4;
+      const x = Math.abs(Math.sin(Math.PI * phase * 3));
+      const y = Math.abs(Math.cos(Math.PI * phase * 2));
+      at(context, t, () => {
+        engine.setParameter('organic-noise.brightness', 0.75 * x);
+        engine.setParameter('organic-noise.low', y);
+      });
+    }
+    const rendered = await context.startRendering();
+    assertNumericallyClean(rendered);
+    assertNoClicks(rendered);
+    assertNoLoudnessJump(rendered, 3, { from: 6 });
+  }, 300_000);
 });

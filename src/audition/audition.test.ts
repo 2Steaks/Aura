@@ -18,6 +18,7 @@ import {
 } from '../testing/audio-assertions.ts';
 import { offlineContext } from '../testing/render-harness.ts';
 import { saveRender } from '../testing/wav.ts';
+import { withStems } from '../testing/stems.ts';
 import {
   createEngine,
   createRandomSource,
@@ -46,6 +47,7 @@ async function audition(preset: ModePreset, seed: number, seconds: number) {
     modes: MODE_DEFINITIONS,
   });
   engine.setMode(preset.mode, preset.id);
+  await withStems(engine, context, preset);
   engine.start();
   const rendered = await context.startRendering();
   assertNumericallyClean(rendered);

@@ -108,7 +108,7 @@ describe('History', () => {
     await openHistory();
     const dialog = page.getByRole('dialog', { name: 'History' });
     const entry = dialog.getByRole('listitem').first();
-    await expect.element(entry).toMatchTextContent(/Deep Focus/);
+    await expect.element(entry).toMatchTextContent(/Focus/);
     await expect.element(entry).toMatchTextContent(/15 minutes/);
     await entry.getByRole('button', { name: 'Not for me' }).click();
     await expect
@@ -124,7 +124,7 @@ describe('History', () => {
     const test = await renderApp({ settings: { mode: 'sleep' } });
     await listen(test, 15 * MINUTE);
     await page.getByRole('button', { name: 'No thanks' }).click();
-    await page.getByRole('radio', { name: 'Creative' }).click();
+    await page.getByRole('radio', { name: 'Relax' }).click();
     await openHistory();
     await page
       .getByRole('dialog', { name: 'History' })

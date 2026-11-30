@@ -7,6 +7,7 @@ import {
   type ModeId,
 } from '../../engine/index.ts';
 import type { EngineHost } from '../engine-host.ts';
+import { shows } from './controls.ts';
 import {
   DEFAULT_BEAT,
   type BeatSetting,
@@ -114,6 +115,8 @@ export function applyBeat(
 /**
  * Put back what the listener left: the Mode's macros, and the Soundscape's beat if one was set
  * (a Mode or Soundscape change clears the engine's overrides, so it is set again after each).
+ * A Listening macro the Soundscape doesn't show plays as designed, and a beat it doesn't show
+ * isn't set (ADR 0023): nothing plays that the listener has no control over.
  * `soundscape` defaults to the Mode's flagship, which a Mode opens on.
  */
 export function applyRemembered(
@@ -123,8 +126,11 @@ export function applyRemembered(
   soundscape: string = soundscapeOf(null, mode),
 ): void {
   for (const [id, value] of Object.entries(rememberedMacros(settings, mode))) {
-    audio.setMacro(id as MacroId, value);
+    const hidden =
+      (LISTENING_MACROS as readonly string[]).includes(id) &&
+      !shows(soundscape, id as ListeningMacro);
+    audio.setMacro(id as MacroId, hidden ? DESIGNED : value);
   }
-  const beat = rememberedBeat(settings, soundscape);
+  const beat = shows(soundscape, 'beat') ? rememberedBeat(settings, soundscape) : null;
   if (beat) applyBeat(audio, beat);
 }

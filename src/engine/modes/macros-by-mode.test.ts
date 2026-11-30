@@ -134,12 +134,9 @@ describe('Intensity, Movement and Texture inside each Mode', () => {
     });
   }
 
-  it('keeps the brightness order at both extremes: Creative brightest, Sleep darkest', () => {
+  it('keeps Sleep the darkest at both extremes', () => {
     for (const map of [low, high]) {
       const centroid = (mode: ModeId) => get(map, mode).centroidHz;
-      expect(centroid('creative')).toBeGreaterThan(
-        Math.max(centroid('deep-focus'), centroid('relax')),
-      );
       expect(centroid('sleep')).toBeLessThan(Math.min(centroid('deep-focus'), centroid('relax')));
     }
   });
@@ -153,7 +150,7 @@ describe('Intensity, Movement and Texture inside each Mode', () => {
  *   most half an octave from the same Mode with its macros neutral, over the same stretch of
  *   the same render (the engine's materials are darker than the sheets' absolute ranges, see
  *   audio-engine ticket 12, so the comparison is relative).
- * - High band: each sheet's own cap (Deep Focus 2.5%, Creative 7%, Relax 3%, Sleep 1%).
+ * - High band: each sheet's own cap (Deep Focus 2.5%, Relax 3%, Sleep 1%).
  * - Peaks under −4 dBFS at the top: 1 dB before the soft clip (−3) and 2.5 before the limiter.
  *   At nominal settings the distinctness test holds every Mode under −6.
  */
@@ -161,7 +158,8 @@ const LOUDNESS_REACH_LUFS = { min: -26, max: -16 };
 const MAX_CENTROID_OCTAVES = 0.5;
 const MAX_HIGH_SHARE: Readonly<Record<ModeId, number>> = {
   'deep-focus': 0.025,
-  creative: 0.07,
   relax: 0.03,
   sleep: 0.01,
+  // ADHD adds glints and a beat to Deep Focus: a little more top.
+  adhd: 0.03,
 };

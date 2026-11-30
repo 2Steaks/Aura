@@ -35,7 +35,7 @@ async function rich(personalisation: Personalisation, clock: { now: number }) {
   clock.now += LONG_SESSION_MS * 2;
   await personalisation.endSession(id, 'user-stop');
   await personalisation.addFavourite(lowMovement());
-  await personalisation.setTextureBanned('creative', 'air', true);
+  await personalisation.setTextureBanned('deep-focus', 'air', true);
   await personalisation.undo('sleep', 'brightness');
   await personalisation.setLocked('deep-focus', 'density', true);
   await personalisation.setLearning(false);
@@ -107,6 +107,47 @@ describe('export and import', () => {
     const edited = { ...document, profile: { sleep: ['Brighter sound in Sleep (edited)'] } };
     await personalisation.importData(JSON.stringify(edited));
     expect(await personalisation.profile('sleep')).toEqual(before);
+  });
+
+  it('loads an older file with the removed Creative Mode in it, leaving that Mode out', async () => {
+    await rich(personalisation, clock);
+    const good = await personalisation.exportData();
+    const [event] = good.events;
+    const [session] = good.sessions;
+    const [favourite] = good.favourites;
+    const older = {
+      ...good,
+      events: [...good.events, { ...event, id: 999, mode: 'creative' }],
+      sessions: [...good.sessions, { ...session, id: 'creative-session', mode: 'creative' }],
+      favourites: [
+        ...good.favourites,
+        { ...favourite, id: 'creative-favourite', mode: 'creative' },
+      ],
+    };
+    const check = personalisation.checkImport(JSON.stringify(older));
+    expect(check).toMatchObject({
+      ok: true,
+      summary: {
+        events: good.events.length,
+        sessions: good.sessions.length,
+        favourites: good.favourites.length,
+      },
+    });
+  });
+
+  it('moves the old ADHD Preset’s records to the ADHD Mode in an older file', async () => {
+    await rich(personalisation, clock);
+    const good = await personalisation.exportData();
+    const [favourite] = good.favourites;
+    const older = {
+      ...good,
+      favourites: [{ ...favourite, mode: 'deep-focus', preset: 'deep-focus.adhd' }],
+    };
+    const check = personalisation.checkImport(JSON.stringify(older));
+    expect(check.ok && check.data.favourites[0]).toMatchObject({
+      mode: 'adhd',
+      preset: 'adhd.flagship',
+    });
   });
 
   it('refuses every kind of bad file with a clear reason, and changes nothing', async () => {

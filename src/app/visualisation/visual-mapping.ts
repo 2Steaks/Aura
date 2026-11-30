@@ -96,20 +96,6 @@ export const MODE_PROFILES: Readonly<Record<ModeId, ModeProfile>> = {
     spread: 0.5,
     breathingRate: 0.05,
   },
-  creative: {
-    palette: {
-      deep: [10, 9, 30],
-      body: [52, 40, 110],
-      glow: [96, 96, 190],
-      accent: [165, 168, 242],
-    },
-    flowSpeed: 0.5,
-    turbulence: 0.55,
-    density: 0.6,
-    brightness: 0.62,
-    spread: 0.75,
-    breathingRate: 0.07,
-  },
   relax: {
     palette: {
       deep: [12, 9, 28],
@@ -132,6 +118,21 @@ export const MODE_PROFILES: Readonly<Record<ModeId, ModeProfile>> = {
     brightness: 0.3,
     spread: 0.4,
     breathingRate: 0.025,
+  },
+  // Deep Focus's blues, warmed towards teal, and quicker: a little more going on.
+  adhd: {
+    palette: {
+      deep: [5, 14, 24],
+      body: [18, 60, 84],
+      glow: [48, 140, 150],
+      accent: [120, 214, 206],
+    },
+    flowSpeed: 0.4,
+    turbulence: 0.36,
+    density: 0.58,
+    brightness: 0.6,
+    spread: 0.55,
+    breathingRate: 0.07,
   },
 };
 

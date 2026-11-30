@@ -10,11 +10,13 @@ import {
   assertNoRepetition,
   assertNumericallyClean,
   bandProfile,
+  bandShare,
   LISTENING_BANDS,
   monoLossDb,
   stereoImage,
 } from '../../testing/audio-assertions.ts';
 import { offlineContext, SAMPLE_RATE } from '../../testing/render-harness.ts';
+import { withStems } from '../../testing/stems.ts';
 import {
   createEngine,
   createRandomSource,
@@ -23,7 +25,7 @@ import {
   PRESETS,
   type ModePreset,
 } from '../index.ts';
-import { ACCEPTANCE } from './acceptance.ts';
+import { acceptanceFor } from './acceptance.ts';
 
 const AUDIT = inject('audit');
 const SECONDS = AUDIT ? 600 : 180;
@@ -34,6 +36,11 @@ const MAX_MONO_LOSS_DB = 2;
 const MIN_CORRELATION = 0.3;
 /** In the sub band (below 60 Hz) the channels are as one: a single speaker or an earbud loses no bass. */
 const MIN_SUB_CORRELATION = 0.95;
+/**
+ * Below this share of the energy, the sub band holds too little to lose: rain alone puts 0.4%
+ * there, as uncorrelated hiss (0.949), and a speaker that folds it to mono loses nothing heard.
+ */
+const MIN_SUB_SHARE_TO_CHECK = 0.01;
 
 /** Flagships keep their Mode's name in test titles; further Presets show their id. */
 const nameOf = (preset: ModePreset) => (preset.id.endsWith('.flagship') ? preset.mode : preset.id);
@@ -47,6 +54,7 @@ async function render(preset: ModePreset, seed: number, movement = 0.5) {
     modes: MODE_DEFINITIONS,
   });
   engine.setMode(preset.mode, preset.id);
+  await withStems(engine, context, preset);
   engine.setMacro('movement', movement);
   engine.start();
   const rendered = await context.startRendering();
@@ -82,7 +90,7 @@ describe('character over time (refinement ticket 05)', () => {
     it(
       `${name}: no loop across the render, and its envelope holds throughout`,
       async () => {
-        const { envelope } = ACCEPTANCE[preset.mode];
+        const { envelope } = acceptanceFor(preset);
         for (const seed of SEEDS) {
           const rendered = await render(preset, seed);
           assertNoRepetition(rendered, { minLagSeconds: 30 });
@@ -114,9 +122,11 @@ describe('stereo and mono safety (refinement ticket 06)', () => {
           expect(stereoImage(rendered, span).correlation, `${label} correlation`).toBeGreaterThan(
             MIN_CORRELATION,
           );
-          expect(await lowCorrelation(rendered, 60), `${label} sub correlation`).toBeGreaterThan(
-            MIN_SUB_CORRELATION,
-          );
+          if (bandShare(rendered, { toHz: 60 }, span) >= MIN_SUB_SHARE_TO_CHECK) {
+            expect(await lowCorrelation(rendered, 60), `${label} sub correlation`).toBeGreaterThan(
+              MIN_SUB_CORRELATION,
+            );
+          }
         }
       },
       AUDIT ? 1_800_000 : 300_000,

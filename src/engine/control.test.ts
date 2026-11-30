@@ -275,9 +275,9 @@ describe('engine state snapshot', () => {
     expect(engine.getState().playing).toBe(false);
   });
 
-  it('accepts each of the four modes and ignores unknown ones', () => {
+  it('accepts each mode and ignores unknown ones', () => {
     const engine = createEngine({ context: offlineContext(1) });
-    expect(MODE_IDS).toEqual(['deep-focus', 'creative', 'relax', 'sleep']);
+    expect(MODE_IDS).toEqual(['deep-focus', 'relax', 'sleep', 'adhd']);
     expect(engine.getState().mode).toBe('deep-focus');
 
     for (const mode of MODE_IDS) {
@@ -286,6 +286,6 @@ describe('engine state snapshot', () => {
     }
 
     engine.setMode('party' as ModeId); // e.g. a stale stored preset
-    expect(engine.getState().mode).toBe('sleep');
+    expect(engine.getState().mode).toBe(MODE_IDS.at(-1));
   });
 });

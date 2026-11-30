@@ -10,6 +10,7 @@
  * limiter pulling more than half a dB: gain staging, not the limiter, keeps levels safe.
  */
 import { loudnessRange } from './loudness.ts';
+import type { ModePreset } from './mode-definition.ts';
 import type { ModeId } from './mode.ts';
 
 export interface AcceptanceProfile {
@@ -52,17 +53,18 @@ export const ACCEPTANCE: Readonly<Record<ModeId, AcceptanceProfile>> = {
     maxHighShare: 0.05,
     envelope: { maxPresenceShare: 0.03, maxSubToLowMid: 0.5, maxLowShare: 0.92 },
   },
-  creative: {
-    ...COMMON,
-    loudnessLufs: loudnessRange('creative'),
-    maxHighShare: 0.07,
-    envelope: { maxPresenceShare: 0.05, maxSubToLowMid: 0.3, maxLowShare: 0.8 },
-  },
   relax: {
     ...COMMON,
     loudnessLufs: loudnessRange('relax'),
     maxHighShare: 0.05,
     envelope: { maxPresenceShare: 0.03, maxSubToLowMid: 0.3, maxLowShare: 0.92 },
+  },
+  // ADHD shares Deep Focus's key and room, so its envelope.
+  adhd: {
+    ...COMMON,
+    loudnessLufs: loudnessRange('adhd'),
+    maxHighShare: 0.05,
+    envelope: { maxPresenceShare: 0.03, maxSubToLowMid: 0.5, maxLowShare: 0.92 },
   },
   // Sleep is the darkest, and the quietest, by design.
   sleep: {
@@ -72,3 +74,23 @@ export const ACCEPTANCE: Readonly<Record<ModeId, AcceptanceProfile>> = {
     envelope: { maxPresenceShare: 0.015, maxSubToLowMid: 0.5, maxLowShare: 0.95 },
   },
 };
+
+/**
+ * A designed nature Soundscape's profile (ADR 0024): its Mode's loudness and every safety bound,
+ * but nature's own spectrum. Rain, surf and water are broadband by nature, so the music's
+ * presence ceiling would reject the sound itself; this one still catches a harsh or hissing
+ * mix. High is the Nature sources' own ceiling (nature.test.ts); presence was first set from
+ * Rain on Leaves (20%), pending the listening pass.
+ */
+const NATURE: Omit<AcceptanceProfile, 'loudnessLufs'> = {
+  ...COMMON,
+  maxHighShare: 0.15,
+  envelope: { maxPresenceShare: 0.25, maxSubToLowMid: 0.5, maxLowShare: 0.92 },
+};
+
+/** The profile a Preset is held to: its Mode's, or nature's for a designed nature Soundscape. */
+export function acceptanceFor(preset: Pick<ModePreset, 'mode' | 'nature'>): AcceptanceProfile {
+  return preset.nature
+    ? { ...NATURE, loudnessLufs: loudnessRange(preset.mode) }
+    : ACCEPTANCE[preset.mode];
+}

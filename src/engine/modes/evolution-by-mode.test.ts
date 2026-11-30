@@ -1,9 +1,8 @@
 /**
  * Change over time, Mode against Mode (sound design tickets 05–07): every Mode's internal movement
  * (the brightness and swell walks) stays within its designed rate, and Sleep's rates are the
- * lowest, Creative's the highest; at the output, every Mode's loudness changes slowly enough to
- * stay near the threshold of a noticeable change, Creative's spectrum moves the most, and none
- * repeats.
+ * lowest; at the output, every Mode's loudness changes slowly enough to stay near the threshold
+ * of a noticeable change, and none repeats.
  *
  * Why the rate is judged inside, not at the output (2026-11-30): over 30 s windows the whole
  * mix's loudness moves 1.0–2.0 LU/min in every Mode, Sleep included, mostly from slow beating
@@ -110,14 +109,12 @@ describe('change over time, Mode against Mode', () => {
     AUDIT ? 3_600_000 : 900_000,
   );
 
-  it('designs Sleep the slowest and Creative the fastest, every ceiling', () => {
+  it('designs Sleep the slowest, every ceiling', () => {
     const ceiling = (mode: ModeId) => MODE_DEFINITIONS[mode].maxChangePerMinute;
     for (const key of ['brightness', 'density', 'swellDb'] as const) {
       for (const mode of MODE_IDS) {
         if (mode !== 'sleep')
           expect(ceiling('sleep')[key], `${key} ${mode}`).toBeLessThan(ceiling(mode)[key]);
-        if (mode !== 'creative')
-          expect(ceiling('creative')[key], `${key} ${mode}`).toBeGreaterThan(ceiling(mode)[key]);
       }
     }
   });
@@ -147,16 +144,6 @@ describe('change over time, Mode against Mode', () => {
         );
         expect(each.repetition, `${mode} repetition`).toBeLessThan(MAX_REPETITION_CORRELATION);
       }
-    }
-  });
-
-  it('moves Creative’s spectrum the most', () => {
-    const mean = (mode: ModeId) => {
-      const all = runs.get(mode) ?? [];
-      return all.reduce((sum, each) => sum + each.centroidHzPerMinute, 0) / Math.max(1, all.length);
-    };
-    for (const mode of MODE_IDS) {
-      if (mode !== 'creative') expect(mean('creative'), mode).toBeGreaterThan(mean(mode));
     }
   });
 });

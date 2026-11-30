@@ -1,0 +1,59 @@
+/* One row of tiles, scrolling sideways when a category has more than fit. */
+.row {
+  display: flex;
+  gap: var(--space-2);
+  max-width: min(100%, 32rem);
+  margin: 0;
+  padding: var(--space-1);
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: 5.5rem;
+  min-height: 5rem;
+  padding: var(--space-2) var(--space-1);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  background: var(--surface-glass);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  color: var(--text-secondary);
+  scroll-snap-align: start;
+  transition:
+    border-color var(--duration-gentle) var(--ease-soft),
+    color var(--duration-gentle) var(--ease-soft);
+}
+
+.tile:hover {
+  color: var(--text-primary);
+}
+
+.tile[aria-current='true'] {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+  color: var(--text-primary);
+}
+
+.icon {
+  width: 26px;
+  height: 26px;
+  color: var(--accent);
+}
+
+.name {
+  font-size: var(--text-xs);
+  line-height: 1.25;
+  text-align: center;
+}

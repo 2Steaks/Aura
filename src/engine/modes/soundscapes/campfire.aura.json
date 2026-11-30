@@ -1,0 +1,34 @@
+{
+  "$comment": "Compiled by npm run soundscape from soundscapes/campfire.manifest.json. Edit that, not this.",
+  "id": "campfire",
+  "category": "adhd",
+  "title": "Campfire",
+  "icon": "bonfire",
+  "description": "A crackling campfire close by, the odd pop and hiss, crickets starting up around it and a light wind in the trees.",
+  "nature": {
+    "mix": {
+      "bonfire": 1,
+      "crickets": 0.794,
+      "wind": 0.794
+    },
+    "level": 1
+  },
+  "gainDb": 6,
+  "layers": [
+    {
+      "layer": "fire",
+      "source": "bonfire",
+      "by": "x-aura-source"
+    },
+    {
+      "layer": "crickets",
+      "source": "crickets",
+      "by": "generator"
+    },
+    {
+      "layer": "breeze",
+      "source": "wind",
+      "by": "generator"
+    }
+  ]
+}

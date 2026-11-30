@@ -71,8 +71,8 @@ for (const engine of ENGINES) {
       });
 
       it('switching while playing plays the new Mode; while paused, just chooses it', async () => {
-        await tap(harness, page.getByRole('radio', { name: 'Creative' }));
-        const playing = await until(page, (each) => each.engine?.mode === 'creative');
+        await tap(harness, page.getByRole('radio', { name: 'Focus' }));
+        const playing = await until(page, (each) => each.engine?.mode === 'deep-focus');
         assert.equal(playing.playback, 'playing');
         await tap(harness, page.getByRole('button', { name: 'Pause' }));
         await until(page, (each) => each.engine?.playing === false);
@@ -82,18 +82,16 @@ for (const engine of ENGINES) {
         assert.ok(['paused', 'pausing'].includes(paused.playback), paused.playback);
       });
 
-      it('by keyboard alone: space plays and pauses, 1–4 choose Modes', async () => {
+      it('by keyboard alone: space plays and pauses, the number keys choose Modes', async () => {
         await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
         await page.keyboard.press('Space');
         await until(page, (each) => each.playback === 'playing');
-        await page.keyboard.press('2');
-        await until(
-          page,
-          (each) => each.engine?.mode === 'creative' && each.playback === 'playing',
-        );
+        // The keys follow the categories as shown: 1 ADHD, 2 Sleep, 3 Focus, 4 Relax.
+        await page.keyboard.press('4');
+        await until(page, (each) => each.engine?.mode === 'relax' && each.playback === 'playing');
         await page.keyboard.press('Space');
         await until(page, (each) => each.engine?.playing === false);
-        await page.keyboard.press('1');
+        await page.keyboard.press('3');
         const state = await until(page, (each) => each.engine?.mode === 'deep-focus');
         assert.equal(state.engine?.playing, false);
       });

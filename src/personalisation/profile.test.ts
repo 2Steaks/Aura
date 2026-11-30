@@ -51,7 +51,7 @@ describe('profile view', () => {
   it('says when a preference is carried over from other Modes', async () => {
     const { personalisation } = facade();
     for (let i = 0; i < 8; i++) await personalisation.recordFeedback('relax', 'brightness', -1);
-    const { brightness } = await personalisation.profile('creative');
+    const { brightness } = await personalisation.profile('deep-focus');
     expect(brightness.direction).toBe('less');
     expect(brightness.explanation).toContain('carried over from your other Modes');
   });
@@ -118,9 +118,10 @@ describe('copy', () => {
       /focus|concentrat|productiv|sleep|insomnia|rest(ful)?\b|relax|calm|stress|anxi|mood|wellbeing|well-being|health|brain|mind|cognit|creativ|energ|heal|therap|improv|help(s)? you/i;
     for (const text of texts) {
       // The Mode names themselves are names, not claims.
-      const withoutNames = text.replace(/Deep Focus|Creative|Relax|Sleep/g, '');
+      const withoutNames = text.replace(/Deep Focus|Relax|Sleep/g, '');
       expect(withoutNames, text).not.toMatch(forbidden);
     }
-    expect(texts.length).toBeGreaterThan(100);
+    // Every Mode × dimension pair, both directions, locked and not: the sweep really ran.
+    expect(texts.length).toBeGreaterThan(30 * MODE_IDS.length);
   });
 });

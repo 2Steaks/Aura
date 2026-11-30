@@ -24,7 +24,7 @@ AURA plays one flagship Soundscape per Mode, with a couple of extras hidden in t
 | Focus | `deep-focus` | Label changes from "Deep Focus"; the id stays, so stored data still resolves. |
 | Relax | `relax` | |
 
-**Open: Creative.** It isn't in the category list. Recommendation: keep its Mode definition in the engine, hide it from the home screen, and keep stored sessions and favourites that reference it playable. Revisit once ADHD exists (Creative's wider palette may become an ADHD or Focus Soundscape).
+**Creative is removed** (decided 2026-11-30): the Mode, its flagship, its Scenes and its design sheet go. Stored data that names it (sessions, favourites, profile weights, imported files) is migrated, not left dangling: see ticket 08.
 
 ## Per-Soundscape controls
 

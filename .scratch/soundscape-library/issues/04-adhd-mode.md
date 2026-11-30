@@ -1,6 +1,6 @@
 # 04: ADHD Mode
 
-**Status:** needs-triage
+**Status:** resolved (2026-11-30)
 
 **Blocked by:** 01
 

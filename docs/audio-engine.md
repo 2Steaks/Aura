@@ -7,7 +7,7 @@ The engine is the heart of AURA: a self-contained module in `src/engine/` with n
 | Module boundary, facade rules, signal path, gain staging, limiter, layer contract, randomness, the control clock | [architecture.md](./architecture.md), sections 2 and 4–8 |
 | Every Layer, Parameter and macro, with ranges, smoothing and observed state | [audio-parameter-reference.md](./audio-parameter-reference.md) |
 | The sound-design language shared by the Modes | [sound-design-language.md](./sound-design-language.md) |
-| Each Mode's design | [modes/deep-focus.md](./modes/deep-focus.md), [creative.md](./modes/creative.md), [relax.md](./modes/relax.md), [sleep.md](./modes/sleep.md) |
+| Each Mode's design | [modes/deep-focus.md](./modes/deep-focus.md), [relax.md](./modes/relax.md), [sleep.md](./modes/sleep.md) |
 | How personalisation biases generation | [personalisation-model.md](./personalisation-model.md) |
 | Measurements and findings, ticket by ticket | [development-status.md](./development-status.md) |
 | Decisions | [adr/](./adr/) |
@@ -56,7 +56,7 @@ The limiter should almost never work: headroom comes from gain staging.
 | Master trim | +4 dB (`MASTER_GAIN_DB`) | `master-bus.ts` |
 | Loudness target | −20 LUFS integrated, ±1.5 LU (`LOUDNESS_TARGET_LUFS`, `LOUDNESS_TOLERANCE_LU`) | `src/engine/modes/loudness.ts` |
 | Sleep | 2 LU below the others, by design | `MODE_LOUDNESS_OFFSET_LU` |
-| Per-Mode output trims | Deep Focus +2.7, Creative +3.0, Relax +2.4, Sleep +2.8 dB | `src/engine/modes/catalogue.ts` |
+| Per-Mode output trims | Deep Focus +2.7, Relax +2.4, Sleep +2.8 dB | `src/engine/modes/catalogue.ts` |
 | True peak at the defaults | below −5 dBFS | `ACCEPTANCE` |
 | True peak anywhere in the controls' range | below −1 dBFS | `ACCEPTANCE` |
 | Limiter engagement | under 5% of readings above 0.5 dB of reduction, anywhere in the range | `ACCEPTANCE` |
@@ -73,11 +73,10 @@ Every Mode has its own harmony, frequency profile, modulation, textures and vari
 | Mode | Character | Loudness | Max presence share | Max high share | Max low share | Max sub : low-mid |
 | --- | --- | --- | --- | --- | --- | --- |
 | Deep Focus | Low drone under open fifths and fourths; restrained, even, slow | −20 LUFS | 3% | 5% | 92% | 0.5 |
-| Creative | Wider harmony, brighter colour, more texture, always moving | −20 LUFS | 5% | 7% | 80% | 0.3 |
 | Relax | Rounded ninths and sixths in the low mids; long tails, breathing pace | −20 LUFS | 3% | 5% | 92% | 0.3 |
 | Sleep | Quiet low pedal over soft noise, darkening as the night goes on | −22 LUFS | 1.5% | 3% | 95% | 0.5 |
 
-Common to all four: sub below 60 Hz under 15% of the energy, infrasonic below 25 Hz under 0.5%, mono fold-down losing under 2 dB, inter-channel correlation above 0.3 at maximum movement, and the sub-bass centred (correlation above 0.95 below 60 Hz).
+Common to every Mode: sub below 60 Hz under 15% of the energy, infrasonic below 25 Hz under 0.5%, mono fold-down losing under 2 dB, inter-channel correlation above 0.3 at maximum movement, and the sub-bass centred (correlation above 0.95 below 60 Hz).
 
 These bounds are machine checks, not a verdict on the sound. The baseline measurements show the low band holding 70–89% of the energy in every Mode. Whether to open that up is left to the critical listening pass, which has not been done yet (see the [development status](./development-status.md#milestone-m8-final-refinement-handoff-8)).
 

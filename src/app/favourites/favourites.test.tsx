@@ -10,7 +10,7 @@ import { page, userEvent } from 'vitest/browser';
 import { renderApp, until } from '../testing/render-app.tsx';
 import type { TestServices } from '../testing/test-services.ts';
 
-async function playIn(mode: 'relax' | 'sleep' | 'creative' | 'deep-focus') {
+async function playIn(mode: 'relax' | 'sleep' | 'deep-focus') {
   const test = await renderApp({ settings: { mode } });
   await page.getByRole('button', { name: 'Play' }).click();
   await until(() => test.engine()?.getState().playing === true);
@@ -75,7 +75,7 @@ describe('favourites', () => {
     await userEvent.keyboard('{End}');
     await saveAs('Full room');
     // Somewhere else now.
-    await page.getByRole('radio', { name: 'Creative' }).click();
+    await page.getByRole('radio', { name: 'Sleep' }).click();
     const before = test.engines.length;
     const dialog = await openFavourites();
     await dialog.getByRole('button', { name: 'Play' }).click();

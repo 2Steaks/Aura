@@ -10,6 +10,8 @@ import {
   MACRO_IDS,
   MODE_IDS,
   PARAMETERS,
+  isRetiredMode,
+  withMovedPreset,
   PREFERENCE_DIMENSIONS,
   TEXTURE_SOURCES,
 } from '../engine/index.ts';
@@ -241,9 +243,12 @@ export function readImport(text: string): ImportCheck {
     for (const list of ['events', 'sessions', 'favourites'] as const) {
       need(Array.isArray(file[list]), `the ${list} are missing`);
     }
-    const events = file.events as unknown[];
-    const sessions = file.sessions as unknown[];
-    const favourites = file.favourites as unknown[];
+    // Records of a removed Mode (Creative, ADR 0023) are dropped, so an older file still loads.
+    const current = (each: unknown) => !(isObject(each) && isRetiredMode(each.mode));
+    // Records of a moved Preset (ADHD, ticket 04) move with it.
+    const events = (file.events as unknown[]).filter(current).map(withMovedPreset);
+    const sessions = (file.sessions as unknown[]).filter(current).map(withMovedPreset);
+    const favourites = (file.favourites as unknown[]).filter(current).map(withMovedPreset);
     events.forEach(event);
     sessions.forEach(session);
     favourites.forEach(favourite);

@@ -58,7 +58,7 @@ describe('accessibility', () => {
     expect(live()).toBe('');
     await page.getByRole('button', { name: 'Play' }).click();
     await until(() => test.engine()?.getState().playing === true);
-    await until(() => live() === 'Playing Deep Focus');
+    await until(() => live() === 'Playing Focus');
     await page.getByRole('radio', { name: 'Relax' }).click();
     await until(() => live() === 'Playing Relax');
     await page.getByRole('button', { name: 'Pause' }).click();

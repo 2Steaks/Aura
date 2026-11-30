@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { MODE_DEFINITIONS, PRESETS } from '../../engine/index.ts';
 import { renderApp, until } from '../testing/render-app.tsx';
+import { MODE_COPY } from '../copy.ts';
 
 async function openExplorer() {
   await page.getByRole('button', { name: 'Menu' }).click();
@@ -20,7 +21,7 @@ describe('Soundscape explorer', () => {
   it('lists every curated Preset, grouped by Mode, with character and Scenes', async () => {
     await renderApp();
     const dialog = await openExplorer();
-    for (const name of ['Deep Focus', 'Creative', 'Relax', 'Sleep']) {
+    for (const name of ['Focus', 'Relax', 'Sleep', 'ADHD']) {
       await expect.element(dialog.getByRole('region', { name })).toBeVisible();
     }
     expect(dialog.getByRole('listitem').elements()).toHaveLength(PRESETS.length);
@@ -41,10 +42,10 @@ describe('Soundscape explorer', () => {
     await page.getByRole('button', { name: 'Play' }).click();
     await until(() => test.engine()?.getState().playing === true);
     const dialog = await openExplorer();
-    await dialog.getByRole('button', { name: /^Play Relax/ }).click();
+    await dialog.getByRole('button', { name: `Play Relax: ${MODE_COPY.relax.tagline}` }).click();
     expect(test.engine()?.callsTo('setMode')).toContainEqual(['relax', 'relax.flagship']);
     await expect
-      .element(dialog.getByRole('button', { name: /^Play Relax/ }))
+      .element(dialog.getByRole('button', { name: `Play Relax: ${MODE_COPY.relax.tagline}` }))
       .toHaveAttribute('aria-current', 'true');
     await expect.element(page.getByRole('radio', { name: 'Relax' })).toBeChecked();
   });
@@ -52,7 +53,7 @@ describe('Soundscape explorer', () => {
   it('choosing one while paused starts the sound in it', async () => {
     const test = await renderApp();
     const dialog = await openExplorer();
-    await dialog.getByRole('button', { name: /^Play Sleep/ }).click();
+    await dialog.getByRole('button', { name: `Play Sleep: ${MODE_COPY.sleep.tagline}` }).click();
     await until(() => test.engine()?.getState().playing === true);
     expect(test.engine()?.getState().preset).toBe('sleep.flagship');
   });
@@ -79,7 +80,7 @@ describe('previewing a Soundscape (refinement ticket 13)', () => {
     expect(engine?.callsTo('setMode').at(-1)).toEqual(
       before === null ? ['deep-focus'] : ['deep-focus', before],
     );
-    await expect.element(page.getByRole('radio', { name: 'Deep Focus' })).toBeChecked();
+    await expect.element(page.getByRole('radio', { name: 'Focus' })).toBeChecked();
   });
 
   it('Keep makes it the choice; Go back returns', async () => {
@@ -88,7 +89,7 @@ describe('previewing a Soundscape (refinement ticket 13)', () => {
     await until(() => test.engine()?.getState().playing === true);
     const dialog = await openExplorer();
     await dialog
-      .getByRole('button', { name: /^Preview Creative/ })
+      .getByRole('button', { name: /^Preview Relax/ })
       .first()
       .click();
     await dialog.getByRole('button', { name: 'Go back' }).click();

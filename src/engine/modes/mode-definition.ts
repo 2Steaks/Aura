@@ -13,7 +13,8 @@
  * See docs/sound-design-language.md and docs/modes/ for the design these implement.
  */
 import type { ParameterId } from '../layers/registry.ts';
-import type { NatureSourceId } from '../nature/grid.ts';
+import type { NatureScene, NatureSourceId } from '../nature/grid.ts';
+import type { StemChoice } from '../stems/stem-bus.ts';
 import type { Range } from '../range.ts';
 import type { SoundscapeInput } from '../soundscape/soundscape.ts';
 import type { ModeId } from './mode.ts';
@@ -98,12 +99,41 @@ export interface ModeDefinition {
   };
 }
 
+/**
+ * The controls a Soundscape can show the listener (ADR 0023): the three Listening macros, the
+ * Colour control (with `ModePreset.colour`), the beat and the Nature blender. Volume and the
+ * timer belong to the app and are always there.
+ */
+export const SOUNDSCAPE_CONTROLS = [
+  'intensity',
+  'texture',
+  'movement',
+  'colour',
+  'beat',
+  'nature',
+] as const;
+export type SoundscapeControl = (typeof SOUNDSCAPE_CONTROLS)[number];
+
+/** One axis of a Colour control: 0–1 onto a Parameter, its centre the design's own value. */
+export interface ColourAxis {
+  readonly parameter: ParameterId;
+  readonly min: number;
+  readonly centre: number;
+  readonly max: number;
+}
+
 /** One tuned starting point inside a Mode. */
 export interface ModePreset {
   /** Globally unique id, e.g. `deep-focus.flagship`. */
   readonly id: string;
   readonly mode: ModeId;
   readonly name: string;
+  /**
+   * A designed Soundscape's own words and icon (ADR 0024); the catalogue's Presets have their
+   * copy in the app instead. The icon names one of the app's Soundscape icons.
+   */
+  readonly description?: string;
+  readonly icon?: string;
   /** The Soundscape configuration loaded when this Preset is selected. */
   readonly soundscape: SoundscapeInput;
   /**
@@ -113,15 +143,27 @@ export interface ModePreset {
    */
   readonly scenes?: readonly SceneDefinition[];
   /**
+   * The controls the listener sees for this Soundscape, in order (ADR 0023), and only these: a
+   * Soundscape without `beat` or `nature` plays neither. Every catalogue Preset declares it.
+   */
+  readonly controls?: readonly SoundscapeControl[];
+  /**
+   * A designed nature scene (ADR 0024), heard in place of the listener's Nature blend while
+   * this Preset plays. A nature Soundscape mutes its Layers and carries one.
+   */
+  readonly nature?: NatureScene;
+  /**
+   * Recorded stems (ADR 0025): a set of composed phrases the engine re-sequences over this
+   * Preset's Layers, which become its bed. Its harmony's roots should be the phrases' key.
+   */
+  readonly stems?: StemChoice;
+  /**
    * A Colour control the listener sees for this Preset: the Sound controls' slider, 0–1, maps
    * onto `parameter`, its centre onto `centre` (the design's own value) and its ends onto `min`
    * and `max` (a range sound design has checked against the Mode's limits), linearly in each
-   * half. Set, it holds against the Scenes, as any override does.
+   * half. Set, it holds against the Scenes, as any override does. With `depth`, the control is
+   * a field (soundscape-library ticket 03): across it is this axis, down it is `depth`'s, mapped
+   * the same way (the field's bottom is `depth.max`).
    */
-  readonly colour?: {
-    readonly parameter: ParameterId;
-    readonly min: number;
-    readonly centre: number;
-    readonly max: number;
-  };
+  readonly colour?: ColourAxis & { readonly depth?: ColourAxis };
 }

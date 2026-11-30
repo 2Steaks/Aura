@@ -4,7 +4,7 @@
 
 **Blocked by:** 04
 
-**Status:** ready-for-agent
+**Status:** wontfix
 
 - [x] Creative Mode definition and flagship preset, with all six aspects distinct in structure
 - [x] Test (long render): peak, click, NaN and silence checks pass
@@ -26,3 +26,5 @@ Still open: the conductor and scene evolution (ticket 04), the WAV excerpt and t
 **2026-11-30, change over time measured.** See `05-sleep-soundscape.md`, comment of the same date, for the table across every Mode. Creative: the most change of any Mode (centroid 73 and 77 Hz/min, 2–4× the others), level 1.52 and 1.25 dB/min, no repetition (0.16, 0.13). The test isn't written yet: the cross-Mode rate ordering it would assert depends on the Sleep finding there.
 
 **2026-11-30, later.** Tested in `src/engine/modes/evolution-by-mode.test.ts` (see `05-sleep-soundscape.md`, the later comment of the same date). The WAV excerpt and listening notes stay open.
+
+**2026-11-30:** Creative was removed (ADR 0023, soundscape-library ticket 08). Its design sheet, data and tests are gone; see git history before that change.

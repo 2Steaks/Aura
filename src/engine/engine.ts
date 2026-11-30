@@ -50,8 +50,9 @@ import type { Soundscape, SoundscapeInput } from './soundscape/soundscape.ts';
 import { createSpaceStage, reverbWorkletAvailable } from './space/space-stage.ts';
 import type { BeatSampleBank } from './pulse/beat-bank.ts';
 import { noiseWorkletAvailable } from './noise/noise-source.ts';
-import type { NatureBlend } from './nature/grid.ts';
+import { natureWeights, type NatureBlend, type NatureScene } from './nature/grid.ts';
 import { createNatureBus, type NatureState } from './nature/nature-bus.ts';
+import { createStemBus, type StemBank, type StemState } from './stems/stem-bus.ts';
 
 /**
  * The Engine facade's implementation (architecture §4). Other modules import the public
@@ -101,6 +102,8 @@ export interface EngineSnapshot {
   readonly reverb: 'convolution' | 'algorithmic';
   /** Whether the Pulse has its recorded hits (ADR 0022) or synthesises them. */
   readonly beatSamples: 'recorded' | 'synthesised';
+  /** The stem player (ADR 0025): the set chosen, the phrases scheduled, whether it has any. */
+  readonly stems: StemState & { readonly recorded: boolean };
   /** The Seed of the engine's Random source: with the same calls, the same sound again. */
   readonly seed: number;
   readonly mode: ModeId;
@@ -199,6 +202,9 @@ export interface EngineSnapshot {
   readonly nature: NatureState;
 }
 
+/** How fast a Nature Soundscape's scene follows the blender's marker (as the blend does). */
+const BLEND_GLIDE_SECONDS = 0.25;
+
 /** A transition's length without Mode definitions: several seconds, never a cut. */
 export const DEFAULT_TRANSITION_SECONDS = 10;
 
@@ -292,6 +298,12 @@ export interface Engine {
    */
   setBeatSamples(bank: BeatSampleBank): void;
   /**
+   * Give the stem player its decoded phrases by set (ADR 0025), from the files
+   * `tools/stems/` makes. A Soundscape with stems is silent in them, its bed playing alone,
+   * until its set arrives.
+   */
+  setStemBank(bank: StemBank): void;
+  /**
    * The listener's master volume, 0–1 (1 at creation): loudness only, after the limiter, so
    * the sound's character and every guardrail are unchanged. A cubic taper (0.5 is about
    * −18 dB), gliding over a few tens of milliseconds. Clamped; non-finite values are ignored.
@@ -381,13 +393,31 @@ export function createEngineWithDrive(
   );
   const nature = createNatureBus(context, random.fork('nature'), clock, worklets);
   nature.setTrims(modes[mode]?.natureTrimDb ?? {}, 0);
+  /**
+   * The scene the selected Preset plays: its own, or, for a Nature Soundscape (ticket 05), the
+   * listener's blend at the scene's level once there is one.
+   */
+  const sceneFor = (preset: SelectedPreset): NatureScene | null => {
+    if (!preset.nature) return null;
+    const blend = nature.state().blend;
+    if (!preset.blendMovesScene || !blend) return preset.nature;
+    return { mix: natureWeights(blend.x, blend.y), level: preset.nature.level };
+  };
+  nature.setScene(sceneFor(selected), 0);
   const dry = new GainNode(context);
   // Dry mix and wet return meet in a fixed order (see mix.ts).
   // The sleep timer's wind-down gain, after the dry/wet sum (exactly 1 unless winding down).
   const windDownGain = new GainNode(context);
   windDownGain.connect(bus.input);
   // Nature sums in after the room: it has no sends, it is outdoors (ADR 0021).
-  const returnNodes = connectSummed(context, [dry, space.output, nature.output], windDownGain);
+  // Recorded stems (ADR 0025) sum in beside nature: they carry their own room.
+  const stems = createStemBus(context, random.fork('stems'), clock);
+  stems.setStems(selected.stems ?? null, 0);
+  const returnNodes = connectSummed(
+    context,
+    [dry, space.output, nature.output, stems.output],
+    windDownGain,
+  );
   const layers = createLayerBank(
     context,
     random,
@@ -428,6 +458,8 @@ export function createEngineWithDrive(
   let tier: QualityTier = isQualityTier(qualityTier) ? qualityTier : DEFAULT_QUALITY_TIER;
   /** The Pulse's recorded hits (ADR 0022), once the app hands them over. */
   let beatSamples: BeatSampleBank | null = null;
+  /** Whether the app has handed in decoded stems (ADR 0025). */
+  let stemBank = false;
   let volume = DEFAULT_VOLUME;
   let overrides: Overrides = { layerLevels: {}, parameters: {} };
   /** Context time the output is silent from (a stop's fade done); Infinity while playing. */
@@ -509,6 +541,7 @@ export function createEngineWithDrive(
     layers.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
     space.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
     nature.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
+    stems.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
     bus.silenceBy(context.currentTime + fadeSeconds);
   }
 
@@ -557,6 +590,7 @@ export function createEngineWithDrive(
       layers.start();
       space.start();
       nature.start();
+      stems.start();
     },
     stop(fadeSeconds) {
       const requested =
@@ -626,6 +660,15 @@ export function createEngineWithDrive(
         modes[next]?.natureTrimDb ?? {},
         fresh ? 0 : transitionSeconds(modes[previous], modes[next]),
       );
+      // A nature Soundscape's own scene, or the listener's blend again (ADR 0024).
+      nature.setScene(
+        sceneFor(selected),
+        fresh ? 0 : transitionSeconds(modes[previous], modes[next]),
+      );
+      stems.setStems(
+        selected.stems ?? null,
+        fresh ? 0 : transitionSeconds(modes[previous], modes[next]),
+      );
       // A transition's conductor waits for it to end: its first Scene must not cut short the
       // transition's glides of levels, Parameters and the master spectrum.
       conduct(fresh, transition?.endsAt);
@@ -663,6 +706,11 @@ export function createEngineWithDrive(
     setBeatSamples(bank) {
       if (disposed) return;
       beatSamples = bank;
+    },
+    setStemBank(bank) {
+      if (disposed) return;
+      stemBank = bank.size > 0;
+      stems.setBank(bank);
     },
     setQualityTier(next) {
       if (disposed || !isQualityTier(next) || next === tier) return;
@@ -704,7 +752,10 @@ export function createEngineWithDrive(
       }
     },
     setNature(blend) {
-      if (!disposed) nature.set(blend, silentNow());
+      if (disposed) return;
+      nature.set(blend, silentNow());
+      // In a Nature Soundscape the blender moves the Soundscape itself.
+      if (selected.blendMovesScene) nature.setScene(sceneFor(selected), BLEND_GLIDE_SECONDS);
     },
     getState() {
       const transitionState = () => {
@@ -748,6 +799,7 @@ export function createEngineWithDrive(
         appliedMacros: effectiveMacros(soundscape),
         transition: transitionState(),
         nature: nature.state(),
+        stems: { ...stems.state(), recorded: stemBank },
       };
     },
     getOutputLevel() {
@@ -762,6 +814,7 @@ export function createEngineWithDrive(
       space.stop(DISPOSE_FADE_SECONDS);
       space.dispose(DISPOSE_FADE_SECONDS);
       nature.dispose(DISPOSE_FADE_SECONDS);
+      stems.dispose(DISPOSE_FADE_SECONDS);
       modulation.dispose(DISPOSE_FADE_SECONDS);
       clock.dispose();
       bus.dispose();

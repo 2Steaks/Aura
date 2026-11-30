@@ -213,6 +213,6 @@ describe('preference bias in every Mode', () => {
 
   it('applies every dimension in every Mode', () => {
     expect(PREFERENCE_DIMENSIONS).toEqual(['intensity', 'movement', 'brightness', 'density']);
-    expect(MODE_IDS).toHaveLength(4);
+    expect(MODE_IDS).toEqual(['deep-focus', 'relax', 'sleep', 'adhd']);
   });
 });

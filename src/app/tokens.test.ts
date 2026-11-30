@@ -5,6 +5,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import './styles/global.css';
+import { PRESETS } from '../engine/index.ts';
+import { SOUNDSCAPE_ICON_NAMES } from './components/soundscape-icons.ts';
 import { CLAIM_WORDS, DEVICE_CHANGED_COPY, MODE_COPY, PRESET_COPY, PROBLEM_COPY } from './copy.ts';
 
 const AA_BODY = 4.5;
@@ -46,9 +48,9 @@ const TEXT = [
   '--text-secondary',
   '--text-tertiary',
   '--accent-deep-focus',
-  '--accent-creative',
   '--accent-relax',
   '--accent-sleep',
+  '--accent-adhd',
   '--color-cyan',
   '--color-warning',
 ];
@@ -73,11 +75,21 @@ describe('interface copy', () => {
       ...Object.values(MODE_COPY).flatMap((each) => [each.name, each.tagline, each.description]),
       ...Object.values(PROBLEM_COPY).flatMap((each) => [each.message, each.action]),
       ...Object.values(PRESET_COPY),
+      // Designed Soundscapes bring their own (ADR 0024).
+      ...PRESETS.flatMap((each) => [each.name, each.description ?? '']),
       DEVICE_CHANGED_COPY.message,
       DEVICE_CHANGED_COPY.action,
     ];
     for (const text of copy) {
       for (const word of CLAIM_WORDS) expect(text.toLowerCase()).not.toContain(word);
+    }
+  });
+});
+
+describe('Soundscape icons', () => {
+  it('names only icons the app draws', () => {
+    for (const preset of PRESETS) {
+      if (preset.icon) expect(SOUNDSCAPE_ICON_NAMES, preset.id).toContain(preset.icon);
     }
   });
 });

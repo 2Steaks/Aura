@@ -128,8 +128,6 @@ sound becomes distant.
 ## Transition behaviour
 
 - Transition into Deep Focus: 16 s.
-- From Creative: the brighter pads crossfade down and the fifth-based voicing takes over by
-  voice-leading; the room shortens.
 - From Sleep: the dark low pedal opens gradually; avoid a momentary bass build-up when the two
   drones overlap.
 
@@ -172,6 +170,27 @@ sound becomes distant.
 
 **Listen for** (`renders/audition-deep-focus.soft-noise-*.wav`): whether the slow colour drift is felt over minutes rather than heard happening; any hiss, whoosh or pumping; fatigue after 15 minutes.
 
+## Soft Noise's Colour field (2026-11-30, soundscape-library ticket 03)
+
+A square field and one marker (the noise icon) in place of the Colour slider. The ticket
+suggested reusing the Nature grid's cells of noise colours; Soft Noise has only two bands
+(pink around 900 Hz, brown around 320 Hz), and an air band would break Deep Focus's presence
+limit, so the field is two continuous axes instead, over one marker-drag component shared with
+the Nature blender (`usePadDrag`):
+
+| Axis | Parameter | Ends | Centre |
+|---|---|---|---|
+| Across: Dark → Bright | `organic-noise.brightness` | 0 → 0.75 (every band −1 octave → +½ octave) | 0.5, the design |
+| Down: Light → Deep | `organic-noise.low` | 0 → 1 (the brown band −18 dB → +6 dB) | 0.5, the design |
+
+`low` holds the loudness as it moves (`lowLevelling`, from a measured 77% loudness share for
+the brown band): across the field Soft Noise measures −19.5 to −20.2 LUFS where it would
+otherwise swing from −26 to −15. Both glide (1–2 s), so a fast drag has no click
+(`soft-noise.test.ts`). With the rumble taken out, the share in 2–5 kHz grows: 17% at the light,
+bright corner, held to its own ceiling (`SOFT_NOISE_LIGHT_MAX_PRESENCE`, 20%). The dark, deep
+quarter keeps Deep Focus's 3%. **Listening PENDING:** is the light half pleasant, or should the
+field stop short of 0?
+
 ## Tuned values (2026-11-28)
 
 What the flagship Preset (`src/engine/modes/catalogue.ts`) actually ships with after the sound
@@ -191,11 +210,8 @@ design phase's measurements. The numbers above are the design targets these were
 - **Personalisation caps, less/more in macro units:** intensity 0.25/0.25; movement 0.25/0.15; brightness 0.25/0.15; density 0.25/0.2.
 - **Nature (ADR 0021):** birds −4 dB, thunder −4 dB, leaves −2 dB, bonfire −2 dB, crickets −2 dB from their design (`natureTrimDb`): birdsong, a roll, a pop, a skitter of leaves or a near cricket pulls attention, so they sit back. Level only.
 
-## ADHD (third Soundscape, 2026-11-30)
+## ADHD (2026-11-30)
 
-The owner asked for an ADHD option in Deep Focus. It is the flagship's key, harmony and room with more going on, for a listener who finds the flagship too still (`src/engine/modes/catalogue.ts`, `ADHD`). Named as the owner asked; described only by how it sounds (`CLAIM_WORDS`).
-
-- **A beat from the start**: the Pulse at level 0.7, Minimal on the drum machine (ADR 0019, ADR 0022), tempo 0.3 (about 107 BPM), reverb send 0.3, no delay. The listener can change or switch it off in Sound controls; that choice is kept for this Soundscape alone.
-- **More events**: grains, the odd low resonance and rare glints, 4–8 a minute (the flagship has none), the event-rate macro 0.6–1.4.
-- **Faster harmony and movement**: chords change every 35–80 s (the flagship 60–150 s), modulation rate 0.85 and depth 0.7 (0.62 and 0.58), the pad, foundation and noise movement 0.5, a little air in the noise.
-- **Checked like every Soundscape**: loudness, spectral envelope, safety and the no-loop check over 180 s, with its beat playing (`acceptance.test.ts`, `character.test.ts`). **Listening PENDING.**
+ADHD was first designed here as a third Deep Focus Soundscape (the flagship's key, harmony and room
+with a beat on, more events and faster harmony), and then became its own Mode (soundscape-library
+ticket 04). Its design sheet is [`adhd.md`](./adhd.md).

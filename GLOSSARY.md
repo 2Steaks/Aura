@@ -5,7 +5,7 @@ AURA is a personal, local-first generative ambient audio instrument. It generate
 ## Listening experience
 
 **Mode**:
-One of AURA's four designed sound environments: Deep Focus, Creative, Relax or Sleep. Each has its own harmonic vocabulary, frequency profile, modulation character, textures and variation ranges.
+One of AURA's designed sound environments: Deep Focus, Relax or Sleep (Creative was removed, ADR 0023). Each has its own harmonic vocabulary, frequency profile, modulation character, textures and variation ranges.
 _Avoid_: Program, scene, channel, "focus music"
 
 **Mode definition**:
@@ -27,6 +27,18 @@ _Avoid_: Patch, favourite (a favourite is a Preset the listener has marked), sna
 **Further Soundscape**:
 A Preset beyond its Mode's flagship (the default), such as Soft Noise in Deep Focus. It plays within its Mode's limits and may bring its own Scenes (ADR 0018). `PRESETS` lists every Preset; `FLAGSHIP_PRESETS` only the four defaults.
 _Avoid_: Variant, sub-mode
+
+**Designed Soundscape**:
+A Further Soundscape made with the soundscape tool (ADR 0024): designed as a Composition Manifest in `soundscapes/`, compiled to a `*.aura.json` file the app finds by itself, with its own title, icon, words and category. Today it is a Nature scene: a fixed mix of up to four Nature sources, the music Layers silent.
+_Avoid_: Custom soundscape, user soundscape (listeners don't make them), track
+
+**Composition Manifest**:
+The nature-soundscape-designer skill's JSON design for a place: its layers, sources, gains, ecology and timeline. The design's source of truth; AURA compiles it, and plays what its engine can (the compiler says what it can't).
+_Avoid_: Preset file (that is the compiled `*.aura.json`)
+
+**Nature scene**:
+A designed Soundscape's own Nature mix (`NatureScene`). While it plays it replaces the listener's Nature blend, which is kept and returns afterwards.
+_Avoid_: Blend (that is the listener's marker on the grid)
 
 **Preview**:
 Trying a Soundscape from the explorer while something plays: it cross-fades in without becoming the listener's choice. Keep makes it the choice; going back, or leaving the explorer, cross-fades back to what was playing.
@@ -127,7 +139,7 @@ The shared acoustic space after the Layers: one reverb (a convolver with a proce
 _Avoid_: Effects chain, FX bus, reverb (the reverb is one part of it)
 
 **Nature blender**:
-The listener's blend of literal outdoor sounds (ADR 0021): nine sources on a 3×3 grid and one marker, whose four neighbouring sources blend on equal-power curves. Each source is a Bloom on the Nature bus, which sums in beside the Layers, after the space stage. It isn't part of a Soundscape: the listener sets it, like the volume.
+The listener's blend of literal outdoor sounds (ADR 0021): nine sources on a 3×3 grid and one marker, whose four neighbouring sources blend on equal-power curves. Each source is a Bloom on the Nature bus, which sums in beside the Layers, after the space stage. Since soundscape-library ticket 05 it is the one control of the Nature Soundscape (in Relax and Sleep), not an overlay under the music: the marker moves that Soundscape's Nature scene. Where the marker was left is remembered across both.
 _Avoid_: Ambience layer, soundscape (a Soundscape is the Mode's music), environmental texture (that is a Layer)
 
 **Worklet fallback**:

@@ -3,7 +3,12 @@
  * controls, 0–1, mapped onto one of its Parameters within a checked range. The value is
  * remembered per Preset, and applied as an override whenever that Preset starts.
  */
-import { PRESETS, type EngineSnapshot, type ModePreset } from '../../engine/index.ts';
+import {
+  PRESETS,
+  type ColourAxis,
+  type EngineSnapshot,
+  type ModePreset,
+} from '../../engine/index.ts';
 import type { EngineHost } from '../engine-host.ts';
 import type { SettingsRepository } from '../settings.ts';
 
@@ -18,7 +23,7 @@ export function colourControlFor(presetId: string | null | undefined): ColourCon
 }
 
 /** Slider to Parameter, linear in each half: its centre is the design's own value. */
-export function toParameter(control: ColourControl, slider: number): number {
+export function toParameter(control: ColourAxis, slider: number): number {
   const at = Math.min(1, Math.max(0, slider));
   return at <= 0.5
     ? control.min + (control.centre - control.min) * (at / 0.5)
@@ -26,7 +31,7 @@ export function toParameter(control: ColourControl, slider: number): number {
 }
 
 /** Parameter to slider, the inverse. */
-export function toSlider(control: ColourControl, value: number): number {
+export function toSlider(control: ColourAxis, value: number): number {
   const at =
     value <= control.centre
       ? (0.5 * (value - control.min)) / (control.centre - control.min)
@@ -37,13 +42,25 @@ export function toSlider(control: ColourControl, value: number): number {
 /** Where the slider sits: the engine's override if set, else the remembered value. */
 export function colourOf(
   engine: EngineSnapshot | null,
-  control: ColourControl,
+  control: ColourAxis,
   presetId: string,
   settings: SettingsRepository,
 ): number {
   const override = engine?.overrides.parameters[control.parameter];
   if (override !== undefined) return toSlider(control, override);
   return settings.load().colours[presetId] ?? DESIGNED_COLOUR;
+}
+
+/** Where a Colour field's marker sits down it, as `colourOf` across it. */
+export function depthOf(
+  engine: EngineSnapshot | null,
+  depth: ColourAxis,
+  presetId: string,
+  settings: SettingsRepository,
+): number {
+  const override = engine?.overrides.parameters[depth.parameter];
+  if (override !== undefined) return toSlider(depth, override);
+  return settings.load().depths[presetId] ?? DESIGNED_COLOUR;
 }
 
 /**
@@ -56,7 +73,12 @@ export function applyRememberedColour(audio: EngineHost, settings: SettingsRepos
   const control = colourControlFor(engine?.preset);
   if (!engine?.preset || !control) return;
   if (engine.overrides.parameters[control.parameter] !== undefined) return;
-  const remembered = settings.load().colours[engine.preset];
-  if (remembered === undefined) return;
-  audio.setParameter(control.parameter, toParameter(control, remembered));
+  const saved = settings.load();
+  const remembered = saved.colours[engine.preset];
+  if (remembered !== undefined)
+    audio.setParameter(control.parameter, toParameter(control, remembered));
+  const depth = saved.depths[engine.preset];
+  if (control.depth && depth !== undefined) {
+    audio.setParameter(control.depth.parameter, toParameter(control.depth, depth));
+  }
 }

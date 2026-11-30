@@ -35,14 +35,33 @@ export {
   type PreferenceDimension,
 } from './macros/macros.ts';
 export { QUALITY_LIMITS, QUALITY_TIERS, type QualityTier } from './quality.ts';
-export { MODE_IDS, type ModeId } from './modes/mode.ts';
+export {
+  MODE_IDS,
+  MOVED_PRESETS,
+  isRetiredMode,
+  withMovedPreset,
+  type ModeId,
+} from './modes/mode.ts';
+export type { NatureScene } from './nature/grid.ts';
+export {
+  STEM_CROSSFADE_SECONDS,
+  STEM_NO_REPEAT,
+  STEM_SETS,
+  type StemBank,
+  type StemSet,
+  type StemChoice,
+} from './stems/stem-bus.ts';
 export type {
   MacroDefaults,
   ModeDefinition,
   ModePreset,
   SceneDefinition,
+  SoundscapeControl,
+  ColourAxis,
 } from './modes/mode-definition.ts';
+export { SOUNDSCAPE_CONTROLS } from './modes/mode-definition.ts';
 export { FLAGSHIP_PRESETS, MODE_DEFINITIONS, PRESETS } from './modes/catalogue.ts';
+export { loudnessRange } from './modes/loudness.ts';
 export type { ConductorScene } from './conductor/conductor.ts';
 export { createRandomSource, type RandomSource } from './random/random-source.ts';
 export type {

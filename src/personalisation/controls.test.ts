@@ -3,7 +3,7 @@
  * real IndexedDB where a test checks that storage is empty, a fixed clock throughout.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createEngine, NEUTRAL_PREFERENCE } from '../engine/index.ts';
+import { createEngine, MODE_IDS, NEUTRAL_PREFERENCE } from '../engine/index.ts';
 import { offlineContext } from '../testing/render-harness.ts';
 import {
   createIndexedDbStore,
@@ -78,13 +78,14 @@ describe('learning controls', () => {
 
   it('"don’t learn from this session" leaves out that session’s signals', async () => {
     const { clock, personalisation } = facade();
-    await personalisation.recordFeedback('creative', 'density', 1);
-    const { id } = await personalisation.startSession('creative');
-    for (let i = 0; i < 5; i++) await personalisation.recordFeedback('creative', 'density', -1, id);
+    await personalisation.recordFeedback('deep-focus', 'density', 1);
+    const { id } = await personalisation.startSession('deep-focus');
+    for (let i = 0; i < 5; i++)
+      await personalisation.recordFeedback('deep-focus', 'density', -1, id);
     clock.now += LONG_SESSION_MS * 2;
     await personalisation.endSession(id, 'user-stop');
     await personalisation.excludeSession(id);
-    const { density } = await personalisation.preference('creative');
+    const { density } = await personalisation.preference('deep-focus');
     expect(density.lean).toBeGreaterThan(0);
     expect(density.evidence).toBeCloseTo(1, 1);
     // Still in the history.
@@ -134,7 +135,7 @@ describe('reset', () => {
     expect(await store.sessions()).toEqual([]);
     expect(await store.favourites()).toEqual([]);
     expect(await store.settings()).toEqual(DEFAULT_SETTINGS);
-    for (const mode of ['deep-focus', 'creative', 'relax', 'sleep'] as const) {
+    for (const mode of MODE_IDS) {
       expect(await personalisation.bias(mode)).toEqual(NEUTRAL_PREFERENCE);
     }
   });

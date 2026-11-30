@@ -10,28 +10,30 @@ On a computer: **Space** plays and pauses; **1–4** choose the Modes.
 
 If the system stops the sound (a phone call, another app taking the audio, the browser putting the page to sleep), AURA says so and waits for a tap to carry on. If your headphones or speakers change, it pauses rather than suddenly playing out loud. You can change that in Settings.
 
-## The four Modes
+## The categories
 
-Each Mode is its own sound world, not the same sound at a different speed:
+The home screen shows four categories, each with its icon: **ADHD, Sleep, Focus and Relax**. Above them sit the chosen category's Soundscapes, a tile each with its own icon and name; the one playing is marked, and a tap plays another. On a computer, the number keys 1–4 choose a category in that order.
 
-- **Deep Focus**: a low drone under open, unhurried harmony. Restrained and even; it changes slowly and stays in the background.
-- **Creative**: wider harmony, brighter colours and more organic texture, always gently on the move.
+Each category (a Mode) is its own sound world, not the same sound at a different speed:
+
+- **Focus**: a low drone under open, unhurried harmony. Restrained and even; it changes slowly and stays in the background.
 - **Relax**: rounded chords in the low mids with long, spacious tails and a soft, breathing pace.
 - **Sleep**: a quiet low pedal over a soft bed of noise that slowly darkens and settles. The quietest and darkest Mode, by design.
+- **ADHD**: Deep Focus's open harmony over a low drone with more going on: a soft, steady beat from a drum machine (on from the start; turn it off in Sound controls), chords that move more often and small sounds drifting through.
 
 Switching Mode while playing cross-fades into the new one over several seconds. While paused, it just chooses it. The Modes are level-matched, so switching shouldn't need a volume change (Sleep sits a little lower).
 
 ## Sound controls
 
-Tap **Sound controls** under the Play button:
+Tap **Sound controls** under the Play button. Each Soundscape shows only its own controls: the music Soundscapes have Intensity, Texture, Movement and the beat; Soft Noise has only its Colour; Nature has only its blender. Volume and the timer are always there.
 
 - **Intensity**: from recessive to present.
 - **Texture**: from smooth to grainy.
 - **Movement**: from still to evolving.
-- **Colour** (Soft Noise only): from dark to bright. The centre is the design's own colour; untouched, the colour drifts slowly, and once set it stays where you put it.
+- **Colour** (Soft Noise only): a field with the noise icon on it. Drag it left for darker noise and right for brighter; up for lighter (less of the low rumble) and down for deeper (more of it). The loudness stays the same wherever you put it. The centre is the design's own colour; untouched, the colour drifts slowly, and once set it stays where you put it. With a keyboard or screen reader, the field is two sliders, Colour and Depth.
 - **Volume**.
 - **Beat**: off unless you switch it on. Then choose **Heartbeat** (a muted frame drum, a double thump), **Soft pulse** (marimba notes in the Mode's key) or **Minimal** (a cajon, shaker and claves), its **Tempo** and its **Beat level**. In Deep Focus the drums are a soft drum machine instead. The hits are recordings; the rhythm is AURA's own, steady while each hit varies a little.
-- **Nature**: turn it on to blend outdoor sounds under the music. Drag the marker across the grid of nine (birds, brook, rain, leaves, wind, thunder, bonfire, crickets, waves); the sounds around it blend, up to four at once, and a tap in the middle of a square plays that sound alone. **Level** sets how loud nature sits. Deep Focus and Sleep keep the sounds that catch the ear (birdsong, thunder, the fire's pops, skittering leaves, crickets) a little further back. Nature stays as you left it across Modes and next time.
+- **Nature** (the Nature Soundscape in Relax and Sleep): outdoor sounds alone, no music. Drag the marker across the grid of nine (birds, brook, rain, leaves, wind, thunder, bonfire, crickets, waves); the sounds around it blend, up to four at once, and a tap in the middle of a square plays that sound alone. Volume sets how loud it is. Sleep keeps the sounds that catch the ear (birdsong, thunder, the fire's pops, skittering leaves, crickets) a little further back. Where you leave the marker is remembered. The music Soundscapes no longer have nature under them.
 - **Timer** (every Mode except Sleep, which has its own on the main screen).
 
 Each Mode remembers its own controls. Every change glides rather than jumps.
@@ -47,7 +49,7 @@ On iPhone, locking the screen may pause the sound. That's a limit of web apps on
 
 ## Exploring and favourites
 
-**Menu → Soundscapes** lists each Mode's Soundscapes and the scenes each moves through. Deep Focus has three: the flagship's held chords; **Soft Noise**: organic noise alone, balanced between dark and bright, with no tones at all; and **ADHD**: the flagship with more going on, a steady soft beat from a drum machine already on, chords that change more often and small sounds drifting through. Each Soundscape keeps its own beat setting, so turning the beat off in one leaves the others as they were.
+**Menu → Soundscapes** lists every category's Soundscapes and the scenes each moves through, the same ones the home screen shows as tiles: Focus has its held chords, **Soft Noise** (organic noise alone, balanced between dark and bright, with no tones at all) and Mountain Stream; Relax adds Evening, Rain on Leaves and Nature; Sleep adds Night Crickets and Nature; ADHD adds Campfire. Each Soundscape keeps its own beat setting, so turning the beat off in one leaves the others as they were.
 
 - **Play** switches to it.
 - **Preview** (while something is playing) cross-fades it in without committing. **Keep** makes it your choice; **Go back**, or closing the list, cross-fades back to what you were hearing.

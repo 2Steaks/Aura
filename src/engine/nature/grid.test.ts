@@ -8,6 +8,7 @@ import {
   NATURE_GRID,
   NATURE_SOURCES,
   natureWeights,
+  sceneWeights,
   type NatureSourceId,
 } from './grid.ts';
 
@@ -63,5 +64,26 @@ describe('the Nature grid', () => {
   it('rejects a blend with a non-finite value', () => {
     expect(clampNatureBlend({ x: NaN, y: 0, level: 1 })).toBeNull();
     expect(clampNatureBlend({ x: 0, y: 0, level: Infinity })).toBeNull();
+  });
+});
+
+describe('a designed scene’s weights (ADR 0024)', () => {
+  it('keeps the mix’s balance at the blend’s constant power', () => {
+    const weights = sceneWeights({ rain: 1, leaves: 0.5 });
+    expect(heard(weights)).toEqual(['rain', 'leaves']);
+    expect(weights.rain / weights.leaves).toBeCloseTo(2, 12);
+    expect(power(weights)).toBeCloseTo(1, 12);
+  });
+
+  it('plays only the strongest four sources', () => {
+    const weights = sceneWeights({ birds: 0.2, brook: 1, rain: 0.9, wind: 0.8, waves: 0.7 });
+    expect(heard(weights).sort()).toEqual(['brook', 'rain', 'waves', 'wind']);
+    expect(power(weights)).toBeCloseTo(1, 12);
+  });
+
+  it('ignores zero, negative, non-finite and unknown entries; nothing left is silence', () => {
+    const mix = { rain: 0, wind: -1, brook: Number.NaN, owls: 1 } as Record<string, number>;
+    expect(heard(sceneWeights(mix))).toEqual([]);
+    expect(heard(sceneWeights({ ...mix, birds: 0.3 }))).toEqual(['birds']);
   });
 });

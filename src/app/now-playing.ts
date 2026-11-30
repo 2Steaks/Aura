@@ -1,6 +1,6 @@
 /** What the Listening view names as playing, from the engine's snapshot (pure). */
 import { PRESETS, type EngineSnapshot, type ModeId } from '../engine/index.ts';
-import { MODE_COPY } from './copy.ts';
+import { MODE_COPY, soundscapeName } from './copy.ts';
 
 export interface NowPlaying {
   readonly mode: ModeId;
@@ -16,7 +16,10 @@ export function nowPlaying(snapshot: EngineSnapshot | null, chosenMode: ModeId):
   const mode = snapshot?.mode ?? chosenMode;
   const copy = MODE_COPY[mode];
   const preset = PRESETS.find((each) => each.id === snapshot?.preset);
-  const presetName = preset && preset.name !== copy.name ? preset.name : null;
   const scene = snapshot?.playing ? snapshot.scene?.name : undefined;
-  return { mode, modeName: copy.name, soundscape: scene ?? presetName ?? copy.tagline };
+  return {
+    mode,
+    modeName: copy.name,
+    soundscape: scene ?? (preset ? soundscapeName(preset) : copy.tagline),
+  };
 }

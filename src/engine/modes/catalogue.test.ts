@@ -7,7 +7,14 @@
 import { describe, expect, it } from 'vitest';
 import { validateSoundscape } from '../soundscape/validate.ts';
 import type { Soundscape } from '../soundscape/soundscape.ts';
-import { FLAGSHIP_PRESETS, MODE_DEFINITIONS, flagshipPreset, presetById } from './catalogue.ts';
+import {
+  FLAGSHIP_PRESETS,
+  MODE_DEFINITIONS,
+  PRESETS,
+  flagshipPreset,
+  presetById,
+} from './catalogue.ts';
+import { SOUNDSCAPE_CONTROLS } from './mode-definition.ts';
 import { MODE_IDS, type ModeId } from './mode.ts';
 import type { ModeDefinition } from './mode-definition.ts';
 
@@ -44,6 +51,22 @@ describe('the Mode catalogue', () => {
     }
   });
 
+  it('gives every Soundscape its own controls (ADR 0023): known, once each, Colour where it has one', () => {
+    for (const preset of PRESETS) {
+      expect(preset.controls, preset.id).toBeDefined();
+      const controls = preset.controls ?? [];
+      // A designed nature Soundscape has none: only volume and the timer (ADR 0024).
+      if (!preset.nature) expect(controls.length, preset.id).toBeGreaterThan(0);
+      expect(new Set(controls).size, preset.id).toBe(controls.length);
+      for (const each of controls) expect(SOUNDSCAPE_CONTROLS, preset.id).toContain(each);
+      expect(controls.includes('colour'), preset.id).toBe(preset.colour !== undefined);
+    }
+  });
+
+  it('gives every Soundscape an icon (ADR 0023)', () => {
+    for (const preset of PRESETS) expect(preset.icon, preset.id).toMatch(/^[a-z-]+$/);
+  });
+
   it('keeps every reviewed value inside the engine bounds (validation does not clamp it)', () => {
     for (const mode of MODE_IDS) {
       const raw = presetFor(mode).soundscape;
@@ -76,33 +99,27 @@ describe('the Mode catalogue', () => {
   });
 
   it('keeps the designed structural differences between the Modes', () => {
-    const pitchSetSize = MODE_IDS.map((mode) => valid(mode).harmony.pitchSet.length);
-    expect(pitchSetSize[0]).toBeLessThan(pitchSetSize[2] as number); // Deep Focus < Relax
-    expect(pitchSetSize[2]).toBeLessThan(pitchSetSize[1] as number); // Relax < Creative
-    expect(pitchSetSize[3]).toBeLessThan(pitchSetSize[0] as number); // Sleep < Deep Focus
+    const pitchSetSize = (mode: ModeId) => valid(mode).harmony.pitchSet.length;
+    expect(pitchSetSize('deep-focus')).toBeLessThan(pitchSetSize('relax'));
+    expect(pitchSetSize('sleep')).toBeLessThan(pitchSetSize('deep-focus'));
 
-    const highCut = MODE_IDS.map((mode) => valid(mode).frequency.highCutHz);
-    expect(highCut[3]).toBeLessThan(highCut[0] as number); // Sleep < Deep Focus
-    expect(highCut[0]).toBeLessThan(highCut[2] as number); // Deep Focus < Relax
-    expect(highCut[2]).toBeLessThan(highCut[1] as number); // Relax < Creative
+    const highCut = (mode: ModeId) => valid(mode).frequency.highCutHz;
+    expect(highCut('sleep')).toBeLessThan(highCut('deep-focus'));
+    expect(highCut('deep-focus')).toBeLessThan(highCut('relax'));
 
-    const chordChangeMin = MODE_IDS.map((mode) => valid(mode).harmony.chordChangeSeconds.min);
-    expect(chordChangeMin[3]).toBeGreaterThan(chordChangeMin[0] as number); // Sleep slowest
-    expect(chordChangeMin[0]).toBeGreaterThan(chordChangeMin[1] as number); // Creative fastest
+    const chordChangeMin = (mode: ModeId) => valid(mode).harmony.chordChangeSeconds.min;
+    expect(chordChangeMin('sleep')).toBeGreaterThan(chordChangeMin('deep-focus')); // Sleep slowest
 
-    const eventDensity = MODE_IDS.map((mode) => valid(mode).texture.eventsPerMinute.max);
-    expect(eventDensity[0]).toBe(0); // Deep Focus: steady bed
-    expect(eventDensity[3]).toBe(0); // Sleep: steady bed
-    expect(eventDensity[2]).toBeLessThan(eventDensity[1] as number); // Relax < Creative
+    const eventDensity = (mode: ModeId) => valid(mode).texture.eventsPerMinute.max;
+    expect(eventDensity('deep-focus')).toBe(0); // Deep Focus: steady bed
+    expect(eventDensity('sleep')).toBe(0); // Sleep: steady bed
+    expect(eventDensity('relax')).toBeGreaterThan(0);
 
-    const levels = MODE_IDS.map((mode) => valid(mode).layers.levels);
-    const loudest = (index: number) =>
-      Object.entries(levels[index] ?? {}).sort(([, a], [, b]) => b - a)[0]?.[0];
-    expect(loudest(0)).toBe('deep-drone'); // Deep Focus drone-led
-    expect(loudest(1)).toBe('harmonic-pad'); // Creative pad-led
-    expect(loudest(3)).toBe('deep-drone'); // Sleep drone-led
-    const relaxLoudest = Object.entries(levels[2] ?? {}).sort(([, a], [, b]) => b - a)[0]?.[0];
-    expect(['harmonic-pad', 'atmospheric-foundation']).toContain(relaxLoudest);
+    const loudest = (mode: ModeId) =>
+      Object.entries(valid(mode).layers.levels).sort(([, a], [, b]) => b - a)[0]?.[0];
+    expect(loudest('deep-focus')).toBe('deep-drone'); // Deep Focus drone-led
+    expect(loudest('sleep')).toBe('deep-drone'); // Sleep drone-led
+    expect(['harmonic-pad', 'atmospheric-foundation']).toContain(loudest('relax'));
   });
 });
 

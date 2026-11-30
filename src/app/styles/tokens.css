@@ -30,9 +30,9 @@
 
   /* Per-Mode accent slots; `data-mode` on the app root picks one. */
   --accent-deep-focus: #7fc6e6;
-  --accent-creative: #a5a8f2;
   --accent-relax: #c7a9dc;
   --accent-sleep: #8f97cc;
+  --accent-adhd: #78d6ce;
   --accent: var(--accent-deep-focus);
   --accent-glow: rgb(127 198 230 / 0.22);
 
@@ -100,11 +100,6 @@
   --accent-glow: rgb(127 198 230 / 0.22);
 }
 
-[data-mode='creative'] {
-  --accent: var(--accent-creative);
-  --accent-glow: rgb(165 168 242 / 0.22);
-}
-
 [data-mode='relax'] {
   --accent: var(--accent-relax);
   --accent-glow: rgb(199 169 220 / 0.22);
@@ -113,6 +108,11 @@
 [data-mode='sleep'] {
   --accent: var(--accent-sleep);
   --accent-glow: rgb(143 151 204 / 0.16);
+}
+
+[data-mode='adhd'] {
+  --accent: var(--accent-adhd);
+  --accent-glow: rgb(120 214 206 / 0.22);
 }
 
 @media (prefers-reduced-motion: reduce) {

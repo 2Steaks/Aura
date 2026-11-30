@@ -29,14 +29,14 @@
 .mode[data-mode='deep-focus'] {
   color: var(--accent-deep-focus);
 }
-.mode[data-mode='creative'] {
-  color: var(--accent-creative);
-}
 .mode[data-mode='relax'] {
   color: var(--accent-relax);
 }
 .mode[data-mode='sleep'] {
   color: var(--accent-sleep);
+}
+.mode[data-mode='adhd'] {
+  color: var(--accent-adhd);
 }
 
 .meta {

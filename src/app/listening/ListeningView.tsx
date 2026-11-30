@@ -36,9 +36,11 @@ import { SleepControls } from './SleepControls.tsx';
 import { StorageNotice } from './StorageNotice.tsx';
 import { UpdatePrompt } from './UpdatePrompt.tsx';
 import { ModeSelector } from './ModeSelector.tsx';
+import { SoundscapeRow } from './SoundscapeRow.tsx';
 import { PlayButton } from './PlayButton.tsx';
 import { useShortcuts } from './shortcuts.ts';
-import { applyRemembered } from './sound-memory.ts';
+import { shows } from './controls.ts';
+import { applyRemembered, soundscapeOf } from './sound-memory.ts';
 import { SoundControls } from './SoundControls.tsx';
 import styles from './ListeningView.module.css';
 
@@ -80,8 +82,17 @@ export function ListeningView() {
     audio.setMode(initial.mode);
     applyRemembered(audio, initial, initial.mode);
     audio.setVolume(initial.volume);
-    audio.setNature(natureBlend(initial.nature));
   }, [audio, initial]);
+
+  // Nature plays only under a Soundscape that shows the blender (ADR 0023), as the listener
+  // left it; a Soundscape without one (Soft Noise) silences it until another brings it back.
+  const soundscape = soundscapeOf(engine, chosen);
+  useEffect(() => {
+    // Only a Nature Soundscape plays the blend (ticket 05): there, it is always on.
+    audio.setNature(
+      shows(soundscape, 'nature') ? natureBlend({ ...settings.load().nature, on: true }) : null,
+    );
+  }, [soundscape, audio, settings]);
 
   // What the listener hears, from the lifecycle's one playback state.
   const sounding = heard === 'playing' || heard === 'starting';
@@ -325,6 +336,17 @@ export function ListeningView() {
             </div>
             {controlsOpen && <SoundControls id="sound-controls" mode={shown.mode} />}
             {shown.mode === 'sleep' && <SleepControls />}
+            {/* Tuning one Soundscape, the others step aside: the dock must fit a phone. */}
+            {!controlsOpen && (
+              <SoundscapeRow
+                mode={shown.mode}
+                current={engine?.mode === shown.mode ? engine.preset : null}
+                onPlay={(preset) => {
+                  setPreview(null);
+                  playSoundscape(preset.mode, preset.id);
+                }}
+              />
+            )}
             <ModeSelector mode={shown.mode} onSelect={onMode} />
             <div className={styles.transport}>
               <button
