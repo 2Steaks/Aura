@@ -1,0 +1,107 @@
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.label {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+/*
+ * The field: dark (warm brown) on the left to bright on the right, deep (dense) at the bottom
+ * to light at the top. The whole field is the hit area.
+ */
+.pad {
+  position: relative;
+  width: min(100%, 17rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(to bottom, rgb(230 234 247 / 0.1), transparent 45%, rgb(4 6 16 / 0.55)),
+    linear-gradient(to right, rgb(74 46 30 / 0.85), rgb(120 92 120 / 0.6), rgb(150 190 220 / 0.6));
+  touch-action: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The two sliders behind it carry the keyboard focus; the field shows it. */
+.field:focus-within .pad {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.end {
+  position: absolute;
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+
+.top {
+  top: var(--space-1);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.bottom {
+  bottom: var(--space-1);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.left {
+  left: var(--space-1);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.right {
+  right: var(--space-1);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.marker {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-glow) 0%, rgb(6 10 26 / 0.6) 75%);
+  box-shadow: 0 0 18px var(--accent-glow);
+  color: var(--text-primary);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition:
+    left var(--duration-quick) var(--ease-out),
+    top var(--duration-quick) var(--ease-out);
+}
+
+.pad:active .marker {
+  transition: none;
+}
+
+.icon {
+  width: 22px;
+  height: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marker {
+    transition: none;
+  }
+}
+
+@media (max-height: 740px) {
+  .pad {
+    width: min(100%, 13rem);
+  }
+}

@@ -1,6 +1,6 @@
 # 03: Colour field for Soft Noise
 
-**Status:** needs-triage
+**Status:** resolved (2026-11-30): two continuous axes rather than grid cells; see docs/modes/deep-focus.md
 
 **Blocked by:** 01
 

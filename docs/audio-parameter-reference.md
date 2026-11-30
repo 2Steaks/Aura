@@ -57,6 +57,7 @@ The brightness macro adds an offset to every `brightness`. Movement scales the m
 | `harmonic-pad.movement` | ratio | 0–1 | 0.6 | 0.6 | 2 s | Depth of level, pan, pitch and filter drift, and the voices' beat rate (same caveat: 0 is up to +4 dB louder). |
 | `organic-noise.brightness` | ratio | 0–1 | 0.5 | 0.5 | 2 s | Moves every noise band together, ±1 octave at the ends. |
 | `organic-noise.movement` | ratio | 0–1 | 0.6 | 0.6 | 2 s | Depth of the weather: swells, gusts and filter motion. 0 holds the noise steady. |
+| `organic-noise.low` | ratio | 0–1 | 0.5 | 0.5 | 1 s | How much of the low (brown) band is in: 0.5 as designed, −18 dB at 0, +6 dB at 1 (Soft Noise's Colour field). |
 | `environmental-texture.brightness` | ratio | 0–1 | 0.6 | 0.6 | 2 s | The events' guard low-pass, 1500–6000 Hz (capped at the high-cut). |
 | `environmental-texture.width` | ratio | 0–1 | 0.8 | 0.8 | — | How far events spread across the image, from the next event on. |
 | `<layer>.reverb-send` | level | 0–1 | 0.85 | 0.85; texture 0.95 | 0.5 s | How much of the Layer (after its level) goes to the reverb. |

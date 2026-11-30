@@ -49,4 +49,13 @@ describe('the Soundscape row', () => {
       expect(page.getByRole('list', { name: /Soundscapes$/ }).elements()).toHaveLength(0);
     }
   });
+
+  it('steps aside while Sound controls are open, so the dock fits a phone', async () => {
+    await renderApp({ settings: { mode: 'deep-focus' } });
+    await expect.element(row('Focus')).toBeVisible();
+    await page.getByRole('button', { name: 'Sound controls' }).click();
+    expect(row('Focus').elements()).toHaveLength(0);
+    await page.getByRole('button', { name: 'Sound controls' }).click();
+    await expect.element(row('Focus')).toBeVisible();
+  });
 });

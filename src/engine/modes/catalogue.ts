@@ -693,6 +693,13 @@ export const FLAGSHIP_SOUNDSCAPES: Readonly<Partial<Record<ModeId, ModePreset['s
  * still meet the Mode's limit.
  */
 export const SOFT_NOISE_MAX_PRESENCE = 0.05;
+/**
+ * In the light half of Soft Noise's Colour field (less of the low band), the presence ceiling:
+ * with the rumble taken out, what is left is the pink band, so the share above 2 kHz grows
+ * though the level holds (organic-noise `lowLevelling`). Measured 17% at the light, bright
+ * corner (2026-11-30); not yet listened to.
+ */
+export const SOFT_NOISE_LIGHT_MAX_PRESENCE = 0.2;
 
 const SOFT_NOISE = {
   id: 'deep-focus.soft-noise',
@@ -783,7 +790,15 @@ const SOFT_NOISE = {
   // Deep Focus's 3% presence limit (about 4–4.6% in 2–5 kHz) and is allowed for this
   // Soundscape alone at the owner's listening (2026-11-29: 0.75 chosen, nothing harsh heard);
   // its own ceiling is SOFT_NOISE_MAX_PRESENCE. Both ends checked in soft-noise.test.ts.
-  colour: { parameter: 'organic-noise.brightness', min: 0, centre: 0.5, max: 0.75 },
+  colour: {
+    parameter: 'organic-noise.brightness',
+    min: 0,
+    centre: 0.5,
+    max: 0.75,
+    // Down the field: how much of the low band is in (ticket 03). Both ends checked in
+    // soft-noise.test.ts, at every corner of the field.
+    depth: { parameter: 'organic-noise.low', min: 0, centre: 0.5, max: 1 },
+  },
   // Colour a little either side of the middle, and a slow swell; never the chords back.
   scenes: [
     {

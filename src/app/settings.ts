@@ -44,8 +44,13 @@ export interface UiSettings {
   readonly beat: Readonly<Record<string, BeatSetting>>;
   /** Master volume, 0–1, separate from intensity. */
   readonly volume: number;
-  /** The Colour slider (0–1) per Preset that offers one, by Preset id. */
+  /**
+   * The Colour control (0–1) per Preset that offers one, by Preset id: the slider, or across a
+   * Colour field. A slider's value is the field's position across, so it carries over.
+   */
   readonly colours: Readonly<Record<string, number>>;
+  /** Down a Colour field (0 light, 1 deep), per Preset, by id (soundscape-library ticket 03). */
+  readonly depths: Readonly<Record<string, number>>;
   /**
    * The Nature blender (ADR 0021): on or off, where the marker was left (0–1 across and down
    * the grid) and nature's level, kept across Modes like the volume.
@@ -97,6 +102,7 @@ export const DEFAULT_UI_SETTINGS: UiSettings = {
   beat: {},
   volume: 0.8,
   colours: {},
+  depths: {},
   // Off until the listener turns it on; then it opens on rain.
   nature: { on: false, x: 1, y: 0, level: DEFAULT_NATURE_LEVEL },
   sessionTimerVisible: true,
@@ -167,13 +173,14 @@ export function readSettings(stored: unknown): UiSettings {
       level: clamp(value.level, 0, 1, DEFAULT_BEAT.level),
     };
   }
-  const colours: Record<string, number> = {};
-  if (typeof raw.colours === 'object' && raw.colours !== null) {
-    for (const [id, value] of Object.entries(raw.colours as Record<string, unknown>)) {
-      if (typeof value === 'number' && Number.isFinite(value))
-        colours[id] = clamp(value, 0, 1, 0.5);
+  const perPreset = (stored: unknown) => {
+    const values: Record<string, number> = {};
+    if (typeof stored !== 'object' || stored === null) return values;
+    for (const [id, value] of Object.entries(stored as Record<string, unknown>)) {
+      if (typeof value === 'number' && Number.isFinite(value)) values[id] = clamp(value, 0, 1, 0.5);
     }
-  }
+    return values;
+  };
   const nature = (
     typeof raw.nature === 'object' && raw.nature !== null ? raw.nature : {}
   ) as Record<string, unknown>;
@@ -182,7 +189,8 @@ export function readSettings(stored: unknown): UiSettings {
     macros,
     beat,
     volume: clamp(raw.volume, 0, 1, d.volume),
-    colours,
+    colours: perPreset(raw.colours),
+    depths: perPreset(raw.depths),
     nature: {
       on: typeof nature.on === 'boolean' ? nature.on : d.nature.on,
       x: clamp(nature.x, 0, 1, d.nature.x),

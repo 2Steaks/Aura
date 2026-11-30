@@ -9,6 +9,7 @@ import { renderApp, until } from '../testing/render-app.tsx';
 import { colourControlFor, toParameter, toSlider } from './colour.ts';
 
 const COLOUR = 'organic-noise.brightness';
+const LOW = 'organic-noise.low';
 
 async function playSoftNoise() {
   await page.getByRole('button', { name: 'Menu' }).click();
@@ -63,5 +64,59 @@ describe('Colour (Soft Noise)', () => {
     await until(() => test.engine()?.getState().preset === 'deep-focus.soft-noise');
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(test.engine()?.getState().overrides.parameters[COLOUR]).toBeUndefined();
+  });
+
+  it('is a field for Soft Noise: down it, how much of the low band; both remembered', async () => {
+    const test = await renderApp({ settings: { mode: 'deep-focus' } });
+    await page.getByRole('button', { name: 'Play' }).click();
+    await until(() => test.engine()?.getState().playing === true);
+    await page.getByRole('button', { name: 'Sound controls' }).click();
+    await playSoftNoise();
+    await until(() => test.engine()?.getState().preset === 'deep-focus.soft-noise');
+    const depth = page.getByRole('slider', { name: 'Depth' });
+    (depth.element() as HTMLElement).focus();
+    await userEvent.keyboard('{Home}');
+    await until(() => test.engine()?.getState().overrides.parameters[LOW] === 0);
+    expect(test.services.settings.load().depths['deep-focus.soft-noise']).toBe(0);
+  });
+
+  it('a drag across the field sets both axes, and saves where it ends', async () => {
+    const test = await renderApp({ settings: { mode: 'deep-focus' } });
+    await page.getByRole('button', { name: 'Play' }).click();
+    await until(() => test.engine()?.getState().playing === true);
+    await page.getByRole('button', { name: 'Sound controls' }).click();
+    await playSoftNoise();
+    await until(() => test.engine()?.getState().preset === 'deep-focus.soft-noise');
+    const pad = document.querySelector<HTMLElement>('[data-testid="colour-field"]');
+    if (!pad) throw new Error('No Colour field.');
+    const box = pad.getBoundingClientRect();
+    const fire = (type: string, fx: number, fy: number) =>
+      pad.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          pointerId: 7,
+          button: 0,
+          buttons: 1,
+          clientX: box.left + box.width * fx,
+          clientY: box.top + box.height * fy,
+          pointerType: 'touch',
+        }),
+      );
+    fire('pointerdown', 0.5, 0.5);
+    for (const [fx, fy] of [
+      [0.7, 0.4],
+      [0.9, 0.2],
+      [1, 0],
+    ] as const) {
+      fire('pointermove', fx, fy);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+    fire('pointerup', 1, 0);
+    // Top right: the brightest colour, the least of the low band.
+    await until(() => test.engine()?.getState().overrides.parameters[COLOUR] === 0.75);
+    await until(() => test.engine()?.getState().overrides.parameters[LOW] === 0);
+    const saved = test.services.settings.load();
+    expect(saved.colours['deep-focus.soft-noise']).toBe(1);
+    expect(saved.depths['deep-focus.soft-noise']).toBe(0);
   });
 });

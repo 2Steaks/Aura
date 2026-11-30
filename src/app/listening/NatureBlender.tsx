@@ -8,9 +8,10 @@
  * Screen readers: each cell is a button that moves the marker onto it, and the grid's
  * description says what the marker blends.
  */
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useId, useRef, type KeyboardEvent } from 'react';
 import { AVAILABLE_NATURE_SOURCES, NATURE_GRID } from '../../engine/index.ts';
 import { NatureIcon } from '../components/icons.tsx';
+import { clamp01, usePadDrag } from '../components/pad-drag.ts';
 import { Slider } from '../components/Slider.tsx';
 import { Switch } from '../components/Switch.tsx';
 import { useServices, useUiSettings } from '../services.ts';
@@ -20,25 +21,12 @@ import styles from './NatureBlender.module.css';
 
 const STEP = 0.05;
 const BIG_STEP = 0.25;
-const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
 export function NatureBlender() {
   const { audio, settings } = useServices();
   const saved = useUiSettings().nature;
-  /** The marker while the listener drags it; the saved position otherwise. */
-  const [held, setHeld] = useState<{ x: number; y: number } | null>(null);
   const pad = useRef<HTMLDivElement>(null);
-  const dragging = useRef<number | null>(null);
-  const frame = useRef<number | null>(null);
   const descriptionId = useId();
-  useEffect(
-    () => () => {
-      if (frame.current !== null) cancelAnimationFrame(frame.current);
-    },
-    [],
-  );
-
-  const position = held ?? { x: saved.x, y: saved.y };
 
   /** Tell the engine and remember it. */
   function apply(next: NatureSetting) {
@@ -46,61 +34,19 @@ export function NatureBlender() {
     settings.save({ ...settings.load(), nature: next });
   }
 
-  /** While dragging: the engine follows at most once a frame; saved on release. */
-  function follow(x: number, y: number) {
-    setHeld({ x, y });
-    if (frame.current !== null) cancelAnimationFrame(frame.current);
-    frame.current = requestAnimationFrame(() => {
-      frame.current = null;
-      audio.setNature(natureBlend({ ...settings.load().nature, x, y }));
-    });
-  }
-
-  /**
-   * The pointer as a grid position: the cell centres are 0, 0.5 and 1, so tapping the middle of
-   * a cell lands exactly on its source, and the outer half-cells hold the edge source alone.
-   */
-  function fromPointer(event: PointerEvent): { x: number; y: number } {
-    const box = pad.current?.getBoundingClientRect();
-    if (!box || box.width === 0 || box.height === 0) return position;
-    const along = (offset: number, size: number) => clamp01((offset / size - 1 / 6) * 1.5);
-    return {
-      x: along(event.clientX - box.left, box.width),
-      y: along(event.clientY - box.top, box.height),
-    };
-  }
-
-  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (event.button !== 0 || !saved.on) return;
-    dragging.current = event.pointerId;
-    try {
-      event.currentTarget.setPointerCapture(event.pointerId);
-    } catch {
-      // Not an active pointer (synthetic input): moves over the grid still work.
-    }
-    // Focus for the keys, without scrolling the panel: the grid must not move under the finger.
-    event.currentTarget.focus({ preventScroll: true });
-    const { x, y } = fromPointer(event);
-    follow(x, y);
-  }
-
-  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
-    if (dragging.current !== event.pointerId) return;
-    const { x, y } = fromPointer(event);
-    follow(x, y);
-  }
-
-  function onPointerUp(event: PointerEvent<HTMLDivElement>) {
-    if (dragging.current !== event.pointerId) return;
-    dragging.current = null;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    if (frame.current !== null) cancelAnimationFrame(frame.current);
-    frame.current = null;
-    apply({ ...settings.load().nature, ...fromPointer(event) });
-    setHeld(null);
-  }
+  const { held, handlers } = usePadDrag({
+    pad,
+    // The cell centres are 0, 0.5 and 1, so tapping the middle of a cell lands exactly on its
+    // source, and the outer half-cells hold the edge source alone.
+    toPosition: (across, down) => ({
+      x: clamp01((across - 1 / 6) * 1.5),
+      y: clamp01((down - 1 / 6) * 1.5),
+    }),
+    onMove: (at) => audio.setNature(natureBlend({ ...settings.load().nature, ...at })),
+    onCommit: (at) => apply({ ...settings.load().nature, ...at }),
+    enabled: saved.on,
+  });
+  const position = held ?? { x: saved.x, y: saved.y };
 
   function onKeyDown(event: KeyboardEvent) {
     const step = event.shiftKey ? BIG_STEP : STEP;
@@ -128,10 +74,10 @@ export function NatureBlender() {
             aria-label="Nature blend"
             aria-describedby={descriptionId}
             tabIndex={0}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerUp}
+            onPointerDown={handlers.onPointerDown}
+            onPointerMove={handlers.onPointerMove}
+            onPointerUp={handlers.onPointerUp}
+            onPointerCancel={handlers.onPointerUp}
             onKeyDown={onKeyDown}
           >
             {NATURE_GRID.map((row, r) =>

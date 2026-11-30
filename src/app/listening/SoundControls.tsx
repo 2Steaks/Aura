@@ -11,7 +11,9 @@ import { Choice } from '../components/Choice.tsx';
 import { Slider } from '../components/Slider.tsx';
 import { Switch } from '../components/Switch.tsx';
 import type { BeatSetting } from '../settings.ts';
-import { colourControlFor, colourOf, toParameter } from './colour.ts';
+import { colourControlFor, colourOf, depthOf, toParameter } from './colour.ts';
+import { ColourField } from './ColourField.tsx';
+import type { PadPosition } from '../components/pad-drag.ts';
 import { shows } from './controls.ts';
 import { NatureBlender } from './NatureBlender.tsx';
 import { SleepControls } from './SleepControls.tsx';
@@ -83,6 +85,23 @@ export function SoundControls({ mode, id }: SoundControlsProps) {
     settings.save({ ...saved, colours: { ...saved.colours, [presetId]: value } });
   }
 
+  /** Soft Noise's Colour field: both axes to the engine; remembered when it settles. */
+  function moveField({ x, y }: PadPosition) {
+    if (!colour?.depth) return;
+    audio.setParameter(colour.parameter, toParameter(colour, x));
+    audio.setParameter(colour.depth.parameter, toParameter(colour.depth, y));
+  }
+  function setField(position: PadPosition) {
+    if (!colour?.depth || !presetId) return;
+    moveField(position);
+    const saved = settings.load();
+    settings.save({
+      ...saved,
+      colours: { ...saved.colours, [presetId]: position.x },
+      depths: { ...saved.depths, [presetId]: position.y },
+    });
+  }
+
   function setVolume(value: number) {
     audio.setVolume(value);
     settings.save({ ...settings.load(), volume: value });
@@ -99,7 +118,15 @@ export function SoundControls({ mode, id }: SoundControlsProps) {
           onChange={(value) => setMacro(macro, value)}
         />
       ))}
-      {colour && presetId && (
+      {colour?.depth && presetId && (
+        <ColourField
+          x={colourOf(engine, colour, presetId, settings)}
+          y={depthOf(engine, colour.depth, presetId, settings)}
+          onMove={moveField}
+          onChange={setField}
+        />
+      )}
+      {colour && !colour.depth && presetId && (
         <Slider
           label="Colour"
           ends={['Dark', 'Bright']}

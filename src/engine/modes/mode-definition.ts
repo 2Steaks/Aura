@@ -113,6 +113,14 @@ export const SOUNDSCAPE_CONTROLS = [
 ] as const;
 export type SoundscapeControl = (typeof SOUNDSCAPE_CONTROLS)[number];
 
+/** One axis of a Colour control: 0–1 onto a Parameter, its centre the design's own value. */
+export interface ColourAxis {
+  readonly parameter: ParameterId;
+  readonly min: number;
+  readonly centre: number;
+  readonly max: number;
+}
+
 /** One tuned starting point inside a Mode. */
 export interface ModePreset {
   /** Globally unique id, e.g. `deep-focus.flagship`. */
@@ -147,12 +155,9 @@ export interface ModePreset {
    * A Colour control the listener sees for this Preset: the Sound controls' slider, 0–1, maps
    * onto `parameter`, its centre onto `centre` (the design's own value) and its ends onto `min`
    * and `max` (a range sound design has checked against the Mode's limits), linearly in each
-   * half. Set, it holds against the Scenes, as any override does.
+   * half. Set, it holds against the Scenes, as any override does. With `depth`, the control is
+   * a field (soundscape-library ticket 03): across it is this axis, down it is `depth`'s, mapped
+   * the same way (the field's bottom is `depth.max`).
    */
-  readonly colour?: {
-    readonly parameter: ParameterId;
-    readonly min: number;
-    readonly centre: number;
-    readonly max: number;
-  };
+  readonly colour?: ColourAxis & { readonly depth?: ColourAxis };
 }

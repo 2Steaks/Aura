@@ -170,6 +170,27 @@ sound becomes distant.
 
 **Listen for** (`renders/audition-deep-focus.soft-noise-*.wav`): whether the slow colour drift is felt over minutes rather than heard happening; any hiss, whoosh or pumping; fatigue after 15 minutes.
 
+## Soft Noise's Colour field (2026-11-30, soundscape-library ticket 03)
+
+A square field and one marker (the noise icon) in place of the Colour slider. The ticket
+suggested reusing the Nature grid's cells of noise colours; Soft Noise has only two bands
+(pink around 900 Hz, brown around 320 Hz), and an air band would break Deep Focus's presence
+limit, so the field is two continuous axes instead, over one marker-drag component shared with
+the Nature blender (`usePadDrag`):
+
+| Axis | Parameter | Ends | Centre |
+|---|---|---|---|
+| Across: Dark → Bright | `organic-noise.brightness` | 0 → 0.75 (every band −1 octave → +½ octave) | 0.5, the design |
+| Down: Light → Deep | `organic-noise.low` | 0 → 1 (the brown band −18 dB → +6 dB) | 0.5, the design |
+
+`low` holds the loudness as it moves (`lowLevelling`, from a measured 77% loudness share for
+the brown band): across the field Soft Noise measures −19.5 to −20.2 LUFS where it would
+otherwise swing from −26 to −15. Both glide (1–2 s), so a fast drag has no click
+(`soft-noise.test.ts`). With the rumble taken out, the share in 2–5 kHz grows: 17% at the light,
+bright corner, held to its own ceiling (`SOFT_NOISE_LIGHT_MAX_PRESENCE`, 20%). The dark, deep
+quarter keeps Deep Focus's 3%. **Listening PENDING:** is the light half pleasant, or should the
+field stop short of 0?
+
 ## Tuned values (2026-11-28)
 
 What the flagship Preset (`src/engine/modes/catalogue.ts`) actually ships with after the sound

@@ -333,14 +333,17 @@ export function ListeningView() {
             </div>
             {controlsOpen && <SoundControls id="sound-controls" mode={shown.mode} />}
             {shown.mode === 'sleep' && <SleepControls />}
-            <SoundscapeRow
-              mode={shown.mode}
-              current={engine?.mode === shown.mode ? engine.preset : null}
-              onPlay={(preset) => {
-                setPreview(null);
-                playSoundscape(preset.mode, preset.id);
-              }}
-            />
+            {/* Tuning one Soundscape, the others step aside: the dock must fit a phone. */}
+            {!controlsOpen && (
+              <SoundscapeRow
+                mode={shown.mode}
+                current={engine?.mode === shown.mode ? engine.preset : null}
+                onPlay={(preset) => {
+                  setPreview(null);
+                  playSoundscape(preset.mode, preset.id);
+                }}
+              />
+            )}
             <ModeSelector mode={shown.mode} onSelect={onMode} />
             <div className={styles.transport}>
               <button

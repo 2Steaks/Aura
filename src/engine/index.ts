@@ -49,6 +49,7 @@ export type {
   ModePreset,
   SceneDefinition,
   SoundscapeControl,
+  ColourAxis,
 } from './modes/mode-definition.ts';
 export { SOUNDSCAPE_CONTROLS } from './modes/mode-definition.ts';
 export { FLAGSHIP_PRESETS, MODE_DEFINITIONS, PRESETS } from './modes/catalogue.ts';
