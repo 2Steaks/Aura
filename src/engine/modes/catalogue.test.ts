@@ -53,8 +53,10 @@ describe('the Mode catalogue', () => {
 
   it('gives every Soundscape its own controls (ADR 0023): known, once each, Colour where it has one', () => {
     for (const preset of PRESETS) {
+      expect(preset.controls, preset.id).toBeDefined();
       const controls = preset.controls ?? [];
-      expect(controls.length, preset.id).toBeGreaterThan(0);
+      // A designed nature Soundscape has none: only volume and the timer (ADR 0024).
+      if (!preset.nature) expect(controls.length, preset.id).toBeGreaterThan(0);
       expect(new Set(controls).size, preset.id).toBe(controls.length);
       for (const each of controls) expect(SOUNDSCAPE_CONTROLS, preset.id).toContain(each);
       expect(controls.includes('colour'), preset.id).toBe(preset.colour !== undefined);

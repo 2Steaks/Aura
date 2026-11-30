@@ -23,10 +23,9 @@ import {
   PRESETS,
   PREFERENCE_DIMENSIONS,
   type MacroValues,
-  type ModeId,
   type ModePreset,
 } from '../index.ts';
-import { ACCEPTANCE } from './acceptance.ts';
+import { acceptanceFor } from './acceptance.ts';
 
 const AUDIT = inject('audit');
 const SECONDS = 30;
@@ -84,14 +83,14 @@ async function render(
 }
 
 function check(
-  mode: ModeId,
+  preset: ModePreset,
   name: string,
   label: string,
   rendered: AudioBuffer,
   limiter: number[],
   defaults: boolean,
 ) {
-  const profile = ACCEPTANCE[mode];
+  const profile = acceptanceFor(preset);
   const peak = dbfs(truePeak(rendered, SPAN));
   expect(peak, `${name} ${label} true peak`).toBeLessThan(
     defaults ? profile.defaultTruePeakDbfs : profile.maxTruePeakDbfs,
@@ -114,12 +113,11 @@ function check(
 describe('spectral envelope (refinement ticket 04)', () => {
   const seeds = AUDIT ? [1, 2, 3] : [1];
   for (const preset of PRESETS) {
-    const { mode } = preset;
     const name = nameOf(preset);
     it(
       `${name}: presence, sub against low-mid, and low within its envelope at min and max intensity`,
       async () => {
-        const { envelope } = ACCEPTANCE[mode];
+        const { envelope } = acceptanceFor(preset);
         for (const seed of seeds) {
           for (const intensity of [0, 1]) {
             const { rendered } = await render(preset, { intensity }, seed);
@@ -148,7 +146,6 @@ const PERSONAL_LOUDNESS_REACH_LU = { less: 3.5, more: 2.5 };
 
 describe('personalisation stays in character (refinement ticket 08)', () => {
   for (const preset of PRESETS) {
-    const { mode } = preset;
     const name = nameOf(preset);
     it(`${name}: at the most extreme personal profiles, within its envelope and loudness reach`, async () => {
       for (const lean of [-1, 1]) {
@@ -160,9 +157,9 @@ describe('personalisation stays in character (refinement ticket 08)', () => {
         ) as typeof full;
         const { rendered, limiter } = await render(preset, {}, 1, { lean: full, narrowing });
         const label = `${name} lean ${lean}`;
-        check(mode, name, label, rendered, limiter, false);
+        check(preset, name, label, rendered, limiter, false);
         const bands = bandProfile(rendered, LISTENING_BANDS, SPAN);
-        const { envelope, loudnessLufs } = ACCEPTANCE[mode];
+        const { envelope, loudnessLufs } = acceptanceFor(preset);
         expect(bands.presence, `${label} presence`).toBeLessThan(envelope.maxPresenceShare);
         expect(bands.low, `${label} low`).toBeLessThan(envelope.maxLowShare);
         const loudness = integratedLoudness(rendered, SPAN);
@@ -180,13 +177,12 @@ describe('personalisation stays in character (refinement ticket 08)', () => {
 
 describe.skipIf(!AUDIT)('loudness across Seeds (refinement ticket 03)', () => {
   for (const preset of PRESETS) {
-    const { mode } = preset;
     const name = nameOf(preset);
     it(`${name}: at its defaults, on its loudness target at Seeds 2 and 3`, async () => {
       for (const seed of [2, 3]) {
         const { rendered, limiter } = await render(preset, {}, seed);
         const loudness = integratedLoudness(rendered, SPAN);
-        const { min, max } = ACCEPTANCE[mode].loudnessLufs;
+        const { min, max } = acceptanceFor(preset).loudnessLufs;
         expect(loudness, `${name} seed ${seed}`).toBeGreaterThan(min);
         expect(loudness, `${name} seed ${seed}`).toBeLessThan(max);
         expect(limiter.every((reduction) => reduction <= 0.5)).toBe(true);
@@ -197,13 +193,12 @@ describe.skipIf(!AUDIT)('loudness across Seeds (refinement ticket 03)', () => {
 
 describe('acceptance profiles', () => {
   for (const preset of PRESETS) {
-    const { mode } = preset;
     const name = nameOf(preset);
     it(`${name}: at its defaults, within loudness, true peak, bands; limiter idle`, async () => {
       const { rendered, limiter } = await render(preset, {});
-      check(mode, name, 'defaults', rendered, limiter, true);
+      check(preset, name, 'defaults', rendered, limiter, true);
       const loudness = integratedLoudness(rendered, SPAN);
-      const { min, max } = ACCEPTANCE[mode].loudnessLufs;
+      const { min, max } = acceptanceFor(preset).loudnessLufs;
       expect(loudness).toBeGreaterThan(min);
       expect(loudness).toBeLessThan(max);
       assertNoClicks(rendered, undefined, SPAN);
@@ -226,7 +221,7 @@ describe('acceptance profiles', () => {
       async () => {
         for (const [label, point] of points) {
           const { rendered, limiter } = await render(preset, point);
-          check(mode, name, label, rendered, limiter, false);
+          check(preset, name, label, rendered, limiter, false);
         }
       },
       AUDIT ? 3_600_000 : 300_000,

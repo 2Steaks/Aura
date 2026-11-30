@@ -13,7 +13,7 @@
  * See docs/sound-design-language.md and docs/modes/ for the design these implement.
  */
 import type { ParameterId } from '../layers/registry.ts';
-import type { NatureSourceId } from '../nature/grid.ts';
+import type { NatureScene, NatureSourceId } from '../nature/grid.ts';
 import type { Range } from '../range.ts';
 import type { SoundscapeInput } from '../soundscape/soundscape.ts';
 import type { ModeId } from './mode.ts';
@@ -119,6 +119,12 @@ export interface ModePreset {
   readonly id: string;
   readonly mode: ModeId;
   readonly name: string;
+  /**
+   * A designed Soundscape's own words and icon (ADR 0024); the catalogue's Presets have their
+   * copy in the app instead. The icon names one of the app's Soundscape icons.
+   */
+  readonly description?: string;
+  readonly icon?: string;
   /** The Soundscape configuration loaded when this Preset is selected. */
   readonly soundscape: SoundscapeInput;
   /**
@@ -132,6 +138,11 @@ export interface ModePreset {
    * Soundscape without `beat` or `nature` plays neither. Every catalogue Preset declares it.
    */
   readonly controls?: readonly SoundscapeControl[];
+  /**
+   * A designed nature scene (ADR 0024), heard in place of the listener's Nature blend while
+   * this Preset plays. A nature Soundscape mutes its Layers and carries one.
+   */
+  readonly nature?: NatureScene;
   /**
    * A Colour control the listener sees for this Preset: the Sound controls' slider, 0–1, maps
    * onto `parameter`, its centre onto `centre` (the design's own value) and its ends onto `min`

@@ -24,6 +24,10 @@ declare module 'vitest' {
     audit: boolean;
     /** True under `npm run audition`: the audition renders run. */
     audition: boolean;
+    /** Under `npm run soundscape`: the designed Soundscape to preview (Preset id), or ''. */
+    preview: string;
+    /** How long the preview renders, seconds. */
+    previewSeconds: number;
   }
 }
 

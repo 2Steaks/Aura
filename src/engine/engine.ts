@@ -381,6 +381,7 @@ export function createEngineWithDrive(
   );
   const nature = createNatureBus(context, random.fork('nature'), clock, worklets);
   nature.setTrims(modes[mode]?.natureTrimDb ?? {}, 0);
+  nature.setScene(selected.nature ?? null, 0);
   const dry = new GainNode(context);
   // Dry mix and wet return meet in a fixed order (see mix.ts).
   // The sleep timer's wind-down gain, after the dry/wet sum (exactly 1 unless winding down).
@@ -624,6 +625,11 @@ export function createEngineWithDrive(
       bus.follow(audible(soundscape), fresh, transitionSeconds(modes[previous], modes[next]));
       nature.setTrims(
         modes[next]?.natureTrimDb ?? {},
+        fresh ? 0 : transitionSeconds(modes[previous], modes[next]),
+      );
+      // A nature Soundscape's own scene, or the listener's blend again (ADR 0024).
+      nature.setScene(
+        selected.nature ?? null,
         fresh ? 0 : transitionSeconds(modes[previous], modes[next]),
       );
       // A transition's conductor waits for it to end: its first Scene must not cut short the

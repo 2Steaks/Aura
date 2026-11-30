@@ -4,6 +4,7 @@
  * through. Choosing one cross-fades into it through the facade.
  */
 import { PRESETS, MODE_DEFINITIONS, MODE_IDS, type ModePreset } from '../../engine/index.ts';
+import { SoundscapeIcon } from '../components/icons.tsx';
 import { MODE_COPY, PRESET_COPY } from '../copy.ts';
 import { useEffect, useRef, useState } from 'react';
 import { Sheet } from '../overlays/Sheet.tsx';
@@ -99,7 +100,10 @@ export function ExplorerSheet({
                       className={styles.swatch}
                       style={{ background: swatch(preset) }}
                       aria-hidden="true"
-                    />
+                    >
+                      {/* A designed Soundscape's own icon (ADR 0024). */}
+                      {preset.icon && <SoundscapeIcon icon={preset.icon} className={styles.icon} />}
+                    </span>
                     <div className={styles.text}>
                       <p className={styles.name}>
                         {name}
@@ -113,9 +117,13 @@ export function ExplorerSheet({
                         )}
                       </p>
                       <p className={styles.description}>
-                        {PRESET_COPY[preset.id] ?? MODE_COPY[mode].description}
+                        {PRESET_COPY[preset.id] ??
+                          preset.description ??
+                          MODE_COPY[mode].description}
                       </p>
-                      <p className={styles.scenes}>Moves through {scenes.join(', ')}.</p>
+                      {scenes.length > 0 && (
+                        <p className={styles.scenes}>Moves through {scenes.join(', ')}.</p>
+                      )}
                     </div>
                     <div className={styles.actions}>
                       <button

@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { MODE_DEFINITIONS, PRESETS } from '../../engine/index.ts';
 import { renderApp, until } from '../testing/render-app.tsx';
+import { MODE_COPY } from '../copy.ts';
 
 async function openExplorer() {
   await page.getByRole('button', { name: 'Menu' }).click();
@@ -41,10 +42,10 @@ describe('Soundscape explorer', () => {
     await page.getByRole('button', { name: 'Play' }).click();
     await until(() => test.engine()?.getState().playing === true);
     const dialog = await openExplorer();
-    await dialog.getByRole('button', { name: /^Play Relax/ }).click();
+    await dialog.getByRole('button', { name: `Play Relax: ${MODE_COPY.relax.tagline}` }).click();
     expect(test.engine()?.callsTo('setMode')).toContainEqual(['relax', 'relax.flagship']);
     await expect
-      .element(dialog.getByRole('button', { name: /^Play Relax/ }))
+      .element(dialog.getByRole('button', { name: `Play Relax: ${MODE_COPY.relax.tagline}` }))
       .toHaveAttribute('aria-current', 'true');
     await expect.element(page.getByRole('radio', { name: 'Relax' })).toBeChecked();
   });

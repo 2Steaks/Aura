@@ -28,6 +28,18 @@ _Avoid_: Patch, favourite (a favourite is a Preset the listener has marked), sna
 A Preset beyond its Mode's flagship (the default), such as Soft Noise in Deep Focus. It plays within its Mode's limits and may bring its own Scenes (ADR 0018). `PRESETS` lists every Preset; `FLAGSHIP_PRESETS` only the four defaults.
 _Avoid_: Variant, sub-mode
 
+**Designed Soundscape**:
+A Further Soundscape made with the soundscape tool (ADR 0024): designed as a Composition Manifest in `soundscapes/`, compiled to a `*.aura.json` file the app finds by itself, with its own title, icon, words and category. Today it is a Nature scene: a fixed mix of up to four Nature sources, the music Layers silent.
+_Avoid_: Custom soundscape, user soundscape (listeners don't make them), track
+
+**Composition Manifest**:
+The nature-soundscape-designer skill's JSON design for a place: its layers, sources, gains, ecology and timeline. The design's source of truth; AURA compiles it, and plays what its engine can (the compiler says what it can't).
+_Avoid_: Preset file (that is the compiled `*.aura.json`)
+
+**Nature scene**:
+A designed Soundscape's own Nature mix (`NatureScene`). While it plays it replaces the listener's Nature blend, which is kept and returns afterwards.
+_Avoid_: Blend (that is the listener's marker on the grid)
+
 **Preview**:
 Trying a Soundscape from the explorer while something plays: it cross-fades in without becoming the listener's choice. Keep makes it the choice; going back, or leaving the explorer, cross-fades back to what was playing.
 _Avoid_: Audition (that is the developer's listening renders), sample

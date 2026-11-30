@@ -14,6 +14,7 @@
 import type { Soundscape, SoundscapeInput } from '../soundscape/soundscape.ts';
 import { validateSoundscape } from '../soundscape/validate.ts';
 import type { ModeId } from './mode.ts';
+import type { NatureScene } from '../nature/grid.ts';
 import type { ModePreset, SceneDefinition } from './mode-definition.ts';
 
 /** A resolved Soundscape and the Preset it came from, if any. */
@@ -23,6 +24,8 @@ export interface SelectedPreset {
   readonly presetId: string | null;
   /** The Preset's own Scenes, in place of the Mode's (ADR 0018); absent for most. */
   readonly scenes?: readonly SceneDefinition[];
+  /** The Preset's designed nature scene (ADR 0024); absent for most. */
+  readonly nature?: NatureScene;
 }
 
 export interface PresetSelection {
@@ -50,6 +53,7 @@ export function createPresetSelection(
       soundscape: validateSoundscape(preset.soundscape),
       presetId: preset.id,
       ...(preset.scenes ? { scenes: preset.scenes } : {}),
+      ...(preset.nature ? { nature: preset.nature } : {}),
     });
     byMode.set(preset.mode, existing);
   }

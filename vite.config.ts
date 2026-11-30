@@ -89,6 +89,9 @@ export default defineConfig(({ command, mode }) => ({
       audit: process.env.AURA_AUDIT === '1',
       // Audition renders for the refinement pass (`npm run audition`).
       audition: process.env.AURA_AUDITION === '1',
+      // One designed Soundscape's preview render (`npm run soundscape`): its Preset id, or ''.
+      preview: process.env.AURA_PREVIEW ?? '',
+      previewSeconds: Number(process.env.AURA_PREVIEW_SECONDS ?? 120),
     },
     browser: {
       enabled: true,

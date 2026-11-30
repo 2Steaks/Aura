@@ -23,7 +23,7 @@ import {
   PRESETS,
   type ModePreset,
 } from '../index.ts';
-import { ACCEPTANCE } from './acceptance.ts';
+import { acceptanceFor } from './acceptance.ts';
 
 const AUDIT = inject('audit');
 const SECONDS = AUDIT ? 600 : 180;
@@ -82,7 +82,7 @@ describe('character over time (refinement ticket 05)', () => {
     it(
       `${name}: no loop across the render, and its envelope holds throughout`,
       async () => {
-        const { envelope } = ACCEPTANCE[preset.mode];
+        const { envelope } = acceptanceFor(preset);
         for (const seed of SEEDS) {
           const rendered = await render(preset, seed);
           assertNoRepetition(rendered, { minLagSeconds: 30 });

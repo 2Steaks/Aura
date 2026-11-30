@@ -10,6 +10,7 @@
  */
 import type { ModeDefinition, ModePreset } from './mode-definition.ts';
 import type { ModeId } from './mode.ts';
+import { designedPresets } from './soundscapes/designed.ts';
 
 /** The definitions, keyed by Mode. */
 export const MODE_DEFINITIONS = {
@@ -800,4 +801,10 @@ const ADHD = {
   },
 } as const satisfies ModePreset;
 
-export const PRESETS: readonly ModePreset[] = [...FLAGSHIP_PRESETS, SOFT_NOISE, ADHD];
+export const PRESETS: readonly ModePreset[] = [
+  ...FLAGSHIP_PRESETS,
+  SOFT_NOISE,
+  ADHD,
+  // Designed with the soundscape tool, one file each (ADR 0024).
+  ...designedPresets(FLAGSHIP_PRESETS),
+];
