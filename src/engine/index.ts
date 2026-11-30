@@ -41,7 +41,9 @@ export type {
   ModeDefinition,
   ModePreset,
   SceneDefinition,
+  SoundscapeControl,
 } from './modes/mode-definition.ts';
+export { SOUNDSCAPE_CONTROLS } from './modes/mode-definition.ts';
 export { FLAGSHIP_PRESETS, MODE_DEFINITIONS, PRESETS } from './modes/catalogue.ts';
 export type { ConductorScene } from './conductor/conductor.ts';
 export { createRandomSource, type RandomSource } from './random/random-source.ts';

@@ -221,6 +221,7 @@ export const FLAGSHIP_PRESETS = [
     id: 'deep-focus.flagship',
     mode: 'deep-focus',
     name: 'Deep Focus',
+    controls: ['intensity', 'texture', 'movement', 'beat', 'nature'],
     soundscape: {
       id: 'deep-focus.flagship',
       harmony: {
@@ -349,6 +350,7 @@ export const FLAGSHIP_PRESETS = [
     id: 'relax.flagship',
     mode: 'relax',
     name: 'Relax',
+    controls: ['intensity', 'texture', 'movement', 'beat', 'nature'],
     soundscape: {
       id: 'relax.flagship',
       harmony: {
@@ -469,6 +471,7 @@ export const FLAGSHIP_PRESETS = [
     id: 'sleep.flagship',
     mode: 'sleep',
     name: 'Sleep',
+    controls: ['intensity', 'texture', 'movement', 'beat', 'nature'],
     soundscape: {
       id: 'sleep.flagship',
       harmony: {
@@ -627,6 +630,8 @@ const SOFT_NOISE = {
   id: 'deep-focus.soft-noise',
   mode: 'deep-focus',
   name: 'Soft Noise',
+  // Noise and nothing else: only its colour is the listener's (ADR 0023).
+  controls: ['colour'],
   soundscape: {
     id: 'deep-focus.soft-noise',
     harmony: {
@@ -764,6 +769,7 @@ const ADHD = {
   id: 'deep-focus.adhd',
   mode: 'deep-focus',
   name: 'ADHD',
+  controls: ['intensity', 'texture', 'movement', 'beat', 'nature'],
   soundscape: {
     ...FOCUS,
     id: 'deep-focus.adhd',

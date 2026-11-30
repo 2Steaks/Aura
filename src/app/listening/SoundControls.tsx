@@ -1,10 +1,10 @@
 /**
- * Intensity, texture, movement and master volume (ticket 03). The three sound controls are the
- * engine's macros: the UI only sets their value, and sound design decides what each moves in
- * every Mode. Volume is loudness alone. Values are remembered per Mode (volume across Modes).
- * A Soundscape that declares a Colour control (Soft Noise) also gets a Colour slider, remembered
- * per Soundscape. Then the beat (ADR 0019): on or off, its Style, tempo and level, which set the
- * Pulse Layer, remembered per Mode. Below them, the Nature blender, the same in every Mode.
+ * The playing Soundscape's own controls (ADR 0023), and only those, then volume and the timer,
+ * which belong to the app. Intensity, texture and movement are the engine's macros: the UI only
+ * sets their value, and sound design decides what each moves in every Mode; remembered per Mode.
+ * Colour (Soft Noise) is remembered per Soundscape. The beat (ADR 0019): on or off, its Style,
+ * tempo and level, which set the Pulse Layer, remembered per Soundscape. Then the Nature
+ * blender. Volume is loudness alone, the same across Modes.
  */
 import { PULSE_STYLES, type ModeId, type PulseStyle } from '../../engine/index.ts';
 import { Choice } from '../components/Choice.tsx';
@@ -12,6 +12,7 @@ import { Slider } from '../components/Slider.tsx';
 import { Switch } from '../components/Switch.tsx';
 import type { BeatSetting } from '../settings.ts';
 import { colourControlFor, colourOf, toParameter } from './colour.ts';
+import { shows } from './controls.ts';
 import { NatureBlender } from './NatureBlender.tsx';
 import { SleepControls } from './SleepControls.tsx';
 import { useHostState, useServices, useUiSettings } from '../services.ts';
@@ -73,7 +74,7 @@ export function SoundControls({ mode, id }: SoundControlsProps) {
   }
 
   const presetId = engine?.preset ?? null;
-  const colour = colourControlFor(presetId);
+  const colour = shows(soundscape, 'colour') ? colourControlFor(presetId) : null;
 
   function setColour(value: number) {
     if (!colour || !presetId) return;
@@ -89,7 +90,7 @@ export function SoundControls({ mode, id }: SoundControlsProps) {
 
   return (
     <section id={id} className={styles.panel} aria-label="Sound">
-      {LISTENING_MACROS.map((macro) => (
+      {LISTENING_MACROS.filter((macro) => shows(soundscape, macro)).map((macro) => (
         <Slider
           key={macro}
           label={CONTROL_COPY[macro].label}
@@ -107,8 +108,10 @@ export function SoundControls({ mode, id }: SoundControlsProps) {
         />
       )}
       <Slider label="Volume" value={volume} onChange={setVolume} />
-      <Switch label="Beat" checked={beat.on} onChange={(on) => setBeat({ on })} />
-      {beat.on && (
+      {shows(soundscape, 'beat') && (
+        <Switch label="Beat" checked={beat.on} onChange={(on) => setBeat({ on })} />
+      )}
+      {shows(soundscape, 'beat') && beat.on && (
         <>
           <Choice
             label="Beat style"
@@ -130,7 +133,7 @@ export function SoundControls({ mode, id }: SoundControlsProps) {
           />
         </>
       )}
-      <NatureBlender />
+      {shows(soundscape, 'nature') && <NatureBlender />}
       {/* In every Mode, a timer two taps from the main view (Sleep has its own on the view). */}
       {mode !== 'sleep' && <SleepControls label="Timer" />}
     </section>

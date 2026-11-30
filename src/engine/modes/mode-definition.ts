@@ -98,6 +98,21 @@ export interface ModeDefinition {
   };
 }
 
+/**
+ * The controls a Soundscape can show the listener (ADR 0023): the three Listening macros, the
+ * Colour control (with `ModePreset.colour`), the beat and the Nature blender. Volume and the
+ * timer belong to the app and are always there.
+ */
+export const SOUNDSCAPE_CONTROLS = [
+  'intensity',
+  'texture',
+  'movement',
+  'colour',
+  'beat',
+  'nature',
+] as const;
+export type SoundscapeControl = (typeof SOUNDSCAPE_CONTROLS)[number];
+
 /** One tuned starting point inside a Mode. */
 export interface ModePreset {
   /** Globally unique id, e.g. `deep-focus.flagship`. */
@@ -112,6 +127,11 @@ export interface ModePreset {
    * back what the Preset leaves out. The Mode's timing, transitions and limits still apply.
    */
   readonly scenes?: readonly SceneDefinition[];
+  /**
+   * The controls the listener sees for this Soundscape, in order (ADR 0023), and only these: a
+   * Soundscape without `beat` or `nature` plays neither. Every catalogue Preset declares it.
+   */
+  readonly controls?: readonly SoundscapeControl[];
   /**
    * A Colour control the listener sees for this Preset: the Sound controls' slider, 0–1, maps
    * onto `parameter`, its centre onto `centre` (the design's own value) and its ends onto `min`

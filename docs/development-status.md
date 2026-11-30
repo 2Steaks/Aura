@@ -29,7 +29,8 @@ Asked for on 2026-11-30: categories (ADHD, Sleep, Focus, Relax), each a grid of 
 | Ticket | State | Evidence / notes |
 | --- | --- | --- |
 | 08. Remove Creative | Done (2026-11-30), verified by `npm run verify` | `MODE_IDS` is Deep Focus, Relax, Sleep; `RETIRED_MODE_IDS` keeps `creative` so old data is recognised. Local Store schema 6 deletes Creative events, sessions and favourites on upgrade (`local-store.test.ts`); imports drop them instead of refusing the file (`transfer.test.ts`). Tests that ranked Creative brightest or fastest now check only what still holds (Sleep darkest and slowest); the transition matrix is now six pairs and its tolerances need re-measuring. `docs/modes/creative.md` deleted. |
-| 01–07 | Not started | See the tickets. |
+| 01. Controls as data | Done (2026-11-30), verified by `npm run verify` | `ModePreset.controls` (`SOUNDSCAPE_CONTROLS`): the flagships and ADHD show Intensity, Texture, Movement, beat and Nature; Soft Noise only Colour. `src/app/listening/controls.ts`; `soundscape-controls.test.tsx` (each list shown and nothing else; Nature silenced under Soft Noise and restored after; a hidden macro plays at 0.5 and the listener's value returns after); `catalogue.test.ts` (every Preset declares known controls, Colour exactly where it has one). **Phone check PENDING.** Macros are still remembered per Mode, not per Soundscape. |
+| 02–07 | Not started | See the tickets. |
 
 ## Nature blender (after M8, ADR 0021)
 

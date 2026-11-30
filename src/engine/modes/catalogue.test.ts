@@ -7,7 +7,14 @@
 import { describe, expect, it } from 'vitest';
 import { validateSoundscape } from '../soundscape/validate.ts';
 import type { Soundscape } from '../soundscape/soundscape.ts';
-import { FLAGSHIP_PRESETS, MODE_DEFINITIONS, flagshipPreset, presetById } from './catalogue.ts';
+import {
+  FLAGSHIP_PRESETS,
+  MODE_DEFINITIONS,
+  PRESETS,
+  flagshipPreset,
+  presetById,
+} from './catalogue.ts';
+import { SOUNDSCAPE_CONTROLS } from './mode-definition.ts';
 import { MODE_IDS, type ModeId } from './mode.ts';
 import type { ModeDefinition } from './mode-definition.ts';
 
@@ -41,6 +48,16 @@ describe('the Mode catalogue', () => {
       expect(definition.name.length).toBeGreaterThan(0);
       expect(definition.character.length).toBeGreaterThan(0);
       expect(valid(mode).id).toBe(presetFor(mode).id);
+    }
+  });
+
+  it('gives every Soundscape its own controls (ADR 0023): known, once each, Colour where it has one', () => {
+    for (const preset of PRESETS) {
+      const controls = preset.controls ?? [];
+      expect(controls.length, preset.id).toBeGreaterThan(0);
+      expect(new Set(controls).size, preset.id).toBe(controls.length);
+      for (const each of controls) expect(SOUNDSCAPE_CONTROLS, preset.id).toContain(each);
+      expect(controls.includes('colour'), preset.id).toBe(preset.colour !== undefined);
     }
   });
 
