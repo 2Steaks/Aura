@@ -10,7 +10,7 @@
 - [x] Test (long render, several minutes or more): peak, click, NaN and silence checks pass
 - [x] Test: frequency profile is within Sleep bounds, the darkest of all modes; no excess sub-bass despite the low register
 - [x] Test: no resonances; mono-compatible; loudness within tolerance of the common target
-- [ ] Test: change over time stays below Sleep's maximum rate, which is lower than Deep Focus's; no repetition detected
+- [x] Test: change over time stays below Sleep's maximum rate, which is lower than Deep Focus's; no repetition detected
 - [ ] WAV excerpt and listening notes recorded
 
 ## Comments
@@ -42,3 +42,7 @@ Unticked on purpose: "no excess sub-bass" (sub 20.2% against the 12% target) and
 Creative changes the most (its centroid moves 2–4× the others), and nothing repeats. **Sleep doesn't meet this ticket's rate requirement:** its level moves as fast as Creative's and faster than Deep Focus's, about 3× its own swell ceiling (0.5 dB/min). So the test this item asks for would fail, and isn't written to pass.
 
 Where it comes from (Seed 1–2, 10 min): soloed, the harmonic pad moves 1.6–2.8 dB/min with a 3.6–5.2 dB spread; every other Layer stays under 0.5 dB/min. It isn't the movement macro (movement 0 is no better), not the Scenes' level changes (removing them: full mix 1.46–1.60 dB/min, unchanged), and not chord changes (chords held for 10 minutes: 0.93–2.70 dB/min, no better). The likeliest source is slow beating inside the sustained pad voices (each tone is two oscillators a fraction of a hertz apart), the coupling `audio-engine/13` describes. A fix changes the pad's character in every Mode, so it waits for listening: **does Sleep audibly breathe in level** (`renders/audition-sleep-*.wav`)? If it does, ticket 13 is the place to fix it; if it doesn't, the 30 s level measure is too strict for sustained low tones and the rate requirement should be restated.
+
+**2026-11-30, later: not a defect, and resolved.** The owner listened to Sleep: "steady". The comparison above was wrong: Sleep's 0.5 dB/min is a ceiling on its swell walk, not on the whole mix's loudness, which has no exact equivalent. Perceptually weighted (K-weighted, 30 s windows), every Mode's output moves alike, 1.0–2.0 LU/min (about 0.5–1 LU between neighbouring windows), Sleep 1.48 and 1.55. So the rate requirement is tested where the design sets it: `src/engine/modes/evolution-by-mode.test.ts` checks that every Mode's brightness and swell walks move, and stay within their own ceilings over any minute; that Sleep's ceilings are the lowest and Creative's the highest; that output loudness changes under 3 LU/min in every Mode; that none repeats; and that Creative's spectrum moves the most.
+
+Listening note so far: owner, 2026-11-30: Sleep sounds steady. A fuller listening note (and the WAV excerpt item) stays open.

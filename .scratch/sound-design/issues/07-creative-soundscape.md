@@ -10,7 +10,7 @@
 - [x] Test (long render): peak, click, NaN and silence checks pass
 - [x] Test: frequency profile is within Creative bounds, the brightest mode but still under the shared high-frequency cap
 - [x] Test: no resonances; mono-compatible despite the wider stereo; loudness within tolerance of the common target
-- [ ] Test: the most change over time of any mode, but within its maximum rate; no repetition detected
+- [x] Test: the most change over time of any mode, but within its maximum rate; no repetition detected
 - [ ] WAV excerpt and listening notes recorded
 
 ## Comments
@@ -24,3 +24,5 @@ Still open: the conductor and scene evolution (ticket 04), the WAV excerpt and t
 **2026-11-28, rate of change.** Creative changes most at the 30 s scale (2.05 dB/min level, 27% relative centroid movement per minute, 180 s), but least at 6 s, where the other Modes' detuned-pair beating dominates (audio-engine ticket 13). "Most change of any Mode" stays unticked until the 6 s scale agrees; see ticket 08.
 
 **2026-11-30, change over time measured.** See `05-sleep-soundscape.md`, comment of the same date, for the table across every Mode. Creative: the most change of any Mode (centroid 73 and 77 Hz/min, 2–4× the others), level 1.52 and 1.25 dB/min, no repetition (0.16, 0.13). The test isn't written yet: the cross-Mode rate ordering it would assert depends on the Sleep finding there.
+
+**2026-11-30, later.** Tested in `src/engine/modes/evolution-by-mode.test.ts` (see `05-sleep-soundscape.md`, the later comment of the same date). The WAV excerpt and listening notes stay open.

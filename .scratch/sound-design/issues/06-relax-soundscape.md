@@ -10,7 +10,7 @@
 - [x] Test (long render): peak, click, NaN and silence checks pass
 - [x] Test: frequency profile is within Relax bounds, warm in the low mids with soft highs
 - [x] Test: no resonances; mono-compatible; loudness within tolerance of the common target
-- [ ] Test: measurable but slow change over time; no repetition detected
+- [x] Test: measurable but slow change over time; no repetition detected
 - [ ] WAV excerpt and listening notes recorded
 
 ## Comments
@@ -22,3 +22,5 @@ Still open: the conductor and scene evolution (ticket 04), the WAV excerpt and t
 **2026-11-28, levelled at −20 LUFS.** `output.gainDb` (audio-engine `29ec275`) is set per flagship Preset: Deep Focus +2.4, Creative +2.7, Relax +2.4, Sleep +4.8 dB. Measured with the conductor, 180 s, seeds 1–3: every Mode is within −20.9 to −19.2 LUFS, with peaks −7.0 to −9.9 dBFS (limiter idle). The Mode tests now assert the design's −20 LUFS ±1.5 instead of the loose placeholder range.
 
 **2026-11-30, change over time measured.** See `05-sleep-soundscape.md`, comment of the same date, for the table across every Mode. Relax: level 1.33 and 2.01 dB/min, centroid 54 and 40 Hz/min, no repetition (0.16, 0.13). The test isn't written yet: the cross-Mode rate ordering it would assert depends on the Sleep finding there.
+
+**2026-11-30, later.** Tested in `src/engine/modes/evolution-by-mode.test.ts` (see `05-sleep-soundscape.md`, the later comment of the same date). The WAV excerpt and listening notes stay open.

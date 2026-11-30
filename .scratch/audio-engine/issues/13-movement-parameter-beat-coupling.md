@@ -19,3 +19,5 @@ In the foundation, pads and drone, `movement` scales both the modulation depth a
 - **Implication for the fix:** a beat-rate floor alone may not calm the foundation and drone at short timescales. Their pair levels (unequal, but close) set how deep each beat is, so the fix should look at beat depth as well as rate.
 
 **2026-11-30, new evidence from Sleep.** Soloed in Sleep, the harmonic pad's level moves 1.6–2.8 dB/min (spread 3.6–5.2 dB, 30 s windows) whether movement is 0.5 or 0, with or without Scene level changes, and with chords held for 10 minutes; it dominates the full mix's 1.5 dB/min, 3× Sleep's 0.5 dB/min swell ceiling. Consistent with beating between each tone's detuned oscillator pair, uncontrolled by the movement macro. Details: `sound-design/05`, comment of the same date.
+
+**2026-11-30, later.** The owner hears Sleep as steady, and perceptually weighted the whole mix moves alike in every Mode (1.0–2.0 LU/min). The pad's beating is real but not audible as level movement in Sleep; it stays a question about movement at low settings, not about Sleep's steadiness.
