@@ -49,8 +49,11 @@ describe('Mode selector', () => {
     await userEvent.keyboard('{ArrowRight}');
     await expect.element(radio('Relax')).toBeChecked();
     await expect.element(radio('Relax')).toHaveFocus();
-    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
+    await userEvent.keyboard('{ArrowRight}');
     await expect.element(radio('Sleep')).toBeChecked();
+    // Round the ends: left from the first is the last.
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}');
+    await expect.element(radio('ADHD')).toBeChecked();
   });
 });
 

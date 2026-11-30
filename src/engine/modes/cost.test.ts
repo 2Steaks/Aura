@@ -20,8 +20,11 @@ import {
 } from '../index.ts';
 
 /** From the budget table in architecture §11. */
-/** Raised from 275 when the Pulse Layer and the nature bus were combined: see architecture §11. */
-const MAX_LIVE_NODES = 300;
+/**
+ * Raised from 275 when the Pulse Layer and the nature bus were combined, and from 300 when ADHD
+ * became a Mode with every Layer, the beat and texture events at once: see architecture §11.
+ */
+const MAX_LIVE_NODES = 450;
 const MAX_SOUNDING_OSCILLATORS = 32;
 const MAX_LFO_OSCILLATORS = 16;
 const MAX_CONVOLVERS = 1;

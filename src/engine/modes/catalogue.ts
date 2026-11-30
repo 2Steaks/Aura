@@ -12,6 +12,64 @@ import type { ModeDefinition, ModePreset } from './mode-definition.ts';
 import type { ModeId } from './mode.ts';
 import { designedPresets } from './soundscapes/designed.ts';
 
+/** Deep Focus's Scenes, which ADHD shares: the same key and room, so the same places to go. */
+const FOCUS_SCENES = [
+  {
+    id: 'deep-pedal',
+    name: 'Deep pedal',
+    weight: 1,
+    overrides: {
+      variation: { brightness: { min: 0.18, max: 0.32, maxChangePerMinute: 0.04 } },
+      layers: {
+        levels: { 'deep-drone': 1, 'atmospheric-foundation': 0.95 },
+        parameters: {
+          'harmonic-pad.brightness': 0.3,
+          'harmonic-pad.movement': 0.25,
+          'atmospheric-foundation.brightness': 0.3,
+        },
+      },
+    },
+  },
+  {
+    id: 'open-fifth',
+    name: 'Open fifth',
+    weight: 0.8,
+    overrides: {
+      variation: { brightness: { min: 0.24, max: 0.4, maxChangePerMinute: 0.04 } },
+      layers: {
+        levels: { 'harmonic-pad': 0.95 },
+        parameters: { 'harmonic-pad.brightness': 0.44 },
+      },
+    },
+  },
+  {
+    id: 'slow-swell',
+    name: 'Slow swell',
+    weight: 0.6,
+    overrides: {
+      variation: { swellDb: { min: -2, max: 1, maxChangePerMinute: 0.8 } },
+      layers: {
+        levels: { 'organic-noise': 0.9, 'atmospheric-foundation': 0.95 },
+      },
+    },
+  },
+  {
+    id: 'far-horizon',
+    name: 'Far horizon',
+    weight: 0.5,
+    overrides: {
+      variation: { density: { min: 0.25, max: 0.45, maxChangePerMinute: 0.04 } },
+      layers: {
+        levels: { 'harmonic-pad': 0.85 },
+        parameters: {
+          'harmonic-pad.reverb-send': 0.9,
+          'harmonic-pad.delay-send': 0.4,
+        },
+      },
+    },
+  },
+] as const satisfies ModeDefinition['scenes'];
+
 /** The definitions, keyed by Mode. */
 export const MODE_DEFINITIONS = {
   'deep-focus': {
@@ -26,62 +84,7 @@ export const MODE_DEFINITIONS = {
     sceneRampSeconds: { min: 30, max: 60 },
     maxChangePerMinute: { brightness: 0.04, density: 0.04, swellDb: 0.8 },
     macroDefaults: { intensity: 0.5, movement: 0.5, texture: 0.5 },
-    scenes: [
-      {
-        id: 'deep-pedal',
-        name: 'Deep pedal',
-        weight: 1,
-        overrides: {
-          variation: { brightness: { min: 0.18, max: 0.32, maxChangePerMinute: 0.04 } },
-          layers: {
-            levels: { 'deep-drone': 1, 'atmospheric-foundation': 0.95 },
-            parameters: {
-              'harmonic-pad.brightness': 0.3,
-              'harmonic-pad.movement': 0.25,
-              'atmospheric-foundation.brightness': 0.3,
-            },
-          },
-        },
-      },
-      {
-        id: 'open-fifth',
-        name: 'Open fifth',
-        weight: 0.8,
-        overrides: {
-          variation: { brightness: { min: 0.24, max: 0.4, maxChangePerMinute: 0.04 } },
-          layers: {
-            levels: { 'harmonic-pad': 0.95 },
-            parameters: { 'harmonic-pad.brightness': 0.44 },
-          },
-        },
-      },
-      {
-        id: 'slow-swell',
-        name: 'Slow swell',
-        weight: 0.6,
-        overrides: {
-          variation: { swellDb: { min: -2, max: 1, maxChangePerMinute: 0.8 } },
-          layers: {
-            levels: { 'organic-noise': 0.9, 'atmospheric-foundation': 0.95 },
-          },
-        },
-      },
-      {
-        id: 'far-horizon',
-        name: 'Far horizon',
-        weight: 0.5,
-        overrides: {
-          variation: { density: { min: 0.25, max: 0.45, maxChangePerMinute: 0.04 } },
-          layers: {
-            levels: { 'harmonic-pad': 0.85 },
-            parameters: {
-              'harmonic-pad.reverb-send': 0.9,
-              'harmonic-pad.delay-send': 0.4,
-            },
-          },
-        },
-      },
-    ],
+    scenes: FOCUS_SCENES,
   },
   relax: {
     id: 'relax',
@@ -214,10 +217,24 @@ export const MODE_DEFINITIONS = {
       },
     ],
   },
+  // ADHD (ADR 0023, ticket 04): Deep Focus's key and room, with more going on and a beat.
+  // It moves on sooner and changes a little faster, but within Deep Focus's calm reach.
+  adhd: {
+    id: 'adhd',
+    name: 'ADHD',
+    character: 'Steady and busy; open fifths over a drone, a soft beat, small sounds drifting.',
+    transitionSeconds: 14,
+    natureTrimDb: { birds: -4, thunder: -4, bonfire: -2, leaves: -2, crickets: -2 },
+    sceneDwellSeconds: { min: 90, max: 240 },
+    sceneRampSeconds: { min: 20, max: 45 },
+    maxChangePerMinute: { brightness: 0.05, density: 0.05, swellDb: 1 },
+    macroDefaults: { intensity: 0.5, movement: 0.5, texture: 0.5 },
+    scenes: FOCUS_SCENES,
+  },
 } as const satisfies Record<ModeId, ModeDefinition>;
 
-/** The flagship Preset of each Mode: what the app plays when the Mode is selected. */
-export const FLAGSHIP_PRESETS = [
+/** The music Modes' flagships, written out; ADHD's builds on Deep Focus's below. */
+const WRITTEN_FLAGSHIPS = [
   {
     id: 'deep-focus.flagship',
     mode: 'deep-focus',
@@ -587,6 +604,52 @@ export const FLAGSHIP_PRESETS = [
   },
 ] as const satisfies readonly ModePreset[];
 
+/**
+ * ADHD's flagship (its own Mode since ticket 04): Deep Focus's key, harmony and room with more
+ * going on, for a listener who finds Deep Focus too still. A steady beat is on from the start (Minimal on the drum machine,
+ * about 107 BPM, under the bed: ADR 0019, ADR 0022), sparse texture events where the flagship
+ * has none, chords that change about twice as often and livelier movement. Named as the owner
+ * asked; described only by how it sounds, never by an effect (`CLAIM_WORDS`).
+ */
+const FOCUS = WRITTEN_FLAGSHIPS[0].soundscape;
+const ADHD = {
+  id: 'adhd.flagship',
+  mode: 'adhd',
+  name: 'ADHD',
+  controls: ['intensity', 'texture', 'movement', 'beat', 'nature'],
+  soundscape: {
+    ...FOCUS,
+    id: 'adhd.flagship',
+    harmony: { ...FOCUS.harmony, chordChangeSeconds: { min: 35, max: 80 } },
+    modulation: { rateScale: 0.85, depthScale: 0.7, stereoWidth: 0.8 },
+    texture: {
+      noiseColours: { pink: 0.5, brown: 0.5, air: 0.12 },
+      // Soft grains and the odd low resonance; a few glints, kept rare (Deep Focus's presence).
+      events: { glint: 0.3, grain: 1, resonance: 0.5 },
+      eventsPerMinute: { min: 4, max: 8 },
+    },
+    layers: {
+      levels: { ...FOCUS.layers.levels, 'environmental-texture': 0.85, pulse: 0.7 },
+      parameters: {
+        ...FOCUS.layers.parameters,
+        'harmonic-pad.movement': 0.5,
+        'atmospheric-foundation.movement': 0.5,
+        'organic-noise.movement': 0.5,
+        // The beat: Minimal (index 2) on the drum machine (kit 1), ~107 BPM, close and dry.
+        'pulse.style': 2,
+        'pulse.tempo': 0.3,
+        'pulse.kit': 1,
+        'pulse.reverb-send': 0.3,
+        'pulse.delay-send': 0,
+      },
+    },
+    macros: { ...FOCUS.macros, eventRate: { min: 0.6, max: 1.4 } },
+  },
+} as const satisfies ModePreset;
+
+/** The flagship Preset of each Mode: what the app plays when the Mode is selected. */
+export const FLAGSHIP_PRESETS: readonly ModePreset[] = [...WRITTEN_FLAGSHIPS, ADHD];
+
 /** The flagship Preset of a Mode. */
 export function flagshipPreset(mode: ModeId): ModePreset {
   const preset = FLAGSHIP_PRESETS.find((each) => each.mode === mode);
@@ -756,55 +819,12 @@ const SOFT_NOISE = {
 
 /**
  * Every Preset the app offers: each Mode's flagship (its default) first, then the further
- * Soundscapes. `FLAGSHIP_PRESETS` stays the four defaults.
+ * Soundscapes. `FLAGSHIP_PRESETS` stays one default per Mode.
  */
-/**
- * ADHD (Deep Focus): the flagship's key, harmony and room with more going on, for a listener who
- * finds the flagship too still. A steady beat is on from the start (Minimal on the drum machine,
- * about 107 BPM, under the bed: ADR 0019, ADR 0022), sparse texture events where the flagship
- * has none, chords that change about twice as often and livelier movement. Named as the owner
- * asked; described only by how it sounds, never by an effect (`CLAIM_WORDS`).
- */
-const FOCUS = FLAGSHIP_PRESETS[0].soundscape;
-const ADHD = {
-  id: 'deep-focus.adhd',
-  mode: 'deep-focus',
-  name: 'ADHD',
-  controls: ['intensity', 'texture', 'movement', 'beat', 'nature'],
-  soundscape: {
-    ...FOCUS,
-    id: 'deep-focus.adhd',
-    harmony: { ...FOCUS.harmony, chordChangeSeconds: { min: 35, max: 80 } },
-    modulation: { rateScale: 0.85, depthScale: 0.7, stereoWidth: 0.8 },
-    texture: {
-      noiseColours: { pink: 0.5, brown: 0.5, air: 0.12 },
-      // Soft grains and the odd low resonance; a few glints, kept rare (Deep Focus's presence).
-      events: { glint: 0.3, grain: 1, resonance: 0.5 },
-      eventsPerMinute: { min: 4, max: 8 },
-    },
-    layers: {
-      levels: { ...FOCUS.layers.levels, 'environmental-texture': 0.85, pulse: 0.7 },
-      parameters: {
-        ...FOCUS.layers.parameters,
-        'harmonic-pad.movement': 0.5,
-        'atmospheric-foundation.movement': 0.5,
-        'organic-noise.movement': 0.5,
-        // The beat: Minimal (index 2) on the drum machine (kit 1), ~107 BPM, close and dry.
-        'pulse.style': 2,
-        'pulse.tempo': 0.3,
-        'pulse.kit': 1,
-        'pulse.reverb-send': 0.3,
-        'pulse.delay-send': 0,
-      },
-    },
-    macros: { ...FOCUS.macros, eventRate: { min: 0.6, max: 1.4 } },
-  },
-} as const satisfies ModePreset;
 
 export const PRESETS: readonly ModePreset[] = [
   ...FLAGSHIP_PRESETS,
   SOFT_NOISE,
-  ADHD,
   // Designed with the soundscape tool, one file each (ADR 0024).
   ...designedPresets(FLAGSHIP_PRESETS),
 ];

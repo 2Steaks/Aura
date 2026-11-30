@@ -19,6 +19,9 @@
 .heading[data-mode='sleep'] {
   color: var(--accent-sleep);
 }
+.heading[data-mode='adhd'] {
+  color: var(--accent-adhd);
+}
 
 .list {
   display: grid;

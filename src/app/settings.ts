@@ -8,6 +8,7 @@ import {
   DEFAULT_NATURE_LEVEL,
   MACRO_IDS,
   MODE_IDS,
+  MOVED_PRESETS,
   PULSE_STYLES,
   type MacroId,
   type ModeId,
@@ -158,7 +159,8 @@ export function readSettings(stored: unknown): UiSettings {
   for (const [soundscape, each] of Object.entries(rawBeat)) {
     if (typeof each !== 'object' || each === null) continue;
     const value = each as Record<string, unknown>;
-    beat[soundscape] = {
+    // A moved Preset's beat moves with it (ADHD, ticket 04).
+    beat[MOVED_PRESETS[soundscape]?.preset ?? soundscape] = {
       on: value.on === true,
       style: Math.round(clamp(value.style, 0, PULSE_STYLES.length - 1, DEFAULT_BEAT.style)),
       tempo: clamp(value.tempo, 0, 1, DEFAULT_BEAT.tempo),

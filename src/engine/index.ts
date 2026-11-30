@@ -35,7 +35,13 @@ export {
   type PreferenceDimension,
 } from './macros/macros.ts';
 export { QUALITY_LIMITS, QUALITY_TIERS, type QualityTier } from './quality.ts';
-export { MODE_IDS, isRetiredMode, type ModeId } from './modes/mode.ts';
+export {
+  MODE_IDS,
+  MOVED_PRESETS,
+  isRetiredMode,
+  withMovedPreset,
+  type ModeId,
+} from './modes/mode.ts';
 export type { NatureScene } from './nature/grid.ts';
 export type {
   MacroDefaults,

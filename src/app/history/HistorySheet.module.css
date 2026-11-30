@@ -35,6 +35,9 @@
 .mode[data-mode='sleep'] {
   color: var(--accent-sleep);
 }
+.mode[data-mode='adhd'] {
+  color: var(--accent-adhd);
+}
 
 .meta {
   margin: 0;

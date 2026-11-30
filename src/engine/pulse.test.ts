@@ -222,12 +222,13 @@ describe.each(CASES)('the $style Style, $sound.name, soloed and dry', ({ style, 
 });
 
 describe('the Pulse in the Presets', () => {
-  it('plays the drum machine in Deep Focus and hand percussion elsewhere', () => {
+  it('plays the drum machine in Deep Focus and ADHD, and hand percussion elsewhere', () => {
     for (const preset of PRESETS) {
       const engine = createEngine({ context: offlineContext(1), presets: PRESETS });
       engine.setMode(preset.mode, preset.id);
       const kit = engine.getState().parameters['pulse.kit'];
-      expect(kit, preset.id).toBe(preset.mode === 'deep-focus' ? 1 : 0);
+      const machine = preset.mode === 'deep-focus' || preset.mode === 'adhd';
+      expect(kit, preset.id).toBe(machine ? 1 : 0);
       engine.dispose();
     }
   });

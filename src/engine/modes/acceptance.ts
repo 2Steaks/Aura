@@ -59,6 +59,13 @@ export const ACCEPTANCE: Readonly<Record<ModeId, AcceptanceProfile>> = {
     maxHighShare: 0.05,
     envelope: { maxPresenceShare: 0.03, maxSubToLowMid: 0.3, maxLowShare: 0.92 },
   },
+  // ADHD shares Deep Focus's key and room, so its envelope.
+  adhd: {
+    ...COMMON,
+    loudnessLufs: loudnessRange('adhd'),
+    maxHighShare: 0.05,
+    envelope: { maxPresenceShare: 0.03, maxSubToLowMid: 0.5, maxLowShare: 0.92 },
+  },
   // Sleep is the darkest, and the quietest, by design.
   sleep: {
     ...COMMON,

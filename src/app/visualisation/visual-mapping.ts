@@ -119,6 +119,21 @@ export const MODE_PROFILES: Readonly<Record<ModeId, ModeProfile>> = {
     spread: 0.4,
     breathingRate: 0.025,
   },
+  // Deep Focus's blues, warmed towards teal, and quicker: a little more going on.
+  adhd: {
+    palette: {
+      deep: [5, 14, 24],
+      body: [18, 60, 84],
+      glow: [48, 140, 150],
+      accent: [120, 214, 206],
+    },
+    flowSpeed: 0.4,
+    turbulence: 0.36,
+    density: 0.58,
+    brightness: 0.6,
+    spread: 0.55,
+    breathingRate: 0.07,
+  },
 };
 
 const clamp = (value: number, min: number, max: number) =>

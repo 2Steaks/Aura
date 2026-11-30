@@ -50,6 +50,7 @@ const TEXT = [
   '--accent-deep-focus',
   '--accent-relax',
   '--accent-sleep',
+  '--accent-adhd',
   '--color-cyan',
   '--color-warning',
 ];

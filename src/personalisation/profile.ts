@@ -35,6 +35,7 @@ const MODE_NAMES: Readonly<Record<ModeId, string>> = {
   'deep-focus': 'Deep Focus',
   relax: 'Relax',
   sleep: 'Sleep',
+  adhd: 'ADHD',
 };
 
 /** How each direction of each dimension sounds. */

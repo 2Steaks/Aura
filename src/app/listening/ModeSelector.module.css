@@ -45,6 +45,9 @@
 .mode[data-mode='sleep'] {
   --accent: var(--accent-sleep);
 }
+.mode[data-mode='adhd'] {
+  --accent: var(--accent-adhd);
+}
 
 @media (max-width: 380px) {
   .mode {

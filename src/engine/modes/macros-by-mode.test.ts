@@ -160,4 +160,6 @@ const MAX_HIGH_SHARE: Readonly<Record<ModeId, number>> = {
   'deep-focus': 0.025,
   relax: 0.03,
   sleep: 0.01,
+  // ADHD adds glints and a beat to Deep Focus: a little more top.
+  adhd: 0.03,
 };

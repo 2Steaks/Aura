@@ -5,7 +5,7 @@
  * status. `openLocalStore` falls back to the in-memory implementation, with the same contract,
  * where IndexedDB is unavailable (some private windows), and says so in its status.
  */
-import { isRetiredMode, type ModeId } from '../engine/index.ts';
+import { isRetiredMode, withMovedPreset, type ModeId } from '../engine/index.ts';
 import {
   DEFAULT_SETTINGS,
   type PersonalisationEvent,
@@ -142,7 +142,7 @@ export const DATABASE_NAME = 'aura-personalisation';
  * 5: the interface's preferences, and a meta store with the migration log (handoff 6).
  * 6: the Creative Mode removed (ADR 0023), and its events, sessions and favourites with it.
  */
-export const DATABASE_VERSION = 6;
+export const DATABASE_VERSION = 7;
 const EVENTS = 'events';
 const SESSIONS = 'sessions';
 const FAVOURITES = 'favourites';
@@ -185,6 +185,22 @@ const MIGRATIONS: readonly {
           const at = cursor.result;
           if (!at) return;
           if (isRetiredMode((at.value as { mode?: unknown }).mode)) at.delete();
+          at.continue();
+        };
+      }
+    },
+  },
+  {
+    // ADHD became its own Mode (ticket 04): records of its old Deep Focus Preset move with it.
+    version: 7,
+    upgrade(_db, transaction) {
+      for (const name of [EVENTS, SESSIONS, FAVOURITES]) {
+        const cursor = transaction.objectStore(name).openCursor();
+        cursor.onsuccess = () => {
+          const at = cursor.result;
+          if (!at) return;
+          const moved = withMovedPreset(at.value);
+          if (moved !== at.value) at.update(moved);
           at.continue();
         };
       }

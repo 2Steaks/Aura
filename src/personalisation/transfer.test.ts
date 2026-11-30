@@ -135,6 +135,21 @@ describe('export and import', () => {
     });
   });
 
+  it('moves the old ADHD Preset’s records to the ADHD Mode in an older file', async () => {
+    await rich(personalisation, clock);
+    const good = await personalisation.exportData();
+    const [favourite] = good.favourites;
+    const older = {
+      ...good,
+      favourites: [{ ...favourite, mode: 'deep-focus', preset: 'deep-focus.adhd' }],
+    };
+    const check = personalisation.checkImport(JSON.stringify(older));
+    expect(check.ok && check.data.favourites[0]).toMatchObject({
+      mode: 'adhd',
+      preset: 'adhd.flagship',
+    });
+  });
+
   it('refuses every kind of bad file with a clear reason, and changes nothing', async () => {
     await rich(personalisation, clock);
     const good = await personalisation.exportData();

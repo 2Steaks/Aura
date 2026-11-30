@@ -32,6 +32,7 @@
   --accent-deep-focus: #7fc6e6;
   --accent-relax: #c7a9dc;
   --accent-sleep: #8f97cc;
+  --accent-adhd: #78d6ce;
   --accent: var(--accent-deep-focus);
   --accent-glow: rgb(127 198 230 / 0.22);
 
@@ -107,6 +108,11 @@
 [data-mode='sleep'] {
   --accent: var(--accent-sleep);
   --accent-glow: rgb(143 151 204 / 0.16);
+}
+
+[data-mode='adhd'] {
+  --accent: var(--accent-adhd);
+  --accent-glow: rgb(120 214 206 / 0.22);
 }
 
 @media (prefers-reduced-motion: reduce) {

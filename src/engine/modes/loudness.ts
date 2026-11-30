@@ -17,6 +17,7 @@ export const MODE_LOUDNESS_OFFSET_LU: Readonly<Record<ModeId, number>> = {
   'deep-focus': 0,
   relax: 0,
   sleep: -2,
+  adhd: 0,
 };
 
 /** The loudness range a Mode must land in at its defaults, LUFS. */

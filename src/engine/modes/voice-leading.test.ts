@@ -15,6 +15,7 @@ const SAMPLE_EVERY_SECONDS = 10;
 const RENDER_SECONDS: Readonly<Record<Exclude<ModeId, 'deep-focus'>, number>> = {
   relax: 600,
   sleep: 900,
+  adhd: 400,
 };
 const MIN_CHANGES = 4;
 /** The sound-design language's limit (and the director's `MAX_MOVING_VOICES`). */

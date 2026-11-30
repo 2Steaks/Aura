@@ -17,6 +17,7 @@ Each Mode is its own sound world, not the same sound at a different speed:
 - **Deep Focus**: a low drone under open, unhurried harmony. Restrained and even; it changes slowly and stays in the background.
 - **Relax**: rounded chords in the low mids with long, spacious tails and a soft, breathing pace.
 - **Sleep**: a quiet low pedal over a soft bed of noise that slowly darkens and settles. The quietest and darkest Mode, by design.
+- **ADHD**: Deep Focus's open harmony over a low drone with more going on: a soft, steady beat from a drum machine (on from the start; turn it off in Sound controls), chords that move more often and small sounds drifting through.
 
 Switching Mode while playing cross-fades into the new one over several seconds. While paused, it just chooses it. The Modes are level-matched, so switching shouldn't need a volume change (Sleep sits a little lower).
 
