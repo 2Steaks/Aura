@@ -25,7 +25,11 @@ This amends [ADR 0021](./0021-literal-nature-sounds-beside-the-soundscape.md) an
   cross-faded on a seeded schedule over a generative bed so no sequence repeats audibly
   (loops), and normalised at build time then passed through the master bus and limiter
   (loudness). Long fixed tracks are not used.
-- **Creative leaves the home screen** but stays in the engine, so stored sessions still play.
+- **Creative is removed.** It isn't one of the four categories, and keeping a hidden Mode
+  means keeping its tests, tuning and personalisation weights for nothing. Stored references to
+  it are migrated on load and on import (sessions keep their history but are re-labelled;
+  favourites of Creative Soundscapes are dropped with a one-time notice; its profile weights are
+  discarded).
 
 ## Consequences
 
