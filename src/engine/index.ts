@@ -62,4 +62,15 @@ export {
   type BeatSampleBank,
   type BeatSampleSet,
 } from './pulse/beat-bank.ts';
+export {
+  AVAILABLE_NATURE_SOURCES,
+  DEFAULT_NATURE_LEVEL,
+  NATURE_GRID,
+  NATURE_SOURCES,
+  natureWeights,
+  type NatureBlend,
+  type NatureSourceId,
+  type NatureWeights,
+} from './nature/grid.ts';
+export type { NatureState } from './nature/nature-bus.ts';
 export type { Range } from './range.ts';

@@ -1,4 +1,4 @@
-"""Cut the rendered stems into the Pulse's one-shots (ADR 0021): one MP3 per hit in public/beats/, and the
+"""Cut the rendered stems into the Pulse's one-shots (ADR 0022): one MP3 per hit in public/beats/, and the
 manifest the engine reads, src/engine/pulse/beat-bank.json. See compose.py for the whole pipeline.
 
 Each hit is cut from its known time: it starts 2 ms before its onset (the first sample above 3% of its
@@ -77,7 +77,7 @@ def main():
         entry['samples'].append({'file': f'beats/{name}.mp3', 'layer': each['layer'], 'key': each['key'],
                                  'seconds': round(len(audio) / RATE, 3), 'peakDb': round(peak_db, 2)})
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
-    MANIFEST.write_text(json.dumps({'source': 'tools/beat-samples (ADR 0021)', 'sets': sets}, indent=2) + '\n')
+    MANIFEST.write_text(json.dumps({'source': 'tools/beat-samples (ADR 0022)', 'sets': sets}, indent=2) + '\n')
     total = sum(p.stat().st_size for p in PUBLIC.glob('*.mp3'))
     print(f'{sum(len(s["samples"]) for s in sets.values())} hits, {total / 1024:.0f} KB in {PUBLIC}')
 

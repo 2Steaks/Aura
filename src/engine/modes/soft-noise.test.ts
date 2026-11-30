@@ -5,8 +5,17 @@
  * absence of loops are checked with every Preset in acceptance.test.ts and character.test.ts.
  */
 import { describe, expect, it } from 'vitest';
+import {
+  bandProfile,
+  bandShare,
+  integratedLoudness,
+  LISTENING_BANDS,
+  truePeak,
+} from '../../testing/audio-assertions.ts';
 import { at, offlineContext } from '../../testing/render-harness.ts';
 import { createEngine, createRandomSource, MODE_DEFINITIONS, PRESETS } from '../index.ts';
+import { ACCEPTANCE } from './acceptance.ts';
+import { SOFT_NOISE_MAX_PRESENCE } from './catalogue.ts';
 
 const SECONDS = 600;
 
@@ -57,7 +66,7 @@ describe('Soft Noise', () => {
       expect(each.foundation).toBe(0);
       expect(each.drone).toBe(0);
       expect(each.colour).toBeGreaterThanOrEqual(0.4);
-      expect(each.colour).toBeLessThanOrEqual(0.58);
+      expect(each.colour).toBeLessThanOrEqual(0.53);
     }
   }, 600_000);
 
@@ -65,5 +74,53 @@ describe('Soft Noise', () => {
     const samples = await follow('deep-focus.flagship');
     const mode = new Set<string>(MODE_DEFINITIONS['deep-focus'].scenes.map((each) => each.id));
     for (const { scene } of samples) expect(mode.has(scene ?? '')).toBe(true);
+  }, 600_000);
+});
+
+describe('Soft Noise colour range', () => {
+  it('at both ends of the Colour control, within Deep Focus’s limits (presence: its own ceiling at the bright end)', async () => {
+    const preset = PRESETS.find((each) => each.id === 'deep-focus.soft-noise');
+    const control = preset?.colour;
+    if (!control) throw new Error('Soft Noise has no Colour control.');
+    const { envelope, loudnessLufs, maxTruePeakDbfs, maxHighShare } = ACCEPTANCE['deep-focus'];
+    const presences: number[] = [];
+    for (const seed of [1, 2, 3])
+      for (const value of [control.min, control.max]) {
+        for (const intensity of [0.5, 1]) {
+          const context = offlineContext(30);
+          const engine = createEngine({
+            context,
+            random: createRandomSource(seed),
+            presets: PRESETS,
+            modes: MODE_DEFINITIONS,
+          });
+          engine.setMode('deep-focus', 'deep-focus.soft-noise');
+          engine.setParameter(control.parameter, value);
+          engine.setMacro('intensity', intensity);
+          engine.start();
+          const rendered = await context.startRendering();
+          const span = { from: 8 };
+          const label = `seed ${seed} colour ${value} intensity ${intensity}`;
+          const bands = bandProfile(rendered, LISTENING_BANDS, span);
+          presences.push(bands.presence ?? 0);
+          // The dark half keeps the Mode's presence limit; the bright end has Soft Noise's own.
+          const presenceLimit =
+            value > control.centre ? SOFT_NOISE_MAX_PRESENCE : envelope.maxPresenceShare;
+          expect(bands.presence, `${label} presence`).toBeLessThan(presenceLimit);
+          expect(bands.low, `${label} low`).toBeLessThan(envelope.maxLowShare);
+          expect(bandShare(rendered, { fromHz: 4000 }, span), `${label} high`).toBeLessThan(
+            maxHighShare,
+          );
+          expect(20 * Math.log10(truePeak(rendered, span)), `${label} peak`).toBeLessThan(
+            maxTruePeakDbfs,
+          );
+          if (intensity === 0.5) {
+            // The colour moves the sound, not its level: still near the Mode's target.
+            const loudness = integratedLoudness(rendered, span);
+            expect(loudness, `${label} loudness`).toBeGreaterThan(loudnessLufs.min - 1.5);
+            expect(loudness, `${label} loudness`).toBeLessThan(loudnessLufs.max + 1.5);
+          }
+        }
+      }
   }, 600_000);
 });

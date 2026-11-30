@@ -50,6 +50,8 @@ import type { Soundscape, SoundscapeInput } from './soundscape/soundscape.ts';
 import { createSpaceStage, reverbWorkletAvailable } from './space/space-stage.ts';
 import type { BeatSampleBank } from './pulse/beat-bank.ts';
 import { noiseWorkletAvailable } from './noise/noise-source.ts';
+import type { NatureBlend } from './nature/grid.ts';
+import { createNatureBus, type NatureState } from './nature/nature-bus.ts';
 
 /**
  * The Engine facade's implementation (architecture §4). Other modules import the public
@@ -97,7 +99,7 @@ export interface EngineSnapshot {
   readonly qualityTier: QualityTier;
   /** Which reverb is built (ADR 0020): the reduced tier's algorithmic room, or the convolver. */
   readonly reverb: 'convolution' | 'algorithmic';
-  /** Whether the Pulse has its recorded hits (ADR 0021) or synthesises them. */
+  /** Whether the Pulse has its recorded hits (ADR 0022) or synthesises them. */
   readonly beatSamples: 'recorded' | 'synthesised';
   /** The Seed of the engine's Random source: with the same calls, the same sound again. */
   readonly seed: number;
@@ -193,6 +195,8 @@ export interface EngineSnapshot {
     readonly endsAt: number;
     readonly progress: number;
   } | null;
+  /** The Nature blender (ADR 0021): the blend, each source's weight, and what is built. */
+  readonly nature: NatureState;
 }
 
 /** A transition's length without Mode definitions: several seconds, never a cut. */
@@ -282,7 +286,7 @@ export interface Engine {
    */
   setQualityTier(tier: QualityTier): void;
   /**
-   * Give the Pulse its recorded hits (ADR 0021), decoded by the app from the files
+   * Give the Pulse its recorded hits (ADR 0022), decoded by the app from the files
    * `tools/beat-samples/` makes. Heard from the next hit; until then, and for any voice the bank
    * lacks, the Pulse synthesises its hits.
    */
@@ -303,6 +307,14 @@ export interface Engine {
    * ones count as 0. The engine knows nothing of how the bias was learned.
    */
   setPreferenceBias(bias: PreferenceBias): void;
+  /**
+   * The Nature blender (ADR 0021): where the marker sits on the 3×3 grid (`x`, `y`, 0–1, cell
+   * centres at 0, 0.5 and 1) and how loud nature is (`level`, 0–1 through the level taper), or
+   * null for off. The four sources around the marker blend on equal-power curves; moving it
+   * glides. Independent of the Mode and kept across Mode changes. Values are clamped; a blend
+   * with a non-finite value is ignored.
+   */
+  setNature(blend: NatureBlend | null): void;
   getState(): EngineSnapshot;
   /**
    * Sample peak and RMS of the engine's actual output over its most recent
@@ -367,12 +379,15 @@ export function createEngineWithDrive(
     soundscape.space,
     !disableWorklets && reverbWorkletAvailable(context),
   );
+  const nature = createNatureBus(context, random.fork('nature'), clock, worklets);
+  nature.setTrims(modes[mode]?.natureTrimDb ?? {}, 0);
   const dry = new GainNode(context);
   // Dry mix and wet return meet in a fixed order (see mix.ts).
   // The sleep timer's wind-down gain, after the dry/wet sum (exactly 1 unless winding down).
   const windDownGain = new GainNode(context);
   windDownGain.connect(bus.input);
-  const returnNodes = connectSummed(context, [dry, space.output], windDownGain);
+  // Nature sums in after the room: it has no sends, it is outdoors (ADR 0021).
+  const returnNodes = connectSummed(context, [dry, space.output, nature.output], windDownGain);
   const layers = createLayerBank(
     context,
     random,
@@ -411,7 +426,7 @@ export function createEngineWithDrive(
     modulation.setDepth(movementFor(soundscape), MACRO.smoothingSeconds);
   }
   let tier: QualityTier = isQualityTier(qualityTier) ? qualityTier : DEFAULT_QUALITY_TIER;
-  /** The Pulse's recorded hits (ADR 0021), once the app hands them over. */
+  /** The Pulse's recorded hits (ADR 0022), once the app hands them over. */
   let beatSamples: BeatSampleBank | null = null;
   let volume = DEFAULT_VOLUME;
   let overrides: Overrides = { layerLevels: {}, parameters: {} };
@@ -493,6 +508,7 @@ export function createEngineWithDrive(
     silentFrom = context.currentTime + fadeSeconds;
     layers.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
     space.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
+    nature.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
     bus.silenceBy(context.currentTime + fadeSeconds);
   }
 
@@ -540,6 +556,7 @@ export function createEngineWithDrive(
       bus.open();
       layers.start();
       space.start();
+      nature.start();
     },
     stop(fadeSeconds) {
       const requested =
@@ -605,6 +622,10 @@ export function createEngineWithDrive(
       layers.setMacros(effectiveMacros(soundscape));
       space.load(soundscape.space);
       bus.follow(audible(soundscape), fresh, transitionSeconds(modes[previous], modes[next]));
+      nature.setTrims(
+        modes[next]?.natureTrimDb ?? {},
+        fresh ? 0 : transitionSeconds(modes[previous], modes[next]),
+      );
       // A transition's conductor waits for it to end: its first Scene must not cut short the
       // transition's glides of levels, Parameters and the master spectrum.
       conduct(fresh, transition?.endsAt);
@@ -682,6 +703,9 @@ export function createEngineWithDrive(
         layers.adopt(heard);
       }
     },
+    setNature(blend) {
+      if (!disposed) nature.set(blend, silentNow());
+    },
     getState() {
       const transitionState = () => {
         const now = context.currentTime;
@@ -723,6 +747,7 @@ export function createEngineWithDrive(
         preferenceBias: preference,
         appliedMacros: effectiveMacros(soundscape),
         transition: transitionState(),
+        nature: nature.state(),
       };
     },
     getOutputLevel() {
@@ -736,6 +761,7 @@ export function createEngineWithDrive(
       layers.dispose(DISPOSE_FADE_SECONDS);
       space.stop(DISPOSE_FADE_SECONDS);
       space.dispose(DISPOSE_FADE_SECONDS);
+      nature.dispose(DISPOSE_FADE_SECONDS);
       modulation.dispose(DISPOSE_FADE_SECONDS);
       clock.dispose();
       bus.dispose();

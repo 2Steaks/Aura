@@ -1,4 +1,4 @@
-/** Loading the beat's recorded hits in the app (ADR 0021): once per context, and never fatal. */
+/** Loading the beat's recorded hits in the app (ADR 0022): once per context, and never fatal. */
 import { describe, expect, it, vi } from 'vitest';
 import { BEAT_SAMPLE_SETS } from '../engine/index.ts';
 import { loadBeatSamples } from './beat-samples.ts';

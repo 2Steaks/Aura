@@ -10,7 +10,8 @@ import { DEFAULT_TRANSITION_SECONDS } from './engine.ts';
 import { createEngine, createRandomSource, FADE_IN_SECONDS, FADE_OUT_SECONDS } from './index.ts';
 
 /** From the budget table in architecture §11. */
-const MAX_LIVE_NODES = 275;
+/** Raised from 275 when the Pulse Layer and the nature bus were combined: see architecture §11. */
+const MAX_LIVE_NODES = 300;
 const MAX_SOUNDING_OSCILLATORS = 32;
 const MAX_LFO_OSCILLATORS = 16;
 const MAX_CONVOLVERS = 1;

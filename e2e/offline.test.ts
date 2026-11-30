@@ -100,6 +100,10 @@ describe('offline app shell', () => {
       'worklet module built',
     );
     assert.ok(
+      files.some((file) => /nature-processor-.*\.js$/.test(file)),
+      'nature worklet module built',
+    );
+    assert.ok(
       files.some((file) => file.endsWith('.woff2')),
       'font built',
     );

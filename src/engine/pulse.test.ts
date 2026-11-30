@@ -51,7 +51,7 @@ function pulseOnly(engine: Engine, style: PulseStyle, tempo = 0.5): Engine {
   return engine;
 }
 
-/** How the hits are made (ADR 0021): synthesised, or recorded in one of the two kits. */
+/** How the hits are made (ADR 0022): synthesised, or recorded in one of the two kits. */
 interface Sound {
   readonly name: string;
   readonly kit: number;

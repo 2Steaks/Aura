@@ -7,7 +7,7 @@ Measured 2026-11-29 (QA, handoff 7, ticket 11) on the development machine (Apple
 | Measure | Budget | Result | Evidence |
 | --- | --- | --- | --- |
 | Time from tap to audible sound (output above −70 dBFS) | < 1500 ms | 299 ms | `e2e/audit/performance.audit.ts` |
-| Live audio nodes per Mode, at its busiest (Intensity, Texture, Density at 1) | ≤ 275 | Deep Focus 204, Creative 221, Relax 215, Sleep 210 | `src/engine/modes/cost.test.ts` (with sounding-oscillator, LFO and convolver budgets from architecture §11) |
+| Live audio nodes per Mode, at its busiest (Intensity, Texture, Density at 1) | ≤ 300 (275 before the Pulse Layer and the nature bus were combined, 2026-11-30) | Deep Focus 204, Creative 221, Relax 215, Sleep 210 | `src/engine/modes/cost.test.ts` (with sounding-oscillator, LFO and convolver budgets from architecture §11) |
 | Offline render speed per Mode | faster than real time | 13.0–13.6× real time | `src/engine/modes/cost.test.ts` (recorded, machine-dependent) |
 | Reduced tier render speed | faster than real time | 15.2× (audio-engine ticket 10) | `src/engine/quality.test.ts` |
 | Live graph CPU, default Soundscape, worklets loaded (2026-11-29, ADR 0020) | — | full 9.0%, reduced as it was 7.7%, reduced with the algorithmic room and one panner per pad voice 6.5% of one desktop core | 60 s offline renders, configurations interleaved, best of four (a scratch profile, not a committed test; method in ADR 0020) |

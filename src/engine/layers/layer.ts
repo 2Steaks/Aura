@@ -44,7 +44,7 @@ export interface LayerContext {
    */
   quality(): QualityLimits;
   /**
-   * The Pulse's recorded hits once the app has decoded them (ADR 0021), or null until then (the
+   * The Pulse's recorded hits once the app has decoded them (ADR 0022), or null until then (the
    * Pulse synthesises its hits meanwhile). Read at each hit.
    */
   beatSamples(): BeatSampleBank | null;

@@ -60,7 +60,7 @@ const PARAMETERS: Record<PulseParameter, ParameterDefinition> = {
   /** The guard low-pass, 0–1 mapped exponentially onto `GUARD_RANGE_HZ`. */
   brightness: { unit: 'ratio', min: 0, max: 1, default: 0.5, smoothingSeconds: 2 },
   /**
-   * Which recorded hits the drums play (ADR 0021), as an index into `BEAT_KITS`: hand
+   * Which recorded hits the drums play (ADR 0022), as an index into `BEAT_KITS`: hand
    * percussion (`acoustic`) or a drum machine (`machine`). The tone is the marimba in both.
    * Heard from the next step. Set by sound design (Deep Focus: the machine), not by the listener.
    */
@@ -359,7 +359,7 @@ function buildBloom(
     const hitNodes: AudioNode[] = [];
     const recorded = samplesFor(beatSamples(), hit.voice, kitAt(controls.kit));
     if (recorded.length > 0) {
-      // A recorded hit (ADR 0021): its own attack and decay, at its level, place and pitch.
+      // A recorded hit (ADR 0022): its own attack and decay, at its level, place and pitch.
       const kit = kitAt(controls.kit);
       const toneHz =
         hit.voice === 'tone'

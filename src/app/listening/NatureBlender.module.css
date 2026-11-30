@@ -1,0 +1,90 @@
+.nature {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-glass);
+}
+
+/* Three equal square cells; the marker moves over them. The whole grid is the hit area. */
+.pad {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: min(100%, 17rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  background: rgb(10 16 34 / 0.6);
+  touch-action: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pad:focus-visible {
+  outline-offset: 3px;
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  /* The grid takes the pointer, so a press anywhere moves the marker. */
+  pointer-events: none;
+}
+
+.cell[data-available='false'] {
+  opacity: 0.35;
+}
+
+.icon {
+  width: 22px;
+  height: 22px;
+}
+
+.name {
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  color: var(--text-tertiary);
+}
+
+.marker {
+  position: absolute;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+  box-shadow: 0 0 18px var(--accent-glow);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition:
+    left var(--duration-quick) var(--ease-out),
+    top var(--duration-quick) var(--ease-out);
+}
+
+/* While the grid has the pointer, the marker sits under the finger with no lag. */
+.pad:active .marker {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marker {
+    transition: none;
+  }
+}
+
+@media (max-height: 740px) {
+  .pad {
+    width: min(100%, 13rem);
+  }
+  .name {
+    display: none;
+  }
+}

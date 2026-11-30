@@ -111,7 +111,7 @@ An independently controllable sound source in the engine (for example atmospheri
 _Avoid_: Track, voice (a voice is one sounding oscillator inside a Layer), stem, channel
 
 **Pulse**:
-The one Layer allowed to be rhythmic (ADR 0019): an optional, steady, soft beat on a sixteenth-note grid, off unless a Preset or the listener turns it up. Its hits are recordings (ADR 0021) in one of two kits, hand percussion or a drum machine (Deep Focus); the rhythm is generated. Called "Beat" in the app.
+The one Layer allowed to be rhythmic (ADR 0019): an optional, steady, soft beat on a sixteenth-note grid, off unless a Preset or the listener turns it up. Its hits are recordings (ADR 0022) in one of two kits, hand percussion or a drum machine (Deep Focus); the rhythm is generated. Called "Beat" in the app.
 _Avoid_: Drums, metronome, binaural beat (not rhythmic, and not part of the Pulse)
 
 **Style**:
@@ -125,6 +125,10 @@ _Avoid_: Voice (one sounding oscillator), instance, note
 **Space stage**:
 The shared acoustic space after the Layers: one reverb (a convolver with a procedurally generated impulse response) and one subtle cross-fed stereo delay, both filtered on the return. Each Layer feeds it through its own `reverb-send` and `delay-send` Parameters, after its level. The return fades with the Layers, so a stop silences the tails too.
 _Avoid_: Effects chain, FX bus, reverb (the reverb is one part of it)
+
+**Nature blender**:
+The listener's blend of literal outdoor sounds (ADR 0021): nine sources on a 3×3 grid and one marker, whose four neighbouring sources blend on equal-power curves. Each source is a Bloom on the Nature bus, which sums in beside the Layers, after the space stage. It isn't part of a Soundscape: the listener sets it, like the volume.
+_Avoid_: Ambience layer, soundscape (a Soundscape is the Mode's music), environmental texture (that is a Layer)
 
 **Worklet fallback**:
 The native source a Layer uses when its AudioWorklet module isn't loaded or is disabled, and which must sound the same: for organic noise, seamlessly looping buffers from the same generators. The snapshot says which path is active.

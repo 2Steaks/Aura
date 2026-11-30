@@ -18,6 +18,9 @@ export const MODE_DEFINITIONS = {
     name: 'Deep Focus',
     character: 'Stable, deep, restrained; open fifths and fourths over a drone.',
     transitionSeconds: 16,
+    // Events that pull attention (birdsong, a roll of thunder, a pop in the fire, a skitter of leaves, a near
+    // cricket) sit back.
+    natureTrimDb: { birds: -4, thunder: -4, bonfire: -2, leaves: -2, crickets: -2 },
     sceneDwellSeconds: { min: 150, max: 360 },
     sceneRampSeconds: { min: 30, max: 60 },
     maxChangePerMinute: { brightness: 0.04, density: 0.04, swellDb: 0.8 },
@@ -219,6 +222,9 @@ export const MODE_DEFINITIONS = {
     transitionSeconds: 20,
     // docs/modes/sleep.md: "Sleep defaults to a 20 s fade-out when stop is pressed."
     stopFadeSeconds: 20,
+    // Nothing that could wake: birdsong and thunder well back, the fire's pops, the leaves and
+    // the crickets softer.
+    natureTrimDb: { birds: -6, thunder: -6, bonfire: -3, leaves: -3, crickets: -3 },
     sceneDwellSeconds: { min: 240, max: 600 },
     sceneRampSeconds: { min: 45, max: 90 },
     maxChangePerMinute: { brightness: 0.03, density: 0.03, swellDb: 0.5 },
@@ -352,7 +358,7 @@ export const FLAGSHIP_PRESETS = [
           'environmental-texture': 0.8,
         },
         parameters: {
-          // A beat here, when the listener turns one on, is the drum machine's (ADR 0021).
+          // A beat here, when the listener turns one on, is the drum machine's (ADR 0022).
           'pulse.kit': 1,
           'atmospheric-foundation.brightness': 0.46,
           'atmospheric-foundation.movement': 0.35,
@@ -813,6 +819,13 @@ export const FLAGSHIP_SOUNDSCAPES: Readonly<Partial<Record<ModeId, ModePreset['s
  * drift the colour a little either side of the middle; the Mode's would bring the chords
  * back (ADR 0018).
  */
+/**
+ * Soft Noise's own presence ceiling (share of energy in 2–5 kHz) at the bright end of its Colour
+ * control, in place of Deep Focus's 3%: the owner listened at 0.75 and chose it. Its defaults
+ * still meet the Mode's limit.
+ */
+export const SOFT_NOISE_MAX_PRESENCE = 0.05;
+
 const SOFT_NOISE = {
   id: 'deep-focus.soft-noise',
   mode: 'deep-focus',
@@ -858,7 +871,7 @@ const SOFT_NOISE = {
         'environmental-texture': 0,
       },
       parameters: {
-        // A beat here, when the listener turns one on, is the drum machine's (ADR 0021).
+        // A beat here, when the listener turns one on, is the drum machine's (ADR 0022).
         'pulse.kit': 1,
         'organic-noise.brightness': 0.5,
         'organic-noise.movement': 0.3,
@@ -894,6 +907,12 @@ const SOFT_NOISE = {
       delayFeedback: 0,
     },
   },
+  // The listener's Colour slider: the centre is the design's middle (0.5), the ends from deep
+  // brown (0: centroid about 270 Hz) to brighter (0.75: about 600 Hz). The bright end passes
+  // Deep Focus's 3% presence limit (about 4–4.6% in 2–5 kHz) and is allowed for this
+  // Soundscape alone at the owner's listening (2026-11-29: 0.75 chosen, nothing harsh heard);
+  // its own ceiling is SOFT_NOISE_MAX_PRESENCE. Both ends checked in soft-noise.test.ts.
+  colour: { parameter: 'organic-noise.brightness', min: 0, centre: 0.5, max: 0.75 },
   // Colour a little either side of the middle, and a slow swell; never the chords back.
   scenes: [
     {
@@ -917,7 +936,7 @@ const SOFT_NOISE = {
       weight: 0.6,
       overrides: {
         variation: { brightness: { min: 0.46, max: 0.6, maxChangePerMinute: 0.03 } },
-        layers: { parameters: { 'organic-noise.brightness': 0.58 } },
+        layers: { parameters: { 'organic-noise.brightness': 0.53 } },
       },
     },
     {

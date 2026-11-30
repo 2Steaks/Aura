@@ -1,5 +1,5 @@
 /**
- * The Pulse's recorded hits (ADR 0021): what the engine needs to know of each one, and the bank
+ * The Pulse's recorded hits (ADR 0022): what the engine needs to know of each one, and the bank
  * the composition root hands it once the files are decoded. The files and their manifest
  * (`beat-bank.json`) are made by `tools/beat-samples/`; the engine never fetches anything
  * (architecture §2), so the app loads them and calls `engine.setBeatSamples`.

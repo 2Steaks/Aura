@@ -1,5 +1,5 @@
 /**
- * Test support: the Pulse's real recorded hits (ADR 0021), fetched from `public/beats/` through
+ * Test support: the Pulse's real recorded hits (ADR 0022), fetched from `public/beats/` through
  * Vitest's server and decoded, as the app decodes them. Cached for the test file.
  */
 import { BEAT_SAMPLE_SETS, createBeatBank, type BeatSampleBank } from '../engine/index.ts';

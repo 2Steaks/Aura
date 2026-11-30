@@ -1,4 +1,4 @@
-"""The Pulse's recorded hits (ADR 0021), rendered with the music-production skill.
+"""The Pulse's recorded hits (ADR 0022), rendered with the music-production skill.
 
 Every hit sounds alone, two seconds from the next, at three strengths (two for the marimba), each voice on its
 own part so its stem holds only that voice. `slice.py` then cuts the stems into one file per hit.
