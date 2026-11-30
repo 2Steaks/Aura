@@ -29,3 +29,16 @@ Unticked on purpose: "no excess sub-bass" (sub 20.2% against the 12% target) and
 **2026-11-28, "excess sub" was a measuring error.** The band checks' 12 Hz FFT bins put Sleep's 65.4 Hz fundamental mostly in the 58.6 Hz bin, so it read as 18–20% sub-bass. Band shares now use a 16384-point FFT (2.9 Hz bins), proven by a 65.41 Hz sine reading under 2% below 60 Hz. Sleep's real share below 60 Hz is 0.4–0.6% on seeds 1–3, inside the ≤ 12% cap; sweeping the drone's `sub` from 0.4 to 0 changes nothing measurable. The frequency-profile item is ticked on that evidence. Open for the ear: low-mid 10–17% and mid ~0.6% sit under their targets.
 
 **2026-11-28, rate of change.** Not yet slower than Deep Focus: equal 30 s level-change rates over 600 s (1.56 / 1.57 dB/min, conductor off). Sleep's slow movement is its pad (soloed 2.12 dB/min, 5 dB spread), and the pad's movement Parameter doesn't fix it; see ticket 08's comments.
+
+**2026-11-30, change-over-time measured (not resolved).** 15-minute renders, Seeds 1 and 2, 30 s windows (`variationOverTime`), every Mode:
+
+| Mode | Level change (dB/min) | Centroid change (Hz/min) | Centroid | Repetition |
+| --- | --- | --- | --- | --- |
+| Deep Focus | 1.05, 1.50 | 38, 20 | 203, 192 Hz | 0.38, 0.21 |
+| Creative | 1.52, 1.25 | 73, 77 | 350, 408 Hz | 0.16, 0.13 |
+| Relax | 1.33, 2.01 | 54, 40 | 253, 248 Hz | 0.16, 0.13 |
+| Sleep | 1.48, 1.69 | 18, 25 | 135, 147 Hz | 0.42, 0.35 |
+
+Creative changes the most (its centroid moves 2–4× the others), and nothing repeats. **Sleep doesn't meet this ticket's rate requirement:** its level moves as fast as Creative's and faster than Deep Focus's, about 3× its own swell ceiling (0.5 dB/min). So the test this item asks for would fail, and isn't written to pass.
+
+Where it comes from (Seed 1–2, 10 min): soloed, the harmonic pad moves 1.6–2.8 dB/min with a 3.6–5.2 dB spread; every other Layer stays under 0.5 dB/min. It isn't the movement macro (movement 0 is no better), not the Scenes' level changes (removing them: full mix 1.46–1.60 dB/min, unchanged), and not chord changes (chords held for 10 minutes: 0.93–2.70 dB/min, no better). The likeliest source is slow beating inside the sustained pad voices (each tone is two oscillators a fraction of a hertz apart), the coupling `audio-engine/13` describes. A fix changes the pad's character in every Mode, so it waits for listening: **does Sleep audibly breathe in level** (`renders/audition-sleep-*.wav`)? If it does, ticket 13 is the place to fix it; if it doesn't, the 30 s level measure is too strict for sustained low tones and the rate requirement should be restated.
