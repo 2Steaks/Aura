@@ -10,16 +10,19 @@ import {
   assertNumericallyClean,
   assertPeakBelow,
   assertSpectralBalance,
+  integratedLoudness,
   MAX_HIGH_BAND_SHARE,
 } from '../testing/audio-assertions.ts';
 import { dry, solo } from '../testing/engine-helpers.ts';
 import { at, offlineContext } from '../testing/render-harness.ts';
 import { saveRender } from '../testing/wav.ts';
+import { realBeatBank } from '../testing/beat-bank.ts';
 import {
   createEngine,
   createRandomSource,
   FADE_IN_SECONDS,
   MODE_IDS,
+  PRESETS,
   type Engine,
 } from './index.ts';
 import { PULSE_STYLES, stepSeconds, type PulseStyle } from './layers/pulse.ts';
@@ -48,13 +51,29 @@ function pulseOnly(engine: Engine, style: PulseStyle, tempo = 0.5): Engine {
   return engine;
 }
 
+/** How the hits are made (ADR 0021): synthesised, or recorded in one of the two kits. */
+interface Sound {
+  readonly name: string;
+  readonly kit: number;
+  readonly recorded: boolean;
+}
+const SYNTHESISED: Sound = { name: 'synthesised', kit: 0, recorded: false };
+const SOUNDS: readonly Sound[] = [
+  SYNTHESISED,
+  { name: 'recorded, acoustic kit', kit: 0, recorded: true },
+  { name: 'recorded, machine kit', kit: 1, recorded: true },
+];
+
 async function render(
   seconds: number,
   style: PulseStyle,
   during?: (engine: Engine, context: OfflineAudioContext) => void,
+  sound: Sound = SYNTHESISED,
 ): Promise<AudioBuffer> {
   const context = offlineContext(seconds);
   const engine = pulseOnly(createEngine({ context, random: createRandomSource(SEED) }), style);
+  engine.setParameter('pulse.kit', sound.kit);
+  if (sound.recorded) engine.setBeatSamples(await realBeatBank());
   engine.start();
   during?.(engine, context);
   return context.startRendering();
@@ -110,13 +129,24 @@ function offGrid(times: readonly number[], step: number): number {
   );
 }
 
-describe.each(PULSE_STYLES)('the %s Style, soloed and dry', (style) => {
+const CASES = PULSE_STYLES.flatMap((style) => SOUNDS.map((sound) => ({ style, sound })));
+
+describe.each(CASES)('the $style Style, $sound.name, soloed and dry', ({ style, sound }) => {
   let rendered: AudioBuffer;
   const step = stepSeconds(style, 0.5);
 
   beforeAll(async () => {
-    rendered = await render(SECONDS, style);
-    await saveRender(rendered, `pulse-${style}-seed-${SEED}-${SECONDS}s`);
+    rendered = await render(SECONDS, style, undefined, sound);
+    const kind = sound.recorded ? `-recorded-kit-${sound.kit}` : '';
+    await saveRender(rendered, `pulse-${style}${kind}-seed-${SEED}-${SECONDS}s`);
+  });
+
+  it.runIf(sound.recorded)('is as loud recorded as synthesised, within 1 LU', async () => {
+    const synthesised = await render(SECONDS, style);
+    const span = { from: FADE_IN_SECONDS };
+    expect(
+      Math.abs(integratedLoudness(rendered, span) - integratedLoudness(synthesised, span)),
+    ).toBeLessThan(1);
   });
 
   it('is numerically clean, within its peak and free of clicks', () => {
@@ -133,11 +163,47 @@ describe.each(PULSE_STYLES)('the %s Style, soloed and dry', (style) => {
     );
   });
 
-  it('puts every hit on its sixteenth grid, a beat at least every bar', () => {
-    const times = onsets(rendered, FADE_IN_SECONDS);
+  // Found by ear-like onset detection: right for short synthesised hits, but recorded ones ring
+  // on into the next (an 808 kick for ~1.2 s), so they are checked where they are scheduled.
+  it.runIf(!sound.recorded)(
+    'puts every hit on its sixteenth grid, a beat at least every bar',
+    () => {
+      const times = onsets(rendered, FADE_IN_SECONDS);
+      const beats = (SECONDS - FADE_IN_SECONDS) / (step * 4);
+      expect(times.length).toBeGreaterThan(beats * 0.9);
+      expect(offGrid(times, step)).toBeLessThan(GRID_TOLERANCE_SECONDS);
+    },
+  );
+
+  it.runIf(sound.recorded)('schedules every recorded hit on its grid, from its onset', async () => {
+    const Native = globalThis.AudioBufferSourceNode;
+    const starts: { when: number; offset: number }[] = [];
+    globalThis.AudioBufferSourceNode = class extends Native {
+      override start(when = 0, offset = 0, duration?: number): void {
+        starts.push({ when, offset });
+        if (duration === undefined) super.start(when, offset);
+        else super.start(when, offset, duration);
+      }
+    };
+    try {
+      await render(SECONDS, style, undefined, sound);
+    } finally {
+      globalThis.AudioBufferSourceNode = Native;
+    }
+    const hits = starts.filter(({ when }) => when > 0);
     const beats = (SECONDS - FADE_IN_SECONDS) / (step * 4);
-    expect(times.length).toBeGreaterThan(beats * 0.9);
-    expect(offGrid(times, step)).toBeLessThan(GRID_TOLERANCE_SECONDS);
+    expect(hits.length).toBeGreaterThan(beats * 0.9);
+    // Exactly on the grid (the scheduler's own arithmetic, so a microsecond is generous).
+    expect(
+      offGrid(
+        hits.map(({ when }) => when),
+        step,
+      ),
+    ).toBeLessThan(1e-6);
+    // Each starts at its hit's onset, past any padding a decoder adds in front (none in
+    // Chromium, which trims the encoder's: offset 0, the cut's own 2 ms pre-roll).
+    for (const { offset } of hits) expect(offset).toBeGreaterThanOrEqual(0);
+    for (const { offset } of hits) expect(offset).toBeLessThan(0.06);
   });
 
   it('never repeats a bar sample for sample', () => {
@@ -156,6 +222,23 @@ describe.each(PULSE_STYLES)('the %s Style, soloed and dry', (style) => {
 });
 
 describe('the Pulse in the Presets', () => {
+  it('plays the drum machine in Deep Focus and hand percussion elsewhere', () => {
+    for (const preset of PRESETS) {
+      const engine = createEngine({ context: offlineContext(1), presets: PRESETS });
+      engine.setMode(preset.mode, preset.id);
+      const kit = engine.getState().parameters['pulse.kit'];
+      expect(kit, preset.id).toBe(preset.mode === 'deep-focus' ? 1 : 0);
+      engine.dispose();
+    }
+  });
+
+  it('reports recorded hits once it has them', async () => {
+    const engine = createEngine({ context: offlineContext(1) });
+    expect(engine.getState().beatSamples).toBe('synthesised');
+    engine.setBeatSamples(await realBeatBank());
+    expect(engine.getState().beatSamples).toBe('recorded');
+  });
+
   it('is off in every Mode, and kept out of the delay', () => {
     for (const mode of MODE_IDS) {
       const engine = createEngine({ context: offlineContext(1), random: createRandomSource(SEED) });

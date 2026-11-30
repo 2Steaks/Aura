@@ -55,4 +55,11 @@ export type {
 export { NEUTRAL_SOUNDSCAPE } from './soundscape/default-soundscape.ts';
 export { SOUNDSCAPE_BOUNDS } from './soundscape/validate.ts';
 export { loadEngineWorklets } from './noise/worklets.ts';
+export { PULSE_STYLES, type PulseStyle } from './layers/pulse.ts';
+export {
+  BEAT_SAMPLE_SETS,
+  createBeatBank,
+  type BeatSampleBank,
+  type BeatSampleSet,
+} from './pulse/beat-bank.ts';
 export type { Range } from './range.ts';

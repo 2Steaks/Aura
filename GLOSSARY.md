@@ -111,7 +111,7 @@ An independently controllable sound source in the engine (for example atmospheri
 _Avoid_: Track, voice (a voice is one sounding oscillator inside a Layer), stem, channel
 
 **Pulse**:
-The one Layer allowed to be rhythmic (ADR 0019): an optional, steady, soft beat on a sixteenth-note grid, off unless a Preset or the listener turns it up. Called "Beat" in the app.
+The one Layer allowed to be rhythmic (ADR 0019): an optional, steady, soft beat on a sixteenth-note grid, off unless a Preset or the listener turns it up. Its hits are recordings (ADR 0021) in one of two kits, hand percussion or a drum machine (Deep Focus); the rhythm is generated. Called "Beat" in the app.
 _Avoid_: Drums, metronome, binaural beat (not rhythmic, and not part of the Pulse)
 
 **Style**:

@@ -5,6 +5,7 @@ import {
   loadEngineWorklets,
   MODE_DEFINITIONS,
 } from '../engine/index.ts';
+import { loadBeatSamples } from './beat-samples.ts';
 import { createEngineHost, type EngineHost } from './engine-host.ts';
 import { nowPlaying } from './now-playing.ts';
 import { browserSignals } from './platform-signals.ts';
@@ -18,6 +19,9 @@ import { browserSignals } from './platform-signals.ts';
  * milliseconds, once per context) before the engine is created and started; once the context
  * is running, starting a little later is allowed.
  */
+/** How long after an engine is made its beat samples start loading: past the start of the sound. */
+const BEAT_SAMPLES_DELAY_MS = 1500;
+
 interface AudioSessionNavigator {
   audioSession?: { type: string };
 }
@@ -43,9 +47,17 @@ export function createLiveEngineHost(): EngineHost {
       // The designed Modes and their flagship Presets: Deep Focus (the default Mode) plays its
       // flagship Soundscape and evolves through its Scenes.
       const library = { context, presets: PRESETS, modes: MODE_DEFINITIONS };
-      return createEngine(
+      const engine = createEngine(
         seed === null ? library : { ...library, random: createRandomSource(seed) },
       );
+      // The beat's recorded hits load once the sound has started, so decoding them never
+      // competes with the start itself (nothing waits for them; the first load is shared).
+      setTimeout(() => {
+        void loadBeatSamples(context).then((bank) => {
+          if (bank) engine.setBeatSamples(bank);
+        });
+      }, BEAT_SAMPLES_DELAY_MS);
+      return engine;
     },
   });
 }

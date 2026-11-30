@@ -36,7 +36,7 @@ import { UpdatePrompt } from './UpdatePrompt.tsx';
 import { ModeSelector } from './ModeSelector.tsx';
 import { PlayButton } from './PlayButton.tsx';
 import { useShortcuts } from './shortcuts.ts';
-import { rememberedMacros, type ListeningMacro } from './sound-memory.ts';
+import { applyRemembered } from './sound-memory.ts';
 import { SoundControls } from './SoundControls.tsx';
 import styles from './ListeningView.module.css';
 
@@ -76,9 +76,7 @@ export function ListeningView() {
   useEffect(() => {
     if (audio.getState().engine) return;
     audio.setMode(initial.mode);
-    for (const [id, value] of Object.entries(rememberedMacros(initial, initial.mode))) {
-      audio.setMacro(id as ListeningMacro, value);
-    }
+    applyRemembered(audio, initial, initial.mode);
     audio.setVolume(initial.volume);
   }, [audio, initial]);
 
@@ -103,9 +101,7 @@ export function ListeningView() {
       else audio.setMode(next);
       // The controls as the listener left them in that Mode, gliding with the transition.
       const saved = settings.load();
-      for (const [id, value] of Object.entries(rememberedMacros(saved, next))) {
-        audio.setMacro(id as ListeningMacro, value);
-      }
+      applyRemembered(audio, saved, next);
       settings.save({ ...saved, mode: next });
       void personalisation.open().then((facade) => facade.recordModeSelected(next));
       // The new Mode's own learned preference, gliding in with the transition.
@@ -162,9 +158,7 @@ export function ListeningView() {
     const engine = audio.getState().engine;
     if (!engine || engine.mode === chosen) return;
     audio.setMode(chosen);
-    for (const [id, value] of Object.entries(rememberedMacros(settings.load(), chosen))) {
-      audio.setMacro(id as ListeningMacro, value);
-    }
+    applyRemembered(audio, settings.load(), chosen);
   }, [chosen, audio, settings]);
 
   /**

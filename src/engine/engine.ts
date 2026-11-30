@@ -48,6 +48,7 @@ import {
 import { createRandomSource, randomSeed, type RandomSource } from './random/random-source.ts';
 import type { Soundscape, SoundscapeInput } from './soundscape/soundscape.ts';
 import { createSpaceStage, reverbWorkletAvailable } from './space/space-stage.ts';
+import type { BeatSampleBank } from './pulse/beat-bank.ts';
 import { noiseWorkletAvailable } from './noise/noise-source.ts';
 
 /**
@@ -96,6 +97,8 @@ export interface EngineSnapshot {
   readonly qualityTier: QualityTier;
   /** Which reverb is built (ADR 0020): the reduced tier's algorithmic room, or the convolver. */
   readonly reverb: 'convolution' | 'algorithmic';
+  /** Whether the Pulse has its recorded hits (ADR 0021) or synthesises them. */
+  readonly beatSamples: 'recorded' | 'synthesised';
   /** The Seed of the engine's Random source: with the same calls, the same sound again. */
   readonly seed: number;
   readonly mode: ModeId;
@@ -279,6 +282,12 @@ export interface Engine {
    */
   setQualityTier(tier: QualityTier): void;
   /**
+   * Give the Pulse its recorded hits (ADR 0021), decoded by the app from the files
+   * `tools/beat-samples/` makes. Heard from the next hit; until then, and for any voice the bank
+   * lacks, the Pulse synthesises its hits.
+   */
+  setBeatSamples(bank: BeatSampleBank): void;
+  /**
    * The listener's master volume, 0–1 (1 at creation): loudness only, after the limiter, so
    * the sound's character and every guardrail are unchanged. A cubic taper (0.5 is about
    * −18 dB), gliding over a few tens of milliseconds. Clamped; non-finite values are ignored.
@@ -369,7 +378,15 @@ export function createEngineWithDrive(
     random,
     { dry, reverb: space.reverbInput, delay: space.delayInput },
     soundscape,
-    { clock, harmony, modulation, director, worklets, quality: () => QUALITY_LIMITS[tier] },
+    {
+      clock,
+      harmony,
+      modulation,
+      director,
+      worklets,
+      quality: () => QUALITY_LIMITS[tier],
+      beatSamples: () => beatSamples,
+    },
     NEUTRAL_MACROS,
   );
   let macros = NEUTRAL_MACROS;
@@ -394,6 +411,8 @@ export function createEngineWithDrive(
     modulation.setDepth(movementFor(soundscape), MACRO.smoothingSeconds);
   }
   let tier: QualityTier = isQualityTier(qualityTier) ? qualityTier : DEFAULT_QUALITY_TIER;
+  /** The Pulse's recorded hits (ADR 0021), once the app hands them over. */
+  let beatSamples: BeatSampleBank | null = null;
   let volume = DEFAULT_VOLUME;
   let overrides: Overrides = { layerLevels: {}, parameters: {} };
   /** Context time the output is silent from (a stop's fade done); Infinity while playing. */
@@ -620,6 +639,10 @@ export function createEngineWithDrive(
       }
       overrides = { layerLevels: {}, parameters: {} };
     },
+    setBeatSamples(bank) {
+      if (disposed) return;
+      beatSamples = bank;
+    },
     setQualityTier(next) {
       if (disposed || !isQualityTier(next) || next === tier) return;
       tier = next;
@@ -671,6 +694,7 @@ export function createEngineWithDrive(
         worklets: worklets ? 'active' : 'fallback',
         qualityTier: tier,
         reverb: space.reverbKind(),
+        beatSamples: beatSamples ? 'recorded' : 'synthesised',
         seed: random.seed,
         mode,
         preset: selected.presetId,

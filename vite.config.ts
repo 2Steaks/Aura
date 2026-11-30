@@ -60,7 +60,8 @@ const pwa = VitePWA({
     ],
   },
   workbox: {
-    globPatterns: ['**/*.{js,css,html,woff2,png,svg,webmanifest}'],
+    // mp3: the beat's recorded hits (ADR 0021), about 1.2 MB, so the beat plays offline too.
+    globPatterns: ['**/*.{js,css,html,woff2,png,svg,webmanifest,mp3}'],
     cleanupOutdatedCaches: true,
     skipWaiting: false,
     clientsClaim: false,

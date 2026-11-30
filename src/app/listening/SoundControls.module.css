@@ -9,6 +9,11 @@
   backdrop-filter: blur(22px) saturate(1.2);
   -webkit-backdrop-filter: blur(22px) saturate(1.2);
   animation: rise var(--duration-gentle) var(--ease-out);
+  /* With the beat open it outgrows a phone: it scrolls within the room above the Modes and
+     play, which always stay on screen. */
+  max-height: calc(100dvh - 28.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 @keyframes rise {

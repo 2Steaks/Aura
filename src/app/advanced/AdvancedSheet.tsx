@@ -19,7 +19,12 @@ import {
 } from '../../engine/index.ts';
 import { Slider } from '../components/Slider.tsx';
 import { Switch } from '../components/Switch.tsx';
-import { DESIGNED_MACRO, rememberedMacros, rememberMacro } from '../listening/sound-memory.ts';
+import {
+  DESIGNED_MACRO,
+  forgetBeat,
+  rememberedMacros,
+  rememberMacro,
+} from '../listening/sound-memory.ts';
 import { Sheet } from '../overlays/Sheet.tsx';
 import { useHostState, useServices, useUiSettings } from '../services.ts';
 import { formatValue, levelDb } from './format.ts';
@@ -81,6 +86,8 @@ export function AdvancedSheet() {
   function returnToDefaults() {
     audio.resetOverrides();
     for (const id of MACRO_IDS) setMacro(id, DESIGNED_MACRO);
+    // The beat controls set the Pulse as overrides: back to the design's beat too.
+    forgetBeat(settings, mode);
     setBeforeMute({});
   }
 

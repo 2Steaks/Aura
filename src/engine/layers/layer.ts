@@ -7,6 +7,7 @@ import type { ParameterDefinition } from '../params/parameter.ts';
 import type { Director } from '../director/director.ts';
 import type { HarmonicCentre } from '../harmony/harmonic-centre.ts';
 import type { ModulationBank } from '../modulation/modulation-bank.ts';
+import type { BeatSampleBank } from '../pulse/beat-bank.ts';
 import type { QualityLimits } from '../quality.ts';
 import type { RandomSource } from '../random/random-source.ts';
 import type { Soundscape } from '../soundscape/soundscape.ts';
@@ -42,6 +43,11 @@ export interface LayerContext {
    * tier change is heard from the Layer's next decision (a chord, a cue).
    */
   quality(): QualityLimits;
+  /**
+   * The Pulse's recorded hits once the app has decoded them (ADR 0021), or null until then (the
+   * Pulse synthesises its hits meanwhile). Read at each hit.
+   */
+  beatSamples(): BeatSampleBank | null;
 }
 
 /** A running Layer instance. `P` is the union of its local parameter names. */

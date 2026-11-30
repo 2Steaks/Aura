@@ -38,8 +38,16 @@ import type { Range } from '../range.ts';
 import { createBloomLifecycle, type BloomGraph, type BloomShell } from './bloom.ts';
 import { placeInRegister, scheduleEnvelope } from './event-shapes.ts';
 import type { EventStats, Layer, LayerContext, LayerDefinition } from './layer.ts';
+import {
+  BEAT_KITS,
+  keyHz,
+  layerFor,
+  samplesFor,
+  type BeatKit,
+  type BeatSample,
+} from '../pulse/beat-bank.ts';
 
-export type PulseParameter = 'style' | 'tempo' | 'brightness';
+export type PulseParameter = 'style' | 'tempo' | 'brightness' | 'kit';
 
 export const PULSE_STYLES = ['heartbeat', 'soft', 'minimal'] as const;
 export type PulseStyle = (typeof PULSE_STYLES)[number];
@@ -51,6 +59,12 @@ const PARAMETERS: Record<PulseParameter, ParameterDefinition> = {
   tempo: { unit: 'ratio', min: 0, max: 1, default: 0.5, smoothingSeconds: 0 },
   /** The guard low-pass, 0–1 mapped exponentially onto `GUARD_RANGE_HZ`. */
   brightness: { unit: 'ratio', min: 0, max: 1, default: 0.5, smoothingSeconds: 2 },
+  /**
+   * Which recorded hits the drums play (ADR 0021), as an index into `BEAT_KITS`: hand
+   * percussion (`acoustic`) or a drum machine (`machine`). The tone is the marimba in both.
+   * Heard from the next step. Set by sound design (Deep Focus: the machine), not by the listener.
+   */
+  kit: { unit: 'choice', min: 0, max: BEAT_KITS.length - 1, default: 0, smoothingSeconds: 0 },
 };
 
 type Voice = 'thump' | 'kick' | 'tone' | 'shaker' | 'tick';
@@ -214,10 +228,47 @@ export function stepSeconds(style: PulseStyle, tempo: number): number {
 
 const TONE_HARMONICS = [1, 0.22, 0.05];
 
+/**
+ * A recorded hit's gain for its voice and kit, on files normalised to a −1 dBFS peak: each Style
+ * as loud recorded as synthesised (`pulse.test.ts`, "recorded hits").
+ */
+const SAMPLE_GAIN: Readonly<Record<`${Voice}-${BeatKit}`, number>> = {
+  'thump-acoustic': 1.259,
+  'thump-machine': 0.38,
+  'kick-acoustic': 1.429,
+  'kick-machine': 0.363,
+  'tone-acoustic': 0.912,
+  'tone-machine': 0.912,
+  'shaker-acoustic': 1.429,
+  'shaker-machine': 0.363,
+  'tick-acoustic': 1.429,
+  'tick-machine': 0.363,
+};
+/** A recorded hit's playback rate varies this much, so repeats never match sample for sample. */
+const SAMPLE_RATE_SPREAD = 0.015;
+/** The heartbeat's softer second thump plays this much slower: a little lower, as a heart's does. */
+const SECOND_THUMP_RATE = 0.97;
+
+const kitAt = (value: number): BeatKit => BEAT_KITS[Math.round(value)] ?? 'acoustic';
+
+/** The recorded hit nearest a strength and, for the tone, a pitch. */
+function pickSample(samples: readonly BeatSample[], level: number, targetHz?: number): BeatSample {
+  const layer = layerFor(
+    level,
+    samples.map((sample) => sample.layer),
+  );
+  const ofLayer = samples.filter((sample) => sample.layer === layer);
+  const pool = ofLayer.length > 0 ? ofLayer : samples;
+  if (targetHz === undefined) return pool[0] as BeatSample;
+  const distance = (sample: BeatSample) => Math.abs(Math.log2(targetHz / keyHz(sample.key)));
+  return pool.reduce((best, sample) => (distance(sample) < distance(best) ? sample : best));
+}
+
 interface Controls {
   style: number;
   tempo: number;
   brightness: number;
+  kit: number;
 }
 
 interface PulseBloomControls {
@@ -242,7 +293,7 @@ interface LiveHit {
 }
 
 function buildBloom(
-  { context, random, harmony, soundscape }: LayerContext,
+  { context, random, harmony, soundscape, beatSamples }: LayerContext,
   controls: Controls,
   audible: () => boolean,
   noise: () => AudioBuffer,
@@ -306,6 +357,48 @@ function buildBloom(
     const rootHz = harmony.rootHz;
 
     const hitNodes: AudioNode[] = [];
+    const recorded = samplesFor(beatSamples(), hit.voice, kitAt(controls.kit));
+    if (recorded.length > 0) {
+      // A recorded hit (ADR 0021): its own attack and decay, at its level, place and pitch.
+      const kit = kitAt(controls.kit);
+      const toneHz =
+        hit.voice === 'tone'
+          ? placeInRegister(rootHz, TONE_REGISTER_HZ, 0) * (hit.ratio ?? ROOT)
+          : undefined;
+      const sample = pickSample(recorded, hit.level, toneHz);
+      const spread = 1 + draw.range(-SAMPLE_RATE_SPREAD, SAMPLE_RATE_SPREAD);
+      const rate =
+        toneHz !== undefined
+          ? toneHz / keyHz(sample.key)
+          : (hit.voice === 'thump' && hit.level < 0.6 ? SECOND_THUMP_RATE : 1) * spread;
+      const player = new AudioBufferSourceNode(context, {
+        buffer: sample.buffer,
+        playbackRate: rate,
+      });
+      const gain = new GainNode(context, { gain: peak * SAMPLE_GAIN[`${hit.voice}-${kit}`] });
+      const panner = new StereoPannerNode(context, { pan });
+      player
+        .connect(gain)
+        .connect(panner)
+        .connect(slots[slot] as GainNode);
+      hitNodes.push(gain, panner);
+      const naturalEnd = at + (sample.buffer.duration - sample.offset) / rate;
+      player.start(at, sample.offset);
+      player.stop(naturalEnd);
+      const entry: LiveHit = {
+        step: index,
+        at,
+        tonal: false,
+        endsAt: naturalEnd,
+        naturalEnd,
+        source: player,
+        nodes: hitNodes,
+      };
+      player.onended = () => release(entry);
+      live.add(entry);
+      occupants[slot] = entry;
+      return;
+    }
     let source: AudioScheduledSourceNode;
     let head: AudioNode;
     if (hit.voice === 'thump' || hit.voice === 'kick') {
@@ -484,6 +577,7 @@ function createPulse(layerContext: LayerContext): Layer<PulseParameter> {
     style: PARAMETERS.style.default,
     tempo: PARAMETERS.tempo.default,
     brightness: PARAMETERS.brightness.default,
+    kit: PARAMETERS.kit.default,
   };
   let buffer: AudioBuffer | null = null;
   const noise = () => {
@@ -517,7 +611,7 @@ function createPulse(layerContext: LayerContext): Layer<PulseParameter> {
     },
     setParameter(name, value, smoothingSeconds = PARAMETERS[name].smoothingSeconds) {
       const before = controls[name];
-      controls[name] = name === 'style' ? Math.round(value) : value;
+      controls[name] = name === 'style' || name === 'kit' ? Math.round(value) : value;
       if (controls[name] === before) return;
       for (const { controls: bloom } of blooms.live) {
         if (name === 'brightness') bloom.setBrightness(value, smoothingSeconds);

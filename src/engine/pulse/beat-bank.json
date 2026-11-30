@@ -1,0 +1,423 @@
+{
+  "source": "tools/beat-samples (ADR 0021)",
+  "sets": {
+    "thump-acoustic": {
+      "voice": "thump",
+      "kit": "acoustic",
+      "samples": [
+        {
+          "file": "beats/thump-acoustic-soft.mp3",
+          "layer": "soft",
+          "key": 36,
+          "seconds": 1.36,
+          "peakDb": -23.74
+        },
+        {
+          "file": "beats/thump-acoustic-mid.mp3",
+          "layer": "mid",
+          "key": 36,
+          "seconds": 0.653,
+          "peakDb": -1.52
+        },
+        {
+          "file": "beats/thump-acoustic-hard.mp3",
+          "layer": "hard",
+          "key": 36,
+          "seconds": 0.653,
+          "peakDb": -1.22
+        }
+      ]
+    },
+    "kick-acoustic": {
+      "voice": "kick",
+      "kit": "acoustic",
+      "samples": [
+        {
+          "file": "beats/kick-acoustic-soft.mp3",
+          "layer": "soft",
+          "key": 41,
+          "seconds": 0.535,
+          "peakDb": -5.69
+        },
+        {
+          "file": "beats/kick-acoustic-mid.mp3",
+          "layer": "mid",
+          "key": 41,
+          "seconds": 0.521,
+          "peakDb": -5.94
+        },
+        {
+          "file": "beats/kick-acoustic-hard.mp3",
+          "layer": "hard",
+          "key": 41,
+          "seconds": 0.433,
+          "peakDb": 2.39
+        }
+      ]
+    },
+    "shaker-acoustic": {
+      "voice": "shaker",
+      "kit": "acoustic",
+      "samples": [
+        {
+          "file": "beats/shaker-acoustic-soft.mp3",
+          "layer": "soft",
+          "key": 70,
+          "seconds": 0.463,
+          "peakDb": -10.31
+        },
+        {
+          "file": "beats/shaker-acoustic-mid.mp3",
+          "layer": "mid",
+          "key": 70,
+          "seconds": 0.463,
+          "peakDb": -1.81
+        },
+        {
+          "file": "beats/shaker-acoustic-hard.mp3",
+          "layer": "hard",
+          "key": 70,
+          "seconds": 0.463,
+          "peakDb": 3.69
+        }
+      ]
+    },
+    "tick-acoustic": {
+      "voice": "tick",
+      "kit": "acoustic",
+      "samples": [
+        {
+          "file": "beats/tick-acoustic-soft.mp3",
+          "layer": "soft",
+          "key": 75,
+          "seconds": 0.64,
+          "peakDb": -3.62
+        },
+        {
+          "file": "beats/tick-acoustic-mid.mp3",
+          "layer": "mid",
+          "key": 75,
+          "seconds": 0.64,
+          "peakDb": -3.02
+        },
+        {
+          "file": "beats/tick-acoustic-hard.mp3",
+          "layer": "hard",
+          "key": 75,
+          "seconds": 0.463,
+          "peakDb": 7.32
+        }
+      ]
+    },
+    "thump-machine": {
+      "voice": "thump",
+      "kit": "machine",
+      "samples": [
+        {
+          "file": "beats/thump-machine-soft.mp3",
+          "layer": "soft",
+          "key": 36,
+          "seconds": 1.248,
+          "peakDb": -17.98
+        },
+        {
+          "file": "beats/thump-machine-mid.mp3",
+          "layer": "mid",
+          "key": 36,
+          "seconds": 1.25,
+          "peakDb": -12.84
+        },
+        {
+          "file": "beats/thump-machine-hard.mp3",
+          "layer": "hard",
+          "key": 36,
+          "seconds": 1.25,
+          "peakDb": -9.57
+        }
+      ]
+    },
+    "kick-machine": {
+      "voice": "kick",
+      "kit": "machine",
+      "samples": [
+        {
+          "file": "beats/kick-machine-soft.mp3",
+          "layer": "soft",
+          "key": 36,
+          "seconds": 1.242,
+          "peakDb": -17.06
+        },
+        {
+          "file": "beats/kick-machine-mid.mp3",
+          "layer": "mid",
+          "key": 36,
+          "seconds": 1.244,
+          "peakDb": -11.9
+        },
+        {
+          "file": "beats/kick-machine-hard.mp3",
+          "layer": "hard",
+          "key": 36,
+          "seconds": 1.244,
+          "peakDb": -8.63
+        }
+      ]
+    },
+    "shaker-machine": {
+      "voice": "shaker",
+      "kit": "machine",
+      "samples": [
+        {
+          "file": "beats/shaker-machine-soft.mp3",
+          "layer": "soft",
+          "key": 70,
+          "seconds": 0.111,
+          "peakDb": -10.46
+        },
+        {
+          "file": "beats/shaker-machine-mid.mp3",
+          "layer": "mid",
+          "key": 70,
+          "seconds": 0.111,
+          "peakDb": -4.19
+        },
+        {
+          "file": "beats/shaker-machine-hard.mp3",
+          "layer": "hard",
+          "key": 70,
+          "seconds": 0.113,
+          "peakDb": -1.68
+        }
+      ]
+    },
+    "tick-machine": {
+      "voice": "tick",
+      "kit": "machine",
+      "samples": [
+        {
+          "file": "beats/tick-machine-soft.mp3",
+          "layer": "soft",
+          "key": 37,
+          "seconds": 0.092,
+          "peakDb": -4.18
+        },
+        {
+          "file": "beats/tick-machine-mid.mp3",
+          "layer": "mid",
+          "key": 37,
+          "seconds": 0.096,
+          "peakDb": -1.03
+        },
+        {
+          "file": "beats/tick-machine-hard.mp3",
+          "layer": "hard",
+          "key": 37,
+          "seconds": 0.096,
+          "peakDb": 2.3
+        }
+      ]
+    },
+    "tone": {
+      "voice": "tone",
+      "kit": "any",
+      "samples": [
+        {
+          "file": "beats/tone-52-soft.mp3",
+          "layer": "soft",
+          "key": 52,
+          "seconds": 1.871,
+          "peakDb": -20.01
+        },
+        {
+          "file": "beats/tone-52-hard.mp3",
+          "layer": "hard",
+          "key": 52,
+          "seconds": 1.706,
+          "peakDb": -3.21
+        },
+        {
+          "file": "beats/tone-54-soft.mp3",
+          "layer": "soft",
+          "key": 54,
+          "seconds": 1.835,
+          "peakDb": -20.0
+        },
+        {
+          "file": "beats/tone-54-hard.mp3",
+          "layer": "hard",
+          "key": 54,
+          "seconds": 1.672,
+          "peakDb": -3.22
+        },
+        {
+          "file": "beats/tone-56-soft.mp3",
+          "layer": "soft",
+          "key": 56,
+          "seconds": 1.797,
+          "peakDb": -19.99
+        },
+        {
+          "file": "beats/tone-56-hard.mp3",
+          "layer": "hard",
+          "key": 56,
+          "seconds": 1.637,
+          "peakDb": -3.25
+        },
+        {
+          "file": "beats/tone-58-soft.mp3",
+          "layer": "soft",
+          "key": 58,
+          "seconds": 1.741,
+          "peakDb": -20.09
+        },
+        {
+          "file": "beats/tone-58-hard.mp3",
+          "layer": "hard",
+          "key": 58,
+          "seconds": 1.719,
+          "peakDb": -4.82
+        },
+        {
+          "file": "beats/tone-60-soft.mp3",
+          "layer": "soft",
+          "key": 60,
+          "seconds": 1.7,
+          "peakDb": -20.09
+        },
+        {
+          "file": "beats/tone-60-hard.mp3",
+          "layer": "hard",
+          "key": 60,
+          "seconds": 1.676,
+          "peakDb": -4.79
+        },
+        {
+          "file": "beats/tone-62-soft.mp3",
+          "layer": "soft",
+          "key": 62,
+          "seconds": 1.651,
+          "peakDb": -20.09
+        },
+        {
+          "file": "beats/tone-62-hard.mp3",
+          "layer": "hard",
+          "key": 62,
+          "seconds": 1.632,
+          "peakDb": -4.82
+        },
+        {
+          "file": "beats/tone-64-soft.mp3",
+          "layer": "soft",
+          "key": 64,
+          "seconds": 1.632,
+          "peakDb": -17.41
+        },
+        {
+          "file": "beats/tone-64-hard.mp3",
+          "layer": "hard",
+          "key": 64,
+          "seconds": 1.572,
+          "peakDb": -3.3
+        },
+        {
+          "file": "beats/tone-66-soft.mp3",
+          "layer": "soft",
+          "key": 66,
+          "seconds": 1.584,
+          "peakDb": -17.41
+        },
+        {
+          "file": "beats/tone-66-hard.mp3",
+          "layer": "hard",
+          "key": 66,
+          "seconds": 1.525,
+          "peakDb": -3.29
+        },
+        {
+          "file": "beats/tone-68-soft.mp3",
+          "layer": "soft",
+          "key": 68,
+          "seconds": 1.532,
+          "peakDb": -17.42
+        },
+        {
+          "file": "beats/tone-68-hard.mp3",
+          "layer": "hard",
+          "key": 68,
+          "seconds": 1.476,
+          "peakDb": -3.33
+        },
+        {
+          "file": "beats/tone-70-soft.mp3",
+          "layer": "soft",
+          "key": 70,
+          "seconds": 1.437,
+          "peakDb": -19.17
+        },
+        {
+          "file": "beats/tone-70-hard.mp3",
+          "layer": "hard",
+          "key": 70,
+          "seconds": 1.417,
+          "peakDb": -3.33
+        },
+        {
+          "file": "beats/tone-72-soft.mp3",
+          "layer": "soft",
+          "key": 72,
+          "seconds": 1.382,
+          "peakDb": -19.18
+        },
+        {
+          "file": "beats/tone-72-hard.mp3",
+          "layer": "hard",
+          "key": 72,
+          "seconds": 1.362,
+          "peakDb": -3.34
+        },
+        {
+          "file": "beats/tone-74-soft.mp3",
+          "layer": "soft",
+          "key": 74,
+          "seconds": 1.323,
+          "peakDb": -19.18
+        },
+        {
+          "file": "beats/tone-74-hard.mp3",
+          "layer": "hard",
+          "key": 74,
+          "seconds": 1.305,
+          "peakDb": -3.32
+        },
+        {
+          "file": "beats/tone-76-soft.mp3",
+          "layer": "soft",
+          "key": 76,
+          "seconds": 1.178,
+          "peakDb": -18.05
+        },
+        {
+          "file": "beats/tone-76-hard.mp3",
+          "layer": "hard",
+          "key": 76,
+          "seconds": 1.157,
+          "peakDb": -3.36
+        },
+        {
+          "file": "beats/tone-78-soft.mp3",
+          "layer": "soft",
+          "key": 78,
+          "seconds": 1.12,
+          "peakDb": -18.04
+        },
+        {
+          "file": "beats/tone-78-hard.mp3",
+          "layer": "hard",
+          "key": 78,
+          "seconds": 1.097,
+          "peakDb": -3.33
+        }
+      ]
+    }
+  }
+}

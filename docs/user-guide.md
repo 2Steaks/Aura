@@ -29,11 +29,12 @@ Tap **Sound controls** under the Play button:
 - **Texture**: from smooth to grainy.
 - **Movement**: from still to evolving.
 - **Volume**.
+- **Beat**: off unless you switch it on. Then choose **Heartbeat** (a muted frame drum, a double thump), **Soft pulse** (marimba notes in the Mode's key) or **Minimal** (a cajon, shaker and claves), its **Tempo** and its **Beat level**. In Deep Focus the drums are a soft drum machine instead. The hits are recordings; the rhythm is AURA's own, steady while each hit varies a little.
 - **Timer** (every Mode except Sleep, which has its own on the main screen).
 
 Each Mode remembers its own controls. Every change glides rather than jumps.
 
-On a wide screen, **Menu → Sound design** opens the deeper controls: each layer's level and its parameters. **Return to Mode defaults** undoes them.
+On a wide screen, **Menu → Sound design** opens the deeper controls: each layer's level and its parameters. **Return to Mode defaults** undoes them, and the beat too.
 
 ## Timers
 

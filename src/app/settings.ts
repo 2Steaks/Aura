@@ -4,10 +4,24 @@
  * profile) is personalisation's, never here. Behind a repository so tests use memory and the
  * app uses the Local Store (`storage.ts`).
  */
-import { MACRO_IDS, MODE_IDS, type MacroId, type ModeId } from '../engine/index.ts';
+import { MACRO_IDS, MODE_IDS, PULSE_STYLES, type MacroId, type ModeId } from '../engine/index.ts';
 import { detectPlatform, type Platform } from './settings-screen/background.ts';
 
 export type VisualisationSetting = 'full' | 'dim' | 'off';
+
+/** The Pulse Layer as the beat controls set it (ADR 0019). */
+export interface BeatSetting {
+  readonly on: boolean;
+  /** Index into the engine's `PULSE_STYLES`. */
+  readonly style: number;
+  /** 0–1 through the Style's own tempo range. */
+  readonly tempo: number;
+  /** The Pulse's Layer level while on, 0–1. */
+  readonly level: number;
+}
+
+/** A beat switched on for the first time: the first Style, mid-tempo, clearly but softly there. */
+export const DEFAULT_BEAT: BeatSetting = { on: false, style: 0, tempo: 0.5, level: 0.8 };
 export type ReducedMotionSetting = 'system' | 'on' | 'off';
 
 export interface UiSettings {
@@ -15,6 +29,11 @@ export interface UiSettings {
   readonly mode: ModeId;
   /** Last-used macro positions per Mode (0–1), restored on returning to a Mode. */
   readonly macros: Readonly<Partial<Record<ModeId, Partial<Record<MacroId, number>>>>>;
+  /**
+   * The beat as the listener last set it in each Mode, restored on returning to it. A Mode
+   * without an entry plays its Soundscape's own beat (none, in every Mode so far).
+   */
+  readonly beat: Readonly<Partial<Record<ModeId, BeatSetting>>>;
   /** Master volume, 0–1, separate from intensity. */
   readonly volume: number;
   readonly sessionTimerVisible: boolean;
@@ -53,6 +72,7 @@ const platform: Platform = typeof navigator === 'undefined' ? 'desktop' : detect
 export const DEFAULT_UI_SETTINGS: UiSettings = {
   mode: 'deep-focus',
   macros: {},
+  beat: {},
   volume: 0.8,
   sessionTimerVisible: true,
   autoHideSeconds: 6,
@@ -106,9 +126,26 @@ export function readSettings(stored: unknown): UiSettings {
     }
     macros[mode] = values;
   }
+  const beat: Partial<Record<ModeId, BeatSetting>> = {};
+  const rawBeat = (typeof raw.beat === 'object' && raw.beat !== null ? raw.beat : {}) as Record<
+    string,
+    unknown
+  >;
+  for (const mode of MODE_IDS) {
+    const each = rawBeat[mode];
+    if (typeof each !== 'object' || each === null) continue;
+    const value = each as Record<string, unknown>;
+    beat[mode] = {
+      on: value.on === true,
+      style: Math.round(clamp(value.style, 0, PULSE_STYLES.length - 1, DEFAULT_BEAT.style)),
+      tempo: clamp(value.tempo, 0, 1, DEFAULT_BEAT.tempo),
+      level: clamp(value.level, 0, 1, DEFAULT_BEAT.level),
+    };
+  }
   return {
     mode: pick(raw.mode, MODE_IDS, d.mode),
     macros,
+    beat,
     volume: clamp(raw.volume, 0, 1, d.volume),
     sessionTimerVisible:
       typeof raw.sessionTimerVisible === 'boolean'

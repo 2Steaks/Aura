@@ -352,6 +352,8 @@ export const FLAGSHIP_PRESETS = [
           'environmental-texture': 0.8,
         },
         parameters: {
+          // A beat here, when the listener turns one on, is the drum machine's (ADR 0021).
+          'pulse.kit': 1,
           'atmospheric-foundation.brightness': 0.46,
           'atmospheric-foundation.movement': 0.35,
           'atmospheric-foundation.width': 0.7,
@@ -856,6 +858,8 @@ const SOFT_NOISE = {
         'environmental-texture': 0,
       },
       parameters: {
+        // A beat here, when the listener turns one on, is the drum machine's (ADR 0021).
+        'pulse.kit': 1,
         'organic-noise.brightness': 0.5,
         'organic-noise.movement': 0.3,
         // A little room, no echoes: delay on noise reads as a comb.

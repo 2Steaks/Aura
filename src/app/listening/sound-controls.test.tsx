@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import type { FakeEngine } from '../testing/fake-engine.ts';
+import { readSettings } from '../settings.ts';
 import { renderApp, until } from '../testing/render-app.tsx';
 
 async function openControls() {
@@ -165,5 +166,124 @@ describe('sound controls', () => {
     for (const slider of page.getByRole('slider').elements()) {
       expect(slider.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
     }
+  });
+});
+
+/** The last value the engine was sent for the Pulse's level, and for one of its Parameters. */
+const pulseLevel = (engine: FakeEngine) =>
+  engine
+    .callsTo('setLayerLevel')
+    .filter(([layer]) => layer === 'pulse')
+    .at(-1)?.[1];
+const pulseParameter = (engine: FakeEngine, name: string) =>
+  engine
+    .callsTo('setParameter')
+    .filter(([id]) => id === `pulse.${name}`)
+    .at(-1)?.[1];
+
+describe('beat controls', () => {
+  it('are off until switched on, then set the Pulse: Style, tempo and level', async () => {
+    const engine = await playing();
+    await openControls();
+    const beat = page.getByRole('switch', { name: 'Beat' });
+    await expect.element(beat).toHaveAttribute('aria-checked', 'false');
+    // Off: nothing set, so the Soundscape's own beat (none) plays, and no Style is offered.
+    expect(pulseLevel(engine)).toBeUndefined();
+    expect(page.getByRole('radiogroup', { name: 'Beat style' }).elements()).toHaveLength(0);
+
+    await beat.click();
+    expect(pulseLevel(engine)).toBe(0.8);
+    expect(pulseParameter(engine, 'style')).toBe(0);
+    expect(pulseParameter(engine, 'tempo')).toBe(0.5);
+
+    await page.getByRole('radio', { name: 'Minimal' }).click();
+    expect(pulseParameter(engine, 'style')).toBe(2);
+    (page.getByRole('slider', { name: 'Tempo' }).element() as HTMLElement).focus();
+    await userEvent.keyboard('{End}');
+    expect(pulseParameter(engine, 'tempo')).toBe(1);
+    (page.getByRole('slider', { name: 'Beat level' }).element() as HTMLElement).focus();
+    await userEvent.keyboard('{Home}');
+    expect(pulseLevel(engine)).toBe(0);
+    await userEvent.keyboard('{PageUp}');
+    expect(pulseLevel(engine)).toBeCloseTo(0.2, 5);
+
+    await beat.click();
+    expect(pulseLevel(engine)).toBe(0);
+  });
+
+  it('Style chips move with the arrow keys, one tab stop for the group', async () => {
+    const engine = await playing();
+    await openControls();
+    await page.getByRole('switch', { name: 'Beat' }).click();
+    const heartbeat = page.getByRole('radio', { name: 'Heartbeat' });
+    await expect.element(heartbeat).toHaveAttribute('tabindex', '0');
+    (heartbeat.element() as HTMLElement).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(pulseParameter(engine, 'style')).toBe(1);
+    await expect.element(page.getByRole('radio', { name: 'Soft pulse' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
+    expect(pulseParameter(engine, 'style')).toBe(2);
+  });
+
+  it('a beat set in Relax comes back after Deep Focus, which keeps its own', async () => {
+    const test = await renderApp({ settings: { mode: 'relax' } });
+    await page.getByRole('button', { name: 'Play' }).click();
+    await until(() => test.engine()?.getState().playing === true);
+    await openControls();
+    await page.getByRole('switch', { name: 'Beat' }).click();
+    await page.getByRole('radio', { name: 'Soft pulse' }).click();
+
+    await page.getByRole('radio', { name: 'Deep Focus' }).click();
+    await expect
+      .element(page.getByRole('switch', { name: 'Beat' }))
+      .toHaveAttribute('aria-checked', 'false');
+
+    const engine = test.engine();
+    if (!engine) throw new Error('No engine.');
+    const before = engine.callsTo('setLayerLevel').length;
+    await page.getByRole('radio', { name: 'Relax' }).click();
+    // Set again after the Mode change, which clears the engine's overrides.
+    expect(engine.callsTo('setLayerLevel').length).toBeGreaterThan(before);
+    expect(pulseLevel(engine)).toBe(0.8);
+    expect(pulseParameter(engine, 'style')).toBe(1);
+    await expect
+      .element(page.getByRole('radio', { name: 'Soft pulse' }))
+      .toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('a remembered beat reaches the engine before its first start', async () => {
+    const test = await renderApp({
+      settings: { beat: { 'deep-focus': { on: true, style: 2, tempo: 0.3, level: 0.6 } } },
+    });
+    await page.getByRole('button', { name: 'Play' }).click();
+    await until(() => test.engine()?.getState().playing === true);
+    const engine = test.engine();
+    if (!engine) throw new Error('No engine.');
+    expect(pulseLevel(engine)).toBe(0.6);
+    expect(pulseParameter(engine, 'style')).toBe(2);
+    expect(pulseParameter(engine, 'tempo')).toBe(0.3);
+  });
+
+  it('Return to Mode defaults in Sound design takes the beat back to the design too', async () => {
+    const test = await renderApp({
+      settings: { beat: { 'deep-focus': { on: true, style: 1, tempo: 0.5, level: 0.8 } } },
+    });
+    await page.getByRole('button', { name: 'Play' }).click();
+    await until(() => test.engine()?.getState().playing === true);
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('button', { name: /^Sound design/ }).click();
+    await page.getByRole('button', { name: 'Return to Mode defaults' }).click();
+    expect(test.services.settings.load().beat['deep-focus']).toBeUndefined();
+  });
+
+  it('stored beats are made safe: out of range clamped, unknown Modes and junk dropped', () => {
+    const beat = readSettings({
+      beat: {
+        relax: { on: true, style: 9, tempo: -1, level: 'loud' },
+        nowhere: { on: true },
+        sleep: 'yes',
+      },
+    }).beat;
+    expect(beat).toEqual({ relax: { on: true, style: 2, tempo: 0, level: 0.8 } });
   });
 });

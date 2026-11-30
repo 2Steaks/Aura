@@ -1,17 +1,24 @@
 /**
  * Intensity, texture, movement and master volume (ticket 03). The three sound controls are the
  * engine's macros: the UI only sets their value, and sound design decides what each moves in
- * every Mode. Volume is loudness alone. Values are remembered per Mode (volume across Modes).
+ * every Mode. Volume is loudness alone. Then the beat (ADR 0019): on or off, its Style, tempo
+ * and level, which set the Pulse Layer. Values are remembered per Mode (volume across Modes).
  */
-import type { ModeId } from '../../engine/index.ts';
+import { PULSE_STYLES, type ModeId, type PulseStyle } from '../../engine/index.ts';
+import { Choice } from '../components/Choice.tsx';
 import { Slider } from '../components/Slider.tsx';
+import { Switch } from '../components/Switch.tsx';
+import type { BeatSetting } from '../settings.ts';
 import { SleepControls } from './SleepControls.tsx';
-import { useHostState, useServices } from '../services.ts';
+import { useHostState, useServices, useUiSettings } from '../services.ts';
 import styles from './SoundControls.module.css';
 import {
+  applyBeat,
   LISTENING_MACROS,
+  rememberBeat,
   rememberedMacros,
   rememberMacro,
+  shownBeat,
   type ListeningMacro,
 } from './sound-memory.ts';
 
@@ -20,6 +27,17 @@ const CONTROL_COPY: Readonly<Record<ListeningMacro, { label: string; ends: [stri
   texture: { label: 'Texture', ends: ['Smooth', 'Grainy'] },
   movement: { label: 'Movement', ends: ['Still', 'Evolving'] },
 };
+
+/** Each Style by how it sounds (no claims: `CLAIM_WORDS`). */
+const STYLE_COPY: Readonly<Record<PulseStyle, string>> = {
+  heartbeat: 'Heartbeat',
+  soft: 'Soft pulse',
+  minimal: 'Minimal',
+};
+const STYLE_OPTIONS = PULSE_STYLES.map((style, index) => ({
+  value: index,
+  label: STYLE_COPY[style],
+}));
 
 interface SoundControlsProps {
   readonly mode: ModeId;
@@ -40,6 +58,14 @@ export function SoundControls({ mode, id }: SoundControlsProps) {
     if (audio.getState().engine?.playing) personalisation.noteMacro(mode, macro, from, value);
   }
 
+  // The beat as stored for this Mode; the engine has it as overrides, set from these.
+  const beat = shownBeat(useUiSettings(), mode);
+  function setBeat(change: Partial<BeatSetting>) {
+    const next = { ...shownBeat(settings.load(), mode), ...change };
+    applyBeat(audio, next);
+    rememberBeat(settings, mode, next);
+  }
+
   function setVolume(value: number) {
     audio.setVolume(value);
     settings.save({ ...settings.load(), volume: value });
@@ -57,6 +83,29 @@ export function SoundControls({ mode, id }: SoundControlsProps) {
         />
       ))}
       <Slider label="Volume" value={volume} onChange={setVolume} />
+      <Switch label="Beat" checked={beat.on} onChange={(on) => setBeat({ on })} />
+      {beat.on && (
+        <>
+          <Choice
+            label="Beat style"
+            options={STYLE_OPTIONS}
+            value={beat.style}
+            onChange={(style) => setBeat({ style })}
+          />
+          <Slider
+            label="Tempo"
+            ends={['Slower', 'Faster']}
+            value={beat.tempo}
+            onChange={(tempo) => setBeat({ tempo })}
+          />
+          <Slider
+            label="Beat level"
+            ends={['Faint', 'Clear']}
+            value={beat.level}
+            onChange={(level) => setBeat({ level })}
+          />
+        </>
+      )}
       {/* In every Mode, a timer two taps from the main view (Sleep has its own on the view). */}
       {mode !== 'sleep' && <SleepControls label="Timer" />}
     </section>
