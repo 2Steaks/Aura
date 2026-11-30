@@ -5,7 +5,10 @@
  *
  *   source Bloom → weight gain (the grid's equal-power weight, gliding as the marker moves)
  *   → Mode trim (how the Mode tempers this source) ─┐
- *   … one per available source, summed in a fixed order …  ├→ level gain → output
+ *   … one per available source, summed in a fixed order …  ├→ level gain → high-pass → output
+ *
+ * The high-pass (`INFRASONIC_CUT_HZ`) takes out what no speaker plays and every Mode keeps out of
+ * its Layers: wind gusts and the fire's roar carry energy below 25 Hz.
  *
  * A source is built only while it is heard: the engine is playing, nature is on, and the
  * marker gives it weight. Moving the marker off a source keeps it alive for a few seconds, so
@@ -18,6 +21,7 @@ import { afterAudioTime } from '../audio-clock.ts';
 import { FADE_OUT_SECONDS } from '../fade-envelope.ts';
 import { createBloomLifecycle, type BloomLifecycle } from '../layers/bloom.ts';
 import { connectSummed } from '../mix.ts';
+import { MAX_SHELVING_Q_DB } from '../params/filter-limits.ts';
 import { levelToGain, smoothGainTo } from '../params/parameter.ts';
 import type { RandomSource } from '../random/random-source.ts';
 import {
@@ -65,6 +69,8 @@ const RELEASE_HOLD_SECONDS = 8;
  * Automation is scheduled this far ahead of now: two control ticks and a margin, so a late
  * tick never leaves a gap.
  */
+/** Below this, nothing a speaker plays: Butterworth, so the audible low end is untouched. */
+export const INFRASONIC_CUT_HZ = 30;
 const LOOKAHEAD_SECONDS = 2 * CONTROL_TICK_SECONDS + 1;
 
 export interface NatureState {
@@ -125,6 +131,13 @@ export function createNatureBus(
   worklets: boolean,
 ): NatureBus {
   const output = new GainNode(context, { gain: 0 });
+  const highpass = new BiquadFilterNode(context, {
+    type: 'highpass',
+    frequency: INFRASONIC_CUT_HZ,
+    // Web Audio gives a high-pass's Q in dB: this is Butterworth's 1/√2.
+    Q: MAX_SHELVING_Q_DB,
+  });
+  output.connect(highpass);
   let blend: NatureBlend | null = null;
   let scene: NatureScene | null = null;
   let weights: NatureWeights = SILENT_WEIGHTS;
@@ -215,7 +228,7 @@ export function createNatureBus(
   });
 
   return {
-    output,
+    output: highpass,
     setTrims(trims, seconds) {
       if (disposed) return;
       for (const source of sources) {
@@ -254,7 +267,7 @@ export function createNatureBus(
       disposed = true;
       for (const source of sources) source.lifecycle.dispose();
       afterAudioTime(context, fadeSeconds, () => {
-        for (const node of [output, ...summing, ...sources.map(({ trim }) => trim)]) {
+        for (const node of [output, highpass, ...summing, ...sources.map(({ trim }) => trim)]) {
           node.disconnect();
         }
       });
