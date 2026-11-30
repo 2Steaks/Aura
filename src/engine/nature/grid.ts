@@ -43,7 +43,9 @@ export const NATURE_GRID: readonly (readonly NatureSourceId[])[] = [
  * it leaves this set until it is reworked (ADR 0019).
  */
 export const AVAILABLE_NATURE_SOURCES: ReadonlySet<NatureSourceId> = new Set([
+  'birds',
   'brook',
+  'branches',
   'rain',
   'wind',
   'thunder',

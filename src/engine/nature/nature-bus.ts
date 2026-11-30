@@ -30,7 +30,9 @@ import {
   type NatureSourceId,
   type NatureWeights,
 } from './grid.ts';
+import { buildBirds } from './birds.ts';
 import { buildBonfire } from './bonfire.ts';
+import { buildBranches } from './branches.ts';
 import { buildBrook } from './brook.ts';
 import { buildCrickets } from './crickets.ts';
 import { buildRain } from './rain.ts';
@@ -40,7 +42,9 @@ import { buildWaves } from './waves.ts';
 import { buildWind } from './wind.ts';
 
 const BUILDERS: Partial<Record<NatureSourceId, NatureSourceBuilder>> = {
+  birds: buildBirds,
   brook: buildBrook,
+  branches: buildBranches,
   rain: buildRain,
   wind: buildWind,
   thunder: buildThunder,

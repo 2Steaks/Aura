@@ -27,6 +27,7 @@ import {
   FADE_IN_SECONDS,
   LAYER_IDS,
   loadEngineWorklets,
+  AVAILABLE_NATURE_SOURCES,
   MODE_DEFINITIONS,
   NATURE_GRID,
   PRESETS,
@@ -54,7 +55,17 @@ const DEEP_FOCUS_TRIMS: Readonly<Partial<Record<NatureSourceId, number>>> =
   MODE_DEFINITIONS['deep-focus'].natureTrimDb;
 const temperDb = (id: Available) => DEEP_FOCUS_TRIMS[id] ?? 0;
 
-const SOURCES = ['brook', 'rain', 'wind', 'thunder', 'bonfire', 'crickets', 'waves'] as const;
+const SOURCES = [
+  'birds',
+  'brook',
+  'rain',
+  'branches',
+  'wind',
+  'thunder',
+  'bonfire',
+  'crickets',
+  'waves',
+] as const;
 type Available = (typeof SOURCES)[number];
 /** Each source's own centre on the grid. */
 const CENTRE = Object.fromEntries(
@@ -177,9 +188,11 @@ describe('how each source moves', () => {
     }
   });
 
-  it('wind gusts: clearly rising and falling', () => {
-    expect(movement.wind).toBeGreaterThan(3);
-    expect(movement.wind).toBeLessThan(14);
+  it('wind and the branches gust: clearly rising and falling', () => {
+    for (const id of ['wind', 'branches'] as const) {
+      expect(movement[id]).toBeGreaterThan(3);
+      expect(movement[id]).toBeLessThan(14);
+    }
   });
 
   it('the fire flickers and the crickets come and go, within bounds', () => {
@@ -193,6 +206,10 @@ describe('how each source moves', () => {
     expect(movement.waves).toBeGreaterThan(8);
     expect(movement.waves).toBeGreaterThan(movement.wind ?? Infinity);
     expect(movement.thunder).toBeGreaterThan(12);
+  });
+
+  it('birds sing in phrases and bouts, with quiet air between', () => {
+    expect(movement.birds).toBeGreaterThan(8);
   });
 });
 
@@ -262,12 +279,8 @@ describe('the blend', () => {
     expect(engine.getState().nature.weights.wind).toBeCloseTo(1, 12);
   });
 
-  it('plays nothing from cells whose sources are not available yet', async () => {
-    const { engine } = await render(8, {
-      setup: (each) => natureOnly(each).setNature({ x: 0, y: 0, level: 1 }),
-    });
-    expect(engine.getState().nature.weights.birds).toBe(1);
-    expect(engine.getState().nature.sounding).toEqual([]);
+  it('has every source on the grid available', () => {
+    expect([...AVAILABLE_NATURE_SOURCES].sort()).toEqual([...NATURE_GRID.flat()].sort());
   });
 
   it('releases a source a few seconds after the marker leaves it, silently', async () => {

@@ -39,19 +39,20 @@ straightforward. Birds and creaking branches are hard to synthesise without soun
   the stream, a night camp in the trees, a night coast with a distant storm.
 - **Synthesised and seeded.** Each source is synthesised from the engine's seeded Random source
   and noise generators, so renders reproduce sample for sample and the sound never repeats.
-  Sounds made of thousands of tiny events (rain, the brook, the fire's crackle, the cricket
-  chorus) run in one nature AudioWorklet with a buffer fallback, the pattern from
+  Sounds made of many small events (rain, the brook, the fire's crackle, the cricket chorus,
+  the birds, the branches) run in one nature AudioWorklet with a buffer fallback, the pattern from
   [ADR 0008](./0008-native-first-worklet-for-noise-with-fallback.md). Wind, waves, thunder and
   the fire's roar and hiss are native nodes automated by the control clock.
 - **Sources arrive in slices, each judged by ear.** A source joins the grid once it is built and
   passes the automated checks, with its listening check recorded as pending in the development
   status; one that fails the listen leaves the grid until it is reworked. Until a source is
   built, its cell shows as not yet available and stays silent. The first slice was rain, wind
-  and waves; the second, the brook, thunder, the bonfire and crickets. Birds and branches are
-  last.
+  and waves; the second, the brook, thunder, the bonfire and crickets; the third, birds and
+  branches. Birds are synthesised as a distant chorus, where pitched tones carry well; close,
+  complex song is not attempted.
 - **The Mode tempers nature** (`ModeDefinition.natureTrimDb`): sources that pull attention or
-  could wake someone sit a few dB further back in Deep Focus and Sleep (thunder, the fire's
-  pops, a near cricket). This is level only; event rates are as designed.
+  could wake someone sit a few dB further back in Deep Focus and Sleep (birdsong, thunder, the
+  fire's pops, creaking branches, a near cricket). This is level only; event rates are as designed.
 
 ## Consequences
 

@@ -7,7 +7,9 @@
 import { describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import type { NatureBlend } from '../../engine/index.ts';
+import { NATURE_SOURCES } from '../../engine/index.ts';
 import { DEFAULT_UI_SETTINGS } from '../settings.ts';
+import { describeBlend, NATURE_NAMES } from './nature.ts';
 import type { FakeEngine } from '../testing/fake-engine.ts';
 import { renderApp, until } from '../testing/render-app.tsx';
 
@@ -107,17 +109,21 @@ describe('the Nature blender', () => {
     expect(lastBlend(engine)).toMatchObject({ x: 0.55, y: 0.75 });
   });
 
-  it('names every source, marking the ones not built yet, and describes the blend', async () => {
+  it('names every source and describes the blend', async () => {
     await playing({ nature: { ...NATURE_ON, x: 1, y: 0.25 } });
-    for (const name of ['Brook', 'Rain', 'Wind', 'Thunder', 'Bonfire', 'Crickets', 'Waves']) {
+    for (const name of Object.values(NATURE_NAMES)) {
       await expect.element(page.getByRole('button', { name, exact: true })).toBeInTheDocument();
     }
     await expect
-      .element(page.getByRole('button', { name: 'Birds, not yet available' }))
-      .toBeInTheDocument();
-    await expect
       .element(page.getByRole('group', { name: 'Nature blend' }))
       .toHaveAccessibleDescription('Rain 50%, Thunder 50%');
+  });
+
+  it('a source taken off the grid (one that failed its listening check) is named as such', () => {
+    const withoutThunder = new Set(NATURE_SOURCES.filter((id) => id !== 'thunder'));
+    expect(describeBlend(1, 0.25, withoutThunder)).toBe(
+      'Rain 50%, Thunder 50% (not yet available)',
+    );
   });
 
   it('a source activated without a pointer moves the marker onto it', async () => {

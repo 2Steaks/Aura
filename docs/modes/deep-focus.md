@@ -189,4 +189,4 @@ design phase's measurements. The numbers above are the design targets these were
   transition to end. Each chord change moves at most two voices.
 - **Listener macros, reach at 0 and 1:** intensity −6 to +3 dB; brightness −0.2 to +0.1; movement ×0.4–1.3; density −0.2 to +0.15; no event-rate reach (no events); space −12 to +3 dB; texture −6 to +4 dB.
 - **Personalisation caps, less/more in macro units:** intensity 0.25/0.25; movement 0.25/0.15; brightness 0.25/0.15; density 0.25/0.2.
-- **Nature (ADR 0019):** thunder −4 dB, bonfire −2 dB, crickets −2 dB from their design (`natureTrimDb`): a roll, a pop or a near cricket pulls attention, so they sit back. Level only.
+- **Nature (ADR 0019):** birds −4 dB, thunder −4 dB, branches −2 dB, bonfire −2 dB, crickets −2 dB from their design (`natureTrimDb`): birdsong, a roll, a pop, a creak or a near cricket pulls attention, so they sit back. Level only.

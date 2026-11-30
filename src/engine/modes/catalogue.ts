@@ -18,8 +18,9 @@ export const MODE_DEFINITIONS = {
     name: 'Deep Focus',
     character: 'Stable, deep, restrained; open fifths and fourths over a drone.',
     transitionSeconds: 16,
-    // Events that pull attention (a roll of thunder, a pop in the fire, a near cricket) sit back.
-    natureTrimDb: { thunder: -4, bonfire: -2, crickets: -2 },
+    // Events that pull attention (birdsong, a roll of thunder, a pop in the fire, a creak, a near
+    // cricket) sit back.
+    natureTrimDb: { birds: -4, thunder: -4, bonfire: -2, branches: -2, crickets: -2 },
     sceneDwellSeconds: { min: 150, max: 360 },
     sceneRampSeconds: { min: 30, max: 60 },
     maxChangePerMinute: { brightness: 0.04, density: 0.04, swellDb: 0.8 },
@@ -221,8 +222,9 @@ export const MODE_DEFINITIONS = {
     transitionSeconds: 20,
     // docs/modes/sleep.md: "Sleep defaults to a 20 s fade-out when stop is pressed."
     stopFadeSeconds: 20,
-    // Nothing that could wake: thunder well back, the fire's pops and the crickets softer.
-    natureTrimDb: { thunder: -6, bonfire: -3, crickets: -3 },
+    // Nothing that could wake: birdsong and thunder well back, the fire's pops, the creaks and
+    // the crickets softer.
+    natureTrimDb: { birds: -6, thunder: -6, bonfire: -3, branches: -3, crickets: -3 },
     sceneDwellSeconds: { min: 240, max: 600 },
     sceneRampSeconds: { min: 45, max: 90 },
     maxChangePerMinute: { brightness: 0.03, density: 0.03, swellDb: 0.5 },
