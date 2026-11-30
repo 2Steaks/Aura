@@ -1,0 +1,4 @@
+{
+  "$comment": "Written by tools/stems/slice.py (ADR 0025). Each set: its key and its phrases, relative to the app's base URL.",
+  "sets": {}
+}

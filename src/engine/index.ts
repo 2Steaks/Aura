@@ -43,6 +43,14 @@ export {
   type ModeId,
 } from './modes/mode.ts';
 export type { NatureScene } from './nature/grid.ts';
+export {
+  STEM_CROSSFADE_SECONDS,
+  STEM_NO_REPEAT,
+  STEM_SETS,
+  type StemBank,
+  type StemSet,
+  type StemChoice,
+} from './stems/stem-bus.ts';
 export type {
   MacroDefaults,
   ModeDefinition,

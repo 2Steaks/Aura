@@ -14,6 +14,7 @@
  */
 import type { ParameterId } from '../layers/registry.ts';
 import type { NatureScene, NatureSourceId } from '../nature/grid.ts';
+import type { StemChoice } from '../stems/stem-bus.ts';
 import type { Range } from '../range.ts';
 import type { SoundscapeInput } from '../soundscape/soundscape.ts';
 import type { ModeId } from './mode.ts';
@@ -151,6 +152,11 @@ export interface ModePreset {
    * this Preset plays. A nature Soundscape mutes its Layers and carries one.
    */
   readonly nature?: NatureScene;
+  /**
+   * Recorded stems (ADR 0025): a set of composed phrases the engine re-sequences over this
+   * Preset's Layers, which become its bed. Its harmony's roots should be the phrases' key.
+   */
+  readonly stems?: StemChoice;
   /**
    * A Colour control the listener sees for this Preset: the Sound controls' slider, 0–1, maps
    * onto `parameter`, its centre onto `centre` (the design's own value) and its ends onto `min`

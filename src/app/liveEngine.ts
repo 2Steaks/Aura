@@ -6,6 +6,7 @@ import {
   MODE_DEFINITIONS,
 } from '../engine/index.ts';
 import { loadBeatSamples } from './beat-samples.ts';
+import { loadStems } from './stems.ts';
 import { createEngineHost, type EngineHost } from './engine-host.ts';
 import { nowPlaying } from './now-playing.ts';
 import { browserSignals } from './platform-signals.ts';
@@ -55,6 +56,10 @@ export function createLiveEngineHost(): EngineHost {
       setTimeout(() => {
         void loadBeatSamples(context).then((bank) => {
           if (bank) engine.setBeatSamples(bank);
+        });
+        // The recorded stems (ADR 0025), likewise: a stem Soundscape's bed plays until then.
+        void loadStems(context).then((bank) => {
+          if (bank) engine.setStemBank(bank);
         });
       }, BEAT_SAMPLES_DELAY_MS);
       return engine;
