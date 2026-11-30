@@ -37,10 +37,10 @@ export interface UiSettings {
   /** Last-used macro positions per Mode (0–1), restored on returning to a Mode. */
   readonly macros: Readonly<Partial<Record<ModeId, Partial<Record<MacroId, number>>>>>;
   /**
-   * The beat as the listener last set it in each Mode, restored on returning to it. A Mode
-   * without an entry plays its Soundscape's own beat (none, in every Mode so far).
+   * The beat as the listener last set it for each Soundscape (by Preset id), restored on
+   * returning to it. A Soundscape without an entry plays its own beat (ADHD's is on).
    */
-  readonly beat: Readonly<Partial<Record<ModeId, BeatSetting>>>;
+  readonly beat: Readonly<Record<string, BeatSetting>>;
   /** Master volume, 0–1, separate from intensity. */
   readonly volume: number;
   /** The Colour slider (0–1) per Preset that offers one, by Preset id. */
@@ -150,16 +150,15 @@ export function readSettings(stored: unknown): UiSettings {
     }
     macros[mode] = values;
   }
-  const beat: Partial<Record<ModeId, BeatSetting>> = {};
+  const beat: Record<string, BeatSetting> = {};
   const rawBeat = (typeof raw.beat === 'object' && raw.beat !== null ? raw.beat : {}) as Record<
     string,
     unknown
   >;
-  for (const mode of MODE_IDS) {
-    const each = rawBeat[mode];
+  for (const [soundscape, each] of Object.entries(rawBeat)) {
     if (typeof each !== 'object' || each === null) continue;
     const value = each as Record<string, unknown>;
-    beat[mode] = {
+    beat[soundscape] = {
       on: value.on === true,
       style: Math.round(clamp(value.style, 0, PULSE_STYLES.length - 1, DEFAULT_BEAT.style)),
       tempo: clamp(value.tempo, 0, 1, DEFAULT_BEAT.tempo),

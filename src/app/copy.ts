@@ -53,6 +53,8 @@ export const PRESET_COPY: Readonly<Record<string, string>> = {
     'Warm ninths and sixths in the low mids, a soft breath of noise and long tails in a generous room.',
   'deep-focus.soft-noise':
     'Organic noise and nothing else, balanced between dark and bright. No tones at all: only the colour drifts, very slowly.',
+  'deep-focus.adhd':
+    'Deep Focus with more going on: a steady, soft beat from a drum machine, chords that change more often and small sounds drifting through.',
   'sleep.flagship':
     'A soft low pedal and a bed of quiet noise. Very little moves, and over a long session the top end slowly closes.',
 };

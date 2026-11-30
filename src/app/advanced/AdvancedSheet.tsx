@@ -22,6 +22,7 @@ import { Switch } from '../components/Switch.tsx';
 import {
   DESIGNED_MACRO,
   forgetBeat,
+  soundscapeOf,
   rememberedMacros,
   rememberMacro,
 } from '../listening/sound-memory.ts';
@@ -87,7 +88,7 @@ export function AdvancedSheet() {
     audio.resetOverrides();
     for (const id of MACRO_IDS) setMacro(id, DESIGNED_MACRO);
     // The beat controls set the Pulse as overrides: back to the design's beat too.
-    forgetBeat(settings, mode);
+    forgetBeat(settings, soundscapeOf(engine, mode));
     setBeforeMute({});
   }
 

@@ -955,4 +955,46 @@ const SOFT_NOISE = {
  * Every Preset the app offers: each Mode's flagship (its default) first, then the further
  * Soundscapes. `FLAGSHIP_PRESETS` stays the four defaults.
  */
-export const PRESETS: readonly ModePreset[] = [...FLAGSHIP_PRESETS, SOFT_NOISE];
+/**
+ * ADHD (Deep Focus): the flagship's key, harmony and room with more going on, for a listener who
+ * finds the flagship too still. A steady beat is on from the start (Minimal on the drum machine,
+ * about 107 BPM, under the bed: ADR 0019, ADR 0022), sparse texture events where the flagship
+ * has none, chords that change about twice as often and livelier movement. Named as the owner
+ * asked; described only by how it sounds, never by an effect (`CLAIM_WORDS`).
+ */
+const FOCUS = FLAGSHIP_PRESETS[0].soundscape;
+const ADHD = {
+  id: 'deep-focus.adhd',
+  mode: 'deep-focus',
+  name: 'ADHD',
+  soundscape: {
+    ...FOCUS,
+    id: 'deep-focus.adhd',
+    harmony: { ...FOCUS.harmony, chordChangeSeconds: { min: 35, max: 80 } },
+    modulation: { rateScale: 0.85, depthScale: 0.7, stereoWidth: 0.8 },
+    texture: {
+      noiseColours: { pink: 0.5, brown: 0.5, air: 0.12 },
+      // Soft grains and the odd low resonance; a few glints, kept rare (Deep Focus's presence).
+      events: { glint: 0.3, grain: 1, resonance: 0.5 },
+      eventsPerMinute: { min: 4, max: 8 },
+    },
+    layers: {
+      levels: { ...FOCUS.layers.levels, 'environmental-texture': 0.85, pulse: 0.7 },
+      parameters: {
+        ...FOCUS.layers.parameters,
+        'harmonic-pad.movement': 0.5,
+        'atmospheric-foundation.movement': 0.5,
+        'organic-noise.movement': 0.5,
+        // The beat: Minimal (index 2) on the drum machine (kit 1), ~107 BPM, close and dry.
+        'pulse.style': 2,
+        'pulse.tempo': 0.3,
+        'pulse.kit': 1,
+        'pulse.reverb-send': 0.3,
+        'pulse.delay-send': 0,
+      },
+    },
+    macros: { ...FOCUS.macros, eventRate: { min: 0.6, max: 1.4 } },
+  },
+} as const satisfies ModePreset;
+
+export const PRESETS: readonly ModePreset[] = [...FLAGSHIP_PRESETS, SOFT_NOISE, ADHD];

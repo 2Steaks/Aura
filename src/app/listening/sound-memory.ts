@@ -1,5 +1,11 @@
 /** The Listening view's sound controls remembered per Mode (ticket 03), in the UI settings. */
-import { MACRO_IDS, type MacroId, type ModeId } from '../../engine/index.ts';
+import {
+  FLAGSHIP_PRESETS,
+  MACRO_IDS,
+  type EngineSnapshot,
+  type MacroId,
+  type ModeId,
+} from '../../engine/index.ts';
 import type { EngineHost } from '../engine-host.ts';
 import {
   DEFAULT_BEAT,
@@ -42,30 +48,56 @@ export function rememberMacro(
   });
 }
 
-/** A Mode's beat as last set, or the design's (none set: null, the Soundscape's own). */
-export function rememberedBeat(settings: UiSettings, mode: ModeId): BeatSetting | null {
-  return settings.beat[mode] ?? null;
+/**
+ * The Soundscape a beat is remembered for: the one playing, or the Mode's flagship before
+ * anything plays (the app opens a Mode on its flagship).
+ */
+export function soundscapeOf(engine: EngineSnapshot | null, mode: ModeId): string {
+  return engine?.preset ?? FLAGSHIP_PRESETS.find((each) => each.mode === mode)?.id ?? mode;
 }
 
-/** What the beat controls show for a Mode: its remembered beat, or a beat not yet switched on. */
-export function shownBeat(settings: UiSettings, mode: ModeId): BeatSetting {
-  return rememberedBeat(settings, mode) ?? DEFAULT_BEAT;
+/** A Soundscape's beat as last set, or null where the listener never set one (its own plays). */
+export function rememberedBeat(settings: UiSettings, soundscape: string): BeatSetting | null {
+  return settings.beat[soundscape] ?? null;
+}
+
+/**
+ * What the beat controls show: the beat as set for this Soundscape; else the Soundscape's own,
+ * as the engine plays it (ADHD's beat is on by design); else a beat not yet switched on.
+ */
+export function shownBeat(
+  settings: UiSettings,
+  soundscape: string,
+  engine: EngineSnapshot | null,
+): BeatSetting {
+  const remembered = rememberedBeat(settings, soundscape);
+  if (remembered) return remembered;
+  if (engine?.preset !== soundscape) return DEFAULT_BEAT;
+  const level = engine.layerLevels.pulse;
+  return {
+    on: level > 0,
+    style: Math.round(engine.parameters['pulse.style']),
+    tempo: engine.parameters['pulse.tempo'],
+    level: level > 0 ? level : DEFAULT_BEAT.level,
+  };
 }
 
 export function rememberBeat(
   repository: SettingsRepository,
-  mode: ModeId,
+  soundscape: string,
   beat: BeatSetting,
 ): void {
   const settings = repository.load();
-  repository.save({ ...settings, beat: { ...settings.beat, [mode]: beat } });
+  repository.save({ ...settings, beat: { ...settings.beat, [soundscape]: beat } });
 }
 
-/** Back to the Soundscape's own beat in `mode` (the advanced panel's Return to Mode defaults). */
-export function forgetBeat(repository: SettingsRepository, mode: ModeId): void {
+/** Back to the Soundscape's own beat (the advanced panel's Return to Mode defaults). */
+export function forgetBeat(repository: SettingsRepository, soundscape: string): void {
   const settings = repository.load();
-  if (!settings.beat[mode]) return;
-  const beat = Object.fromEntries(Object.entries(settings.beat).filter(([id]) => id !== mode));
+  if (!settings.beat[soundscape]) return;
+  const beat = Object.fromEntries(
+    Object.entries(settings.beat).filter(([id]) => id !== soundscape),
+  );
   repository.save({ ...settings, beat });
 }
 
@@ -80,17 +112,19 @@ export function applyBeat(
 }
 
 /**
- * Put back what the listener left in `mode`: its macros, and its beat if one was set (a Mode
- * change clears the engine's overrides, so the beat is set again after every one).
+ * Put back what the listener left: the Mode's macros, and the Soundscape's beat if one was set
+ * (a Mode or Soundscape change clears the engine's overrides, so it is set again after each).
+ * `soundscape` defaults to the Mode's flagship, which a Mode opens on.
  */
 export function applyRemembered(
   audio: Pick<EngineHost, 'setMacro' | 'setLayerLevel' | 'setParameter'>,
   settings: UiSettings,
   mode: ModeId,
+  soundscape: string = soundscapeOf(null, mode),
 ): void {
   for (const [id, value] of Object.entries(rememberedMacros(settings, mode))) {
     audio.setMacro(id as MacroId, value);
   }
-  const beat = rememberedBeat(settings, mode);
+  const beat = rememberedBeat(settings, soundscape);
   if (beat) applyBeat(audio, beat);
 }

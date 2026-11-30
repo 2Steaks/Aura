@@ -253,7 +253,7 @@ describe('beat controls', () => {
 
   it('a remembered beat reaches the engine before its first start', async () => {
     const test = await renderApp({
-      settings: { beat: { 'deep-focus': { on: true, style: 2, tempo: 0.3, level: 0.6 } } },
+      settings: { beat: { 'deep-focus.flagship': { on: true, style: 2, tempo: 0.3, level: 0.6 } } },
     });
     await page.getByRole('button', { name: 'Play' }).click();
     await until(() => test.engine()?.getState().playing === true);
@@ -266,24 +266,45 @@ describe('beat controls', () => {
 
   it('Return to Mode defaults in Sound design takes the beat back to the design too', async () => {
     const test = await renderApp({
-      settings: { beat: { 'deep-focus': { on: true, style: 1, tempo: 0.5, level: 0.8 } } },
+      settings: { beat: { 'deep-focus.flagship': { on: true, style: 1, tempo: 0.5, level: 0.8 } } },
     });
     await page.getByRole('button', { name: 'Play' }).click();
     await until(() => test.engine()?.getState().playing === true);
     await page.getByRole('button', { name: 'Menu' }).click();
     await page.getByRole('button', { name: /^Sound design/ }).click();
     await page.getByRole('button', { name: 'Return to Mode defaults' }).click();
-    expect(test.services.settings.load().beat['deep-focus']).toBeUndefined();
+    expect(test.services.settings.load().beat['deep-focus.flagship']).toBeUndefined();
   });
 
-  it('stored beats are made safe: out of range clamped, unknown Modes and junk dropped', () => {
+  it('stored beats are made safe: out of range clamped, junk dropped', () => {
     const beat = readSettings({
       beat: {
-        relax: { on: true, style: 9, tempo: -1, level: 'loud' },
-        nowhere: { on: true },
-        sleep: 'yes',
+        'relax.flagship': { on: true, style: 9, tempo: -1, level: 'loud' },
+        'sleep.flagship': 'yes',
       },
     }).beat;
-    expect(beat).toEqual({ relax: { on: true, style: 2, tempo: 0, level: 0.8 } });
+    expect(beat).toEqual({ 'relax.flagship': { on: true, style: 2, tempo: 0, level: 0.8 } });
+  });
+
+  it('a Soundscape with its own beat shows it, and keeps its own beat apart', async () => {
+    const test = await renderApp();
+    await page.getByRole('button', { name: 'Play' }).click();
+    await until(() => test.engine()?.getState().playing === true);
+    await openControls();
+    // The flagship: the beat switched off by the listener.
+    await page.getByRole('switch', { name: 'Beat' }).click();
+    await page.getByRole('switch', { name: 'Beat' }).click();
+    expect(test.services.settings.load().beat['deep-focus.flagship']?.on).toBe(false);
+    // ADHD keeps its own beat on: the controls show it as designed, Minimal.
+    const engine = test.engine();
+    if (!engine) throw new Error('No engine.');
+    engine.setMode('deep-focus', 'deep-focus.adhd');
+    await expect
+      .element(page.getByRole('switch', { name: 'Beat' }))
+      .toHaveAttribute('aria-checked', 'true');
+    await expect
+      .element(page.getByRole('radio', { name: 'Minimal' }))
+      .toHaveAttribute('aria-checked', 'true');
+    expect(engine.getState().layerLevels.pulse).toBeGreaterThan(0);
   });
 });

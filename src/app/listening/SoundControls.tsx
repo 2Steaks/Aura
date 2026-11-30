@@ -23,6 +23,7 @@ import {
   rememberedMacros,
   rememberMacro,
   shownBeat,
+  soundscapeOf,
   type ListeningMacro,
 } from './sound-memory.ts';
 
@@ -63,11 +64,12 @@ export function SoundControls({ mode, id }: SoundControlsProps) {
   }
 
   // The beat as stored for this Mode; the engine has it as overrides, set from these.
-  const beat = shownBeat(useUiSettings(), mode);
+  const soundscape = soundscapeOf(engine, mode);
+  const beat = shownBeat(useUiSettings(), soundscape, engine);
   function setBeat(change: Partial<BeatSetting>) {
-    const next = { ...shownBeat(settings.load(), mode), ...change };
+    const next = { ...shownBeat(settings.load(), soundscape, audio.getState().engine), ...change };
     applyBeat(audio, next);
-    rememberBeat(settings, mode, next);
+    rememberBeat(settings, soundscape, next);
   }
 
   const presetId = engine?.preset ?? null;

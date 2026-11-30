@@ -104,7 +104,7 @@ export function ListeningView() {
       else audio.setMode(next);
       // The controls as the listener left them in that Mode, gliding with the transition.
       const saved = settings.load();
-      applyRemembered(audio, saved, next);
+      applyRemembered(audio, saved, next, preset);
       settings.save({ ...saved, mode: next });
       void personalisation.open().then((facade) => facade.recordModeSelected(next));
       // The new Mode's own learned preference, gliding in with the transition.
