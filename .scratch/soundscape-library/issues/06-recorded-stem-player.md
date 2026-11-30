@@ -1,6 +1,6 @@
 # 06: Recorded stems, re-sequenced
 
-**Status:** needs-triage
+**Status:** resolved (2026-11-30): engine, loading and the first set (Evening); listening pending
 
 **Blocked by:** 01
 

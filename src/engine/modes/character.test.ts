@@ -16,6 +16,7 @@ import {
   stereoImage,
 } from '../../testing/audio-assertions.ts';
 import { offlineContext, SAMPLE_RATE } from '../../testing/render-harness.ts';
+import { withStems } from '../../testing/stems.ts';
 import {
   createEngine,
   createRandomSource,
@@ -53,6 +54,7 @@ async function render(preset: ModePreset, seed: number, movement = 0.5) {
     modes: MODE_DEFINITIONS,
   });
   engine.setMode(preset.mode, preset.id);
+  await withStems(engine, context, preset);
   engine.setMacro('movement', movement);
   engine.start();
   const rendered = await context.startRendering();

@@ -1,5 +1,5 @@
 ---
-Status: accepted (engine and loading built; first stem Soundscape not yet composed)
+Status: accepted (engine, loading and the first set, Evening, built; listening pending)
 ---
 
 # Recorded stems, re-sequenced: format, budget and player
@@ -23,8 +23,10 @@ records how (soundscape-library ticket 06).
   supports, Safari included, and already proven there by the beat. Opus would be smaller, but
   its support in Safari's `decodeAudioData` has varied by version and container; not verified
   here, so not relied on. 160 kbps stereo, 48 kHz.
-- **Budget: 3 MB per stem Soundscape** (about 150 s of phrases at 160 kbps), precached so it plays
-  offline. A Soundscape over it doesn't ship.
+- **Budget: 5 MB per stem Soundscape** (about 260 s of phrases at 160 kbps), precached so it plays
+  offline. A Soundscape over it doesn't ship (`tools/stems/slice.py` refuses). First set at 3 MB;
+  the first composed set, eight 32 s phrases of solo piano, came to 4.9 MB, and 96 kbps would
+  have cost a solo piano its clarity, so the budget went up rather than the quality down.
 - **Loudness** is the Soundscape's, as for any Preset: the phrases are normalised at build time
   and the Preset's `output.gainDb` levels the whole, held by the acceptance tests.
 - **The engine never fetches** (architecture §2): `src/app/stems.ts` loads and decodes every set

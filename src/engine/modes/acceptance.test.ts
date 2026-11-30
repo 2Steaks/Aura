@@ -15,6 +15,7 @@ import {
   truePeak,
 } from '../../testing/audio-assertions.ts';
 import { at, offlineContext } from '../../testing/render-harness.ts';
+import { withStems } from '../../testing/stems.ts';
 import {
   createEngine,
   createRandomSource,
@@ -70,6 +71,7 @@ async function render(
     modes: MODE_DEFINITIONS,
   });
   engine.setMode(preset.mode, preset.id);
+  await withStems(engine, context, preset);
   for (const [id, value] of Object.entries(macros)) engine.setMacro(id as keyof MacroValues, value);
   if (bias) engine.setPreferenceBias(bias);
   engine.start();

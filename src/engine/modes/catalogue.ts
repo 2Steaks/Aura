@@ -869,9 +869,39 @@ function naturePreset(mode: 'relax' | 'sleep', gainDb: number): ModePreset {
   };
 }
 
+/**
+ * Evening (Relax, ADR 0025): the first Soundscape with recorded stems. Eight short phrases of solo
+ * piano in D, composed with the music-production skill (`tools/stems/`), re-sequenced by the stem
+ * player over a bed of Relax's own: the drone, the foundation and the noise, rooted on D so the
+ * piano sits on it. The pad is silent: its chords would move against the piano's. No Scenes: the
+ * Mode's would bring the pad back, and the phrases are the movement.
+ */
+const RELAX = WRITTEN_FLAGSHIPS[1].soundscape;
+const EVENING = {
+  id: 'relax.evening',
+  mode: 'relax',
+  name: 'Evening',
+  icon: 'dawn',
+  description:
+    'Slow, quiet piano phrases in D, a new order every time, over a low drone and a soft breath of noise.',
+  controls: ['intensity', 'texture', 'movement'],
+  stems: { set: 'evening', level: 0.6 },
+  scenes: [],
+  soundscape: {
+    ...RELAX,
+    id: 'relax.evening',
+    harmony: { ...RELAX.harmony, rootsHz: [73.42] },
+    layers: {
+      ...RELAX.layers,
+      levels: { ...RELAX.layers.levels, 'harmonic-pad': 0, pulse: 0 },
+    },
+  },
+} as const satisfies ModePreset;
+
 export const PRESETS: readonly ModePreset[] = [
   ...FLAGSHIP_PRESETS,
   SOFT_NOISE,
+  EVENING,
   naturePreset('relax', 2),
   naturePreset('sleep', 2.5),
   // Designed with the soundscape tool, one file each (ADR 0024).

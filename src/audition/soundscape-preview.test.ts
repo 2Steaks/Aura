@@ -8,6 +8,7 @@
 import { describe, expect, inject, it } from 'vitest';
 import { commands } from 'vitest/browser';
 import {
+  assertNoClicks,
   assertNumericallyClean,
   bandShare,
   integratedLoudness,
@@ -16,6 +17,7 @@ import {
 } from '../testing/audio-assertions.ts';
 import { offlineContext } from '../testing/render-harness.ts';
 import { saveRender } from '../testing/wav.ts';
+import { withStems } from '../testing/stems.ts';
 import {
   createEngine,
   createRandomSource,
@@ -44,9 +46,11 @@ describe.skipIf(!PRESET)('soundscape preview', () => {
       modes: MODE_DEFINITIONS,
     });
     engine.setMode(preset.mode, preset.id);
+    await withStems(engine, context, preset);
     engine.start();
     const rendered = await context.startRendering();
     assertNumericallyClean(rendered);
+    assertNoClicks(rendered, undefined, SPAN);
     const name = preset.id.slice(preset.mode.length + 1);
     const wav = await saveRender(rendered, `soundscape-${name}`, { enabled: true });
 
