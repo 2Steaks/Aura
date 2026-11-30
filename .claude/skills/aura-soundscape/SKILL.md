@@ -52,7 +52,7 @@ soundscapes/<id>.manifest.json          the design (source of truth, committed)
 }
 ```
 
-- `category`: `focus`, `adhd`, `relax` or `sleep`. (ADHD plays in Deep Focus until it has its own Mode.)
+- `category`: `focus`, `adhd`, `relax` or `sleep`: the home screen category it appears under.
 - `title`: at most 32 characters, as the listener sees it.
 - `icon`: one of the names in `src/app/components/soundscape-icons.ts` (birds, brook, rain,
   leaves, wind, thunder, bonfire, crickets, waves, moon, sun, dawn, forest, mountain, noise,

@@ -1,10 +1,12 @@
 /**
- * The Mode selector (ticket 02): the Modes as one radio group. Arrow keys move between
- * them (one tab stop for the group), and each Mode's description is its accessible description.
+ * The categories (ADR 0023, soundscape-library ticket 02): the Modes as the listener meets them,
+ * ADHD, Sleep, Focus, Relax, each with its icon, as one radio group. Arrow keys move between
+ * them (one tab stop for the group), and each one's description is its accessible description.
  */
 import { useRef, type KeyboardEvent } from 'react';
-import { MODE_IDS, type ModeId } from '../../engine/index.ts';
-import { MODE_COPY } from '../copy.ts';
+import type { ModeId } from '../../engine/index.ts';
+import { SoundscapeIcon } from '../components/icons.tsx';
+import { CATEGORY_ICONS, CATEGORY_ORDER, MODE_COPY } from '../copy.ts';
 import styles from './ModeSelector.module.css';
 
 interface ModeSelectorProps {
@@ -19,15 +21,16 @@ export function ModeSelector({ mode, onSelect }: ModeSelectorProps) {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
     if (step === undefined) return;
     event.preventDefault();
-    const index = MODE_IDS.indexOf(mode);
-    const next = MODE_IDS[(index + step + MODE_IDS.length) % MODE_IDS.length] ?? mode;
+    const index = CATEGORY_ORDER.indexOf(mode);
+    const count = CATEGORY_ORDER.length;
+    const next = CATEGORY_ORDER[(index + step + count) % count] ?? mode;
     onSelect(next);
     buttons.current.get(next)?.focus();
   }
 
   return (
     <div className={styles.group} role="radiogroup" aria-label="Mode" onKeyDown={onKeyDown}>
-      {MODE_IDS.map((each) => {
+      {CATEGORY_ORDER.map((each) => {
         const selected = each === mode;
         return (
           <button
@@ -45,12 +48,13 @@ export function ModeSelector({ mode, onSelect }: ModeSelectorProps) {
             data-mode={each}
             onClick={() => onSelect(each)}
           >
-            {MODE_COPY[each].name}
+            <SoundscapeIcon icon={CATEGORY_ICONS[each]} className={styles.icon} />
+            <span>{MODE_COPY[each].name}</span>
           </button>
         );
       })}
       <div className="visually-hidden">
-        {MODE_IDS.map((each) => (
+        {CATEGORY_ORDER.map((each) => (
           <span key={each} id={`mode-description-${each}`}>
             {MODE_COPY[each].description}
           </span>

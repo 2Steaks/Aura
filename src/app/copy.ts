@@ -2,7 +2,7 @@
  * The interface's words (handoff 5), kept in one place so they can be read together and held
  * to the copy rules: describe sonic character only, never a measured or claimed effect.
  */
-import type { ModeId } from '../engine/index.ts';
+import type { ModeId, ModePreset } from '../engine/index.ts';
 import type { AudioProblem } from './engine-host.ts';
 
 export interface ModeCopy {
@@ -14,8 +14,9 @@ export interface ModeCopy {
 }
 
 export const MODE_COPY: Readonly<Record<ModeId, ModeCopy>> = {
+  // Shown as Focus (the listener's category, ADR 0023); the Mode's id stays deep-focus.
   'deep-focus': {
-    name: 'Deep Focus',
+    name: 'Focus',
     tagline: 'Steady and deep',
     description:
       'A low drone under open, unhurried harmony. Restrained and even, it changes slowly and stays in the background.',
@@ -39,6 +40,25 @@ export const MODE_COPY: Readonly<Record<ModeId, ModeCopy>> = {
       'Open harmony over a low drone with more going on: a soft, steady beat, chords that move more often and small sounds drifting through.',
   },
 };
+
+/** The categories on the home screen, in order (ADR 0023): the Modes as the listener meets them. */
+export const CATEGORY_ORDER: readonly ModeId[] = ['adhd', 'sleep', 'deep-focus', 'relax'];
+
+/** Each category's icon (`SOUNDSCAPE_ICONS`). */
+export const CATEGORY_ICONS: Readonly<Record<ModeId, string>> = {
+  adhd: 'pulse',
+  sleep: 'moon',
+  'deep-focus': 'mountain',
+  relax: 'sun',
+};
+
+/**
+ * A Soundscape's name as the listener sees it: a flagship goes by its Mode's tagline (its name
+ * is the Mode's), every other Soundscape by its own.
+ */
+export function soundscapeName(preset: Pick<ModePreset, 'id' | 'mode' | 'name'>): string {
+  return preset.id === `${preset.mode}.flagship` ? MODE_COPY[preset.mode].tagline : preset.name;
+}
 
 /**
  * The curated Presets' own words, by Preset id (the explorer). Character only; a Preset without

@@ -12,7 +12,7 @@ describe('Listening view', () => {
     await renderApp();
     await expect.element(page.getByRole('heading', { name: 'AURA' })).toBeVisible();
     const playing = page.getByRole('region', { name: 'Now playing' });
-    await expect.element(playing).toMatchTextContent(/Deep Focus/);
+    await expect.element(playing).toMatchTextContent(/Focus/);
     await expect.element(page.getByRole('button', { name: 'Play' })).toBeVisible();
   });
 

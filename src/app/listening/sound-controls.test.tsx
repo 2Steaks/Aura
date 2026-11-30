@@ -137,7 +137,7 @@ describe('sound controls', () => {
     await userEvent.keyboard('{End}');
     expect(test.engine()?.getState().macros.intensity).toBe(1);
 
-    await page.getByRole('radio', { name: 'Deep Focus' }).click();
+    await page.getByRole('radio', { name: 'Focus' }).click();
     expect(test.engine()?.getState().macros.intensity).toBe(0.5);
     await expect
       .element(page.getByRole('slider', { name: 'Intensity' }))
@@ -233,7 +233,7 @@ describe('beat controls', () => {
     await page.getByRole('switch', { name: 'Beat' }).click();
     await page.getByRole('radio', { name: 'Soft pulse' }).click();
 
-    await page.getByRole('radio', { name: 'Deep Focus' }).click();
+    await page.getByRole('radio', { name: 'Focus' }).click();
     await expect
       .element(page.getByRole('switch', { name: 'Beat' }))
       .toHaveAttribute('aria-checked', 'false');

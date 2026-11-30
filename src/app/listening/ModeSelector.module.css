@@ -10,6 +10,9 @@
 }
 
 .mode {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   min-height: var(--touch-min);
   padding: 0 var(--space-4);
   border: 0;
@@ -23,6 +26,12 @@
   transition:
     background var(--duration-gentle) var(--ease-soft),
     color var(--duration-gentle) var(--ease-soft);
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
 }
 
 .mode:hover {
@@ -49,9 +58,18 @@
   --accent: var(--accent-adhd);
 }
 
-@media (max-width: 380px) {
+/* Four categories on an iPhone: each icon sits above its name, so all four fit. */
+@media (max-width: 480px) {
   .mode {
-    padding: 0 var(--space-3);
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 4.25rem;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-md);
     font-size: var(--text-xs);
+  }
+  .group {
+    border-radius: var(--radius-lg);
   }
 }

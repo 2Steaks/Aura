@@ -108,7 +108,7 @@ describe('History', () => {
     await openHistory();
     const dialog = page.getByRole('dialog', { name: 'History' });
     const entry = dialog.getByRole('listitem').first();
-    await expect.element(entry).toMatchTextContent(/Deep Focus/);
+    await expect.element(entry).toMatchTextContent(/Focus/);
     await expect.element(entry).toMatchTextContent(/15 minutes/);
     await entry.getByRole('button', { name: 'Not for me' }).click();
     await expect

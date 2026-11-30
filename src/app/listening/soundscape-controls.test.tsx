@@ -23,7 +23,7 @@ async function playFlagship(settings: Settings = {}) {
 async function playSoftNoise(test: TestServices) {
   await page.getByRole('button', { name: 'Menu' }).click();
   await page.getByRole('button', { name: /^Soundscapes/ }).click();
-  await page.getByRole('button', { name: 'Play Deep Focus: Soft Noise' }).click();
+  await page.getByRole('button', { name: 'Play Focus: Soft Noise' }).click();
   await page.getByRole('button', { name: 'Close' }).click();
   await until(() => test.engine()?.getState().preset === 'deep-focus.soft-noise');
 }
@@ -80,7 +80,7 @@ describe('a Soundscape’s own controls', () => {
     await playSoftNoise(test);
     await until(() => test.engine()?.getState().macros.intensity === 0.5);
     await page.getByRole('radio', { name: 'Relax' }).click();
-    await page.getByRole('radio', { name: 'Deep Focus' }).click();
+    await page.getByRole('radio', { name: 'Focus' }).click();
     await until(() => test.engine()?.getState().preset === 'deep-focus.flagship');
     await until(() => test.engine()?.getState().macros.intensity === 0.9);
   });

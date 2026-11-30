@@ -36,6 +36,7 @@ import { SleepControls } from './SleepControls.tsx';
 import { StorageNotice } from './StorageNotice.tsx';
 import { UpdatePrompt } from './UpdatePrompt.tsx';
 import { ModeSelector } from './ModeSelector.tsx';
+import { SoundscapeRow } from './SoundscapeRow.tsx';
 import { PlayButton } from './PlayButton.tsx';
 import { useShortcuts } from './shortcuts.ts';
 import { shows } from './controls.ts';
@@ -332,6 +333,14 @@ export function ListeningView() {
             </div>
             {controlsOpen && <SoundControls id="sound-controls" mode={shown.mode} />}
             {shown.mode === 'sleep' && <SleepControls />}
+            <SoundscapeRow
+              mode={shown.mode}
+              current={engine?.mode === shown.mode ? engine.preset : null}
+              onPlay={(preset) => {
+                setPreview(null);
+                playSoundscape(preset.mode, preset.id);
+              }}
+            />
             <ModeSelector mode={shown.mode} onSelect={onMode} />
             <div className={styles.transport}>
               <button

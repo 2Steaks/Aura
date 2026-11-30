@@ -5,10 +5,10 @@
 import { NATURE_SOURCES, type NatureScene, type NatureSourceId } from '../../nature/grid.ts';
 import type { ModeId } from '../mode.ts';
 
-/** The listener's categories and the Mode each plays in (ADHD has its own Mode from ticket 04). */
+/** The listener's categories and the Mode each plays in. */
 export const SOUNDSCAPE_CATEGORIES = {
   focus: 'deep-focus',
-  adhd: 'deep-focus',
+  adhd: 'adhd',
   relax: 'relax',
   sleep: 'sleep',
 } as const satisfies Record<string, ModeId>;

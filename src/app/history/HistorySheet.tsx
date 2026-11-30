@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { PRESETS } from '../../engine/index.ts';
 import type { SessionSummary } from '../../personalisation/index.ts';
-import { MODE_COPY } from '../copy.ts';
+import { MODE_COPY, soundscapeName } from '../copy.ts';
 import { duration, when } from '../format.ts';
 import { Sheet } from '../overlays/Sheet.tsx';
 import { useServices } from '../services.ts';
@@ -19,10 +19,9 @@ const ENDINGS: Readonly<Record<string, string>> = {
   unexpected: 'app closed',
 };
 
-function soundscapeName(session: SessionSummary): string {
+function sessionSoundscape(session: SessionSummary): string {
   const preset = PRESETS.find((each) => each.id === session.preset);
-  const mode = MODE_COPY[session.mode].name;
-  return preset && preset.name !== mode ? preset.name : MODE_COPY[session.mode].tagline;
+  return preset ? soundscapeName(preset) : MODE_COPY[session.mode].tagline;
 }
 
 interface HistorySheetProps {
@@ -58,7 +57,7 @@ export function HistorySheet({ onResume }: HistorySheetProps) {
                     <span className={styles.mode} data-mode={session.mode}>
                       {MODE_COPY[session.mode].name}
                     </span>{' '}
-                    · {soundscapeName(session)}
+                    · {sessionSoundscape(session)}
                   </p>
                   <p className={styles.meta}>
                     {when(session.startedAt)} · {duration(session.durationMs ?? 0)}

@@ -1,10 +1,12 @@
 /**
- * Desktop keyboard shortcuts (ticket 02): space plays or pauses, the number keys choose a Mode. Neither
+ * Desktop keyboard shortcuts (ticket 02): space plays or pauses, the number keys choose a category
+ * in the order shown (ADHD, Sleep, Focus, Relax). Neither
  * fires while typing; space also leaves alone any control that handles it itself (a focused
  * button or slider), so it never acts twice.
  */
 import { useEffect } from 'react';
-import { MODE_IDS, type ModeId } from '../../engine/index.ts';
+import type { ModeId } from '../../engine/index.ts';
+import { CATEGORY_ORDER } from '../copy.ts';
 
 const TYPING = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
 const OWNS_SPACE = `${TYPING}, button, a[href], summary, [role="button"], [role="radio"], [role="slider"], [role="switch"], [role="checkbox"]`;
@@ -26,7 +28,7 @@ export function useShortcuts({ onToggle, onMode }: Shortcuts): void {
         return;
       }
       const index = ['1', '2', '3', '4'].indexOf(event.key);
-      const mode = MODE_IDS[index];
+      const mode = CATEGORY_ORDER[index];
       if (index < 0 || !mode || target?.closest(TYPING)) return;
       event.preventDefault();
       onMode(mode);

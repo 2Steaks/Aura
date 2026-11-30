@@ -10,11 +10,13 @@ On a computer: **Space** plays and pauses; **1–4** choose the Modes.
 
 If the system stops the sound (a phone call, another app taking the audio, the browser putting the page to sleep), AURA says so and waits for a tap to carry on. If your headphones or speakers change, it pauses rather than suddenly playing out loud. You can change that in Settings.
 
-## The Modes
+## The categories
 
-Each Mode is its own sound world, not the same sound at a different speed:
+The home screen shows four categories, each with its icon: **ADHD, Sleep, Focus and Relax**. Above them sit the chosen category's Soundscapes, a tile each with its own icon and name; the one playing is marked, and a tap plays another. On a computer, the number keys 1–4 choose a category in that order.
 
-- **Deep Focus**: a low drone under open, unhurried harmony. Restrained and even; it changes slowly and stays in the background.
+Each category (a Mode) is its own sound world, not the same sound at a different speed:
+
+- **Focus**: a low drone under open, unhurried harmony. Restrained and even; it changes slowly and stays in the background.
 - **Relax**: rounded chords in the low mids with long, spacious tails and a soft, breathing pace.
 - **Sleep**: a quiet low pedal over a soft bed of noise that slowly darkens and settles. The quietest and darkest Mode, by design.
 - **ADHD**: Deep Focus's open harmony over a low drone with more going on: a soft, steady beat from a drum machine (on from the start; turn it off in Sound controls), chords that move more often and small sounds drifting through.

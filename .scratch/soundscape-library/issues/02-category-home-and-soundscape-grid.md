@@ -1,6 +1,6 @@
 # 02: Category home and Soundscape grid
 
-**Status:** ready-for-agent
+**Status:** resolved (2026-11-30), except the explorer's preview, which stays in Menu → Soundscapes
 
 **Blocked by:** 01
 

@@ -13,7 +13,7 @@ const COLOUR = 'organic-noise.brightness';
 async function playSoftNoise() {
   await page.getByRole('button', { name: 'Menu' }).click();
   await page.getByRole('button', { name: /^Soundscapes/ }).click();
-  await page.getByRole('button', { name: 'Play Deep Focus: Soft Noise' }).click();
+  await page.getByRole('button', { name: 'Play Focus: Soft Noise' }).click();
   await page.getByRole('button', { name: 'Close' }).click();
 }
 

@@ -42,7 +42,7 @@ and [ADR 0021](./0021-literal-nature-sounds-beside-the-soundscape.md).
   shingle beach) wait for stage 2 (per-source parameters from the manifest: density, distance,
   brightness) and stage 3 (short recorded clips, licence-checked by the skill, played by the stem
   player of ticket 06 with shuffle and crossfade so they never loop).
-- Designed Soundscapes play in a Mode by category (ADHD in Deep Focus until ticket 04), and show
-  in Menu → Soundscapes with their icon until the category home (ticket 02) replaces it.
+- Designed Soundscapes play in their category's Mode, and show as a tile with their icon under
+  that category on the home screen (ticket 02), and in Menu → Soundscapes.
 - The project skill `.claude/skills/aura-soundscape` walks the loop: design, compile, listen,
   tweak, verify, commit.

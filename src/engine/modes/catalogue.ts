@@ -239,6 +239,7 @@ const WRITTEN_FLAGSHIPS = [
     id: 'deep-focus.flagship',
     mode: 'deep-focus',
     name: 'Deep Focus',
+    icon: 'mountain',
     controls: ['intensity', 'texture', 'movement', 'beat', 'nature'],
     soundscape: {
       id: 'deep-focus.flagship',
@@ -368,6 +369,7 @@ const WRITTEN_FLAGSHIPS = [
     id: 'relax.flagship',
     mode: 'relax',
     name: 'Relax',
+    icon: 'sun',
     controls: ['intensity', 'texture', 'movement', 'beat', 'nature'],
     soundscape: {
       id: 'relax.flagship',
@@ -489,6 +491,7 @@ const WRITTEN_FLAGSHIPS = [
     id: 'sleep.flagship',
     mode: 'sleep',
     name: 'Sleep',
+    icon: 'moon',
     controls: ['intensity', 'texture', 'movement', 'beat', 'nature'],
     soundscape: {
       id: 'sleep.flagship',
@@ -616,6 +619,7 @@ const ADHD = {
   id: 'adhd.flagship',
   mode: 'adhd',
   name: 'ADHD',
+  icon: 'pulse',
   controls: ['intensity', 'texture', 'movement', 'beat', 'nature'],
   soundscape: {
     ...FOCUS,
@@ -694,6 +698,7 @@ const SOFT_NOISE = {
   id: 'deep-focus.soft-noise',
   mode: 'deep-focus',
   name: 'Soft Noise',
+  icon: 'noise',
   // Noise and nothing else: only its colour is the listener's (ADR 0023).
   controls: ['colour'],
   soundscape: {

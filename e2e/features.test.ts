@@ -69,7 +69,7 @@ for (const engine of ENGINES) {
         for (const [name, id] of [
           ['Relax', 'relax'],
           ['Sleep', 'sleep'],
-          ['Deep Focus', 'deep-focus'],
+          ['Focus', 'deep-focus'],
         ] as const) {
           await tap(harness, page.getByRole('radio', { name }));
           const state = await until(page, (each) => each.engine?.mode === id);

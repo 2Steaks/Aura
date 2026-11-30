@@ -12,10 +12,17 @@ const radio = (name: string) => page.getByRole('radio', { name });
 describe('Mode selector', () => {
   it('shows every Mode, the active one checked, each described by its character', async () => {
     await renderApp();
-    for (const name of ['Deep Focus', 'Relax', 'Sleep']) {
+    // The categories, in the home screen's order (ADR 0023).
+    for (const name of ['ADHD', 'Sleep', 'Focus', 'Relax']) {
       await expect.element(radio(name)).toBeVisible();
     }
-    await expect.element(radio('Deep Focus')).toBeChecked();
+    expect(
+      page
+        .getByRole('radio')
+        .elements()
+        .map((each) => each.textContent),
+    ).toEqual(['ADHD', 'Sleep', 'Focus', 'Relax']);
+    await expect.element(radio('Focus')).toBeChecked();
     await expect.element(radio('Relax')).toHaveAccessibleDescription(/Warm|warm|Rounded/);
   });
 
@@ -26,7 +33,7 @@ describe('Mode selector', () => {
     await radio('Relax').click();
     expect(test.engine()?.callsTo('setMode')).toContainEqual(['relax']);
     await expect.element(radio('Relax')).toBeChecked();
-    await expect.element(radio('Deep Focus')).not.toBeChecked();
+    await expect.element(radio('Focus')).not.toBeChecked();
     await expect
       .element(page.getByRole('region', { name: 'Now playing' }))
       .toMatchTextContent(/Relax/);
@@ -45,15 +52,15 @@ describe('Mode selector', () => {
     const test = await renderApp();
     await page.getByRole('button', { name: 'Play' }).click();
     await until(() => test.engine() !== null);
-    (radio('Deep Focus').element() as HTMLElement).focus();
+    (radio('Focus').element() as HTMLElement).focus();
     await userEvent.keyboard('{ArrowRight}');
     await expect.element(radio('Relax')).toBeChecked();
     await expect.element(radio('Relax')).toHaveFocus();
+    // Round the ends: right from the last is the first.
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(radio('ADHD')).toBeChecked();
     await userEvent.keyboard('{ArrowRight}');
     await expect.element(radio('Sleep')).toBeChecked();
-    // Round the ends: left from the first is the last.
-    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}');
-    await expect.element(radio('ADHD')).toBeChecked();
   });
 });
 
@@ -63,12 +70,15 @@ describe('desktop shortcuts', () => {
     await page.getByRole('button', { name: 'Play' }).click();
     await until(() => test.engine() !== null);
     (document.activeElement as HTMLElement | null)?.blur();
-    await userEvent.keyboard('3');
-    await expect.element(radio('Sleep')).toBeChecked();
+    // In the order shown: ADHD, Sleep, Focus, Relax.
     await userEvent.keyboard('2');
+    await expect.element(radio('Sleep')).toBeChecked();
+    await userEvent.keyboard('4');
     await expect.element(radio('Relax')).toBeChecked();
+    await userEvent.keyboard('1');
+    await expect.element(radio('ADHD')).toBeChecked();
     expect(test.engine()?.callsTo('setMode')).toEqual(
-      expect.arrayContaining([['sleep'], ['relax']]),
+      expect.arrayContaining([['sleep'], ['relax'], ['adhd']]),
     );
   });
 
@@ -100,7 +110,7 @@ describe('desktop shortcuts', () => {
     await userEvent.keyboard(' 3');
     expect(field.value).toBe(' 3');
     expect(test.engine()).toBeNull();
-    await expect.element(radio('Deep Focus')).toBeChecked();
+    await expect.element(radio('Focus')).toBeChecked();
     field.remove();
   });
 });

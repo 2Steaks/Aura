@@ -63,6 +63,10 @@ describe('the Mode catalogue', () => {
     }
   });
 
+  it('gives every Soundscape an icon (ADR 0023)', () => {
+    for (const preset of PRESETS) expect(preset.icon, preset.id).toMatch(/^[a-z-]+$/);
+  });
+
   it('keeps every reviewed value inside the engine bounds (validation does not clamp it)', () => {
     for (const mode of MODE_IDS) {
       const raw = presetFor(mode).soundscape;

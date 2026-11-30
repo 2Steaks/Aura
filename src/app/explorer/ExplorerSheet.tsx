@@ -5,7 +5,7 @@
  */
 import { PRESETS, MODE_DEFINITIONS, MODE_IDS, type ModePreset } from '../../engine/index.ts';
 import { SoundscapeIcon } from '../components/icons.tsx';
-import { MODE_COPY, PRESET_COPY } from '../copy.ts';
+import { MODE_COPY, PRESET_COPY, soundscapeName } from '../copy.ts';
 import { useEffect, useRef, useState } from 'react';
 import { Sheet } from '../overlays/Sheet.tsx';
 import { useHostState, useServices } from '../services.ts';
@@ -92,8 +92,7 @@ export function ExplorerSheet({
                 const scenes = (preset.scenes ?? MODE_DEFINITIONS[mode].scenes).map(
                   (scene) => scene.name,
                 );
-                const name =
-                  preset.name === MODE_COPY[mode].name ? MODE_COPY[mode].tagline : preset.name;
+                const name = soundscapeName(preset);
                 return (
                   <li key={preset.id} className={styles.preset}>
                     <span

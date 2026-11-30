@@ -63,7 +63,7 @@ for (const engine of ENGINES) {
         await page.goto(harness.url);
         await tap(harness, page.getByRole('button', { name: 'Play' }));
         await until(async () => (await playback(page)) === 'playing');
-        for (const name of ['Sleep', 'Deep Focus', 'Relax']) {
+        for (const name of ['Sleep', 'Focus', 'Relax']) {
           await tap(harness, page.getByRole('radio', { name }));
           await page.waitForTimeout(200);
         }
@@ -112,7 +112,7 @@ for (const engine of ENGINES) {
         const page = await context.newPage();
         const checkNetwork = guardNetwork(page, harness.url);
         await page.goto(harness.url);
-        await page.getByRole('radio', { name: 'Deep Focus', checked: true }).waitFor();
+        await page.getByRole('radio', { name: 'Focus', checked: true }).waitFor();
         await open(harness, page, /^Privacy & data/);
         await page.getByLabel('Import from a file').setInputFiles({
           name: 'aura.json',

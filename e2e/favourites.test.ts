@@ -40,7 +40,7 @@ for (const engine of ENGINES) {
         page = await harness.browser.newPage();
         await page.goto(harness.url);
         // Ready: a tap before the app has rendered is lost (WebKit especially).
-        await page.getByRole('radio', { name: 'Deep Focus', checked: true }).waitFor();
+        await page.getByRole('radio', { name: 'Focus', checked: true }).waitFor();
       });
       after(async () => {
         await harness.close();
