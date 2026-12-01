@@ -844,18 +844,19 @@ const SOFT_NOISE = {
 
 /**
  * Nature (ADR 0023, soundscape-library ticket 05): the Nature blender as a Soundscape of its own
- * in Relax and Sleep, in place of an overlay under the music. No music; its scene starts on rain
- * and follows the listener's marker on the grid (the engine's `blendMovesScene`), at full level,
- * levelled with its Mode by `gainDb`, tempered by the Mode's `natureTrimDb`.
+ * in Relax, in place of an overlay under the music, and the one place the nature sounds play.
+ * No music; its scene starts on rain and follows the listener's marker on the grid (the engine's
+ * `blendMovesScene`), at full level, levelled with Relax by `gainDb`, tempered by Relax's
+ * `natureTrimDb`.
  */
-function naturePreset(mode: 'relax' | 'sleep', gainDb: number): ModePreset {
-  const flagship = WRITTEN_FLAGSHIPS.find((each) => each.mode === mode);
-  if (!flagship) throw new Error(`No flagship for ${mode}.`);
+function naturePreset(gainDb: number): ModePreset {
+  const flagship = WRITTEN_FLAGSHIPS.find((each) => each.mode === 'relax');
+  if (!flagship) throw new Error('No flagship for relax.');
   return {
     ...designedPreset(
       {
         id: 'nature',
-        category: mode,
+        category: 'relax',
         title: 'Nature',
         icon: 'forest',
         description:
@@ -905,8 +906,7 @@ export const PRESETS: readonly ModePreset[] = [
   ...FLAGSHIP_PRESETS,
   SOFT_NOISE,
   EVENING,
-  naturePreset('relax', 2),
-  naturePreset('sleep', 2.5),
-  // Designed with the soundscape tool, one file each (ADR 0024).
+  naturePreset(2),
+  // Designed with the soundscape tool, one file each (ADR 0024); none ship at present.
   ...designedPresets(FLAGSHIP_PRESETS),
 ];

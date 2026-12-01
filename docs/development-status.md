@@ -8,6 +8,10 @@ Last updated: 2026-11-29 (Battery saver reworked for phones, ADR 0020; M7, the Q
 
 **M8: Final refinement (handoff 8)**: every ticket an agent can do is done; what remains needs a person (the listening pass and the device runs, ticket 15). See [Milestone M8](#milestone-m8-final-refinement-handoff-8) below and the [future roadmap](./roadmap.md#after-m8-future-roadmap).
 
+## Nature in Relax only (2026-12-01)
+
+Asked for on 2026-12-01: Nature belongs to Relax, and the nature sounds are not Soundscapes by themselves. Sleep's Nature Soundscape is removed (`naturePreset` builds Relax's only), and the four designed nature Soundscapes (Rain on Leaves, Night Crickets, Mountain Stream, Campfire) no longer ship: their compiled files are deleted and their manifests moved to `soundscapes/drafts/`, which neither the app nor the one-for-one compile test reads. The soundscape tool and `designedPresets` stay, so `npm run soundscape -- soundscapes/drafts/<id>.manifest.json` would put one back. Stored references to the removed Presets (sessions, favourites, per-Soundscape settings) are left as they are; the engine ignores a Preset it doesn't know.
+
 ## The menu cut to Settings and Privacy (2026-11-30)
 
 Asked for on 2026-11-30: the menu keeps only Settings and Privacy & data. The Soundscapes list (and its preview), Favourites, Sound design, Your sound and History screens are removed with the code only they used (`advancedOpen` setting, `PRESET_COPY`, `favouriteName`, `forgetBeat`, the preview, resume and start-a-favourite paths). The personalisation store and facade are unchanged: sessions, favourites and ratings are still recorded, exported and imported. The main view keeps Save as favourite and every sound control. **No longer reachable from the UI:** browsing or playing favourites, the History list, turning learning off or setting its strength, the per-layer sound design panel.
