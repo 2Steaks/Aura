@@ -425,7 +425,7 @@ describe('a Nature Soundscape (ticket 05)', () => {
   });
 
   it('before any blend, plays its own scene (rain)', async () => {
-    const { engine } = await render(4, { setup: (each) => each.setMode('sleep', 'sleep.nature') });
+    const { engine } = await render(4, { setup: (each) => each.setMode('relax', 'relax.nature') });
     expect(engine.getState().nature.weights).toEqual(sceneWeights({ rain: 1 }));
   });
 });
