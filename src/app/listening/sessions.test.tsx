@@ -1,8 +1,7 @@
 /**
- * Session timer, recording and history through the whole App (ticket 06): the timer counts
- * listening time and respects its setting; play → time passes → stop records a session of the
- * right length; the rating prompt is optional and stores what it's given; the History screen
- * resumes, rates later and deletes.
+ * Session timer and recording through the whole App (ticket 06): the timer counts listening
+ * time and respects its setting; play → time passes → stop records a session of the right
+ * length; the rating prompt is optional and stores what it's given.
  */
 import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
@@ -17,12 +16,6 @@ async function listen(test: TestServices, ms: number) {
   test.advance(ms);
   await page.getByRole('button', { name: 'Pause' }).click();
   await until(() => test.services.personalisation.sessionId() === null);
-}
-
-async function openHistory() {
-  await page.getByRole('button', { name: 'Menu' }).click();
-  await page.getByRole('button', { name: /^History/ }).click();
-  await expect.element(page.getByRole('dialog', { name: 'History' })).toBeVisible();
 }
 
 describe('session timer', () => {
@@ -100,42 +93,6 @@ describe('rating prompt', () => {
   });
 });
 
-describe('History', () => {
-  it('lists past sessions with when, Mode, length; rates later and deletes', async () => {
-    const test = await renderApp();
-    await listen(test, 15 * MINUTE);
-    await page.getByRole('button', { name: 'No thanks' }).click();
-    await openHistory();
-    const dialog = page.getByRole('dialog', { name: 'History' });
-    const entry = dialog.getByRole('listitem').first();
-    await expect.element(entry).toMatchTextContent(/Focus/);
-    await expect.element(entry).toMatchTextContent(/15 minutes/);
-    await entry.getByRole('button', { name: 'Not for me' }).click();
-    await expect
-      .element(entry.getByRole('button', { name: 'Not for me' }))
-      .toHaveAttribute('aria-pressed', 'true');
-    expect((await test.services.personalisation.history())[0]?.rating).toBe(false);
-    await entry.getByRole('button', { name: 'Delete' }).click();
-    await expect.element(dialog).toMatchTextContent(/Nothing here yet/);
-    expect(await test.services.personalisation.history()).toHaveLength(0);
-  });
-
-  it('resume plays the session’s Mode and Soundscape again', async () => {
-    const test = await renderApp({ settings: { mode: 'sleep' } });
-    await listen(test, 15 * MINUTE);
-    await page.getByRole('button', { name: 'No thanks' }).click();
-    await page.getByRole('radio', { name: 'Relax' }).click();
-    await openHistory();
-    await page
-      .getByRole('dialog', { name: 'History' })
-      .getByRole('button', { name: 'Resume' })
-      .click();
-    await until(() => test.engine()?.getState().playing === true);
-    expect(test.engine()?.callsTo('setMode')).toContainEqual(['sleep', 'sleep.flagship']);
-    expect(test.engine()?.getState().mode).toBe('sleep');
-  });
-});
-
 describe('session checkpoints (local-first ticket 03)', () => {
   it('a hidden page checkpoints the session; a killed page is recovered at that checkpoint', async () => {
     const test = await renderApp();
@@ -176,7 +133,7 @@ describe('interruptions and sessions (local-first ticket 07)', () => {
 });
 
 describe('a pause within the grace (refinement ticket 10)', () => {
-  it('continues the same session: the timer resumes, and History records listening time', async () => {
+  it('continues the same session: the timer resumes, and the session records listening time', async () => {
     const test = await renderApp({ sessionGraceMs: 1500 });
     await page.getByRole('button', { name: 'Play' }).click();
     await until(() => test.services.personalisation.sessionId() !== null);

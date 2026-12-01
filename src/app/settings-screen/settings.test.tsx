@@ -108,15 +108,7 @@ describe('settings', () => {
 const INTERACTIVE =
   'button, a[href], input, select, textarea, [role="slider"], [role="switch"], [role="radio"], [role="tab"]';
 
-const SCREENS = [
-  /^Soundscapes/,
-  /^Favourites/,
-  /^Sound design/,
-  /^Your sound/,
-  /^History/,
-  /^Settings/,
-  /^Privacy & data/,
-];
+const SCREENS = [/^Settings/, /^Privacy & data/];
 
 describe('accessibility and copy sweep', () => {
   it('every interactive element on every screen has an accessible name', async () => {

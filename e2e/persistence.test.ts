@@ -1,8 +1,7 @@
 /**
  * Persistence and personalisation end to end (QA, handoff 7, ticket 07), in Chromium, Firefox
  * and WebKit against the e2e build, on the browser's real IndexedDB: preferences survive a
- * reload; a session played appears in History; control adjustments are counted in Your sound,
- * and not while learning is off; export → delete everything → import restores the data; and
+ * reload; a session played is kept, in its Mode; export → delete everything → import restores the data; and
  * after deleting, nothing personal is left in IndexedDB or localStorage.
  *
  * How feedback moves the generated sound is proven at the engine and personalisation seams
@@ -18,6 +17,7 @@ import {
   guardNetwork,
   installed,
   startHarness,
+  stored,
   tap,
   type Harness,
 } from './preview.ts';
@@ -44,13 +44,6 @@ async function open(harness: Harness, page: Page, screen: RegExp) {
 async function close(harness: Harness, page: Page) {
   await tap(harness, page.getByRole('button', { name: 'Close' }));
   await page.getByRole('dialog').waitFor({ state: 'detached' });
-}
-
-/** One control adjustment: a step up on a slider, left to settle (counted once settled). */
-async function adjust(page: Page, name: string) {
-  await page.getByRole('slider', { name, exact: true }).focus();
-  await page.keyboard.press('PageUp');
-  await page.waitForTimeout(1800);
 }
 
 for (const engine of ENGINES) {
@@ -90,47 +83,19 @@ for (const engine of ENGINES) {
         );
       });
 
-      it('a session played appears in History, in its Mode', async () => {
+      it('a session played is kept, in its Mode', async () => {
         await tap(harness, page.getByRole('button', { name: 'Play' }));
         await until(async () => (await playback(page)) === 'playing');
         await page.waitForTimeout(2000);
         await tap(harness, page.getByRole('button', { name: 'Pause' }));
         // The session ends once the pause outlasts the grace.
         await page.waitForTimeout(E2E_SESSION_GRACE_MS + 500);
-        await open(harness, page, /^History/);
-        const entry = page.getByRole('dialog').getByRole('listitem').first();
-        const text = (await entry.textContent()) ?? '';
-        assert.match(text, /Relax/);
-        assert.match(text, /under a minute/);
-        await close(harness, page);
-      });
-
-      it('control adjustments are counted, and not while learning is off', async () => {
-        await tap(harness, page.getByRole('button', { name: 'Play' }));
-        await until(async () => (await playback(page)) === 'playing');
-        await page.getByRole('slider', { name: 'Intensity', exact: true }).waitFor();
-        // The session opens a moment after the sound starts; adjustments are learned within it.
-        await page.waitForTimeout(1000);
-        await adjust(page, 'Intensity');
-        await adjust(page, 'Intensity');
-        await open(harness, page, /^Your sound/);
-        await tap(harness, page.getByRole('tab', { name: 'Relax' }));
-        const intensity = page.getByRole('article', { name: 'intensity' });
-        await until(async () =>
-          /2 control adjustments/.test((await intensity.textContent()) ?? ''),
-        ).catch(async (error: unknown) => {
-          throw new Error(`${String(error)} Shown: ${await intensity.textContent()}`);
-        });
-        await tap(harness, page.getByRole('switch', { name: 'Learn from my listening' }));
-        await close(harness, page);
-        await adjust(page, 'Intensity');
-        await open(harness, page, /^Your sound/);
-        await tap(harness, page.getByRole('tab', { name: 'Relax' }));
-        assert.match((await intensity.textContent()) ?? '', /2 control adjustments/);
-        await tap(harness, page.getByRole('switch', { name: 'Learn from my listening' }));
-        await close(harness, page);
-        await tap(harness, page.getByRole('button', { name: 'Pause' }));
-        await page.waitForTimeout(E2E_SESSION_GRACE_MS + 500);
+        const ended = () => stored<{ mode: string; endedAt?: number }>(page, 'sessions');
+        await until(async () => (await ended()).some((session) => session.endedAt));
+        assert.deepEqual(
+          (await ended()).map((session) => session.mode),
+          ['relax'],
+        );
       });
 
       it('export, delete everything, import: the data comes back; deleted leaves nothing', async () => {
@@ -186,11 +151,8 @@ for (const engine of ENGINES) {
         await tap(harness, dialog.getByRole('button', { name: 'Replace my data' }));
         await dialog.getByText(/was imported/).waitFor();
         await close(harness, page);
-        await open(harness, page, /^History/);
-        // The list loads a moment after the screen opens.
-        await page.getByRole('dialog').getByRole('listitem').first().waitFor();
-        assert.match((await page.getByRole('dialog').textContent()) ?? '', /Relax/);
-        await close(harness, page);
+        const sessions = await stored<{ mode: string }>(page, 'sessions');
+        assert.ok(sessions.some((session) => session.mode === 'relax'));
       });
     },
   );

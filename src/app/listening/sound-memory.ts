@@ -34,8 +34,6 @@ export function rememberedMacros(settings: UiSettings, mode: ModeId): Record<Mac
   >;
 }
 
-export { DESIGNED as DESIGNED_MACRO };
-
 export function rememberMacro(
   repository: SettingsRepository,
   mode: ModeId,
@@ -90,16 +88,6 @@ export function rememberBeat(
 ): void {
   const settings = repository.load();
   repository.save({ ...settings, beat: { ...settings.beat, [soundscape]: beat } });
-}
-
-/** Back to the Soundscape's own beat (the advanced panel's Return to Mode defaults). */
-export function forgetBeat(repository: SettingsRepository, soundscape: string): void {
-  const settings = repository.load();
-  if (!settings.beat[soundscape]) return;
-  const beat = Object.fromEntries(
-    Object.entries(settings.beat).filter(([id]) => id !== soundscape),
-  );
-  repository.save({ ...settings, beat });
 }
 
 /** Set the Pulse to `beat`: its Style and tempo, and its level (0 while off). */

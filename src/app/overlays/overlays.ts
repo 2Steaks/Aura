@@ -5,16 +5,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
-export const OVERLAY_IDS = [
-  'menu',
-  'settings',
-  'explorer',
-  'favourites',
-  'history',
-  'profile',
-  'advanced',
-  'privacy',
-] as const;
+export const OVERLAY_IDS = ['menu', 'settings', 'privacy'] as const;
 export type OverlayId = (typeof OVERLAY_IDS)[number];
 
 interface HistoryState {

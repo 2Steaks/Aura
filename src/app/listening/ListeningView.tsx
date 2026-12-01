@@ -3,26 +3,16 @@
  * engine's snapshot through the host; everything done goes through the host's facade calls.
  */
 import { useCallback, useEffect, useMemo, useState, type FocusEvent } from 'react';
-import type { EngineSnapshot, ModeId, ModePreset } from '../../engine/index.ts';
+import type { EngineSnapshot, ModeId } from '../../engine/index.ts';
 import { DEVICE_CHANGED_COPY, MODE_COPY, PROBLEM_COPY } from '../copy.ts';
 import { nowPlaying } from '../now-playing.ts';
 import { useHostState, useServices, useUiSettings } from '../services.ts';
 import { HeartIcon, MenuIcon, SlidersIcon } from '../components/icons.tsx';
-import { FavouritesSheet } from '../favourites/FavouritesSheet.tsx';
 import { suggestedName } from '../favourites/names.ts';
 import { applyRememberedColour } from './colour.ts';
 import { natureBlend } from './nature.ts';
-import { AdvancedSheet } from '../advanced/AdvancedSheet.tsx';
-import { ExplorerSheet } from '../explorer/ExplorerSheet.tsx';
-import { HistorySheet } from '../history/HistorySheet.tsx';
 import { MenuSheet } from '../menu/MenuSheet.tsx';
 import { PrivacySheet } from '../privacy/PrivacySheet.tsx';
-import { ProfileSheet } from '../profile/ProfileSheet.tsx';
-import {
-  applyFavourite,
-  type Favourite,
-  type SessionSummary,
-} from '../../personalisation/index.ts';
 import { OverlayContext, PlaybackContext, useOverlayStack } from '../overlays/overlays.ts';
 import { SettingsSheet } from '../settings-screen/SettingsSheet.tsx';
 import { useReducedMotion } from '../reduced-motion.ts';
@@ -51,14 +41,6 @@ function overridesOf(engine: EngineSnapshot | null) {
   return Object.keys(layerLevels).length + Object.keys(parameters).length > 0
     ? engine.overrides
     : undefined;
-}
-
-/** Where the layout turns from a phone's sheets to a wide screen's panels (as in the CSS). */
-const WIDE = '(min-width: 768px)';
-
-/** A new Seed for a fresh start of a favourite. */
-function freshSeed(): number {
-  return crypto.getRandomValues(new Uint32Array(1))[0] ?? Date.now();
 }
 
 export function ListeningView() {
@@ -126,19 +108,6 @@ export function ListeningView() {
     [audio, chosen, personalisation, settings],
   );
 
-  // Wide screens keep the sound design panel as the listener left it, across visits.
-  const wide = () => window.matchMedia(WIDE).matches;
-  useEffect(() => {
-    if (initial.advancedOpen && wide()) overlays.open('advanced');
-    // Once, on opening the app.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const advancedOpen = overlays.stack.includes('advanced');
-  useEffect(() => {
-    if (!wide() || settings.load().advancedOpen === advancedOpen) return;
-    settings.save({ ...settings.load(), advancedOpen });
-  }, [advancedOpen, settings]);
-
   /** The last favourite saved, briefly confirmed. */
   const [savedAs, setSavedAs] = useState<string | null>(null);
   useEffect(() => {
@@ -175,42 +144,8 @@ export function ListeningView() {
     applyRemembered(audio, settings.load(), chosen);
   }, [chosen, audio, settings]);
 
-  /**
-   * Previewing a Soundscape from the explorer (refinement ticket 13): while playing, it
-   * cross-fades in without becoming the choice; Keep makes it the choice, and going back, or
-   * leaving the explorer without keeping it, cross-fades back to what was playing.
-   */
-  const [preview, setPreview] = useState<{
-    readonly presetId: string;
-    readonly back: { readonly mode: ModeId; readonly preset: string | null };
-  } | null>(null);
-  const startPreview = useCallback(
-    (target: ModePreset) => {
-      const engine = audio.getState().engine;
-      if (!engine?.playing) return;
-      setPreview((current) => ({
-        presetId: target.id,
-        back: current?.back ?? { mode: engine.mode, preset: engine.preset },
-      }));
-      audio.setMode(target.mode, target.id);
-    },
-    [audio],
-  );
-  const keepPreview = useCallback(() => {
-    const engine = audio.getState().engine;
-    setPreview(null);
-    if (!engine) return;
-    settings.save({ ...settings.load(), mode: engine.mode });
-    void personalisation.open().then((facade) => facade.recordModeSelected(engine.mode));
-  }, [audio, settings, personalisation]);
-  const endPreview = useCallback(() => {
-    setPreview((current) => {
-      if (current) audio.setMode(current.back.mode, current.back.preset ?? undefined);
-      return null;
-    });
-  }, [audio]);
   // A Soundscape with a Colour control starts with the listener's remembered colour, whichever
-  // way it started (chosen, previewed, a favourite without one, a new engine).
+  // way it started (chosen, a favourite without one, a new engine).
   const startedAs = engine ? `${engine.preset ?? ''}|${engine.seed}` : null;
   useEffect(() => {
     if (startedAs !== null) applyRememberedColour(audio, settings);
@@ -227,36 +162,6 @@ export function ListeningView() {
     },
     [selectMode, audio],
   );
-  /**
-   * Start a favourite: a new engine (a fresh Seed, so it never opens the same way twice) set up
-   * with its Mode, Soundscape, controls and overrides, cross-fading in if something plays; then
-   * the Mode's current learned preference.
-   */
-  const startFavourite = useCallback(
-    (favourite: Favourite) => {
-      const saved = settings.load();
-      const { intensity, texture, movement } = favourite.macros;
-      settings.save({
-        ...saved,
-        mode: favourite.mode,
-        macros: {
-          ...saved.macros,
-          [favourite.mode]: { ...saved.macros[favourite.mode], intensity, texture, movement },
-        },
-      });
-      audio.reseed(freshSeed(), (engine) => applyFavourite(engine, favourite));
-      if (!audio.getState().engine?.playing) audio.start();
-      void personalisation.bias(favourite.mode).then((bias) => audio.setPreferenceBias(bias));
-    },
-    [audio, personalisation, settings],
-  );
-
-  /** A past session's Soundscape again, evolving afresh. */
-  const resume = useCallback(
-    (past: SessionSummary) => playSoundscape(past.mode, past.preset ?? undefined),
-    [playSoundscape],
-  );
-
   const shown = nowPlaying(engine, chosen);
   const reducedMotion = useReducedMotion(live.reducedMotion);
   useWakeLock(live.keepAwake && sounding);
@@ -341,10 +246,7 @@ export function ListeningView() {
               <SoundscapeRow
                 mode={shown.mode}
                 current={engine?.mode === shown.mode ? engine.preset : null}
-                onPlay={(preset) => {
-                  setPreview(null);
-                  playSoundscape(preset.mode, preset.id);
-                }}
+                onPlay={(preset) => playSoundscape(preset.mode, preset.id)}
               />
             )}
             <ModeSelector mode={shown.mode} onSelect={onMode} />
@@ -399,24 +301,7 @@ export function ListeningView() {
           )}
           {overlays.top === 'menu' && <MenuSheet />}
           {overlays.top === 'settings' && <SettingsSheet />}
-          {overlays.top === 'history' && <HistorySheet onResume={resume} />}
-          {overlays.top === 'favourites' && <FavouritesSheet onStart={startFavourite} />}
-          {overlays.top === 'advanced' && <AdvancedSheet />}
-          {overlays.top === 'profile' && <ProfileSheet />}
           {overlays.top === 'privacy' && <PrivacySheet />}
-          {overlays.top === 'explorer' && (
-            <ExplorerSheet
-              onSelect={(preset) => {
-                setPreview(null);
-                playSoundscape(preset.mode, preset.id);
-              }}
-              onSave={saveFavourite}
-              previewing={preview?.presetId ?? null}
-              onPreview={startPreview}
-              onKeep={keepPreview}
-              onBack={endPreview}
-            />
-          )}
         </div>
       </PlaybackContext.Provider>
     </OverlayContext.Provider>

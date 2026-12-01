@@ -5,6 +5,3 @@ import { when } from '../format.ts';
 
 export const suggestedName = (mode: Favourite['mode'], at: number) =>
   `${MODE_COPY[mode].name}, ${when(at)}`;
-
-export const favouriteName = (favourite: Favourite) =>
-  favourite.name ?? suggestedName(favourite.mode, favourite.savedAt);

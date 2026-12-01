@@ -76,7 +76,7 @@ describe('offline app shell', () => {
     await page.getByRole('button', { name: 'Pause' }).waitFor();
     await page.waitForTimeout(3000);
     await page.getByRole('button', { name: 'Menu' }).click();
-    await page.getByRole('button', { name: /^Soundscapes/ }).click();
+    await page.getByRole('button', { name: /^Settings/ }).click();
     await page.waitForTimeout(500);
     assert.deepEqual(foreign, []);
     await context.close();

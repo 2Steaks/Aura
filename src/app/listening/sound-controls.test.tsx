@@ -264,18 +264,6 @@ describe('beat controls', () => {
     expect(pulseParameter(engine, 'tempo')).toBe(0.3);
   });
 
-  it('Return to Mode defaults in Sound design takes the beat back to the design too', async () => {
-    const test = await renderApp({
-      settings: { beat: { 'deep-focus.flagship': { on: true, style: 1, tempo: 0.5, level: 0.8 } } },
-    });
-    await page.getByRole('button', { name: 'Play' }).click();
-    await until(() => test.engine()?.getState().playing === true);
-    await page.getByRole('button', { name: 'Menu' }).click();
-    await page.getByRole('button', { name: /^Sound design/ }).click();
-    await page.getByRole('button', { name: 'Return to Mode defaults' }).click();
-    expect(test.services.settings.load().beat['deep-focus.flagship']).toBeUndefined();
-  });
-
   it('stored beats are made safe: out of range clamped, junk dropped', () => {
     const beat = readSettings({
       beat: {

@@ -74,8 +74,6 @@ export interface UiSettings {
   readonly batterySaver: boolean;
   /** A change of headphones or speakers while playing: pause (default) or keep playing. */
   readonly devicePolicy: 'pause' | 'continue';
-  /** Wide screens: the sound design panel was left open, and opens again with the app. */
-  readonly advancedOpen: boolean;
 }
 
 /**
@@ -112,7 +110,6 @@ export const DEFAULT_UI_SETTINGS: UiSettings = {
   sleepTimerMinutes: 45,
   sleepFadeMinutes: 3,
   keepAwake: false,
-  advancedOpen: false,
   devicePolicy: 'pause',
   batterySaver: defaultBatterySaver(platform),
 };
@@ -224,7 +221,6 @@ export function readSettings(stored: unknown): UiSettings {
     keepAwake: typeof raw.keepAwake === 'boolean' ? raw.keepAwake : d.keepAwake,
     batterySaver: typeof raw.batterySaver === 'boolean' ? raw.batterySaver : d.batterySaver,
     devicePolicy: pick(raw.devicePolicy, ['pause', 'continue'], d.devicePolicy),
-    advancedOpen: typeof raw.advancedOpen === 'boolean' ? raw.advancedOpen : d.advancedOpen,
   };
 }
 

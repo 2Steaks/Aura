@@ -24,15 +24,7 @@ async function serious(): Promise<string[]> {
     );
 }
 
-const SCREENS = [
-  /^Soundscapes/,
-  /^Favourites/,
-  /^Sound design/,
-  /^Your sound/,
-  /^History/,
-  /^Settings/,
-  /^Privacy & data/,
-];
+const SCREENS = [/^Settings/, /^Privacy & data/];
 
 describe('accessibility', () => {
   it('axe: no serious or critical violations on any screen or key state', async () => {

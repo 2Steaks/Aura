@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import './styles/global.css';
 import { PRESETS } from '../engine/index.ts';
 import { SOUNDSCAPE_ICON_NAMES } from './components/soundscape-icons.ts';
-import { CLAIM_WORDS, DEVICE_CHANGED_COPY, MODE_COPY, PRESET_COPY, PROBLEM_COPY } from './copy.ts';
+import { CLAIM_WORDS, DEVICE_CHANGED_COPY, MODE_COPY, PROBLEM_COPY } from './copy.ts';
 
 const AA_BODY = 4.5;
 
@@ -74,7 +74,6 @@ describe('interface copy', () => {
     const copy = [
       ...Object.values(MODE_COPY).flatMap((each) => [each.name, each.tagline, each.description]),
       ...Object.values(PROBLEM_COPY).flatMap((each) => [each.message, each.action]),
-      ...Object.values(PRESET_COPY),
       // Designed Soundscapes bring their own (ADR 0024).
       ...PRESETS.flatMap((each) => [each.name, each.description ?? '']),
       DEVICE_CHANGED_COPY.message,

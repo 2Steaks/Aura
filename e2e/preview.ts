@@ -119,3 +119,27 @@ export function outputRms(page: Page): Promise<number> {
     return hook?.outputLevel()?.rmsDbfs ?? -Infinity;
   });
 }
+
+/**
+ * Every record in one of the personalisation database's stores (`sessions`, `favourites`):
+ * what AURA keeps, read straight from IndexedDB now that no screen lists it.
+ */
+export function stored<T = Record<string, unknown>>(page: Page, store: string): Promise<T[]> {
+  return page.evaluate(
+    (name) =>
+      new Promise<T[]>((resolve, reject) => {
+        const request = indexedDB.open('aura-personalisation');
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          const all = db.transaction(name, 'readonly').objectStore(name).getAll();
+          all.onerror = () => reject(all.error);
+          all.onsuccess = () => {
+            db.close();
+            resolve(all.result as T[]);
+          };
+        };
+      }),
+    store,
+  );
+}

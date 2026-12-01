@@ -7,6 +7,7 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 ## [Unreleased]
 
 ### Removed
+- **The menu now holds only Settings and Privacy & data.** The Soundscapes list (with its preview), Favourites, Sound design, Your sound and History screens are gone, with the logic only they used. Every Soundscape is still one tap away in the home screen's tiles, **Save as favourite** still saves what's playing, and sessions, favourites and ratings are still kept and in the export file. Turning learning off or adjusting how strongly it applies is no longer offered; **Forget what AURA learned** in Privacy & data still resets it.
 - **The Creative Mode** (ADR 0023). AURA now has Deep Focus, Relax and Sleep, with ADHD to come as its own category. Anything you saved in Creative (sessions, favourites, what AURA learned there) is removed the next time AURA opens, and left out when you import an older export file; everything else is kept. The number keys now choose Deep Focus (1), Relax (2) and Sleep (3).
 
 ### Changed

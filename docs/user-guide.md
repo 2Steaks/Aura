@@ -38,8 +38,6 @@ Tap **Sound controls** under the Play button. Each Soundscape shows only its own
 
 Each Mode remembers its own controls. Every change glides rather than jumps.
 
-On a wide screen, **Menu → Sound design** opens the deeper controls: each layer's level and its parameters. **Return to Mode defaults** undoes them, and the beat too.
-
 ## Timers
 
 - **Session timer**: shows how long you've been listening (it can be hidden in Settings). Pause and play again within a minute and it's the same session: the timer carries on.
@@ -47,21 +45,15 @@ On a wide screen, **Menu → Sound design** opens the deeper controls: each laye
 
 On iPhone, locking the screen may pause the sound. That's a limit of web apps on iOS, not something AURA can override (see [known limitations](./known-limitations.md)). If a timer runs out while the page is asleep, the session still ends at the right time.
 
-## Exploring and favourites
+## Favourites
 
-**Menu → Soundscapes** lists every category's Soundscapes and the scenes each moves through, the same ones the home screen shows as tiles: Focus has its held chords, **Soft Noise** (organic noise alone, balanced between dark and bright, with no tones at all) and Mountain Stream; Relax adds Evening, Rain on Leaves and Nature; Sleep adds Night Crickets and Nature; ADHD adds Campfire. Each Soundscape keeps its own beat setting, so turning the beat off in one leaves the others as they were.
-
-- **Play** switches to it.
-- **Preview** (while something is playing) cross-fades it in without committing. **Keep** makes it your choice; **Go back**, or closing the list, cross-fades back to what you were hearing.
-
-**Save as favourite** (on the main screen beside the controls, or in Soundscapes) saves what you're hearing in one tap: the Mode, the Soundscape, your controls and any Sound design changes. It's named from the Mode and the time; rename it in **Menu → Favourites**. Playing a favourite starts it afresh: the same character, never opening quite the same way twice.
+**Save as favourite** (on the main screen beside the controls) saves what you're hearing in one tap: the Mode, the Soundscape and your controls, named from the Mode and the time. Favourites are kept on this device and included when you export your data. Each Soundscape keeps its own beat setting, so turning the beat off in one leaves the others as they were.
 
 ## How AURA learns
 
 AURA keeps a simple, explainable record of what you choose: Modes, how long you listen, your ratings, and the controls you move. It uses that to nudge how each Mode is generated, gently and always within the Mode's character. No machine learning, no cloud.
 
-- After a session of a few minutes or more, AURA may ask how it was. Answering is optional. You can also rate sessions later in **Menu → History**.
-- **Menu → Your sound** shows what AURA has learned per Mode, in words, and lets you choose how strongly it applies, turn learning off, or reset it.
+- After a session of a few minutes or more, AURA may ask how it was. Answering is optional.
 - A pause caused by the system, or a quick pause you come back from, never counts against the sound.
 
 ## Your data

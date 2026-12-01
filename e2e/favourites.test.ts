@@ -1,12 +1,12 @@
 /**
  * Favourites and persistence across a reload (refinement, handoff 8, ticket 13), in Chromium,
  * Firefox and WebKit against the e2e build: a control setting, a favourite saved in one tap and
- * the last-used Mode all survive a reload; and the favourite, reopened, plays with sound.
+ * the last-used Mode all survive a reload.
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import type { Page } from 'playwright';
-import { ENGINES, installed, outputRms, startHarness, tap, type Harness } from './preview.ts';
+import { ENGINES, installed, startHarness, stored, tap, type Harness } from './preview.ts';
 
 interface Hook {
   readonly playback: string;
@@ -71,32 +71,13 @@ for (const engine of ENGINES) {
             .getAttribute('aria-valuenow'),
           '0',
         );
-        await tap(harness, page.getByRole('button', { name: 'Menu' }));
-        await tap(harness, page.getByRole('button', { name: /^Favourites/ }));
-        await page
-          .getByRole('dialog')
-          .getByRole('listitem', { name: /^Sleep, / })
-          .waitFor();
-      });
-
-      it('the favourite, reopened, plays with sound', async () => {
-        // Somewhere else first.
-        await tap(harness, page.getByRole('button', { name: 'Close' }));
-        await tap(harness, page.getByRole('radio', { name: 'Relax' }));
-        await tap(harness, page.getByRole('button', { name: 'Menu' }));
-        await tap(harness, page.getByRole('button', { name: /^Favourites/ }));
-        // The favourite's own Play (the sheet also has the small playback button).
-        await tap(
-          harness,
-          page.getByRole('dialog').getByRole('listitem').getByRole('button', { name: 'Play' }),
-        );
-        const state = await until(
+        const favourites = await stored<{ name?: string; macros: { movement: number } }>(
           page,
-          (each) => each.playback === 'playing' && each.engine?.mode === 'sleep',
+          'favourites',
         );
-        assert.equal(state.engine?.macros.movement, 0);
-        await page.waitForTimeout(4000);
-        assert.ok((await outputRms(page)) > -60, 'sounding');
+        assert.equal(favourites.length, 1);
+        assert.match(favourites[0]?.name ?? '', /^Sleep, /);
+        assert.equal(favourites[0]?.macros.movement, 0);
       });
     },
   );

@@ -12,10 +12,17 @@ const COLOUR = 'organic-noise.brightness';
 const LOW = 'organic-noise.low';
 
 async function playSoftNoise() {
-  await page.getByRole('button', { name: 'Menu' }).click();
-  await page.getByRole('button', { name: /^Soundscapes/ }).click();
-  await page.getByRole('button', { name: 'Play Focus: Soft Noise' }).click();
-  await page.getByRole('button', { name: 'Close' }).click();
+  // From the Soundscape row, which shows the Mode's own and steps aside while the controls are
+  // open: in Focus, with the controls closed, then as they were.
+  const controls = page.getByRole('button', { name: 'Sound controls' });
+  const open = controls.element().getAttribute('aria-expanded') === 'true';
+  if (open) await controls.click();
+  await page.getByRole('radio', { name: 'Focus' }).click();
+  await page
+    .getByRole('list', { name: 'Focus Soundscapes' })
+    .getByRole('button', { name: 'Soft Noise' })
+    .click();
+  if (open) await controls.click();
 }
 
 describe('Colour (Soft Noise)', () => {

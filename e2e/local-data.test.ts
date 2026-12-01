@@ -1,7 +1,6 @@
 /**
  * Data stays local (refinement, handoff 8, ticket 12), in Chromium, Firefox and WebKit against
- * the e2e build: a full scripted session (every Mode, the controls, a favourite, a rating,
- * an export) never requests anything from another origin; and the exported file, imported in a
+ * the e2e build: a full scripted session (every Mode, the controls, a favourite, an export) never requests anything from another origin; and the exported file, imported in a
  * fresh browser profile, brings back the preferences, the favourite and the history.
  * Reset clearing everything is `persistence.test.ts`.
  */
@@ -14,6 +13,7 @@ import {
   guardNetwork,
   installed,
   startHarness,
+  stored,
   tap,
   type Harness,
 } from './preview.ts';
@@ -70,22 +70,12 @@ for (const engine of ENGINES) {
         await tap(harness, page.getByRole('button', { name: 'Sound controls' }));
         await page.getByRole('slider', { name: 'Movement', exact: true }).focus();
         await page.keyboard.press('Home');
-        // A favourite in one tap, then named in the list.
+        // A favourite in one tap.
         await tap(harness, page.getByRole('button', { name: 'Save as favourite' }));
         await page.getByText(/^Saved to Favourites as/).waitFor();
-        await open(harness, page, /^Favourites/);
-        await tap(harness, page.getByRole('dialog').getByRole('button', { name: 'Rename' }));
-        await page.getByRole('dialog').getByLabel('New name').fill('Quiet desk');
-        await tap(harness, page.getByRole('dialog').getByRole('button', { name: 'Save name' }));
-        await page.getByRole('dialog').getByRole('listitem', { name: 'Quiet desk' }).waitFor();
-        await close(harness, page);
-        // A session ended, then rated in History.
+        // A session ended.
         await tap(harness, page.getByRole('button', { name: 'Pause' }));
         await page.waitForTimeout(E2E_SESSION_GRACE_MS + 500);
-        await open(harness, page, /^History/);
-        await page.getByRole('dialog').getByRole('listitem').first().waitFor();
-        await tap(harness, page.getByRole('dialog').getByRole('button', { name: 'Liked' }).first());
-        await close(harness, page);
         // Export.
         await open(harness, page, /^Privacy & data/);
         const [download] = await Promise.all([
@@ -102,7 +92,7 @@ for (const engine of ENGINES) {
           sessions: unknown[];
           interfaceSettings: { mode: string };
         };
-        assert.equal(file.favourites[0]?.name, 'Quiet desk');
+        assert.match(file.favourites[0]?.name ?? '', /^Relax, /);
         assert.ok(file.sessions.length >= 1);
         assert.equal(file.interfaceSettings.mode, 'relax');
       });
@@ -131,19 +121,9 @@ for (const engine of ENGINES) {
         // Preferences: the Mode and the control.
         await page.getByRole('radio', { name: 'Relax', checked: true }).waitFor();
         // The favourite and the history.
-        await open(harness, page, /^Favourites/);
-        await page.getByRole('dialog').getByRole('listitem', { name: 'Quiet desk' }).waitFor();
-        await close(harness, page);
-        await open(harness, page, /^History/);
-        await page.getByRole('dialog').getByRole('listitem').first().waitFor();
-        assert.equal(
-          await page
-            .getByRole('dialog')
-            .getByRole('button', { name: 'Liked' })
-            .first()
-            .getAttribute('aria-pressed'),
-          'true',
-        );
+        const favourites = await stored<{ name?: string }>(page, 'favourites');
+        assert.match(favourites[0]?.name ?? '', /^Relax, /);
+        assert.ok((await stored(page, 'sessions')).length >= 1);
         checkNetwork();
         await context.close();
       });

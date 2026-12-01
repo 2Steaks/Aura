@@ -40,7 +40,7 @@ describe('WebKit smoke', () => {
     await page.goto(url);
     await tap(page.getByRole('button', { name: 'Play' }));
     await page.getByRole('button', { name: 'Pause' }).waitFor({ timeout: 15_000 });
-    for (const screen of [/^Soundscapes/, /^Sound design/, /^Settings/, /^Privacy & data/]) {
+    for (const screen of [/^Settings/, /^Privacy & data/]) {
       await tap(page.getByRole('button', { name: 'Menu' }));
       await tap(page.getByRole('button', { name: screen }));
       await page.getByRole('dialog').waitFor();

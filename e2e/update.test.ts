@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { buildForTests, startHarness, type Harness } from './preview.ts';
+import { buildForTests, startHarness, stored, type Harness } from './preview.ts';
 
 let harness: Harness;
 
@@ -65,10 +65,8 @@ describe('updates', () => {
     assert.notEqual(await bundle(), before);
     // Nothing lost: the Mode and the session are still there.
     await page.getByRole('radio', { name: 'Relax', checked: true }).waitFor();
-    await page.getByRole('button', { name: 'Menu' }).click();
-    await page.getByRole('button', { name: /^History/ }).click();
-    await page.getByRole('dialog').getByRole('listitem').first().waitFor();
-    assert.match((await page.getByRole('dialog').textContent()) ?? '', /Relax/);
+    const sessions = await stored<{ mode: string }>(page, 'sessions');
+    assert.ok(sessions.some((session) => session.mode === 'relax'));
     await context.close();
   });
 });
