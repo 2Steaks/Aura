@@ -14,7 +14,7 @@
  */
 import type { ParameterId } from '../layers/registry.ts';
 import type { NatureScene, NatureSourceId } from '../nature/grid.ts';
-import type { StemChoice } from '../stems/stem-bus.ts';
+import type { RecordedLane } from '../recorded/recorded-bus.ts';
 import type { Range } from '../range.ts';
 import type { SoundscapeInput } from '../soundscape/soundscape.ts';
 import type { ModeId } from './mode.ts';
@@ -153,10 +153,16 @@ export interface ModePreset {
    */
   readonly nature?: NatureScene;
   /**
-   * Recorded stems (ADR 0025): a set of composed phrases the engine re-sequences over this
-   * Preset's Layers, which become its bed. Its harmony's roots should be the phrases' key.
+   * Recorded lanes (ADR 0025, ADR 0026): sets of recordings the engine re-sequences (phrases)
+   * or scatters (one-shots) over this Preset's Layers, which become its bed. Tonal phrases are
+   * in one key: the Preset's harmony roots there.
    */
-  readonly stems?: StemChoice;
+  readonly recorded?: readonly RecordedLane[];
+  /**
+   * Held to nature's acceptance profile rather than its Mode's (`acceptanceFor`): set for a
+   * designed Soundscape without the Mode's music, whose recordings are broadband by nature.
+   */
+  readonly acceptance?: 'nature';
   /**
    * A Colour control the listener sees for this Preset: the Sound controls' slider, 0–1, maps
    * onto `parameter`, its centre onto `centre` (the design's own value) and its ends onto `min`

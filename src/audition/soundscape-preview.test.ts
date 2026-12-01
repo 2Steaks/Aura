@@ -17,7 +17,7 @@ import {
 } from '../testing/audio-assertions.ts';
 import { offlineContext } from '../testing/render-harness.ts';
 import { saveRender } from '../testing/wav.ts';
-import { withStems } from '../testing/stems.ts';
+import { withRecorded } from '../testing/recorded.ts';
 import {
   createEngine,
   createRandomSource,
@@ -46,7 +46,7 @@ describe.skipIf(!PRESET)('soundscape preview', () => {
       modes: MODE_DEFINITIONS,
     });
     engine.setMode(preset.mode, preset.id);
-    await withStems(engine, context, preset);
+    await withRecorded(engine, context, preset);
     engine.start();
     const rendered = await context.startRendering();
     assertNumericallyClean(rendered);

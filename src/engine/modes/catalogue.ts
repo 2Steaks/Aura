@@ -870,8 +870,8 @@ function naturePreset(mode: 'relax' | 'sleep', gainDb: number): ModePreset {
 }
 
 /**
- * Evening (Relax, ADR 0025): the first Soundscape with recorded stems. Eight short phrases of solo
- * piano in D, composed with the music-production skill (`tools/stems/`), re-sequenced by the stem
+ * Evening (Relax, ADR 0025): the first Soundscape with recorded music. Eight short phrases of solo
+ * piano in D, composed with the music-production skill (`tools/recorded/`), re-sequenced by a
  * player over a bed of Relax's own: the drone, the foundation and the noise, rooted on D so the
  * piano sits on it. The pad is silent: its chords would move against the piano's. No Scenes: the
  * Mode's would bring the pad back, and the phrases are the movement.
@@ -885,7 +885,7 @@ const EVENING = {
   description:
     'Slow, quiet piano phrases in D, a new order every time, over a low drone and a soft breath of noise.',
   controls: ['intensity', 'texture', 'movement'],
-  stems: { set: 'evening', level: 0.6 },
+  recorded: [{ set: 'evening', mode: 'sequence', level: 0.6 }],
   scenes: [],
   soundscape: {
     ...RELAX,
@@ -895,6 +895,9 @@ const EVENING = {
       ...RELAX.layers,
       levels: { ...RELAX.layers.levels, 'harmonic-pad': 0, pulse: 0 },
     },
+    // Without the pad the bed is quieter than Relax's: levelled up to its target (the piano's
+    // attacks still under −5 dBFS, acceptance.test.ts).
+    output: { gainDb: 3.2 },
   },
 } as const satisfies ModePreset;
 

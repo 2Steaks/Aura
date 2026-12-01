@@ -6,8 +6,12 @@
  */
 import manifest from './beat-bank.json';
 
-export const BEAT_KITS = ['acoustic', 'machine'] as const;
-export type BeatKit = (typeof BEAT_KITS)[number];
+/**
+ * The kits, in the order the Pulse's `kit` Parameter counts them (0 is the default). Data, not
+ * code: a kit is its sets in the manifest, each with the gain that levels it (`tools/beat-samples/`).
+ */
+export const BEAT_KITS: readonly string[] = manifest.kits;
+export type BeatKit = string;
 export type BeatVoice = 'thump' | 'kick' | 'tone' | 'shaker' | 'tick';
 export type BeatLayer = 'soft' | 'mid' | 'hard';
 
@@ -25,6 +29,11 @@ export interface BeatSampleSet {
   /** `any` for the tone, which both kits share. */
   readonly kit: BeatKit | 'any';
   readonly samples: readonly BeatSampleEntry[];
+  /**
+   * The gain that plays this set's hits (normalised to a −1 dBFS peak) at the synthesised Style's
+   * loudness (ADR 0022), measured per voice and kit.
+   */
+  readonly gain: number;
 }
 
 /** Every recorded hit, by set id (`kick-machine`, `tone`, ...). */
@@ -37,6 +46,8 @@ export interface BeatSample {
   readonly key: number;
   /** Seconds into the buffer where the hit begins (past any decoder padding). */
   readonly offset: number;
+  /** Its set's levelling gain. */
+  readonly gain: number;
 }
 
 /** The decoded hits by voice and kit; the tone under kit `any`. */
@@ -77,7 +88,7 @@ export function createBeatBank(
   for (const set of Object.values(sets)) {
     const samples = set.samples.flatMap(({ file, layer, key }) => {
       const buffer = decoded.get(file);
-      return buffer ? [{ buffer, layer, key, offset: onsetOffset(buffer) }] : [];
+      return buffer ? [{ buffer, layer, key, offset: onsetOffset(buffer), gain: set.gain }] : [];
     });
     if (samples.length > 0) bank.set(setKey(set.voice, set.kit), samples);
   }

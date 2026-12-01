@@ -52,7 +52,11 @@ import type { BeatSampleBank } from './pulse/beat-bank.ts';
 import { noiseWorkletAvailable } from './noise/noise-source.ts';
 import { natureWeights, type NatureBlend, type NatureScene } from './nature/grid.ts';
 import { createNatureBus, type NatureState } from './nature/nature-bus.ts';
-import { createStemBus, type StemBank, type StemState } from './stems/stem-bus.ts';
+import {
+  createRecordedBus,
+  type RecordedBank,
+  type RecordedState,
+} from './recorded/recorded-bus.ts';
 
 /**
  * The Engine facade's implementation (architecture §4). Other modules import the public
@@ -103,7 +107,7 @@ export interface EngineSnapshot {
   /** Whether the Pulse has its recorded hits (ADR 0022) or synthesises them. */
   readonly beatSamples: 'recorded' | 'synthesised';
   /** The stem player (ADR 0025): the set chosen, the phrases scheduled, whether it has any. */
-  readonly stems: StemState & { readonly recorded: boolean };
+  readonly recorded: RecordedState & { readonly hasBank: boolean };
   /** The Seed of the engine's Random source: with the same calls, the same sound again. */
   readonly seed: number;
   readonly mode: ModeId;
@@ -298,11 +302,11 @@ export interface Engine {
    */
   setBeatSamples(bank: BeatSampleBank): void;
   /**
-   * Give the stem player its decoded phrases by set (ADR 0025), from the files
-   * `tools/stems/` makes. A Soundscape with stems is silent in them, its bed playing alone,
-   * until its set arrives.
+   * Give the recorded lanes their decoded sets (ADR 0025, ADR 0026), from the files
+   * `tools/recorded/` makes. A Soundscape's lanes are silent, its bed playing alone, until
+   * their sets arrive.
    */
-  setStemBank(bank: StemBank): void;
+  setRecordedBank(bank: RecordedBank): void;
   /**
    * The listener's master volume, 0–1 (1 at creation): loudness only, after the limiter, so
    * the sound's character and every guardrail are unchanged. A cubic taper (0.5 is about
@@ -410,12 +414,12 @@ export function createEngineWithDrive(
   const windDownGain = new GainNode(context);
   windDownGain.connect(bus.input);
   // Nature sums in after the room: it has no sends, it is outdoors (ADR 0021).
-  // Recorded stems (ADR 0025) sum in beside nature: they carry their own room.
-  const stems = createStemBus(context, random.fork('stems'), clock);
-  stems.setStems(selected.stems ?? null, 0);
+  // Recorded lanes (ADR 0025, ADR 0026) sum in beside nature: they carry their own room.
+  const recorded = createRecordedBus(context, random.fork('stems'), clock);
+  recorded.setLanes(selected.recorded ?? [], 0);
   const returnNodes = connectSummed(
     context,
-    [dry, space.output, nature.output, stems.output],
+    [dry, space.output, nature.output, recorded.output],
     windDownGain,
   );
   const layers = createLayerBank(
@@ -458,8 +462,8 @@ export function createEngineWithDrive(
   let tier: QualityTier = isQualityTier(qualityTier) ? qualityTier : DEFAULT_QUALITY_TIER;
   /** The Pulse's recorded hits (ADR 0022), once the app hands them over. */
   let beatSamples: BeatSampleBank | null = null;
-  /** Whether the app has handed in decoded stems (ADR 0025). */
-  let stemBank = false;
+  /** Whether the app has handed in decoded recordings (ADR 0025). */
+  let hasRecordedBank = false;
   let volume = DEFAULT_VOLUME;
   let overrides: Overrides = { layerLevels: {}, parameters: {} };
   /** Context time the output is silent from (a stop's fade done); Infinity while playing. */
@@ -541,7 +545,7 @@ export function createEngineWithDrive(
     layers.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
     space.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
     nature.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
-    stems.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
+    recorded.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
     bus.silenceBy(context.currentTime + fadeSeconds);
   }
 
@@ -590,7 +594,7 @@ export function createEngineWithDrive(
       layers.start();
       space.start();
       nature.start();
-      stems.start();
+      recorded.start();
     },
     stop(fadeSeconds) {
       const requested =
@@ -665,8 +669,8 @@ export function createEngineWithDrive(
         sceneFor(selected),
         fresh ? 0 : transitionSeconds(modes[previous], modes[next]),
       );
-      stems.setStems(
-        selected.stems ?? null,
+      recorded.setLanes(
+        selected.recorded ?? [],
         fresh ? 0 : transitionSeconds(modes[previous], modes[next]),
       );
       // A transition's conductor waits for it to end: its first Scene must not cut short the
@@ -707,10 +711,10 @@ export function createEngineWithDrive(
       if (disposed) return;
       beatSamples = bank;
     },
-    setStemBank(bank) {
+    setRecordedBank(bank) {
       if (disposed) return;
-      stemBank = bank.size > 0;
-      stems.setBank(bank);
+      hasRecordedBank = bank.size > 0;
+      recorded.setBank(bank);
     },
     setQualityTier(next) {
       if (disposed || !isQualityTier(next) || next === tier) return;
@@ -799,7 +803,7 @@ export function createEngineWithDrive(
         appliedMacros: effectiveMacros(soundscape),
         transition: transitionState(),
         nature: nature.state(),
-        stems: { ...stems.state(), recorded: stemBank },
+        recorded: { ...recorded.state(), hasBank: hasRecordedBank },
       };
     },
     getOutputLevel() {
@@ -814,7 +818,7 @@ export function createEngineWithDrive(
       space.stop(DISPOSE_FADE_SECONDS);
       space.dispose(DISPOSE_FADE_SECONDS);
       nature.dispose(DISPOSE_FADE_SECONDS);
-      stems.dispose(DISPOSE_FADE_SECONDS);
+      recorded.dispose(DISPOSE_FADE_SECONDS);
       modulation.dispose(DISPOSE_FADE_SECONDS);
       clock.dispose();
       bus.dispose();

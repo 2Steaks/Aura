@@ -4,6 +4,7 @@ Every hit sounds alone, two seconds from the next, at three strengths (two for t
 own part so its stem holds only that voice. `slice.py` then cuts the stems into one file per hit.
 
     python tools/beat-samples/compose.py            # writes renders/beat-samples/song.json and hits.json
+    python tools/beat-samples/compose.py --kit k.json  # one more kit from a spec (see load_kit), the rest kept
     python <skill>/scripts/studio.py render renders/beat-samples/song.json --config <config> \
         --output renders/beat-samples/render
     python tools/beat-samples/slice.py              # writes public/beats/ and src/engine/pulse/beat-bank.json
@@ -49,7 +50,23 @@ DRUMS = [
 ]
 
 
+def load_kit(path):
+    """A kit spec (JSON): {"kit": "real", "voices": {"kick": {"instrument": "rusty 128:0", "key": 36}, ...}}, each
+    voice (thump, kick, shaker, tick) on a soundfont preset or a drum machine
+    ({"engine": "drum_synth", "kit": {"style": "909"}, "key": 36}). Replaces DRUMS with that kit alone."""
+    spec = json.loads(Path(path).read_text())
+    drums = []
+    for voice, how in spec['voices'].items():
+        engine = 'drum_synth' if how.get('engine') == 'drum_synth' else 'soundfont'
+        drums.append((f'{voice}-{spec["kit"]}', voice, spec['kit'],
+                      (engine, how.get('kit', {}) if engine == 'drum_synth' else how['instrument']), how['key']))
+    return drums
+
+
 def main():
+    global DRUMS
+    if '--kit' in sys.argv:
+        DRUMS = load_kit(sys.argv[sys.argv.index('--kit') + 1])
     hits = []
     count = max(len(DRUM_VELOCITIES), len(TONE_NOTES) * len(TONE_VELOCITIES))
     bars = (count * SPACING_BEATS + 3) // 4 + 1
@@ -74,6 +91,12 @@ def main():
             hits.append({'set': ident, 'voice': voice, 'kit': kit, 'part': part_id, 'layer': layer,
                          'seconds': seconds, 'key': key})
 
+    if '--kit' in sys.argv:
+        # A kit alone: the tone is shared by every kit and stays as it is.
+        OUT.mkdir(parents=True, exist_ok=True)
+        print(song.save(OUT / 'song.json'))
+        (OUT / 'hits.json').write_text(json.dumps(hits, indent=1))
+        return
     marimba = song.part('tone', 'harmony', 'vcsl 0:12', mix={'reverb_db': -60})
     index = 0
     for key in TONE_NOTES:

@@ -1,5 +1,6 @@
 {
   "source": "tools/beat-samples (ADR 0022)",
+  "kits": ["acoustic", "machine"],
   "sets": {
     "thump-acoustic": {
       "voice": "thump",
@@ -26,7 +27,8 @@
           "seconds": 0.653,
           "peakDb": -1.22
         }
-      ]
+      ],
+      "gain": 1.259
     },
     "kick-acoustic": {
       "voice": "kick",
@@ -53,7 +55,8 @@
           "seconds": 0.433,
           "peakDb": 2.39
         }
-      ]
+      ],
+      "gain": 1.429
     },
     "shaker-acoustic": {
       "voice": "shaker",
@@ -80,7 +83,8 @@
           "seconds": 0.463,
           "peakDb": 3.69
         }
-      ]
+      ],
+      "gain": 1.429
     },
     "tick-acoustic": {
       "voice": "tick",
@@ -107,7 +111,8 @@
           "seconds": 0.463,
           "peakDb": 7.32
         }
-      ]
+      ],
+      "gain": 1.429
     },
     "thump-machine": {
       "voice": "thump",
@@ -134,7 +139,8 @@
           "seconds": 1.25,
           "peakDb": -9.57
         }
-      ]
+      ],
+      "gain": 0.38
     },
     "kick-machine": {
       "voice": "kick",
@@ -161,7 +167,8 @@
           "seconds": 1.244,
           "peakDb": -8.63
         }
-      ]
+      ],
+      "gain": 0.363
     },
     "shaker-machine": {
       "voice": "shaker",
@@ -188,7 +195,8 @@
           "seconds": 0.113,
           "peakDb": -1.68
         }
-      ]
+      ],
+      "gain": 0.363
     },
     "tick-machine": {
       "voice": "tick",
@@ -215,7 +223,8 @@
           "seconds": 0.096,
           "peakDb": 2.3
         }
-      ]
+      ],
+      "gain": 0.363
     },
     "tone": {
       "voice": "tone",
@@ -417,7 +426,8 @@
           "seconds": 1.097,
           "peakDb": -3.33
         }
-      ]
+      ],
+      "gain": 0.912
     }
   }
 }

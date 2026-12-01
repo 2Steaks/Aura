@@ -89,8 +89,10 @@ const NATURE: Omit<AcceptanceProfile, 'loudnessLufs'> = {
 };
 
 /** The profile a Preset is held to: its Mode's, or nature's for a designed nature Soundscape. */
-export function acceptanceFor(preset: Pick<ModePreset, 'mode' | 'nature'>): AcceptanceProfile {
-  return preset.nature
+export function acceptanceFor(
+  preset: Pick<ModePreset, 'mode' | 'nature' | 'acceptance'>,
+): AcceptanceProfile {
+  return preset.nature || preset.acceptance === 'nature'
     ? { ...NATURE, loudnessLufs: loudnessRange(preset.mode) }
     : ACCEPTANCE[preset.mode];
 }

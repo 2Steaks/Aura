@@ -44,5 +44,5 @@ and [ADR 0021](./0021-literal-nature-sounds-beside-the-soundscape.md).
   player of ticket 06 with shuffle and crossfade so they never loop).
 - Designed Soundscapes play in their category's Mode, and show as a tile with their icon under
   that category on the home screen (ticket 02), and in Menu → Soundscapes.
-- The project skill `.claude/skills/aura-soundscape` walks the loop: design, compile, listen,
+- The project skill `.claude/skills/aura-studio` (ADR 0026; it replaced `aura-soundscape`) walks the loop: design, compile, listen,
   tweak, verify, commit.

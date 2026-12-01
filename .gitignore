@@ -8,3 +8,4 @@ coverage/
 __screenshots__/
 renders/
 .vitest/
+__pycache__/

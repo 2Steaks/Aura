@@ -1,12 +1,12 @@
 """The first stem set (ADR 0025): "evening", eight short phrases for solo piano in D, written with the
 music-production skill. Each phrase is six bars at 60 BPM (24 s) that start and end softly, so any one may
-follow any other; then its last chord rings on. The phrases are spaced ten bars apart so `slice.py` can cut
-each with its own tail and nothing of the next.
+follow any other; then its last chord rings on. The phrases are spaced ten bars apart so `slice` can cut
+each with its own tail and nothing of the next (32 s each, 3 s faded, through `audiolib.write_set`).
 
-    python tools/stems/compose.py            # writes renders/stems/evening/song.json and phrases.json
-    python <skill>/scripts/studio.py render renders/stems/evening/song.json --config <config> \
-        --output renders/stems/evening/render
-    python tools/stems/slice.py              # writes public/stems/evening/ and src/engine/stems/stem-sets.json
+    python tools/recorded/sets/evening.py compose   # writes renders/recorded/evening/song.json, phrases.json
+    python <skill>/scripts/studio.py render renders/recorded/evening/song.json --config <config> \
+        --output renders/recorded/evening/render
+    python tools/recorded/sets/evening.py slice     # writes public/recorded/evening/ and the manifest
 
 Harmony: Relax's vocabulary (ninths, sixths, open voicings in the low mids) over D, the bed's drone. No
 dominant cadences: every chord is a place to rest. The melody moves by step and small leaps in D major,
@@ -26,9 +26,9 @@ CONFIG = os.environ.get('MUSIC_SKILL_CONFIG', str(Path.home() / '.music-skill/lo
 sys.path.insert(0, str(SKILL / 'scripts'))
 from musiclib.builder import Song  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 SET = 'evening'
-OUT = ROOT / 'renders' / 'stems' / SET
+OUT = ROOT / 'renders' / 'recorded' / SET
 
 TEMPO = 60
 PHRASE_BARS = 6
@@ -109,5 +109,21 @@ def main():
         indent=1))
 
 
+CUT_SECONDS = 32
+FADE_SECONDS = 3
+
+
+def slice_set():
+    sys.path.insert(0, str(ROOT / 'tools' / 'recorded'))
+    import audiolib
+    meta = json.loads((OUT / 'phrases.json').read_text())
+    master = audiolib.read(OUT / 'render' / 'master.wav')
+    clips = []
+    for each in meta['phrases']:
+        start = max(0, int((each['seconds'] - 0.01) * audiolib.RATE))
+        clips.append(audiolib.fade(master[start:start + CUT_SECONDS * audiolib.RATE], 0.01, FADE_SECONDS))
+    audiolib.write_set(SET, 'phrases', clips, licence='CC0-1.0', root_hz=meta['rootHz'])
+
+
 if __name__ == '__main__':
-    main()
+    {'compose': main, 'slice': slice_set}[sys.argv[1] if len(sys.argv) > 1 else 'compose']()

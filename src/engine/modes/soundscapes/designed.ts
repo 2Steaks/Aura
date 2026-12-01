@@ -1,19 +1,77 @@
 /**
- * Designed Soundscapes (ADR 0024): one `*.aura.json` file each in this folder, compiled by the
- * soundscape tool (`npm run soundscape`) from a Composition Manifest in `soundscapes/`. A file
- * here is found by the build and offered as a Preset with its own title, icon and words; there
- * is no list to edit. Edit the manifest and compile again, never the file.
+ * Designed Soundscapes (ADR 0024, ADR 0026): one `*.aura.json` file each in this folder, compiled
+ * by the soundscape tool (`npm run soundscape`) from a recipe in `soundscapes/`. A file here is
+ * found by the build and offered as a Preset with its own title, icon and words; there is no list
+ * to edit. Edit the recipe and compile again, never the file.
  *
- * A designed Soundscape is nature alone: a fixed mix of the Nature sources at its own level,
- * every Layer silent, no Scenes (so nothing brings the music back) and no controls of its own.
+ * A recipe may hold any of: a generative bed (silent, or the category's flagship with its Layers
+ * and texture changed), a beat (the Pulse: Style, tempo, kit, level), a Nature scene, and recorded
+ * lanes. Without a flagship bed it has no Scenes (the Mode's would bring the music back) and is
+ * held to nature's acceptance profile; with one it keeps the flagship's Scenes and the Mode's.
  */
-import { LAYER_IDS, type LayerId } from '../../layers/registry.ts';
-import type { ModePreset } from '../mode-definition.ts';
+import { isLayerId, LAYER_IDS, type LayerId } from '../../layers/registry.ts';
+import { PULSE_STYLES, pulseTempoRange, type PulseStyle } from '../../layers/pulse.ts';
+import { BEAT_KITS, type BeatKit } from '../../pulse/beat-bank.ts';
+import { RECORDED_SETS, type RecordedLane } from '../../recorded/recorded-bus.ts';
+import {
+  SOUNDSCAPE_CONTROLS,
+  type ModePreset,
+  type SoundscapeControl,
+} from '../mode-definition.ts';
 import {
   designedProblems,
   SOUNDSCAPE_CATEGORIES,
   type DesignedSoundscape,
 } from './designed-file.ts';
+
+const isStyle = (value: string): value is PulseStyle =>
+  (PULSE_STYLES as readonly string[]).includes(value);
+const isKit = (value: string): value is BeatKit => (BEAT_KITS as readonly string[]).includes(value);
+const isControl = (value: string): value is SoundscapeControl =>
+  (SOUNDSCAPE_CONTROLS as readonly string[]).includes(value);
+
+/** What the engine refuses in a file that passed `designedProblems`: names it doesn't know. */
+export function engineProblems(file: DesignedSoundscape): string[] {
+  const problems: string[] = [];
+  for (const layer of Object.keys(file.bed?.levels ?? {})) {
+    if (!isLayerId(layer)) problems.push(`bed.levels has an unknown Layer "${layer}"`);
+  }
+  if (file.pulse) {
+    const { style, tempoBpm, kit } = file.pulse;
+    if (!isStyle(style)) problems.push(`pulse.style is not one of ${PULSE_STYLES.join(', ')}`);
+    else {
+      const range = pulseTempoRange(style);
+      if (tempoBpm < range.min || tempoBpm > range.max) {
+        problems.push(`pulse.tempoBpm for ${style} is ${range.min}–${range.max}`);
+      }
+    }
+    if (kit !== undefined && !isKit(kit))
+      problems.push(`pulse.kit is not one of ${BEAT_KITS.join(', ')}`);
+  }
+  for (const lane of file.recorded ?? []) {
+    const set = RECORDED_SETS[lane.set];
+    if (!set) problems.push(`recorded set "${lane.set}" is not in recorded-sets.json`);
+    else if (lane.mode === 'events' && set.kind !== 'one-shots') {
+      problems.push(
+        `recorded set "${lane.set}" holds ${set.kind}, not one-shots for an events lane`,
+      );
+    } else if (lane.mode === 'sequence' && set.kind === 'one-shots') {
+      problems.push(`recorded set "${lane.set}" holds one-shots, not material to sequence`);
+    }
+  }
+  for (const control of file.controls ?? []) {
+    if (!isControl(control)) problems.push(`controls has an unknown control "${control}"`);
+  }
+  return problems;
+}
+
+/** The controls a recipe shows when it doesn't say: the macros with a music bed, the beat with one. */
+function derivedControls(file: DesignedSoundscape): SoundscapeControl[] {
+  const controls: SoundscapeControl[] = [];
+  if (file.bed?.from === 'flagship') controls.push('intensity', 'texture', 'movement');
+  if (file.pulse) controls.push('beat');
+  return controls;
+}
 
 /**
  * The Preset a compiled file plays as, built on its Mode's flagship so its data is whole. It
@@ -23,24 +81,56 @@ export function designedPreset(file: DesignedSoundscape, flagship: ModePreset): 
   const mode = SOUNDSCAPE_CATEGORIES[file.category];
   const id = `${mode}.${file.id}`;
   const base = flagship.soundscape;
+  const music = file.bed?.from === 'flagship';
   const silent = Object.fromEntries(LAYER_IDS.map((layer) => [layer, 0])) as Record<
     LayerId,
     number
   >;
+  const levels: Partial<Record<LayerId, number>> = {
+    ...(music ? base.layers?.levels : silent),
+    ...Object.fromEntries(
+      Object.entries(file.bed?.levels ?? {}).filter(([layer]) => isLayerId(layer)),
+    ),
+  };
+  const parameters = { ...base.layers?.parameters };
+  if (file.pulse && isStyle(file.pulse.style)) {
+    const range = pulseTempoRange(file.pulse.style);
+    levels.pulse = file.pulse.level;
+    parameters['pulse.style'] = PULSE_STYLES.indexOf(file.pulse.style);
+    parameters['pulse.tempo'] = Math.min(
+      1,
+      Math.max(0, (file.pulse.tempoBpm - range.min) / (range.max - range.min)),
+    );
+    if (file.pulse.kit && isKit(file.pulse.kit))
+      parameters['pulse.kit'] = BEAT_KITS.indexOf(file.pulse.kit);
+  }
+  const texture = file.bed?.texture;
+  const recorded = (file.recorded ?? []) as readonly RecordedLane[];
   return {
     id,
     mode,
     name: file.title,
     description: file.description,
     icon: file.icon,
-    controls: [],
-    nature: file.nature,
-    // No Scenes: the Mode's would bring the Layers back.
-    scenes: [],
+    controls: file.controls ? file.controls.filter(isControl) : derivedControls(file),
+    ...(file.nature ? { nature: file.nature } : {}),
+    ...(recorded.length > 0 ? { recorded } : {}),
+    // Without the flagship's music, no Scenes (the Mode's would bring the Layers back), and
+    // nature's acceptance profile: what plays is recordings and nature, not the Mode's music.
+    ...(music ? {} : { scenes: [], acceptance: 'nature' as const }),
     soundscape: {
       ...base,
       id,
-      layers: { ...base.layers, levels: silent },
+      ...(texture
+        ? {
+            texture: {
+              ...base.texture,
+              ...(texture.events ? { events: { ...base.texture?.events, ...texture.events } } : {}),
+              ...(texture.eventsPerMinute ? { eventsPerMinute: texture.eventsPerMinute } : {}),
+            },
+          }
+        : {}),
+      layers: { ...base.layers, levels, parameters },
       output: { gainDb: file.gainDb },
     },
   };
@@ -60,6 +150,8 @@ export function designedPresets(flagships: readonly ModePreset[]): ModePreset[] 
       const problems = designedProblems(value);
       if (problems.length > 0) throw new Error(`${path}: ${problems.join('; ')}`);
       const file = value as DesignedSoundscape;
+      const refused = engineProblems(file);
+      if (refused.length > 0) throw new Error(`${path}: ${refused.join('; ')}`);
       const mode = SOUNDSCAPE_CATEGORIES[file.category];
       const flagship = flagships.find((each) => each.mode === mode);
       if (!flagship) throw new Error(`${path}: no flagship for ${mode}`);

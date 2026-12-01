@@ -15,7 +15,7 @@ import type { Soundscape, SoundscapeInput } from '../soundscape/soundscape.ts';
 import { validateSoundscape } from '../soundscape/validate.ts';
 import type { ModeId } from './mode.ts';
 import type { NatureScene } from '../nature/grid.ts';
-import type { StemChoice } from '../stems/stem-bus.ts';
+import type { RecordedLane } from '../recorded/recorded-bus.ts';
 import type { ModePreset, SceneDefinition } from './mode-definition.ts';
 
 /** A resolved Soundscape and the Preset it came from, if any. */
@@ -27,8 +27,8 @@ export interface SelectedPreset {
   readonly scenes?: readonly SceneDefinition[];
   /** The Preset's designed nature scene (ADR 0024); absent for most. */
   readonly nature?: NatureScene;
-  /** The Preset's recorded stems (ADR 0025); absent for most. */
-  readonly stems?: StemChoice;
+  /** The Preset's recorded lanes (ADR 0025, ADR 0026); absent for most. */
+  readonly recorded?: readonly RecordedLane[];
   /**
    * The listener's Nature blend moves this Preset's scene (a Nature Soundscape, ticket 05): it
    * carries a scene and shows the Nature control.
@@ -62,7 +62,7 @@ export function createPresetSelection(
       presetId: preset.id,
       ...(preset.scenes ? { scenes: preset.scenes } : {}),
       ...(preset.nature ? { nature: preset.nature } : {}),
-      ...(preset.stems ? { stems: preset.stems } : {}),
+      ...(preset.recorded ? { recorded: preset.recorded } : {}),
       ...(preset.nature && preset.controls?.includes('nature') ? { blendMovesScene: true } : {}),
     });
     byMode.set(preset.mode, existing);

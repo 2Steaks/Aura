@@ -71,7 +71,7 @@ export interface LayerMatch {
 
 export interface Compiled {
   /** The file to write, or null when there are problems. */
-  readonly file: (DesignedSoundscape & { readonly layers: readonly LayerMatch[] }) | null;
+  readonly file: (DesignedSoundscape & { readonly layers?: readonly LayerMatch[] }) | null;
   /** What stops it compiling. */
   readonly problems: readonly string[];
   /** What the designer should know: layers not played, sources over the budget, defaults used. */
@@ -120,26 +120,13 @@ const CATEGORY_BY_USE: Readonly<Record<string, SoundscapeCategory>> = {
 
 const round = (value: number, places = 3) => Number(value.toFixed(places));
 
-/** A manifest, compiled. */
-export function compileManifest(manifest: unknown): Compiled {
-  if (!isRecord(manifest))
-    return { file: null, problems: ['the manifest is not an object'], notes: [] };
+/** A manifest's layers as a Nature mix: each matched to a source, summed by power, the loudest four kept. */
+export function natureSceneOf(manifest: Record<string, unknown>): {
+  readonly mix: Partial<Record<NatureSourceId, number>>;
+  readonly matches: readonly LayerMatch[];
+  readonly notes: readonly string[];
+} {
   const notes: string[] = [];
-  const problems: string[] = [];
-  const extensions = isRecord(manifest.extensions) ? manifest.extensions : {};
-  const aura = isRecord(extensions.aura) ? extensions.aura : {};
-  if (!isRecord(extensions.aura)) {
-    problems.push('extensions.aura is missing (category, title, icon, description)');
-  }
-
-  const mood = isRecord(manifest.mood) ? manifest.mood : {};
-  let category = aura.category;
-  if (category === undefined && typeof mood.useCase === 'string') {
-    category = CATEGORY_BY_USE[mood.useCase];
-    if (category) notes.push(`category taken from mood.useCase: ${String(category)}`);
-  }
-  const title = aura.title ?? manifest.title;
-
   // Each layer to a source, summed by power per source.
   const layers = Array.isArray(manifest.layers) ? manifest.layers.filter(isRecord) : [];
   const matches: LayerMatch[] = [];
@@ -175,22 +162,90 @@ export function compileManifest(manifest: unknown): Compiled {
     }
   });
 
+  return { mix, matches, notes };
+}
+
+/** A manifest, compiled. */
+export function compileManifest(manifest: unknown): Compiled {
+  if (!isRecord(manifest))
+    return { file: null, problems: ['the manifest is not an object'], notes: [] };
+  const notes: string[] = [];
+  const problems: string[] = [];
+  const extensions = isRecord(manifest.extensions) ? manifest.extensions : {};
+  const aura = isRecord(extensions.aura) ? extensions.aura : {};
+  if (!isRecord(extensions.aura)) {
+    problems.push('extensions.aura is missing (category, title, icon, description)');
+  }
+
+  const mood = isRecord(manifest.mood) ? manifest.mood : {};
+  let category = aura.category;
+  if (category === undefined && typeof mood.useCase === 'string') {
+    category = CATEGORY_BY_USE[mood.useCase];
+    if (category) notes.push(`category taken from mood.useCase: ${String(category)}`);
+  }
+  const title = aura.title ?? manifest.title;
+
+  const scene = natureSceneOf(manifest);
+  notes.push(...scene.notes);
+
   const file = {
     id: manifest.id,
     category,
     title,
     icon: aura.icon,
     description: aura.description,
-    nature: { mix, level: SCENE_LEVEL },
+    nature: { mix: scene.mix, level: SCENE_LEVEL },
     gainDb: aura.gainDb ?? 0,
-    layers: matches,
+    layers: scene.matches,
   };
   problems.push(...designedProblems(file));
   if (problems.length > 0) return { file: null, problems, notes };
-  return { file: file as DesignedSoundscape & { layers: LayerMatch[] }, problems, notes };
+  return { file: file as DesignedSoundscape & { layers?: LayerMatch[] }, problems, notes };
 }
 
 /** The Preset id a compiled file plays as. */
 export function presetIdOf(file: Pick<DesignedSoundscape, 'id' | 'category'>): string {
   return `${SOUNDSCAPE_CATEGORIES[file.category]}.${file.id}`;
+}
+
+/**
+ * A recipe (ADR 0026), compiled: its identity, bed, beat, recorded lanes and controls as written,
+ * and its Nature scene from the nature-soundscape-designer manifest beside it, if it names one.
+ */
+export function compileRecipe(recipe: unknown, natureManifest?: unknown): Compiled {
+  if (!isRecord(recipe))
+    return { file: null, problems: ['the recipe is not an object'], notes: [] };
+  const notes: string[] = [];
+  const problems: string[] = [];
+  let nature: { mix: Partial<Record<NatureSourceId, number>>; level: number } | undefined;
+  let matches: readonly LayerMatch[] = [];
+  if (recipe.nature !== undefined) {
+    if (!isRecord(natureManifest))
+      problems.push(`the nature manifest ${String(recipe.nature)} is missing`);
+    else {
+      const scene = natureSceneOf(natureManifest);
+      notes.push(...scene.notes);
+      matches = scene.matches;
+      if (Object.keys(scene.mix).length > 0) nature = { mix: scene.mix, level: SCENE_LEVEL };
+      else notes.push('the nature manifest has nothing AURA plays: no Nature scene');
+    }
+  }
+  const pick = (key: string) => (recipe[key] === undefined ? {} : { [key]: recipe[key] });
+  const file = {
+    id: recipe.id,
+    category: recipe.category,
+    title: recipe.title,
+    icon: recipe.icon,
+    description: recipe.description,
+    gainDb: recipe.gainDb ?? 0,
+    ...pick('bed'),
+    ...pick('pulse'),
+    ...(nature ? { nature } : {}),
+    ...pick('recorded'),
+    ...pick('controls'),
+    ...(matches.length > 0 ? { layers: matches } : {}),
+  };
+  problems.push(...designedProblems(file));
+  if (problems.length > 0) return { file: null, problems, notes };
+  return { file: file as DesignedSoundscape & { layers?: LayerMatch[] }, problems, notes };
 }

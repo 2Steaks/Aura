@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { PRESETS } from '../catalogue.ts';
-import { compileManifest, matchLayer, presetIdOf, SCENE_LEVEL } from './compile.ts';
+import { compileManifest, compileRecipe, matchLayer, presetIdOf, SCENE_LEVEL } from './compile.ts';
 import type { DesignedSoundscape } from './designed-file.ts';
 
 const AURA = {
@@ -58,10 +58,10 @@ describe('the soundscape compiler', () => {
         layer('off', 0, { 'x-aura-source': 'wind', enabled: false }),
       ]),
     );
-    expect(file?.nature.mix.rain).toBe(1);
-    expect(file?.nature.mix.birds).toBeCloseTo(Math.sqrt(2) * 10 ** -0.5, 3);
-    expect(file?.nature.mix.wind).toBeUndefined();
-    expect(file?.nature.level).toBe(SCENE_LEVEL);
+    expect(file?.nature?.mix.rain).toBe(1);
+    expect(file?.nature?.mix.birds).toBeCloseTo(Math.sqrt(2) * 10 ** -0.5, 3);
+    expect(file?.nature?.mix.wind).toBeUndefined();
+    expect(file?.nature?.level).toBe(SCENE_LEVEL);
     expect(file?.gainDb).toBe(1.5);
   });
 
@@ -77,7 +77,7 @@ describe('the soundscape compiler', () => {
         layer('traffic', -30),
       ]),
     );
-    expect(Object.keys(file?.nature.mix ?? {}).sort()).toEqual(['brook', 'rain', 'waves', 'wind']);
+    expect(Object.keys(file?.nature?.mix ?? {}).sort()).toEqual(['brook', 'rain', 'waves', 'wind']);
     expect(notes.join('\n')).toMatch(/not played: crickets \(only the loudest 4/);
     expect(notes.join('\n')).toMatch(/not played: traffic \(no AURA source/);
   });
@@ -99,29 +99,56 @@ const MANIFESTS = import.meta.glob<unknown>('/soundscapes/*.manifest.json', {
   eager: true,
   import: 'default',
 });
+const RECIPES = import.meta.glob<Record<string, unknown>>('/soundscapes/*/recipe.json', {
+  eager: true,
+  import: 'default',
+});
+const BESIDE = import.meta.glob<unknown>('/soundscapes/*/*.manifest.json', {
+  eager: true,
+  import: 'default',
+});
 const FILES = import.meta.glob<DesignedSoundscape & { $comment?: string }>('./*.aura.json', {
   eager: true,
   import: 'default',
 });
 const stem = (path: string) => path.replace(/^.*\//, '').replace(/\.(manifest|aura)\.json$/, '');
+/** A recipe's id is its folder's name. */
+const folder = (path: string) => path.split('/').at(-2) ?? '';
+const committed = (id: string) => {
+  const { $comment: _, ...file } = FILES[`./${id}.aura.json`] ?? {};
+  void _;
+  return file;
+};
 
 describe('the designed Soundscapes', () => {
-  it('each compiled from its manifest as it stands, one for one', () => {
-    expect(Object.keys(FILES).map(stem).sort()).toEqual(Object.keys(MANIFESTS).map(stem).sort());
+  it('each compiled from its manifest or recipe as it stands, one for one', () => {
+    const sources = [...Object.keys(MANIFESTS).map(stem), ...Object.keys(RECIPES).map(folder)];
+    expect(Object.keys(FILES).map(stem).sort()).toEqual(sources.sort());
     for (const [path, design] of Object.entries(MANIFESTS)) {
       const compiled = compileManifest(design);
       expect(compiled.problems, path).toEqual([]);
-      const { $comment: _, ...committed } = FILES[`./${stem(path)}.aura.json`] ?? {};
-      void _;
-      expect(compiled.file, `${path}: run npm run soundscape on it`).toEqual(committed);
+      expect(compiled.file, `${path}: run npm run soundscape on it`).toEqual(committed(stem(path)));
+    }
+    for (const [path, recipe] of Object.entries(RECIPES)) {
+      const nature =
+        typeof recipe.nature === 'string'
+          ? BESIDE[path.replace(/recipe\.json$/, recipe.nature)]
+          : undefined;
+      const compiled = compileRecipe(recipe, nature);
+      expect(compiled.problems, path).toEqual([]);
+      expect(recipe.id, `${path}: its id is its folder's name`).toBe(folder(path));
+      expect(compiled.file, `${path}: run npm run soundscape on it`).toEqual(
+        committed(folder(path)),
+      );
     }
   });
 
-  it('each offered as a Preset of its own', () => {
+  it('each offered as a Preset of its own, with what its file holds', () => {
     for (const file of Object.values(FILES)) {
       const preset = PRESETS.find((each) => each.id === presetIdOf(file));
       expect(preset?.name, file.id).toBe(file.title);
       expect(preset?.nature, file.id).toEqual(file.nature);
+      expect(preset?.recorded ?? [], file.id).toEqual(file.recorded ?? []);
     }
   });
 });

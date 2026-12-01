@@ -1,5 +1,5 @@
 ---
-Status: accepted (engine, loading and the first set, Evening, built; listening pending)
+Status: accepted, extended by ADR 0026 (recorded lanes: several per Soundscape, sequence or events)
 ---
 
 # Recorded stems, re-sequenced: format, budget and player
@@ -17,23 +17,23 @@ records how (soundscape-library ticket 06).
   sequences an hour, so a session never repeats one audibly; the music within a phrase is fixed.
 - **Over a generative bed.** A stem Soundscape is a Preset with `stems: { set, level }` whose
   Layers are its bed (a drone, noise, a little texture), its harmony's roots set to the set's
-  key (`rootHz` in `stem-sets.json`), so nothing is pitch-shifted. Before the phrases load, or if
+  key (`rootHz` in `recorded-sets.json`), so nothing is pitch-shifted. Before the phrases load, or if
   they fail to, the bed plays alone.
 - **MP3, as the beat's hits** (ADR 0022): decoded by `decodeAudioData` in every browser AURA
   supports, Safari included, and already proven there by the beat. Opus would be smaller, but
   its support in Safari's `decodeAudioData` has varied by version and container; not verified
   here, so not relied on. 160 kbps stereo, 48 kHz.
 - **Budget: 5 MB per stem Soundscape** (about 260 s of phrases at 160 kbps), precached so it plays
-  offline. A Soundscape over it doesn't ship (`tools/stems/slice.py` refuses). First set at 3 MB;
+  offline. A Soundscape over it doesn't ship (`tools/recorded/audiolib.py` refuses). First set at 3 MB;
   the first composed set, eight 32 s phrases of solo piano, came to 4.9 MB, and 96 kbps would
   have cost a solo piano its clarity, so the budget went up rather than the quality down.
 - **Loudness** is the Soundscape's, as for any Preset: the phrases are normalised at build time
   and the Preset's `output.gainDb` levels the whole, held by the acceptance tests.
-- **The engine never fetches** (architecture §2): `src/app/stems.ts` loads and decodes every set
+- **The engine never fetches** (architecture §2): `src/app/recorded.ts` loads and decodes every set
   in the background after the sound starts and calls `engine.setStemBank`.
-- **Made reproducibly**, like the beat's hits: `tools/stems/` writes the project, the skill
-  renders it, a slicer cuts one file per phrase into `public/stems/<set>/` and writes
-  `src/engine/stems/stem-sets.json`.
+- **Made reproducibly**, like the beat's hits: `tools/recorded/` writes the project, the skill
+  renders it, a slicer cuts one file per phrase into `public/recorded/<set>/` and writes
+  `src/engine/recorded/recorded-sets.json`.
 
 ## Consequences
 

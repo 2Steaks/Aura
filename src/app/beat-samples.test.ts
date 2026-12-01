@@ -28,6 +28,7 @@ describe('loading the beat samples', () => {
           voice: 'tick',
           kit: 'machine',
           samples: [{ file: 'beats/nowhere.mp3', layer: 'mid', key: 37 }],
+          gain: 1,
         },
       } as const;
       const bank = await loadBeatSamples(context, sets, '/');

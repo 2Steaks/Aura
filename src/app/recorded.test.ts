@@ -1,19 +1,19 @@
 /**
- * Loading the recorded stems in the app (ADR 0025): once per context, a set keeps the phrases
+ * Loading the recorded sets in the app (ADR 0025): once per context, a set keeps the phrases
  * that load, and nothing loading is never fatal. Uses the beat's hits as stand-in phrases.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { loadStems } from './stems.ts';
+import { loadRecorded } from './recorded.ts';
 
 const PHRASES = ['beats/kick-machine-mid.mp3', 'beats/kick-machine-soft.mp3'];
 
-describe('loading the stems', () => {
+describe('loading the recorded sets', () => {
   it('decodes every phrase of every set, in order, once per context', async () => {
     const context = new AudioContext();
     try {
-      const sets = { test: { rootHz: 110, phrases: PHRASES } };
-      const first = loadStems(context, sets, '/');
-      expect(loadStems(context, sets, '/')).toBe(first);
+      const sets = { test: { files: PHRASES } };
+      const first = loadRecorded(context, sets, '/');
+      expect(loadRecorded(context, sets, '/')).toBe(first);
       const bank = await first;
       expect(bank?.get('test')).toHaveLength(2);
     } finally {
@@ -26,11 +26,11 @@ describe('loading the stems', () => {
     const context = new AudioContext();
     const other = new AudioContext();
     try {
-      const bank = await loadStems(
+      const bank = await loadRecorded(
         context,
         {
-          some: { rootHz: 110, phrases: [...PHRASES, 'stems/nowhere.mp3'] },
-          none: { rootHz: 110, phrases: ['stems/nowhere.mp3'] },
+          some: { files: [...PHRASES, 'recorded/nowhere.mp3'] },
+          none: { files: ['recorded/nowhere.mp3'] },
         },
         '/',
       );
@@ -38,7 +38,7 @@ describe('loading the stems', () => {
       expect(bank?.has('none')).toBe(false);
       expect(warn).toHaveBeenCalledTimes(2);
       expect(
-        await loadStems(other, { none: { rootHz: 110, phrases: ['stems/nowhere.mp3'] } }, '/'),
+        await loadRecorded(other, { none: { files: ['recorded/nowhere.mp3'] } }, '/'),
       ).toBeNull();
     } finally {
       warn.mockRestore();

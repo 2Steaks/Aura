@@ -220,6 +220,11 @@ const guardHz = (brightness: number, highCutHz: number) =>
 const styleAt = (value: number): PulseStyle =>
   PULSE_STYLES[Math.round(value)] ?? (PULSE_STYLES[0] as PulseStyle);
 
+/** A Style's tempo range, BPM: the Pulse's `tempo` 0–1 runs across it. */
+export function pulseTempoRange(style: PulseStyle): Range {
+  return STYLES[style].bpm;
+}
+
 /** Seconds per sixteenth for a Style at a tempo position. */
 export function stepSeconds(style: PulseStyle, tempo: number): number {
   const { bpm } = STYLES[style];
@@ -228,28 +233,13 @@ export function stepSeconds(style: PulseStyle, tempo: number): number {
 
 const TONE_HARMONICS = [1, 0.22, 0.05];
 
-/**
- * A recorded hit's gain for its voice and kit, on files normalised to a −1 dBFS peak: each Style
- * as loud recorded as synthesised (`pulse.test.ts`, "recorded hits").
- */
-const SAMPLE_GAIN: Readonly<Record<`${Voice}-${BeatKit}`, number>> = {
-  'thump-acoustic': 1.259,
-  'thump-machine': 0.38,
-  'kick-acoustic': 1.429,
-  'kick-machine': 0.363,
-  'tone-acoustic': 0.912,
-  'tone-machine': 0.912,
-  'shaker-acoustic': 1.429,
-  'shaker-machine': 0.363,
-  'tick-acoustic': 1.429,
-  'tick-machine': 0.363,
-};
 /** A recorded hit's playback rate varies this much, so repeats never match sample for sample. */
 const SAMPLE_RATE_SPREAD = 0.015;
 /** The heartbeat's softer second thump plays this much slower: a little lower, as a heart's does. */
 const SECOND_THUMP_RATE = 0.97;
 
-const kitAt = (value: number): BeatKit => BEAT_KITS[Math.round(value)] ?? 'acoustic';
+const kitAt = (value: number): BeatKit =>
+  BEAT_KITS[Math.round(value)] ?? BEAT_KITS[0] ?? 'acoustic';
 
 /** The recorded hit nearest a strength and, for the tone, a pitch. */
 function pickSample(samples: readonly BeatSample[], level: number, targetHz?: number): BeatSample {
@@ -360,7 +350,6 @@ function buildBloom(
     const recorded = samplesFor(beatSamples(), hit.voice, kitAt(controls.kit));
     if (recorded.length > 0) {
       // A recorded hit (ADR 0022): its own attack and decay, at its level, place and pitch.
-      const kit = kitAt(controls.kit);
       const toneHz =
         hit.voice === 'tone'
           ? placeInRegister(rootHz, TONE_REGISTER_HZ, 0) * (hit.ratio ?? ROOT)
@@ -375,7 +364,7 @@ function buildBloom(
         buffer: sample.buffer,
         playbackRate: rate,
       });
-      const gain = new GainNode(context, { gain: peak * SAMPLE_GAIN[`${hit.voice}-${kit}`] });
+      const gain = new GainNode(context, { gain: peak * sample.gain });
       const panner = new StereoPannerNode(context, { pan });
       player
         .connect(gain)

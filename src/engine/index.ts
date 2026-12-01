@@ -44,13 +44,15 @@ export {
 } from './modes/mode.ts';
 export type { NatureScene } from './nature/grid.ts';
 export {
-  STEM_CROSSFADE_SECONDS,
-  STEM_NO_REPEAT,
-  STEM_SETS,
-  type StemBank,
-  type StemSet,
-  type StemChoice,
-} from './stems/stem-bus.ts';
+  NO_REPEAT_WINDOW,
+  RECORDED_SETS,
+  SEQUENCE_CROSSFADE_SECONDS,
+  type EventsLane,
+  type RecordedBank,
+  type RecordedLane,
+  type RecordedSet,
+  type SequenceLane,
+} from './recorded/recorded-bus.ts';
 export type {
   MacroDefaults,
   ModeDefinition,
@@ -74,7 +76,7 @@ export type {
 export { NEUTRAL_SOUNDSCAPE } from './soundscape/default-soundscape.ts';
 export { SOUNDSCAPE_BOUNDS } from './soundscape/validate.ts';
 export { loadEngineWorklets } from './noise/worklets.ts';
-export { PULSE_STYLES, type PulseStyle } from './layers/pulse.ts';
+export { PULSE_STYLES, pulseTempoRange, type PulseStyle } from './layers/pulse.ts';
 export {
   BEAT_SAMPLE_SETS,
   createBeatBank,

@@ -8,6 +8,7 @@ import { Sheet } from '../overlays/Sheet.tsx';
 import { useServices, useUiSettings } from '../services.ts';
 import type { UiSettings } from '../settings.ts';
 import { BACKGROUND_NOTES, detectPlatform } from './background.ts';
+import { creditLines } from './credits.ts';
 import { InstallSection } from './InstallSection.tsx';
 import styles from './SettingsSheet.module.css';
 
@@ -182,6 +183,18 @@ export function SettingsSheet() {
           </p>
         </div>
         <p className={styles.hint}>{BACKGROUND_NOTES[detectPlatform()]}</p>
+      </section>
+      <section className={styles.group} aria-labelledby={`${delayId}-credits`}>
+        <h3 id={`${delayId}-credits`} className={styles.heading}>
+          Credits
+        </h3>
+        <ul className={styles.credits}>
+          {creditLines().map((line) => (
+            <li key={line} className={styles.hint}>
+              {line}
+            </li>
+          ))}
+        </ul>
       </section>
     </Sheet>
   );

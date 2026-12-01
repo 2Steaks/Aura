@@ -76,8 +76,18 @@ def main():
         entry = sets.setdefault(each['set'], {'voice': each['voice'], 'kit': each['kit'], 'samples': []})
         entry['samples'].append({'file': f'beats/{name}.mp3', 'layer': each['layer'], 'key': each['key'],
                                  'seconds': round(len(audio) / RATE, 3), 'peakDb': round(peak_db, 2)})
+    # Kits and levelling gains already measured stay; a new kit is added with gain 1, to be levelled
+    # from pulse.test.ts ('is as loud recorded as synthesised' says by how much).
+    previous = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {'kits': [], 'sets': {}}
+    kits = list(previous.get('kits', []))
+    for ident, entry in sets.items():
+        entry['gain'] = previous.get('sets', {}).get(ident, {}).get('gain', 1.0)
+        if entry['kit'] != 'any' and entry['kit'] not in kits:
+            kits.append(entry['kit'])
+    merged = {**previous.get('sets', {}), **sets}
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
-    MANIFEST.write_text(json.dumps({'source': 'tools/beat-samples (ADR 0022)', 'sets': sets}, indent=2) + '\n')
+    MANIFEST.write_text(json.dumps({'source': 'tools/beat-samples (ADR 0022)', 'kits': kits, 'sets': merged},
+                                   indent=2) + '\n')
     total = sum(p.stat().st_size for p in PUBLIC.glob('*.mp3'))
     print(f'{sum(len(s["samples"]) for s in sets.values())} hits, {total / 1024:.0f} KB in {PUBLIC}')
 

@@ -25,6 +25,7 @@ import {
   PRESETS,
   type Engine,
 } from './index.ts';
+import { BEAT_KITS } from './pulse/beat-bank.ts';
 import { PULSE_STYLES, stepSeconds, type PulseStyle } from './layers/pulse.ts';
 
 const SEED = 1;
@@ -58,10 +59,10 @@ interface Sound {
   readonly recorded: boolean;
 }
 const SYNTHESISED: Sound = { name: 'synthesised', kit: 0, recorded: false };
+/** Synthesised, then every kit in the bank: a kit added to the manifest is held to all of this. */
 const SOUNDS: readonly Sound[] = [
   SYNTHESISED,
-  { name: 'recorded, acoustic kit', kit: 0, recorded: true },
-  { name: 'recorded, machine kit', kit: 1, recorded: true },
+  ...BEAT_KITS.map((kit, index) => ({ name: `recorded, ${kit} kit`, kit: index, recorded: true })),
 ];
 
 async function render(
@@ -144,8 +145,11 @@ describe.each(CASES)('the $style Style, $sound.name, soloed and dry', ({ style, 
   it.runIf(sound.recorded)('is as loud recorded as synthesised, within 1 LU', async () => {
     const synthesised = await render(SECONDS, style);
     const span = { from: FADE_IN_SECONDS };
+    const off = integratedLoudness(rendered, span) - integratedLoudness(synthesised, span);
+    // A new kit is levelled from this: scale its sets' `gain` in beat-bank.json by the factor.
     expect(
-      Math.abs(integratedLoudness(rendered, span) - integratedLoudness(synthesised, span)),
+      Math.abs(off),
+      `${off.toFixed(2)} LU off: scale this kit's gains by ${(10 ** (-off / 20)).toFixed(3)}`,
     ).toBeLessThan(1);
   });
 

@@ -32,6 +32,14 @@ _Avoid_: Variant, sub-mode
 A Further Soundscape made with the soundscape tool (ADR 0024): designed as a Composition Manifest in `soundscapes/`, compiled to a `*.aura.json` file the app finds by itself, with its own title, icon, words and category. Today it is a Nature scene: a fixed mix of up to four Nature sources, the music Layers silent.
 _Avoid_: Custom soundscape, user soundscape (listeners don't make them), track
 
+**Recipe**:
+The source of a designed Soundscape (ADR 0026), `soundscapes/<id>/recipe.json`: its category, title, icon and words, and any of a bed, a beat, a Nature scene (a Composition Manifest beside it) and recorded lanes. The soundscape tool compiles it into what the app plays.
+_Avoid_: Preset file, template
+
+**Recorded lane**:
+One recorded set playing in a Soundscape (ADR 0026): a `sequence` lane re-orders phrases or bed clips with cross-fades; an `events` lane scatters one-shots in time, pitch, level and place. A Soundscape may have several.
+_Avoid_: Stem (the older word, ADR 0025), track, loop
+
 **Composition Manifest**:
 The nature-soundscape-designer skill's JSON design for a place: its layers, sources, gains, ecology and timeline. The design's source of truth; AURA compiles it, and plays what its engine can (the compiler says what it can't).
 _Avoid_: Preset file (that is the compiled `*.aura.json`)
