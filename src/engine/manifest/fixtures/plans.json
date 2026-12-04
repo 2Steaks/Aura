@@ -4,6 +4,10 @@
   "numpy": "2.5.5",
   "soundscape_skills_commit": "c33bae759162e82d97a8cd71ca53730af420b641",
   "plans": [
+    "coverage-11-window.plan.json",
+    "coverage-11.plan.json",
+    "coverage-5-window.plan.json",
+    "coverage-5.plan.json",
     "rainfall-20261204-cycle.plan.json",
     "rainfall-20261204.plan.json",
     "rainfall-42-cycle.plan.json",
