@@ -1,0 +1,106 @@
+{
+  "format": "soundscape-plan/1",
+  "engine_decisions_version": 1,
+  "manifest_id": "rain-on-tent-pine-forest",
+  "revision": 5,
+  "seed": 20261204,
+  "sample_rate": 48000,
+  "duration": {
+    "mode": "endless",
+    "cycle_s": 1200
+  },
+  "window": {
+    "from_s": 1170.0,
+    "to_s": 1230.0
+  },
+  "constants": {
+    "segment_s": 60.0,
+    "segment_xfade_s": 10.0,
+    "ref_rms": 0.1
+  },
+  "assets": {
+    "fs-554674": {
+      "frames": 61705972,
+      "source_sample_rate": 48000,
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 216.0
+        }
+      ]
+    },
+    "fs-849219": {
+      "frames": 9262491,
+      "source_sample_rate": 96000,
+      "segments": []
+    }
+  },
+  "layers": {
+    "bed-rain-tent": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": -14.0,
+        "segments": []
+      },
+      "drift": {
+        "depth_db": 1.5,
+        "period_s": 156.53483848472263,
+        "points": [
+          {
+            "k": 7,
+            "value": 0.7975335532187111
+          },
+          {
+            "k": 8,
+            "value": 0.6288294232714811
+          }
+        ]
+      },
+      "segments": [
+        {
+          "index": 19,
+          "start_s": 1140.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-554674",
+              "region": {
+                "start_s": 0.0,
+                "end_s": 216.0,
+                "start_frame": 0,
+                "end_frame": 10368000
+              },
+              "order": "random",
+              "offset_frames": 294435,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.660663604736328
+            }
+          ]
+        },
+        {
+          "index": 20,
+          "start_s": 1200.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-849219",
+              "region": null,
+              "order": "random",
+              "offset_frames": 1233928,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 54.11370086669922
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

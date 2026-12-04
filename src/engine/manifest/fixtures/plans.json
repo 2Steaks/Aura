@@ -1,0 +1,20 @@
+{
+  "$comment": "Written by tools/manifest-player/fixtures.sh from soundscape-skills' `plan` command. Do not edit.",
+  "engine_decisions_version": 1,
+  "numpy": "2.5.5",
+  "soundscape_skills_commit": "c33bae759162e82d97a8cd71ca53730af420b641",
+  "plans": [
+    "rainfall-20261204-cycle.plan.json",
+    "rainfall-20261204.plan.json",
+    "rainfall-42-cycle.plan.json",
+    "rainfall-42.plan.json",
+    "rainfall-7-cycle.plan.json",
+    "rainfall-7.plan.json",
+    "woodland-endless-20261130-cycle.plan.json",
+    "woodland-endless-20261130.plan.json",
+    "woodland-endless-20261204-cycle.plan.json",
+    "woodland-endless-20261204.plan.json",
+    "woodland-endless-7-cycle.plan.json",
+    "woodland-endless-7.plan.json"
+  ]
+}

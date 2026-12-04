@@ -1,0 +1,4109 @@
+{
+  "format": "soundscape-plan/1",
+  "engine_decisions_version": 1,
+  "manifest_id": "woodland-after-rain-endless",
+  "revision": 12,
+  "seed": 7,
+  "sample_rate": 48000,
+  "duration": {
+    "mode": "endless",
+    "cycle_s": 900
+  },
+  "window": {
+    "from_s": 0.0,
+    "to_s": 3600.0
+  },
+  "constants": {
+    "segment_s": 60.0,
+    "segment_xfade_s": 10.0,
+    "ref_rms": 0.1
+  },
+  "assets": {
+    "fs-277466": {
+      "frames": 13713408,
+      "source_sample_rate": 48000,
+      "segments": []
+    },
+    "fs-435206": {
+      "frames": 11384298,
+      "source_sample_rate": 44100,
+      "segments": []
+    },
+    "fs-489774": {
+      "frames": 38390150,
+      "source_sample_rate": 44100,
+      "segments": []
+    },
+    "fs-577568": {
+      "frames": 19561657,
+      "source_sample_rate": 96000,
+      "segments": [
+        {
+          "start_s": 240.0,
+          "end_s": 400.0
+        }
+      ]
+    },
+    "fs-583979": {
+      "frames": 13022387,
+      "source_sample_rate": 48000,
+      "segments": [
+        {
+          "start_s": 90.0,
+          "end_s": 195.0
+        }
+      ]
+    }
+  },
+  "layers": {
+    "bed-forest-air": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": -14.0,
+        "segments": []
+      },
+      "drift": {
+        "depth_db": 1,
+        "period_s": 79.7155716317312,
+        "points": [
+          {
+            "k": 0,
+            "value": -0.7435384980673645
+          },
+          {
+            "k": 1,
+            "value": -0.016486274554682323
+          },
+          {
+            "k": 2,
+            "value": -0.5022611768801992
+          },
+          {
+            "k": 3,
+            "value": -0.2640842781887087
+          },
+          {
+            "k": 4,
+            "value": -0.8727083497149966
+          },
+          {
+            "k": 5,
+            "value": -0.06426542586720285
+          },
+          {
+            "k": 6,
+            "value": -0.8116140821130278
+          },
+          {
+            "k": 7,
+            "value": 0.1857621783138017
+          },
+          {
+            "k": 8,
+            "value": 0.006635368495040206
+          },
+          {
+            "k": 9,
+            "value": -0.48883696933151244
+          },
+          {
+            "k": 10,
+            "value": 0.17303419675312326
+          },
+          {
+            "k": 11,
+            "value": -0.6690729489740326
+          },
+          {
+            "k": 12,
+            "value": 0.11350413968285755
+          },
+          {
+            "k": 13,
+            "value": -0.7565667806162153
+          },
+          {
+            "k": 14,
+            "value": 0.4666102863259125
+          },
+          {
+            "k": 15,
+            "value": -0.9781734925776251
+          },
+          {
+            "k": 16,
+            "value": 0.8188823825100804
+          },
+          {
+            "k": 17,
+            "value": 0.5411809118659121
+          },
+          {
+            "k": 18,
+            "value": -0.8150371106195728
+          },
+          {
+            "k": 19,
+            "value": 0.21858571668837046
+          },
+          {
+            "k": 20,
+            "value": 0.2890561772330389
+          },
+          {
+            "k": 21,
+            "value": -0.8674065568785594
+          },
+          {
+            "k": 22,
+            "value": -0.24620151565769266
+          },
+          {
+            "k": 23,
+            "value": -0.9467392163325812
+          },
+          {
+            "k": 24,
+            "value": 0.5536656063394716
+          },
+          {
+            "k": 25,
+            "value": -0.22768726624499025
+          },
+          {
+            "k": 26,
+            "value": 0.18148438679046208
+          },
+          {
+            "k": 27,
+            "value": 0.5147443659005333
+          },
+          {
+            "k": 28,
+            "value": 0.7807366242215279
+          },
+          {
+            "k": 29,
+            "value": -0.4117512137487285
+          },
+          {
+            "k": 30,
+            "value": -0.7547070689040756
+          },
+          {
+            "k": 31,
+            "value": 0.15037633367092473
+          },
+          {
+            "k": 32,
+            "value": -0.9216166278218565
+          },
+          {
+            "k": 33,
+            "value": 0.5466968543370139
+          },
+          {
+            "k": 34,
+            "value": -0.11319365437862383
+          },
+          {
+            "k": 35,
+            "value": 0.06659906724512887
+          },
+          {
+            "k": 36,
+            "value": -0.29853276923643013
+          },
+          {
+            "k": 37,
+            "value": -0.3493009970473844
+          },
+          {
+            "k": 38,
+            "value": -0.8329465293081921
+          },
+          {
+            "k": 39,
+            "value": 0.45821185127702124
+          },
+          {
+            "k": 40,
+            "value": 0.7668082531583191
+          },
+          {
+            "k": 41,
+            "value": -0.25769150472023306
+          },
+          {
+            "k": 42,
+            "value": -0.6071953663077017
+          },
+          {
+            "k": 43,
+            "value": -0.3497062179410677
+          },
+          {
+            "k": 44,
+            "value": 0.5731261266173571
+          },
+          {
+            "k": 45,
+            "value": -0.023607057851088742
+          },
+          {
+            "k": 46,
+            "value": -0.13850364543045313
+          }
+        ]
+      },
+      "segments": [
+        {
+          "index": 0,
+          "start_s": 0.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "start_s": 60.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "start_s": 120.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "start_s": 180.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "start_s": 240.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "start_s": 300.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "start_s": 360.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "start_s": 420.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "start_s": 480.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "start_s": 540.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "start_s": 600.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "start_s": 660.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "start_s": 720.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "start_s": 780.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "start_s": 840.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "start_s": 900.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 16,
+          "start_s": 960.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 17,
+          "start_s": 1020.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 18,
+          "start_s": 1080.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 19,
+          "start_s": 1140.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 20,
+          "start_s": 1200.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 21,
+          "start_s": 1260.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 22,
+          "start_s": 1320.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 23,
+          "start_s": 1380.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 24,
+          "start_s": 1440.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 25,
+          "start_s": 1500.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 26,
+          "start_s": 1560.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 27,
+          "start_s": 1620.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 28,
+          "start_s": 1680.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 29,
+          "start_s": 1740.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 30,
+          "start_s": 1800.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 31,
+          "start_s": 1860.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 32,
+          "start_s": 1920.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 33,
+          "start_s": 1980.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 34,
+          "start_s": 2040.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 35,
+          "start_s": 2100.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 36,
+          "start_s": 2160.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 37,
+          "start_s": 2220.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 38,
+          "start_s": 2280.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 39,
+          "start_s": 2340.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 40,
+          "start_s": 2400.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 41,
+          "start_s": 2460.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 42,
+          "start_s": 2520.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 43,
+          "start_s": 2580.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 44,
+          "start_s": 2640.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 45,
+          "start_s": 2700.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 46,
+          "start_s": 2760.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 47,
+          "start_s": 2820.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 48,
+          "start_s": 2880.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 49,
+          "start_s": 2940.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 50,
+          "start_s": 3000.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 51,
+          "start_s": 3060.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 52,
+          "start_s": 3120.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 53,
+          "start_s": 3180.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 54,
+          "start_s": 3240.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 55,
+          "start_s": 3300.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 56,
+          "start_s": 3360.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 57,
+          "start_s": 3420.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 58,
+          "start_s": 3480.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        },
+        {
+          "index": 59,
+          "start_s": 3540.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-277466",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 30.57434162469991
+            }
+          ]
+        }
+      ]
+    },
+    "texture-drips": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": -24.0,
+        "segments": []
+      },
+      "drift": {
+        "depth_db": 1,
+        "period_s": 62.623881168532876,
+        "points": [
+          {
+            "k": 0,
+            "value": -0.25693102188167005
+          },
+          {
+            "k": 1,
+            "value": -0.06931193046574569
+          },
+          {
+            "k": 2,
+            "value": -0.5568506038426397
+          },
+          {
+            "k": 3,
+            "value": 0.6149350119236623
+          },
+          {
+            "k": 4,
+            "value": -0.68330743173839
+          },
+          {
+            "k": 5,
+            "value": -0.24108045326554572
+          },
+          {
+            "k": 6,
+            "value": -0.6634661740833958
+          },
+          {
+            "k": 7,
+            "value": -0.980721840500334
+          },
+          {
+            "k": 8,
+            "value": 0.5790892077420204
+          },
+          {
+            "k": 9,
+            "value": 0.9118058445921338
+          },
+          {
+            "k": 10,
+            "value": 0.9136092345807647
+          },
+          {
+            "k": 11,
+            "value": -0.19474739831763932
+          },
+          {
+            "k": 12,
+            "value": 0.6018832875919706
+          },
+          {
+            "k": 13,
+            "value": -0.259548335165956
+          },
+          {
+            "k": 14,
+            "value": 0.4286877281066319
+          },
+          {
+            "k": 15,
+            "value": -0.8777329527962465
+          },
+          {
+            "k": 16,
+            "value": -0.8614746818951156
+          },
+          {
+            "k": 17,
+            "value": 0.5343660157897514
+          },
+          {
+            "k": 18,
+            "value": 0.12143432763452244
+          },
+          {
+            "k": 19,
+            "value": 0.23832656326650636
+          },
+          {
+            "k": 20,
+            "value": -0.8575492587566016
+          },
+          {
+            "k": 21,
+            "value": -0.6824276137508005
+          },
+          {
+            "k": 22,
+            "value": 0.09353103263307316
+          },
+          {
+            "k": 23,
+            "value": 0.9935972415627865
+          },
+          {
+            "k": 24,
+            "value": 0.8469225434239389
+          },
+          {
+            "k": 25,
+            "value": -0.052210195882960164
+          },
+          {
+            "k": 26,
+            "value": -0.42292871695268297
+          },
+          {
+            "k": 27,
+            "value": -0.31099204549330506
+          },
+          {
+            "k": 28,
+            "value": -0.7518656234967096
+          },
+          {
+            "k": 29,
+            "value": 0.8736606131994344
+          },
+          {
+            "k": 30,
+            "value": -0.8709173583321816
+          },
+          {
+            "k": 31,
+            "value": 0.7929126359190517
+          },
+          {
+            "k": 32,
+            "value": -0.636209907695791
+          },
+          {
+            "k": 33,
+            "value": 0.0628147203520506
+          },
+          {
+            "k": 34,
+            "value": -0.8227338942351752
+          },
+          {
+            "k": 35,
+            "value": 0.28353738568241105
+          },
+          {
+            "k": 36,
+            "value": 0.9738693484086229
+          },
+          {
+            "k": 37,
+            "value": -0.3359548143011768
+          },
+          {
+            "k": 38,
+            "value": 0.19418780148706993
+          },
+          {
+            "k": 39,
+            "value": 0.26914661675785156
+          },
+          {
+            "k": 40,
+            "value": -0.4133954174759804
+          },
+          {
+            "k": 41,
+            "value": 0.8729954151641486
+          },
+          {
+            "k": 42,
+            "value": 0.5690208489304633
+          },
+          {
+            "k": 43,
+            "value": -0.4546481572129728
+          },
+          {
+            "k": 44,
+            "value": 0.4987852037510925
+          },
+          {
+            "k": 45,
+            "value": 0.5623478328940292
+          },
+          {
+            "k": 46,
+            "value": 0.04054111389103343
+          },
+          {
+            "k": 47,
+            "value": 0.7763970908536559
+          },
+          {
+            "k": 48,
+            "value": 0.707167031283243
+          },
+          {
+            "k": 49,
+            "value": 0.3720582203350793
+          },
+          {
+            "k": 50,
+            "value": -0.7106142858759039
+          },
+          {
+            "k": 51,
+            "value": 0.8681544674630695
+          },
+          {
+            "k": 52,
+            "value": -0.7179713046284781
+          },
+          {
+            "k": 53,
+            "value": 0.8461843677588119
+          },
+          {
+            "k": 54,
+            "value": 0.4029409370004595
+          },
+          {
+            "k": 55,
+            "value": -0.8789461641050449
+          },
+          {
+            "k": 56,
+            "value": 0.846030366154537
+          },
+          {
+            "k": 57,
+            "value": -0.07585911630478792
+          },
+          {
+            "k": 58,
+            "value": 0.9273677897192016
+          }
+        ]
+      },
+      "segments": [
+        {
+          "index": 0,
+          "start_s": 0.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 113450,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 6.6783623695373535
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "start_s": 60.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 3839779,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.693046569824219
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "start_s": 120.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 1200710,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 7.448911666870117
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "start_s": 180.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 3171267,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.766217231750488
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "start_s": 240.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 684412,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 7.033676624298096
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "start_s": 300.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 1757569,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.434466361999512
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "start_s": 360.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 454266,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 6.84285831451416
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "start_s": 420.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 2527794,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.375750541687012
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "start_s": 480.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 945741,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 7.014531135559082
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "start_s": 540.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 1065723,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 16.107419967651367
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "start_s": 600.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 1551380,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 7.7783074378967285
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "start_s": 660.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 3706526,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.616222381591797
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "start_s": 720.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 1559165,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 7.77792501449585
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "start_s": 780.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 52354,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 17.330181121826172
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "start_s": 840.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 283817,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 6.511733055114746
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "start_s": 900.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 2079722,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.310060501098633
+            }
+          ]
+        },
+        {
+          "index": 16,
+          "start_s": 960.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 267863,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 6.5079193115234375
+            }
+          ]
+        },
+        {
+          "index": 17,
+          "start_s": 1020.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 2478264,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.360278129577637
+            }
+          ]
+        },
+        {
+          "index": 18,
+          "start_s": 1080.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 1248786,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 7.417679309844971
+            }
+          ]
+        },
+        {
+          "index": 19,
+          "start_s": 1140.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 2357323,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.362335205078125
+            }
+          ]
+        },
+        {
+          "index": 20,
+          "start_s": 1200.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 86602,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 6.745520114898682
+            }
+          ]
+        },
+        {
+          "index": 21,
+          "start_s": 1260.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 3339126,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.699254989624023
+            }
+          ]
+        },
+        {
+          "index": 22,
+          "start_s": 1320.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 843645,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 7.004419803619385
+            }
+          ]
+        },
+        {
+          "index": 23,
+          "start_s": 1380.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 924657,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 16.139972686767578
+            }
+          ]
+        },
+        {
+          "index": 24,
+          "start_s": 1440.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 1383541,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 7.791703224182129
+            }
+          ]
+        },
+        {
+          "index": 25,
+          "start_s": 1500.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 1167691,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 16.030454635620117
+            }
+          ]
+        },
+        {
+          "index": 26,
+          "start_s": 1560.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 593437,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 6.7371826171875
+            }
+          ]
+        },
+        {
+          "index": 27,
+          "start_s": 1620.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 3828806,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.692028045654297
+            }
+          ]
+        },
+        {
+          "index": 28,
+          "start_s": 1680.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 847012,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 7.004641532897949
+            }
+          ]
+        },
+        {
+          "index": 29,
+          "start_s": 1740.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 4123551,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.763144493103027
+            }
+          ]
+        },
+        {
+          "index": 30,
+          "start_s": 1800.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 1123555,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 7.458742141723633
+            }
+          ]
+        },
+        {
+          "index": 31,
+          "start_s": 1860.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 1943858,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.440305709838867
+            }
+          ]
+        },
+        {
+          "index": 32,
+          "start_s": 1920.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 439617,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 6.842920780181885
+            }
+          ]
+        },
+        {
+          "index": 33,
+          "start_s": 1980.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 2481317,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.360722541809082
+            }
+          ]
+        },
+        {
+          "index": 34,
+          "start_s": 2040.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 577798,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 6.7456374168396
+            }
+          ]
+        },
+        {
+          "index": 35,
+          "start_s": 2100.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 873994,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 16.18547248840332
+            }
+          ]
+        },
+        {
+          "index": 36,
+          "start_s": 2160.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 760463,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 7.080152988433838
+            }
+          ]
+        },
+        {
+          "index": 37,
+          "start_s": 2220.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 2264223,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.313454627990723
+            }
+          ]
+        },
+        {
+          "index": 38,
+          "start_s": 2280.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 710023,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 7.083079814910889
+            }
+          ]
+        },
+        {
+          "index": 39,
+          "start_s": 2340.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 1084077,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 16.084815979003906
+            }
+          ]
+        },
+        {
+          "index": 40,
+          "start_s": 2400.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 792689,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 7.073612213134766
+            }
+          ]
+        },
+        {
+          "index": 41,
+          "start_s": 2460.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 482284,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 16.642215728759766
+            }
+          ]
+        },
+        {
+          "index": 42,
+          "start_s": 2520.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 1140926,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 7.454648971557617
+            }
+          ]
+        },
+        {
+          "index": 43,
+          "start_s": 2580.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 850385,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 16.183401107788086
+            }
+          ]
+        },
+        {
+          "index": 44,
+          "start_s": 2640.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 119050,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 6.657947063446045
+            }
+          ]
+        },
+        {
+          "index": 45,
+          "start_s": 2700.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 2471687,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.357270240783691
+            }
+          ]
+        },
+        {
+          "index": 46,
+          "start_s": 2760.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 285566,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 6.5123515129089355
+            }
+          ]
+        },
+        {
+          "index": 47,
+          "start_s": 2820.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 1969902,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.367753028869629
+            }
+          ]
+        },
+        {
+          "index": 48,
+          "start_s": 2880.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 268930,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 6.5079193115234375
+            }
+          ]
+        },
+        {
+          "index": 49,
+          "start_s": 2940.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 1901629,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.53150463104248
+            }
+          ]
+        },
+        {
+          "index": 50,
+          "start_s": 3000.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 822529,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 7.0185441970825195
+            }
+          ]
+        },
+        {
+          "index": 51,
+          "start_s": 3060.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 3323434,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.64842700958252
+            }
+          ]
+        },
+        {
+          "index": 52,
+          "start_s": 3120.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 1126507,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 7.458391189575195
+            }
+          ]
+        },
+        {
+          "index": 53,
+          "start_s": 3180.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 3449275,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.707529067993164
+            }
+          ]
+        },
+        {
+          "index": 54,
+          "start_s": 3240.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 1020763,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 7.418874263763428
+            }
+          ]
+        },
+        {
+          "index": 55,
+          "start_s": 3300.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 55967,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 17.327367782592773
+            }
+          ]
+        },
+        {
+          "index": 56,
+          "start_s": 3360.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 803441,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 7.059035778045654
+            }
+          ]
+        },
+        {
+          "index": 57,
+          "start_s": 3420.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 3011334,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.712665557861328
+            }
+          ]
+        },
+        {
+          "index": 58,
+          "start_s": 3480.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-583979",
+              "region": {
+                "start_s": 90.0,
+                "end_s": 195.0,
+                "start_frame": 4320000,
+                "end_frame": 9360000
+              },
+              "order": "random",
+              "offset_frames": 1110404,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 7.4592671394348145
+            }
+          ]
+        },
+        {
+          "index": 59,
+          "start_s": 3540.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-577568",
+              "region": {
+                "start_s": 240.0,
+                "end_s": 400.0,
+                "start_frame": 11520000,
+                "end_frame": 19200000
+              },
+              "order": "random",
+              "offset_frames": 1549311,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.655847549438477
+            }
+          ]
+        }
+      ]
+    },
+    "texture-canopy-wind": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": -26.0,
+        "segments": [
+          [240, 300, -26.0, -22, "s-curve"],
+          [480, 570, -22, -31, "s-curve"],
+          [720, 840, -31, -26, "s-curve"]
+        ]
+      },
+      "drift": {
+        "depth_db": 2,
+        "period_s": 72.47069207146104,
+        "points": [
+          {
+            "k": 0,
+            "value": -0.7720437077538056
+          },
+          {
+            "k": 1,
+            "value": 0.454883786440587
+          },
+          {
+            "k": 2,
+            "value": -0.36855539898616296
+          },
+          {
+            "k": 3,
+            "value": 0.19787874314798093
+          },
+          {
+            "k": 4,
+            "value": 0.6116646267345323
+          },
+          {
+            "k": 5,
+            "value": 0.9513528475116784
+          },
+          {
+            "k": 6,
+            "value": -0.3636485616215115
+          },
+          {
+            "k": 7,
+            "value": -0.299814728399328
+          },
+          {
+            "k": 8,
+            "value": -0.8095193950807953
+          },
+          {
+            "k": 9,
+            "value": 0.6516054781965814
+          },
+          {
+            "k": 10,
+            "value": 0.5725328556104712
+          },
+          {
+            "k": 11,
+            "value": 0.6590305302448083
+          },
+          {
+            "k": 12,
+            "value": -0.5995833227321072
+          },
+          {
+            "k": 13,
+            "value": -0.684312903771126
+          },
+          {
+            "k": 14,
+            "value": 0.8839589647394408
+          },
+          {
+            "k": 15,
+            "value": -0.6328420722616077
+          },
+          {
+            "k": 16,
+            "value": 0.6717138005846159
+          },
+          {
+            "k": 17,
+            "value": 0.8374557317749292
+          },
+          {
+            "k": 18,
+            "value": 0.7627511172206041
+          },
+          {
+            "k": 19,
+            "value": 0.5357223287089823
+          },
+          {
+            "k": 20,
+            "value": 0.6026285123454707
+          },
+          {
+            "k": 21,
+            "value": -0.7243662120149867
+          },
+          {
+            "k": 22,
+            "value": -0.42664170156184134
+          },
+          {
+            "k": 23,
+            "value": -0.9401562010742277
+          },
+          {
+            "k": 24,
+            "value": 0.7850367151726401
+          },
+          {
+            "k": 25,
+            "value": -0.5187545363226433
+          },
+          {
+            "k": 26,
+            "value": -0.16372162372542687
+          },
+          {
+            "k": 27,
+            "value": -0.7898182873062969
+          },
+          {
+            "k": 28,
+            "value": -0.2719338325546756
+          },
+          {
+            "k": 29,
+            "value": -0.17547391727680606
+          },
+          {
+            "k": 30,
+            "value": -0.1651946584722248
+          },
+          {
+            "k": 31,
+            "value": 0.09061365106636332
+          },
+          {
+            "k": 32,
+            "value": 0.928536706500017
+          },
+          {
+            "k": 33,
+            "value": 0.013695937182821583
+          },
+          {
+            "k": 34,
+            "value": -0.5094168052086245
+          },
+          {
+            "k": 35,
+            "value": 0.004735654218014362
+          },
+          {
+            "k": 36,
+            "value": -0.028424142671212405
+          },
+          {
+            "k": 37,
+            "value": -0.831945773329198
+          },
+          {
+            "k": 38,
+            "value": 0.731263256957545
+          },
+          {
+            "k": 39,
+            "value": -0.3570798443694303
+          },
+          {
+            "k": 40,
+            "value": -0.7884459387623999
+          },
+          {
+            "k": 41,
+            "value": -0.8035777752375941
+          },
+          {
+            "k": 42,
+            "value": 0.48356494810217043
+          },
+          {
+            "k": 43,
+            "value": 0.7665334212773345
+          },
+          {
+            "k": 44,
+            "value": -0.6542758833373163
+          },
+          {
+            "k": 45,
+            "value": 0.15988427589509135
+          },
+          {
+            "k": 46,
+            "value": -0.4296948721671783
+          },
+          {
+            "k": 47,
+            "value": 0.14623997241734576
+          },
+          {
+            "k": 48,
+            "value": 0.8033210038953478
+          },
+          {
+            "k": 49,
+            "value": 0.4701934045113296
+          },
+          {
+            "k": 50,
+            "value": 0.7122198644746558
+          }
+        ]
+      },
+      "segments": [
+        {
+          "index": 0,
+          "start_s": 0.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 6149607,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 18.566913604736328
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "start_s": 60.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 20407544,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 26.022674560546875
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "start_s": 120.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 787297,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 21.56269645690918
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "start_s": 180.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 14701588,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.192537307739258
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "start_s": 240.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 2338951,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 12.1754732131958
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "start_s": 300.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 3516324,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.894355773925781
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "start_s": 360.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 6188912,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 18.571460723876953
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "start_s": 420.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 9029482,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.871220111846924
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "start_s": 480.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 2142334,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 12.120173454284668
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "start_s": 540.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 34518513,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 4.564273834228516
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "start_s": 600.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 5452281,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 18.585477828979492
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "start_s": 660.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 6015627,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.6829683780670166
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "start_s": 720.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 366191,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 22.252351760864258
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "start_s": 780.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 30492499,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.1954562664031982
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "start_s": 840.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 348579,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 22.28141975402832
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "start_s": 900.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 13423535,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.149522066116333
+            }
+          ]
+        },
+        {
+          "index": 16,
+          "start_s": 960.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 604162,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 22.141908645629883
+            }
+          ]
+        },
+        {
+          "index": 17,
+          "start_s": 1020.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 2676191,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 27.449012756347656
+            }
+          ]
+        },
+        {
+          "index": 18,
+          "start_s": 1080.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 671155,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 22.014371871948242
+            }
+          ]
+        },
+        {
+          "index": 19,
+          "start_s": 1140.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 3505443,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 16.075197219848633
+            }
+          ]
+        },
+        {
+          "index": 20,
+          "start_s": 1200.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 1543453,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 12.801621437072754
+            }
+          ]
+        },
+        {
+          "index": 21,
+          "start_s": 1260.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 27285060,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 17.66778564453125
+            }
+          ]
+        },
+        {
+          "index": 22,
+          "start_s": 1320.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 5567246,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 18.67767333984375
+            }
+          ]
+        },
+        {
+          "index": 23,
+          "start_s": 1380.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 10917688,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 9.974461555480957
+            }
+          ]
+        },
+        {
+          "index": 24,
+          "start_s": 1440.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 7365503,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 19.83304786682129
+            }
+          ]
+        },
+        {
+          "index": 25,
+          "start_s": 1500.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 14507806,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.187349557876587
+            }
+          ]
+        },
+        {
+          "index": 26,
+          "start_s": 1560.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 7041148,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 19.748870849609375
+            }
+          ]
+        },
+        {
+          "index": 27,
+          "start_s": 1620.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 25603817,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 18.25359535217285
+            }
+          ]
+        },
+        {
+          "index": 28,
+          "start_s": 1680.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 7064554,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 19.79907989501953
+            }
+          ]
+        },
+        {
+          "index": 29,
+          "start_s": 1740.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 34623141,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 4.56599235534668
+            }
+          ]
+        },
+        {
+          "index": 30,
+          "start_s": 1800.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 6311965,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 18.56898307800293
+            }
+          ]
+        },
+        {
+          "index": 31,
+          "start_s": 1860.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 18521515,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 4.734804630279541
+            }
+          ]
+        },
+        {
+          "index": 32,
+          "start_s": 1920.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 4963132,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 17.389371871948242
+            }
+          ]
+        },
+        {
+          "index": 33,
+          "start_s": 1980.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 28813191,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 10.08549976348877
+            }
+          ]
+        },
+        {
+          "index": 34,
+          "start_s": 2040.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 121998,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 22.922849655151367
+            }
+          ]
+        },
+        {
+          "index": 35,
+          "start_s": 2100.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 25692652,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 18.654380798339844
+            }
+          ]
+        },
+        {
+          "index": 36,
+          "start_s": 2160.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 2648868,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 12.227397918701172
+            }
+          ]
+        },
+        {
+          "index": 37,
+          "start_s": 2220.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 904838,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 21.780656814575195
+            }
+          ]
+        },
+        {
+          "index": 38,
+          "start_s": 2280.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 6749615,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 18.841764450073242
+            }
+          ]
+        },
+        {
+          "index": 39,
+          "start_s": 2340.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 2483629,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 28.155048370361328
+            }
+          ]
+        },
+        {
+          "index": 40,
+          "start_s": 2400.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 7657747,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 20.028230667114258
+            }
+          ]
+        },
+        {
+          "index": 41,
+          "start_s": 2460.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 22143275,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 25.816469192504883
+            }
+          ]
+        },
+        {
+          "index": 42,
+          "start_s": 2520.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 4016625,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 12.067973136901855
+            }
+          ]
+        },
+        {
+          "index": 43,
+          "start_s": 2580.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 34214583,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 4.529478073120117
+            }
+          ]
+        },
+        {
+          "index": 44,
+          "start_s": 2640.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 5178142,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 18.363685607910156
+            }
+          ]
+        },
+        {
+          "index": 45,
+          "start_s": 2700.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 9443489,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 4.741794109344482
+            }
+          ]
+        },
+        {
+          "index": 46,
+          "start_s": 2760.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 3583126,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 12.14795207977295
+            }
+          ]
+        },
+        {
+          "index": 47,
+          "start_s": 2820.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 30316422,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.7031736373901367
+            }
+          ]
+        },
+        {
+          "index": 48,
+          "start_s": 2880.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 7285867,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 19.77374839782715
+            }
+          ]
+        },
+        {
+          "index": 49,
+          "start_s": 2940.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 26073298,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 18.208948135375977
+            }
+          ]
+        },
+        {
+          "index": 50,
+          "start_s": 3000.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 4218013,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 12.217622756958008
+            }
+          ]
+        },
+        {
+          "index": 51,
+          "start_s": 3060.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 4739312,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 5.097796440124512
+            }
+          ]
+        },
+        {
+          "index": 52,
+          "start_s": 3120.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 4122600,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 12.092164039611816
+            }
+          ]
+        },
+        {
+          "index": 53,
+          "start_s": 3180.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 31236304,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 2.861835241317749
+            }
+          ]
+        },
+        {
+          "index": 54,
+          "start_s": 3240.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 4650376,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 15.236027717590332
+            }
+          ]
+        },
+        {
+          "index": 55,
+          "start_s": 3300.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 31260326,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 2.8658320903778076
+            }
+          ]
+        },
+        {
+          "index": 56,
+          "start_s": 3360.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 4526630,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 13.980765342712402
+            }
+          ]
+        },
+        {
+          "index": 57,
+          "start_s": 3420.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 16945422,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 4.782312870025635
+            }
+          ]
+        },
+        {
+          "index": 58,
+          "start_s": 3480.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-435206",
+              "region": null,
+              "order": "random",
+              "offset_frames": 1718668,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 12.365839004516602
+            }
+          ]
+        },
+        {
+          "index": 59,
+          "start_s": 3540.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-489774",
+              "region": null,
+              "order": "random",
+              "offset_frames": 2808083,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 26.707523345947266
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
