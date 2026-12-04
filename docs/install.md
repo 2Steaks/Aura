@@ -42,6 +42,20 @@ The beat's recorded hits (`public/beats/`, ADR 0022) are committed. To make them
 
 For a container host such as Coolify, the `Dockerfile` builds the app and serves it with nginx on port 80 (`nginx.conf`). It always revalidates `sw.js`, `index.html` and the manifest, so a redeploy reaches people at their next visit, and caches the hashed files in `assets/` for good. The host still has to provide HTTPS.
 
+### Pieces' recordings (soundscape-skills pieces, ADR 0027)
+
+A Soundscape that plays a soundscape-skills piece needs its recordings, and those are never in git: `npm run import-piece` writes them to `public/pieces/` (gitignored), and the image Coolify builds from git never has them. nginx serves them from a persistent volume instead. Once, in Coolify: add a persistent volume mounted at `/usr/share/nginx/html/pieces` (for example `/data/aura-pieces` on the host).
+
+Then every deploy that adds or changes a piece is three steps, in this order:
+
+```sh
+AURA_PIECES_TARGET=user@host:/data/aura-pieces/ npm run upload-pieces   # 1. copy what the host lacks
+# 2. deploy as usual (push; Coolify builds)
+AURA_URL=https://your-aura-host npm run upload-pieces -- --check        # 3. every file is served
+```
+
+Upload before deploying: the new service worker precaches every piece file, and one missing file stops it installing, so the update would never arrive. `--prune` lists files on the volume no Soundscape plays any more, and `--prune --yes` deletes them; run it only well after a deploy, once the previous version's service worker has gone. Keep `AURA_PIECES_TARGET` and `AURA_URL` out of the repo.
+
 ## Install it as an app
 
 Installing puts AURA on your home screen or dock, opens it without browser chrome, and makes iOS much less likely to clear its data. Open AURA once while online first, so it can store itself for offline use.
