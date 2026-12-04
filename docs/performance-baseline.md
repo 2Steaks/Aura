@@ -20,6 +20,9 @@ Measured 2026-11-29 (QA, handoff 7, ticket 11) on the development machine (Apple
 | CSS | — | 34.5 kB, 9.3 kB gzipped | `npm run build` |
 | Fonts | — | 72.4 kB over five subsets; a Latin page loads only the 24.8 kB Latin one | `npm run build` |
 | Precache for offline | — | 21 files, about 782 kB | `vite-plugin-pwa` build output |
+| Manifest player render speed, three continuous layers at 48 kHz (2026-12-04, ADR 0027) | faster than real time | about 310× real time | a 300 s offline render, scratch measurement (manifest-player ticket 04) |
+| Manifest player RMS per 70 s slice | off the audio thread | 6 ms on the main thread, once per segment and layer | same |
+| Manifest player decoded audio per piece | — (see manifest-player ticket 12) | Rainfall about 157 MB, Woodland Endless about 610 MB | trimmed recordings × 48 kHz × 2 channels × 4 bytes; PENDING a decision and a phone measurement |
 
 ## Optimisations
 

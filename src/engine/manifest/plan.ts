@@ -67,6 +67,8 @@ export interface ManifestComponent {
 export interface ManifestLayer {
   readonly id: string;
   readonly behaviour: 'continuous' | 'intermittent';
+  /** bed, texture, event, …: what the layer is to the scene. */
+  readonly role?: string;
   readonly source: ManifestSource;
   readonly level: { readonly gain_db: Distribution };
   readonly spatial: {
@@ -74,7 +76,11 @@ export interface ManifestLayer {
     readonly elevation_deg?: Distribution;
     readonly width?: number;
   };
-  readonly processing?: { readonly lowpass_hz?: number; readonly reverb_send?: number };
+  readonly processing?: {
+    readonly highpass_hz?: number;
+    readonly lowpass_hz?: number;
+    readonly reverb_send?: number;
+  };
   readonly continuity?: {
     readonly order?: 'random' | 'sequential';
     readonly crossfade_s?: number;
@@ -89,7 +95,14 @@ export interface Manifest {
   readonly duration:
     | { readonly mode: 'endless'; readonly cycle_seconds: number }
     | { readonly mode: 'fixed'; readonly seconds: number };
-  readonly mix: { readonly output: { readonly sample_rate: number } };
+  readonly mix: {
+    readonly output: { readonly sample_rate: number };
+    readonly master?: {
+      readonly highpass_hz?: number;
+      readonly lowpass_hz?: number;
+      readonly spectral_tilt_db_per_octave?: number;
+    };
+  };
   readonly layers: readonly ManifestLayer[];
   readonly evolution?: {
     readonly phases?: readonly {

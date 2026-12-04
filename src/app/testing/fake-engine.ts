@@ -77,6 +77,8 @@ export function createFakeEngine(seed = 1): FakeEngine {
     setPreferenceBias: record('setPreferenceBias'),
     setNature: record('setNature'),
     setRecordedBank: record('setRecordedBank'),
+    setPieceBank: record('setPieceBank'),
+    setPieceLayer: record('setPieceLayer'),
     resetOverrides: record('resetOverrides'),
     dispose: record('dispose'),
     getState: () => ({ ...real.getState(), ...overrides }),

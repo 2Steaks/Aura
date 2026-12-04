@@ -53,6 +53,15 @@ export {
   type RecordedSet,
   type SequenceLane,
 } from './recorded/recorded-bus.ts';
+export {
+  PIECE_START_RANGE_S,
+  type Piece,
+  type PieceBank,
+  type PieceLayerSetting,
+  type PieceLayerState,
+  type PieceState,
+} from './manifest/player.ts';
+export { ENGINE_DECISIONS_VERSION, type CatalogueAsset, type Manifest } from './manifest/plan.ts';
 export type {
   MacroDefaults,
   ModeDefinition,

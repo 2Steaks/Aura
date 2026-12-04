@@ -15,6 +15,7 @@
 import type { ParameterId } from '../layers/registry.ts';
 import type { NatureScene, NatureSourceId } from '../nature/grid.ts';
 import type { RecordedLane } from '../recorded/recorded-bus.ts';
+import type { Piece } from '../manifest/player.ts';
 import type { Range } from '../range.ts';
 import type { SoundscapeInput } from '../soundscape/soundscape.ts';
 import type { ModeId } from './mode.ts';
@@ -158,6 +159,12 @@ export interface ModePreset {
    * in one key: the Preset's harmony roots there.
    */
   readonly recorded?: readonly RecordedLane[];
+  /**
+   * A soundscape-skills piece (ADR 0027), performed from its manifest under this Preset's music,
+   * each of its layers under the listener's control. Its recordings come in through
+   * `setPieceBank`; until then it is silent.
+   */
+  readonly piece?: Piece;
   /**
    * Held to nature's acceptance profile rather than its Mode's (`acceptanceFor`): set for a
    * designed Soundscape without the Mode's music, whose recordings are broadband by nature.

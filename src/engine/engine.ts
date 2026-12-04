@@ -57,6 +57,12 @@ import {
   type RecordedBank,
   type RecordedState,
 } from './recorded/recorded-bus.ts';
+import {
+  createManifestPlayer,
+  type PieceBank,
+  type PieceLayerSetting,
+  type PieceState,
+} from './manifest/player.ts';
 
 /**
  * The Engine facade's implementation (architecture §4). Other modules import the public
@@ -204,6 +210,11 @@ export interface EngineSnapshot {
   } | null;
   /** The Nature blender (ADR 0021): the blend, each source's weight, and what is built. */
   readonly nature: NatureState;
+  /**
+   * The Preset's soundscape-skills piece (ADR 0027): which, where it is on its own timeline,
+   * whether its recordings are in, and each layer's level, mute and progress.
+   */
+  readonly piece: PieceState;
 }
 
 /** How fast a Nature Soundscape's scene follows the blender's marker (as the blend does). */
@@ -307,6 +318,16 @@ export interface Engine {
    * their sets arrive.
    */
   setRecordedBank(bank: RecordedBank): void;
+  /**
+   * Give the Preset's piece (ADR 0027) its decoded recordings, by catalogue asset id, from the
+   * files the import makes (ticket 05). The piece is silent until they arrive.
+   */
+  setPieceBank(bank: PieceBank): void;
+  /**
+   * A piece layer's level (0–1 through the level taper; 1 as designed) and mute, by manifest
+   * layer id. Unknown ids are ignored; the setting lasts until the piece changes.
+   */
+  setPieceLayer(layerId: string, setting: Partial<PieceLayerSetting>): void;
   /**
    * The listener's master volume, 0–1 (1 at creation): loudness only, after the limiter, so
    * the sound's character and every guardrail are unchanged. A cubic taper (0.5 is about
@@ -417,9 +438,12 @@ export function createEngineWithDrive(
   // Recorded lanes (ADR 0025, ADR 0026) sum in beside nature: they carry their own room.
   const recorded = createRecordedBus(context, random.fork('stems'), clock);
   recorded.setLanes(selected.recorded ?? [], 0);
+  // A soundscape-skills piece (ADR 0027) sums in beside them: it carries its recordings' room.
+  const piece = createManifestPlayer(context, random.fork('piece'), clock);
+  piece.setPiece(selected.piece ?? null, 0);
   const returnNodes = connectSummed(
     context,
-    [dry, space.output, nature.output, recorded.output],
+    [dry, space.output, nature.output, recorded.output, piece.output],
     windDownGain,
   );
   const layers = createLayerBank(
@@ -546,6 +570,7 @@ export function createEngineWithDrive(
     space.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
     nature.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
     recorded.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
+    piece.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
     bus.silenceBy(context.currentTime + fadeSeconds);
   }
 
@@ -560,6 +585,7 @@ export function createEngineWithDrive(
     const progress = sleepTimer.tick(now);
     if (progress === windDown) return;
     windDown = progress;
+    piece.setWindDown(progress);
     const heard = audible(soundscape);
     // Each target glides over about one tick, so the fall is smooth between decisions.
     windDownGain.gain.setTargetAtTime(
@@ -595,6 +621,7 @@ export function createEngineWithDrive(
       space.start();
       nature.start();
       recorded.start();
+      piece.start();
     },
     stop(fadeSeconds) {
       const requested =
@@ -673,6 +700,10 @@ export function createEngineWithDrive(
         selected.recorded ?? [],
         fresh ? 0 : transitionSeconds(modes[previous], modes[next]),
       );
+      piece.setPiece(
+        selected.piece ?? null,
+        fresh ? 0 : transitionSeconds(modes[previous], modes[next]),
+      );
       // A transition's conductor waits for it to end: its first Scene must not cut short the
       // transition's glides of levels, Parameters and the master spectrum.
       conduct(fresh, transition?.endsAt);
@@ -715,6 +746,14 @@ export function createEngineWithDrive(
       if (disposed) return;
       hasRecordedBank = bank.size > 0;
       recorded.setBank(bank);
+    },
+    setPieceBank(bank) {
+      if (disposed) return;
+      piece.setBank(bank);
+    },
+    setPieceLayer(layerId, setting) {
+      if (disposed) return;
+      piece.setLayer(layerId, setting);
     },
     setQualityTier(next) {
       if (disposed || !isQualityTier(next) || next === tier) return;
@@ -804,6 +843,7 @@ export function createEngineWithDrive(
         transition: transitionState(),
         nature: nature.state(),
         recorded: { ...recorded.state(), hasBank: hasRecordedBank },
+        piece: piece.state(),
       };
     },
     getOutputLevel() {
@@ -819,6 +859,7 @@ export function createEngineWithDrive(
       space.dispose(DISPOSE_FADE_SECONDS);
       nature.dispose(DISPOSE_FADE_SECONDS);
       recorded.dispose(DISPOSE_FADE_SECONDS);
+      piece.dispose(DISPOSE_FADE_SECONDS);
       modulation.dispose(DISPOSE_FADE_SECONDS);
       clock.dispose();
       bus.dispose();
