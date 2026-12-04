@@ -127,6 +127,7 @@ def main(argv=None) -> int:
     ap.add_argument("--title")
     ap.add_argument("--description")
     ap.add_argument("--icon")
+    ap.add_argument("--icon-brief", help="the owner's words for the icon, kept so it can be redrawn")
     ap.add_argument("--draft", action="store_true", help="allow review status and lossy previews (dev only)")
     ap.add_argument("--no-render", action="store_true", help="write everything but don't run npm run soundscape")
     args = ap.parse_args(argv)
@@ -261,6 +262,8 @@ def run(args) -> int:
                                  else claim_in(v)), suggestion or None)
     icon = ask("icon", args.icon or recipe.get("icon"),
                lambda v: None if v in icons else f"one of {', '.join(icons)} (a new icon: ticket 06)")
+    if args.icon_brief:
+        recipe["iconBrief"] = args.icon_brief
     recipe.update({"id": sid, "category": category, "title": title, "icon": icon, "description": description,
                    "gainDb": recipe.get("gainDb", 0), "bed": recipe.get("bed", {"from": "flagship"}),
                    "piece": {"id": pid, "gainDb": recipe.get("piece", {}).get("gainDb", 0)}})

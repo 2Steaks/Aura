@@ -32,6 +32,7 @@ is called. Each row: the AURA part it lands on, the maker, and the catch.
 | Sea, surf on a shore | Nature `waves`, quietly, or a recorded bed | | Waves crest high: keep them lower than wind |
 | City, café, a train: any non-natural ambience | `sequence` lane (`bed`) from recordings | ingest | Licence first |
 | A drone, a warm hum, "ambient" | Bed `flagship` with `harmonic-pad` at 0, or the flagship whole | none | The category's flagship is already a designed drone |
+| A signed-off soundscape-skills piece (rain on a tent, a wood after rain) | `piece` (ADR 0027): the manifest performed live, layers under the listener's control | soundscape-skills, then **Import a piece** in SKILL.md | Only `approved` pieces, endless, continuous recorded layers; 15 MB of recordings at most; its own loudness calibration |
 
 ## Music
 

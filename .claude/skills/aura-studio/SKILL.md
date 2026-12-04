@@ -46,6 +46,49 @@ gets there, and what keeps it within AURA's rules**. ADR 0026 is the design; rea
    its nature manifest, its recorded sets (`public/recorded/<set>/`, `recorded-sets.json`) and the
    compiled file together.
 
+## Import a piece (soundscape-skills)
+
+When the owner wants a piece designed and signed off in `../soundscape-skills` (a manifest whose
+`status` is `approved`) in AURA, don't rebuild it from parts: AURA performs the manifest itself
+(ADR 0027, `.scratch/manifest-player/`).
+
+1. **Check it can come.** Its recordings must be in soundscape-skills' cache
+   (`python -m soundscape catalogue fetch` there) and it must pass that repo's
+   `python -m soundscape validate <manifest> --profile aura` without warnings. The import refuses
+   anything else and says which layer and why; relay that, don't work around it.
+2. **Ask the four questions**, one message, with suggestions: the **category** (where it lives: Focus,
+   ADHD, Relax, Sleep), a **title** (≤ 32 characters, unique), a **description** (suggest one from the
+   manifest's `brief.interpretation`; how it sounds, never what it does: `CLAIM_WORDS`), and the
+   **icon** (offer the closest of `SOUNDSCAPE_ICON_NAMES`, e.g. `rain`, `forest`, `wind`; or a new one,
+   below). Keep the owner's words for the icon as its brief.
+3. **Run the import** with the answers as flags:
+   ```
+   npm run import-piece -- ../soundscape-skills/examples/<piece>/manifest.json \
+     --category sleep --title "…" --description "…" --icon rain --icon-brief "…" [--soundscape <id>]
+   ```
+   It encodes the recordings into gitignored `public/pieces/`, writes the piece's data and the recipe
+   (`piece` over the category's flagship), and runs `npm run soundscape` (compile, render, level).
+4. **Compare** with soundscape-skills' own render: `npm run compare-piece -- <manifest id>` (per layer
+   within 0.5 LU and 1 dB). Report its numbers; a miss is a player bug, not a mix choice.
+5. **Listen with the owner**, as for any Soundscape: the piece's balance against the music is the
+   recipe's `piece.gainDb` (the owner's ear; the tool keeps the whole at the Mode's target). For a
+   blind A/B of AURA's render against soundscape-skills', use that repo's `abtest`.
+6. **Finish** as in step 6 of the loop, and remind the owner that the recordings are uploaded on
+   deploy, never committed: `npm run upload-pieces` before the deploy, `--check` after
+   (`docs/install.md`).
+
+`--draft` imports a piece still in `review`, on previews or over budget, to hear it in development;
+drafts never ship.
+
+### A new icon
+
+When no existing icon fits and the owner wants one drawn: 2–4 stroked paths on the 24-unit grid in
+the house style of `src/app/components/soundscape-icons.ts` (round caps and joins, 1.6 stroke, no
+fills, about 3 units of margin, as simple as `rain` or `wind`). Write an HTML preview to the
+scratchpad showing it beside three neighbours at 24 and 48 px, on the app's dark background, and ask.
+Only on approval add it to `SOUNDSCAPE_ICONS` (a name in the same style: one plain word) and use it.
+The recipe's `iconBrief` keeps the owner's description so it can be redrawn.
+
 ## The recipe
 
 ```jsonc
@@ -74,7 +117,8 @@ Every field but the identity is optional; it needs at least one thing to hear. F
 - **Never hand-edit** a compiled `*.aura.json` or `recorded-sets.json` entry: the tools write them.
 - **Licences:** CC0, public domain, CC BY (with a credit line, shown in Settings → Credits), or the
   owner's own recordings. Never NC or ND, whatever the source says about personal use.
-- **Budget:** at most 5 MB of recordings per Soundscape; the tools refuse more. Mono for mono sources.
+- **Budget:** at most 5 MB of recordings per Soundscape (a soundscape-skills piece: 15 MB); the tools
+  refuse more. Mono for mono sources.
 - **Loudness** is the tool's: never set `gainDb` by hand, fix the balance instead.
 - **One key:** tonal recordings carry a `rootHz`; with a flagship bed, make the music in the bed's key.
 - **You can't listen.** Report what tools measured as theirs; the owner decides how it sounds.
