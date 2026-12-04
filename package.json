@@ -21,7 +21,8 @@
     "audition": "AURA_AUDITION=1 AURA_WRITE_RENDERS=1 vitest run src/audition",
     "soundscape": "node tools/soundscapes/soundscape.ts",
     "import-piece": "tools/manifest-player/import-piece.sh",
-    "upload-pieces": "node tools/manifest-player/upload-pieces.ts"
+    "upload-pieces": "node tools/manifest-player/upload-pieces.ts",
+    "compare-piece": "tools/manifest-player/compare-piece.sh"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.0",

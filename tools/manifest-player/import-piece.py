@@ -21,8 +21,9 @@
    writes `soundscapes/<soundscape>/recipe.json` with the piece over the category's flagship, and
    runs `npm run soundscape` on it (compile, render, level) unless `--no-render`.
 
-`--draft` lets a piece in `review` or still on lossy previews through, to hear it in AURA before
-sign-off: drafts play in development only, never in a production build.
+`--draft` lets a piece in `review`, still on lossy previews, or over the size budget through, to
+hear and measure it in AURA before sign-off: drafts play in development only, never in a
+production build.
 """
 from __future__ import annotations
 
@@ -40,6 +41,10 @@ PIECES_AUDIO = ROOT / "public" / "pieces"
 SOUNDSCAPES = ROOT / "soundscapes"
 BUDGET_BYTES = 15 * 1024 * 1024
 BITRATE = "160k"
+# LAME's encoder delay plus the MP3 decoder's (576 + 529 frames, at the encoding rate). A decoder
+# that ignores the LAME header's gapless info (Chrome's) starts this late; the player detects that
+# from the decoded length and skips it (files.json `encoder_delay_frames`).
+ENCODER_DELAY_FRAMES = 1105
 CATEGORIES = ("focus", "adhd", "relax", "sleep")
 MAX_TITLE = 32
 MAX_DESCRIPTION = 240
@@ -195,7 +200,7 @@ def run(args) -> int:
         name = f"{aid}-{digest[:8]}.mp3"
         (out_audio / name).write_bytes(mp3)
         files.append({"asset": aid, "url": f"pieces/{pid}/{name}", "start_frame": start, "end_frame": end,
-                      "bytes": len(mp3), "sha256": digest})
+                      "encoder_delay_frames": ENCODER_DELAY_FRAMES, "bytes": len(mp3), "sha256": digest})
         total += len(mp3)
         if (c := credit(a)) is not None:
             credits.append(c)
@@ -204,7 +209,10 @@ def run(args) -> int:
     for stale in out_audio.glob("*.mp3"):
         if stale.name not in keep:
             stale.unlink()
-    if total > BUDGET_BYTES:
+    if total > BUDGET_BYTES and args.draft:
+        print(f"  note: {total / 1024 / 1024:.1f} MB, over the {BUDGET_BYTES // 1024 // 1024} MB budget: "
+              "fine for a draft (never ships), not for the real import (ticket 12)")
+    elif total > BUDGET_BYTES:
         raise Refused(f"{total / 1024 / 1024:.1f} MB of recordings, over the {BUDGET_BYTES // 1024 // 1024} MB budget "
                       "(manifest-player ticket 12); the MP3s are left in public/pieces/ to inspect")
 

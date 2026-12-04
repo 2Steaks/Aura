@@ -88,11 +88,22 @@ const NATURE: Omit<AcceptanceProfile, 'loudnessLufs'> = {
   envelope: { maxPresenceShare: 0.25, maxSubToLowMid: 0.5, maxLowShare: 0.92 },
 };
 
-/** The profile a Preset is held to: its Mode's, or nature's for a designed nature Soundscape. */
+/**
+ * The profile a Preset is held to: its Mode's, or nature's for a designed nature Soundscape. A
+ * soundscape-skills piece under the Mode's music (ADR 0027) keeps the Mode's profile but nature's
+ * high and presence ceilings: its recordings are as broadband as nature's.
+ */
 export function acceptanceFor(
-  preset: Pick<ModePreset, 'mode' | 'nature' | 'acceptance'>,
+  preset: Pick<ModePreset, 'mode' | 'nature' | 'acceptance' | 'piece'>,
 ): AcceptanceProfile {
-  return preset.nature || preset.acceptance === 'nature'
-    ? { ...NATURE, loudnessLufs: loudnessRange(preset.mode) }
-    : ACCEPTANCE[preset.mode];
+  if (preset.nature || preset.acceptance === 'nature') {
+    return { ...NATURE, loudnessLufs: loudnessRange(preset.mode) };
+  }
+  const own = ACCEPTANCE[preset.mode];
+  if (!preset.piece) return own;
+  return {
+    ...own,
+    maxHighShare: NATURE.maxHighShare,
+    envelope: { ...own.envelope, maxPresenceShare: NATURE.envelope.maxPresenceShare },
+  };
 }

@@ -193,4 +193,50 @@ describe('manifest player', () => {
     // stopped 2 s later than read (the fade), resumed 0.1 s after start, read 1 s after start
     expect(resumedAt - stoppedAt).toBeCloseTo(2 + 0.9, 1);
   });
+
+  it('skips the MP3 encoder delay when the decoder leaves it in, and only then', async () => {
+    const DELAY = 1105;
+    const files = (['take', 'a', 'b'] as const).map((asset) => ({
+      asset,
+      url: '',
+      start_frame: 0,
+      end_frame: (asset === 'take' ? TAKE_S : SHORT_S) * RATE,
+      encoder_delay_frames: DELAY,
+      bytes: 0,
+      sha256: '',
+    }));
+    const worstError = async (delayed: boolean) => {
+      const c = context(80);
+      const p = createManifestPlayer(c, createRandomSource(11), createControlClock(c));
+      p.output.connect(c.destination);
+      p.setPiece({ ...PIECE, files }, 0);
+      const take = tone(c, TAKE_S, 220);
+      // as Chrome decodes an MP3: the encoder's delay first, then the recording, then padding
+      const decoded = c.createBuffer(2, take.length + (delayed ? DELAY + 47 : 0), RATE);
+      for (let ch = 0; ch < 2; ch += 1) {
+        decoded.getChannelData(ch).set(take.getChannelData(ch), delayed ? DELAY : 0);
+      }
+      p.setBank(
+        new Map([
+          ['take', decoded],
+          ['a', noise(c, SHORT_S, 1)],
+          ['b', noise(c, SHORT_S, 2)],
+        ]),
+      );
+      p.setLayer('texture', { muted: true }, 0);
+      p.start(65); // inside segment 1, a contiguous stretch of the take
+      const rendered = await c.startRendering();
+      const source = take.getChannelData(0);
+      const out = rendered.getChannelData(0);
+      const gain = (REF_RMS / rmsOf(source, 0, source.length)) * 10 ** (-20 / 20);
+      let worst = 0;
+      for (let n = 5 * RATE; n < 50 * RATE; n += 5) {
+        const position = Math.round((65 + n / RATE - 0.1) * RATE);
+        worst = Math.max(worst, Math.abs((out[n] as number) - gain * (source[position] as number)));
+      }
+      return worst;
+    };
+    expect(await worstError(true)).toBeLessThan(1e-4);
+    expect(await worstError(false)).toBeLessThan(1e-4);
+  }, 60_000);
 });

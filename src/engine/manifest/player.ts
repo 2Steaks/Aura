@@ -74,6 +74,11 @@ export interface PieceFile {
   readonly url: string;
   readonly start_frame: number;
   readonly end_frame: number;
+  /**
+   * The MP3 encoder's and decoder's delay, frames at the manifest's rate: a decoder that ignores
+   * the gapless header (Chrome's) puts this much before the recording. Absent: none.
+   */
+  readonly encoder_delay_frames?: number;
   readonly bytes: number;
   readonly sha256: string;
 }
@@ -116,7 +121,11 @@ export interface ManifestPlayer {
   setLayer(layerId: string, setting: Partial<PieceLayerSetting>, seconds?: number): void;
   /** The sleep timer's wind-down, 0–1: events and textures recede before the bed. */
   setWindDown(progress: number): void;
-  start(): void;
+  /**
+   * Play: from `position` on the piece's timeline (seconds) when given (comparison renders),
+   * else where the last run stopped, else a seeded point within a day.
+   */
+  start(position?: number): void;
   stop(fadeSeconds: number): void;
   dispose(fadeSeconds: number): void;
   state(): PieceState;
@@ -267,10 +276,20 @@ export function createManifestPlayer(
     return null;
   }
 
-  /** Where an asset's decoded buffer begins, seconds into the asset (a trimmed file). */
-  const fileStartSeconds = (assetId: string) => {
+  /**
+   * Seconds into the asset where its decoded buffer's audio begins: the trimmed file's start,
+   * less the encoder delay when the decoder left it in (the buffer is longer than the file's
+   * frames by at least that delay; a decoder that honours the gapless header gives the frames).
+   */
+  const fileStartSeconds = (assetId: string, buffer: AudioBuffer) => {
     const file = piece?.files?.find((each) => each.asset === assetId);
-    return file ? file.start_frame / (decisions?.sampleRate ?? 1) : 0;
+    if (!file) return 0;
+    const rate = decisions?.sampleRate ?? buffer.sampleRate;
+    const delay = file.encoder_delay_frames ?? 0;
+    const frames = file.end_frame - file.start_frame;
+    const expected = (frames / rate) * buffer.sampleRate;
+    const delayed = delay > 0 && buffer.length >= expected + (delay / rate) * buffer.sampleRate - 1;
+    return (file.start_frame - (delayed ? delay : 0)) / rate;
   };
 
   function sliceGain(component: SegmentComponent, buffer: AudioBuffer): number {
@@ -278,9 +297,13 @@ export function createManifestPlayer(
     if (!choice) return 0;
     const rate = buffer.sampleRate;
     const region = choice.region;
-    const shift = Math.round(fileStartSeconds(choice.asset.id) * rate);
+    const shift = Math.round(fileStartSeconds(choice.asset.id, buffer) * rate);
     const regionStart = (region ? Math.trunc(region.start_s * rate) : 0) - shift;
-    const regionEnd = region ? Math.trunc(region.end_s * rate) - shift : buffer.length;
+    const whole =
+      choice.asset.frames === null
+        ? buffer.length
+        : Math.round((choice.asset.frames / (decisions?.sampleRate ?? rate)) * rate) - shift;
+    const regionEnd = region ? Math.trunc(region.end_s * rate) - shift : whole;
     if (choice.order === 'sequential') {
       const key = choice.asset.id;
       let take = gains.get(key);
@@ -329,7 +352,7 @@ export function createManifestPlayer(
       const buffer = bank.get(choice.asset.id) as AudioBuffer;
       const regionStart = choice.region ? Math.trunc(choice.region.start_s * rate) : 0;
       const offset =
-        (regionStart + choice.offset) / rate - fileStartSeconds(choice.asset.id) + into;
+        (regionStart + choice.offset) / rate - fileStartSeconds(choice.asset.id, buffer) + into;
       const gain = sliceGain(c, buffer) * 10 ** ((c.component?.gain_db ?? 0) / 20);
       const source = new AudioBufferSourceNode(context, { buffer });
       const env = new GainNode(context, { gain: 0 });
@@ -569,9 +592,10 @@ export function createManifestPlayer(
         );
       }
     },
-    start() {
+    start(position) {
       if (disposed || playing) return;
       playing = true;
+      if (position !== undefined && Number.isFinite(position)) resumeAt = Math.max(0, position);
       begin(PIECE_FADE_IN_SECONDS);
     },
     stop(fadeSeconds) {

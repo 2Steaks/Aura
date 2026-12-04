@@ -28,6 +28,11 @@ declare module 'vitest' {
     preview: string;
     /** How long the preview renders, seconds. */
     previewSeconds: number;
+    /** Under `npm run compare-piece`: the imported piece to render alone (manifest id), or ''. */
+    pieceCompare: string;
+    /** How long, and from where on the piece's timeline, seconds. */
+    pieceSeconds: number;
+    pieceStart: number;
   }
 }
 

@@ -153,6 +153,10 @@ export default defineConfig(({ command, mode }) => ({
       // One designed Soundscape's preview render (`npm run soundscape`): its Preset id, or ''.
       preview: process.env.AURA_PREVIEW ?? '',
       previewSeconds: Number(process.env.AURA_PREVIEW_SECONDS ?? 120),
+      // A piece rendered alone for the comparison with soundscape-skills (`npm run compare-piece`).
+      pieceCompare: process.env.AURA_PIECE_COMPARE ?? '',
+      pieceSeconds: Number(process.env.AURA_PIECE_SECONDS ?? 600),
+      pieceStart: Number(process.env.AURA_PIECE_START ?? 1000),
     },
     browser: {
       enabled: true,

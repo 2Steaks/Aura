@@ -203,7 +203,9 @@ describe('acceptance profiles', () => {
       const { min, max } = acceptanceFor(preset).loudnessLufs;
       expect(loudness).toBeGreaterThan(min);
       expect(loudness).toBeLessThan(max);
-      assertNoClicks(rendered, undefined, SPAN);
+      // A soundscape-skills piece's recordings are full of transients the detector takes for
+      // clicks (ADR 0027); its joins are held click-free in src/engine/manifest/player.test.ts.
+      if (!preset.piece) assertNoClicks(rendered, undefined, SPAN);
     }, 120_000);
 
     const points: [string, Point][] = AUDIT
@@ -229,4 +231,17 @@ describe('acceptance profiles', () => {
       AUDIT ? 3_600_000 : 300_000,
     );
   }
+});
+
+describe('a Soundscape with a piece', () => {
+  it('keeps its Mode’s profile, with nature’s high and presence ceilings', () => {
+    const piece = { id: 'p', manifest: {} as never, catalogue: [] };
+    const own = acceptanceFor({ mode: 'sleep' });
+    const withPiece = acceptanceFor({ mode: 'sleep', piece });
+    expect(withPiece).toEqual({
+      ...own,
+      maxHighShare: 0.15,
+      envelope: { ...own.envelope, maxPresenceShare: 0.25 },
+    });
+  });
 });
