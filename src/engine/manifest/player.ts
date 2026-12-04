@@ -51,8 +51,31 @@ export interface Piece {
   readonly manifest: Manifest;
   /** The entries its sources pin, in catalogue order, each with `frames` at the manifest's rate. */
   readonly catalogue: readonly CatalogueAsset[];
-  /** The piece's static level in the Soundscape (levelling, ticket 07), dB. Default 0. */
+  /**
+   * The Python player's loudness calibration (`stream.calibrate`), dB: the constant gain that
+   * put the piece at its own loudness target when it was signed off. Default 0.
+   */
+  readonly calibrationDb?: number;
+  /** The piece's level in its Soundscape on top of that (levelling, ticket 07), dB. Default 0. */
   readonly gainDb?: number;
+  /**
+   * The encoded recordings (the import's `files.json`): each holds frames `start_frame` to
+   * `end_frame` of its asset, at the manifest's rate. Absent: each holds its whole asset.
+   */
+  readonly files?: readonly PieceFile[];
+  /** Credit lines its recordings' licences ask for (Settings → Credits). */
+  readonly credits?: readonly string[];
+}
+
+/** One encoded recording of a piece, as the import writes it (ticket 05). */
+export interface PieceFile {
+  readonly asset: string;
+  /** Relative to the app's base URL, e.g. `pieces/<id>/<asset>-<hash8>.mp3`. */
+  readonly url: string;
+  readonly start_frame: number;
+  readonly end_frame: number;
+  readonly bytes: number;
+  readonly sha256: string;
 }
 
 /** Decoded recordings, by catalogue asset id. */
@@ -244,13 +267,20 @@ export function createManifestPlayer(
     return null;
   }
 
+  /** Where an asset's decoded buffer begins, seconds into the asset (a trimmed file). */
+  const fileStartSeconds = (assetId: string) => {
+    const file = piece?.files?.find((each) => each.asset === assetId);
+    return file ? file.start_frame / (decisions?.sampleRate ?? 1) : 0;
+  };
+
   function sliceGain(component: SegmentComponent, buffer: AudioBuffer): number {
     const choice = component.choice;
     if (!choice) return 0;
     const rate = buffer.sampleRate;
     const region = choice.region;
-    const regionStart = region ? Math.trunc(region.start_s * rate) : 0;
-    const regionEnd = region ? Math.trunc(region.end_s * rate) : buffer.length;
+    const shift = Math.round(fileStartSeconds(choice.asset.id) * rate);
+    const regionStart = (region ? Math.trunc(region.start_s * rate) : 0) - shift;
+    const regionEnd = region ? Math.trunc(region.end_s * rate) - shift : buffer.length;
     if (choice.order === 'sequential') {
       const key = choice.asset.id;
       let take = gains.get(key);
@@ -298,7 +328,8 @@ export function createManifestPlayer(
       const choice = c.choice as NonNullable<typeof c.choice>;
       const buffer = bank.get(choice.asset.id) as AudioBuffer;
       const regionStart = choice.region ? Math.trunc(choice.region.start_s * rate) : 0;
-      const offset = (regionStart + choice.offset) / rate + into;
+      const offset =
+        (regionStart + choice.offset) / rate - fileStartSeconds(choice.asset.id) + into;
       const gain = sliceGain(c, buffer) * 10 ** ((c.component?.gain_db ?? 0) / 20);
       const source = new AudioBufferSourceNode(context, { buffer });
       const env = new GainNode(context, { gain: 0 });
@@ -403,7 +434,7 @@ export function createManifestPlayer(
     const originPiece =
       resumeAt ?? Math.floor(random.fork(`start:${p.id}`).next() * PIECE_START_RANGE_S);
     const gain = new GainNode(context, { gain: 0 });
-    const level = 10 ** ((p.gainDb ?? 0) / 20);
+    const level = 10 ** (((p.calibrationDb ?? 0) + (p.gainDb ?? 0)) / 20);
     gain.gain.setValueAtTime(0, originContext);
     gain.gain.linearRampToValueAtTime(level, originContext + Math.max(0.05, fadeIn));
     const master = p.manifest.mix;

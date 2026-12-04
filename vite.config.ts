@@ -3,9 +3,9 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { playwright } from '@vitest/browser-playwright';
 import type { BrowserCommand } from 'vitest/node';
-import { readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { appendFile } from 'node:fs/promises';
-import { resolve, sep } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 
 /**
  * Appends base64 data to a file under `renders/` (src/testing/wav.ts). A long render's WAV is
@@ -29,6 +29,61 @@ const { version } = JSON.parse(
   readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
 ) as {
   version: string;
+};
+
+/**
+ * A soundscape-skills piece's recordings (ADR 0027, manifest-player ticket 11) are never in git:
+ * the import writes them to gitignored `public/pieces/`, a deploy uploads them to a volume nginx
+ * serves at `/pieces/`. So the build takes them from the committed `files.json` lists, never from
+ * disk: the pieces a designed Soundscape plays are precached by URL and hash, and a build is the
+ * same with or without the audio. Drafts never ship. `AURA_PIECES_ON_DISK=1` (the e2e build, run
+ * on clones that may lack the audio) precaches only the files present.
+ */
+const root = dirname(new URL(import.meta.url).pathname);
+interface PieceFileEntry {
+  readonly url: string;
+  readonly sha256: string;
+}
+function playedPieceFiles(): PieceFileEntry[] {
+  const designed = join(root, 'src/engine/modes/soundscapes');
+  const played = new Set(
+    readdirSync(designed)
+      .filter((name) => name.endsWith('.aura.json'))
+      .map(
+        (name) =>
+          (JSON.parse(readFileSync(join(designed, name), 'utf8')) as { piece?: { id: string } })
+            .piece?.id,
+      )
+      .filter((id): id is string => id !== undefined),
+  );
+  const onDisk = process.env.AURA_PIECES_ON_DISK === '1';
+  return [...played].flatMap((id) => {
+    const path = join(root, 'src/engine/manifest/pieces', id, 'files.json');
+    if (!existsSync(path)) return [];
+    const list = JSON.parse(readFileSync(path, 'utf8')) as {
+      draft: boolean;
+      files: PieceFileEntry[];
+    };
+    if (list.draft) return [];
+    return list.files.filter((file) => !onDisk || existsSync(join(root, 'public', file.url)));
+  });
+}
+const pieceFiles = playedPieceFiles();
+
+/** After a build: `dist/pieces/` holds the played pieces' files only, those on disk. */
+const piecesInDist = {
+  name: 'aura-pieces',
+  apply: 'build' as const,
+  closeBundle() {
+    const out = join(root, process.env.AURA_OUT_DIR ?? 'dist');
+    rmSync(join(out, 'pieces'), { recursive: true, force: true });
+    for (const { url } of pieceFiles) {
+      const from = join(root, 'public', url);
+      if (!existsSync(from)) continue;
+      mkdirSync(dirname(join(out, url)), { recursive: true });
+      copyFileSync(from, join(out, url));
+    }
+  },
 };
 
 /**
@@ -63,6 +118,11 @@ const pwa = VitePWA({
     // mp3: the beat's recorded hits (ADR 0022), about 1.2 MB, and the recorded stems (ADR 0025),
     // at most 5 MB a Soundscape, so both play offline too.
     globPatterns: ['**/*.{js,css,html,woff2,png,svg,webmanifest,mp3}'],
+    // A piece's recordings are never in git (ADR 0027): precached from files.json, not dist/.
+    globIgnores: ['pieces/**'],
+    additionalManifestEntries: pieceFiles.map(({ url, sha256 }) => ({ url, revision: sha256 })),
+    // A piece's recordings are a few MB each (budget 15 MB a piece).
+    maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,
     cleanupOutdatedCaches: true,
     skipWaiting: false,
     clientsClaim: false,
@@ -71,7 +131,7 @@ const pwa = VitePWA({
 });
 
 export default defineConfig(({ command, mode }) => ({
-  plugins: [react(), ...(command === 'build' && mode !== 'test' ? [pwa] : [])],
+  plugins: [react(), ...(command === 'build' && mode !== 'test' ? [pwa, piecesInDist] : [])],
   define: {
     __APP_VERSION__: JSON.stringify(version),
     // A build stamp (e2e: two builds of one version must differ, to test updating).

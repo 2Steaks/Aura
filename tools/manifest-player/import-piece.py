@@ -1,0 +1,273 @@
+"""Import an approved soundscape-skills piece into AURA (ADR 0027, manifest-player ticket 05).
+
+    npm run import-piece -- <manifest.json> [--category relax --title "..." --description "..."
+                            --icon rain] [--soundscape <id>] [--draft] [--no-render]
+
+1. Validates the manifest with soundscape-skills' own validator and its `aura` profile, and
+   refuses, naming the layer and the reason: a status other than `approved`, anything outside the
+   player's first version (the profile's warnings; short takes it would loop), a licence AURA
+   can't ship (NC, or no licence), recordings flagged `lossy-preview` (unless `--draft`).
+2. Reads each recording from soundscape-skills' local cache (`python -m soundscape catalogue
+   fetch` there fills it) and checks its sha256 against the catalogue.
+3. Resamples each to the manifest's rate exactly as the engine does, trims it to the stretch the
+   piece can play (its usable regions, else the whole recording), and encodes it to 160 kbps MP3 in
+   `public/pieces/<id>/<asset>-<hash8>.mp3` (gitignored: uploaded on deploy, ticket 11; the hash in
+   the name lets nginx cache it for good). Over 15 MB in all is refused.
+4. Writes `src/engine/manifest/pieces/<id>/`: the manifest, the catalogue entries it plays (in
+   catalogue order, the order the engine resolves them in, with `frames` at the manifest's rate),
+   and `files.json` (every MP3's URL, frames, bytes and sha256, the credits CC BY asks for, and
+   `calibration_db`: the Python player's constant loudness gain, `stream.calibrate`).
+5. Asks for what isn't given as flags (category, title, description, icon; in a terminal only),
+   writes `soundscapes/<soundscape>/recipe.json` with the piece over the category's flagship, and
+   runs `npm run soundscape` on it (compile, render, level) unless `--no-render`.
+
+`--draft` lets a piece in `review` or still on lossy previews through, to hear it in AURA before
+sign-off: drafts play in development only, never in a production build.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+PIECES_DATA = ROOT / "src" / "engine" / "manifest" / "pieces"
+PIECES_AUDIO = ROOT / "public" / "pieces"
+SOUNDSCAPES = ROOT / "soundscapes"
+BUDGET_BYTES = 15 * 1024 * 1024
+BITRATE = "160k"
+CATEGORIES = ("focus", "adhd", "relax", "sleep")
+MAX_TITLE = 32
+MAX_DESCRIPTION = 240
+SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+SHIPPABLE_LICENCES = {"CC0", "CC-BY", "public-domain", "owned", "licensed"}
+
+
+class Refused(Exception):
+    pass
+
+
+def ts_strings(path: Path, const: str) -> list[str]:
+    """The string literals of `export const <const> = [...]` in a TypeScript file."""
+    m = re.search(rf"export const {const}\b[^=]*=\s*\[(.*?)\]", path.read_text(), re.S)
+    return re.findall(r"'([^']*)'", m.group(1)) if m else []
+
+
+def icon_names() -> list[str]:
+    text = (ROOT / "src" / "app" / "components" / "soundscape-icons.ts").read_text()
+    m = re.search(r"SOUNDSCAPE_ICONS[^=]*=\s*\{(.*?)\n\};", text, re.S)
+    return re.findall(r"^\s{2}'?([a-z0-9-]+)'?:", m.group(1), re.M) if m else []
+
+
+def validate(skills: Path, py: str, manifest_path: Path) -> list[str]:
+    """Problems from soundscape-skills' validator with the aura profile (errors and aura warnings)."""
+    out = subprocess.run([py, "-m", "soundscape", "validate", str(manifest_path), "--profile", "aura", "--json"],
+                         cwd=skills, capture_output=True, text=True)
+    try:
+        report = json.loads(out.stdout)[0]
+    except (json.JSONDecodeError, IndexError):
+        raise Refused(f"soundscape-skills' validator failed:\n{out.stderr or out.stdout}")
+    problems = []
+    for issue in report["issues"]:
+        if issue["level"] == "error" or issue["message"].startswith("aura:"):
+            problems.append(f"{issue['path']}: {issue['message']}")
+        else:
+            print(f"  note: {issue['path']}: {issue['message']}")
+    return problems
+
+
+def encode(audio, sample_rate: int) -> bytes:
+    p = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(sample_rate), "-ac", "2", "-i", "-",
+                        "-codec:a", "libmp3lame", "-b:a", BITRATE, "-f", "mp3", "-"],
+                       input=audio.astype("<f4").tobytes(), capture_output=True, check=True)
+    return p.stdout
+
+
+def credit(asset: dict) -> str | None:
+    lic = asset["licence"]
+    if not lic["type"].startswith("CC-BY"):
+        return None
+    who = lic.get("attribution", "unknown")
+    where = f", {lic['source_url']}" if lic.get("source_url") else ""
+    return f"Recording {asset['id']} by {who}{where} (CC BY)."
+
+
+def ask(label: str, current: str | None, check, suggestion: str | None = None) -> str:
+    """A flag's value, or the answer to a prompt in a terminal; refused when neither."""
+    value = current
+    while True:
+        if value is not None:
+            problem = check(value)
+            if problem is None:
+                return value
+            if not sys.stdin.isatty():
+                raise Refused(f"--{label}: {problem}")
+            print(f"  {problem}")
+        elif not sys.stdin.isatty():
+            raise Refused(f"--{label} is needed (no terminal to ask in)")
+        hint = f" [{suggestion}]" if suggestion else ""
+        value = input(f"{label}{hint}: ").strip() or suggestion
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("manifest", type=Path)
+    ap.add_argument("--skills", type=Path, default=ROOT.parent / "soundscape-skills")
+    ap.add_argument("--soundscape", help="the recipe's id (default: the manifest's)")
+    ap.add_argument("--category", choices=CATEGORIES)
+    ap.add_argument("--title")
+    ap.add_argument("--description")
+    ap.add_argument("--icon")
+    ap.add_argument("--draft", action="store_true", help="allow review status and lossy previews (dev only)")
+    ap.add_argument("--no-render", action="store_true", help="write everything but don't run npm run soundscape")
+    args = ap.parse_args(argv)
+    try:
+        return run(args)
+    except Refused as e:
+        print(f"\n✗ refused: {e}", file=sys.stderr)
+        return 1
+
+
+def run(args) -> int:
+    skills = args.skills.resolve()
+    manifest_path = args.manifest.resolve()
+    py = str(skills / ".venv" / "bin" / "python")
+    sys.path.insert(0, str(skills))
+    from soundscape.render.assets import Catalogue  # noqa: E402
+    from soundscape.render.engine import Engine  # noqa: E402
+    from soundscape.render.stream import calibrate  # noqa: E402
+
+    m = json.loads(manifest_path.read_text())
+    pid = m["id"]
+    print(f"importing {pid} rev {m['provenance']['revision']} ({m['status']})")
+
+    # 1. what it is and whether AURA can play it
+    problems = validate(skills, py, manifest_path)
+    if m["status"] != "approved" and not (args.draft and m["status"] == "review"):
+        problems.append(f"status is {m['status']}: only approved pieces are imported (--draft takes review)")
+    cat = Catalogue.load(verify_files=False)
+    e = Engine(m, cat)
+    n = e._segment_len()
+    used: dict[str, dict] = {}
+    for lid, comps in e.used.items():
+        for _, res in comps:
+            for a in res.assets:
+                used[a["id"]] = a
+                if not args.draft and "lossy-preview" in a.get("quality", {}).get("issues", []):
+                    problems.append(f"layer {lid}: {a['id']} is a lossy preview (swap in the original, or --draft)")
+                if a["licence"]["type"] not in SHIPPABLE_LICENCES:
+                    problems.append(f"layer {lid}: {a['id']} is licensed {a['licence']['type']}, which AURA can't ship")
+    for lid, layer in e.layers.items():
+        if layer["behaviour"] != "continuous":
+            continue
+        for _, res in e.used[lid]:
+            for a in res.assets:
+                regions = [r for r in (a.get("segments") or []) if (r["end_s"] - r["start_s"]) * e.sr >= n]
+                if not regions and len(e._asset_audio(a)) < n:
+                    problems.append(f"layer {lid}: {a['id']} is shorter than a segment (the player doesn't loop takes yet)")
+    if problems:
+        raise Refused("\n  " + "\n  ".join(problems))
+
+    # 2–3. the recordings: verified, resampled, trimmed, encoded
+    out_audio = PIECES_AUDIO / pid
+    out_audio.mkdir(parents=True, exist_ok=True)
+    files, credits, total = [], [], 0
+    for aid in sorted(used):
+        a = used[aid]
+        path = cat.base / a["path"]
+        if not path.exists():
+            raise Refused(f"{aid}: not in soundscape-skills' cache ({path}); run `python -m soundscape catalogue fetch` there")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != a["sha256"]:
+            raise Refused(f"{aid}: sha256 differs from the catalogue's (the cached file changed)")
+        audio = e._asset_audio(a)
+        regions = [r for r in (a.get("segments") or []) if (r["end_s"] - r["start_s"]) * e.sr >= n]
+        if regions:
+            start = min(int(r["start_s"] * e.sr) for r in regions)
+            end = min(len(audio), max(int(r["end_s"] * e.sr) for r in regions))
+        else:
+            start, end = 0, len(audio)
+        mp3 = encode(audio[start:end], e.sr)
+        digest = hashlib.sha256(mp3).hexdigest()
+        name = f"{aid}-{digest[:8]}.mp3"
+        (out_audio / name).write_bytes(mp3)
+        files.append({"asset": aid, "url": f"pieces/{pid}/{name}", "start_frame": start, "end_frame": end,
+                      "bytes": len(mp3), "sha256": digest})
+        total += len(mp3)
+        if (c := credit(a)) is not None:
+            credits.append(c)
+        print(f"  {aid}: {(end - start) / e.sr:.1f} s → {name} ({len(mp3) / 1e6:.1f} MB)")
+    keep = {Path(f["url"]).name for f in files}
+    for stale in out_audio.glob("*.mp3"):
+        if stale.name not in keep:
+            stale.unlink()
+    if total > BUDGET_BYTES:
+        raise Refused(f"{total / 1024 / 1024:.1f} MB of recordings, over the {BUDGET_BYTES // 1024 // 1024} MB budget "
+                      "(manifest-player ticket 12); the MP3s are left in public/pieces/ to inspect")
+
+    # 4. the piece's data
+    out_data = PIECES_DATA / pid
+    out_data.mkdir(parents=True, exist_ok=True)
+    frames = {aid: len(e._asset_audio(a)) for aid, a in used.items()}
+    write(out_data / "manifest.json", m)
+    write(out_data / "catalogue.json", {
+        "$comment": "Written by tools/manifest-player/import-piece.py from soundscape-skills' catalogue. Do not edit.",
+        "sample_rate": e.sr,
+        "assets": [dict(a, frames=frames[a["id"]]) for a in cat.assets if a["id"] in used],
+    })
+    write(out_data / "files.json", {
+        "$comment": "Written by tools/manifest-player/import-piece.py. The MP3s are gitignored and uploaded on deploy.",
+        "piece": pid, "draft": args.draft, "bytes": total,
+        # the Python player's own loudness calibration: the level the piece was signed off at
+        "calibration_db": round(calibrate(e), 3),
+        "files": files, "credits": credits,
+    })
+    print(f"  wrote src/engine/manifest/pieces/{pid}/ ({total / 1024 / 1024:.1f} MB of recordings)")
+
+    # 5. the Soundscape that plays it
+    sid = args.soundscape or pid
+    if not SLUG.match(sid):
+        raise Refused(f"--soundscape {sid!r} is not a slug")
+    recipe_path = SOUNDSCAPES / sid / "recipe.json"
+    recipe = json.loads(recipe_path.read_text()) if recipe_path.exists() else {}
+    claims = ts_strings(ROOT / "src" / "app" / "copy.ts", "CLAIM_WORDS")
+    icons = icon_names()
+    titles = {json.loads(p.read_text()).get("title") for p in SOUNDSCAPES.glob("*/recipe.json") if p != recipe_path}
+
+    def claim_in(text: str) -> str | None:
+        hit = next((w for w in claims if w in text.lower()), None)
+        return f"says '{hit}': describe the sound, never what it does" if hit else None
+
+    category = ask("category", args.category or recipe.get("category"),
+                   lambda v: None if v in CATEGORIES else f"one of {', '.join(CATEGORIES)}")
+    title = ask("title", args.title or recipe.get("title"),
+                lambda v: (f"at most {MAX_TITLE} characters" if not 0 < len(v) <= MAX_TITLE
+                           else "another Soundscape has it" if v in titles else claim_in(v)),
+                m.get("title", "")[:MAX_TITLE])
+    suggestion = re.split(r"(?<=\.)\s", m.get("brief", {}).get("interpretation", ""))[0][:MAX_DESCRIPTION]
+    description = ask("description", args.description or recipe.get("description"),
+                      lambda v: (f"at most {MAX_DESCRIPTION} characters" if not 0 < len(v) <= MAX_DESCRIPTION
+                                 else claim_in(v)), suggestion or None)
+    icon = ask("icon", args.icon or recipe.get("icon"),
+               lambda v: None if v in icons else f"one of {', '.join(icons)} (a new icon: ticket 06)")
+    recipe.update({"id": sid, "category": category, "title": title, "icon": icon, "description": description,
+                   "gainDb": recipe.get("gainDb", 0), "bed": recipe.get("bed", {"from": "flagship"}),
+                   "piece": {"id": pid, "gainDb": recipe.get("piece", {}).get("gainDb", 0)}})
+    recipe_path.parent.mkdir(parents=True, exist_ok=True)
+    write(recipe_path, recipe)
+    print(f"  wrote soundscapes/{sid}/recipe.json")
+    if not args.no_render:
+        return subprocess.run(["npm", "run", "soundscape", "--", f"soundscapes/{sid}"], cwd=ROOT).returncode
+    return 0
+
+
+def write(path: Path, value) -> None:
+    path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n")
+    subprocess.run(["npx", "prettier", "--write", "--log-level=warn", str(path)], cwd=ROOT, check=False)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

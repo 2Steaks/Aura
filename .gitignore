@@ -9,3 +9,5 @@ __screenshots__/
 renders/
 .vitest/
 __pycache__/
+# piece recordings: never committed, uploaded on deploy (manifest-player ticket 11)
+public/pieces/

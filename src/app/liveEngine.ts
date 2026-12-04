@@ -4,9 +4,11 @@ import {
   PRESETS,
   loadEngineWorklets,
   MODE_DEFINITIONS,
+  PIECES,
 } from '../engine/index.ts';
 import { loadBeatSamples } from './beat-samples.ts';
 import { loadRecorded } from './recorded.ts';
+import { createPieceLoader } from './pieces.ts';
 import { createEngineHost, type EngineHost } from './engine-host.ts';
 import { nowPlaying } from './now-playing.ts';
 import { browserSignals } from './platform-signals.ts';
@@ -62,6 +64,18 @@ export function createLiveEngineHost(): EngineHost {
           if (bank) engine.setRecordedBank(bank);
         });
       }, BEAT_SAMPLES_DELAY_MS);
+      // A piece's recordings (ADR 0027): the playing piece's only, loaded when it is chosen.
+      const pieces = createPieceLoader(context, (bank) => engine.setPieceBank(bank));
+      const follow = () => {
+        const id = engine.getState().piece.id;
+        pieces.load(id, (id && PIECES.get(id)?.files) || []);
+      };
+      const setMode = engine.setMode.bind(engine);
+      engine.setMode = (mode, presetId) => {
+        setMode(mode, presetId);
+        follow();
+      };
+      follow();
       return engine;
     },
   });

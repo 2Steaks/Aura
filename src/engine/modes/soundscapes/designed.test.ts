@@ -54,7 +54,7 @@ describe('a recipe', () => {
 
   it('refuses one with nothing to hear, and an events lane without a rate', () => {
     expect(compileRecipe({ ...IDENTITY }).problems).toContain(
-      'nothing to hear: give it a bed, a beat, a nature scene or a recorded lane',
+      'nothing to hear: give it a bed, a beat, a nature scene, a recorded lane or a piece',
     );
     expect(
       compileRecipe({ ...IDENTITY, recorded: [{ set: 'pops', mode: 'events', level: 0.5 }] })
@@ -122,6 +122,24 @@ describe('a recipe as a Preset', () => {
       'recorded set "nowhere" is not in recorded-sets.json',
       'recorded set "evening" holds phrases, not one-shots for an events lane',
       'controls has an unknown control "volume-knob"',
+    ]);
+  });
+
+  it('plays an imported piece under its bed, and refuses one not imported', () => {
+    const { file, problems } = compileRecipe({
+      ...IDENTITY,
+      category: 'sleep',
+      bed: { from: 'flagship' },
+      piece: { id: 'rain-on-tent-pine-forest', gainDb: -3 },
+    });
+    expect(problems).toEqual([]);
+    if (!file) return;
+    expect(engineProblems(file)).toEqual([]);
+    const preset = designedPreset(file, flagshipPreset('sleep'));
+    expect(preset.piece).toMatchObject({ id: 'rain-on-tent-pine-forest', gainDb: -3 });
+    expect(preset.piece?.calibrationDb).toBeCloseTo(4.7, 1);
+    expect(engineProblems({ ...file, piece: { id: 'not-imported' } })).toEqual([
+      'piece "not-imported" is not imported (npm run import-piece)',
     ]);
   });
 });

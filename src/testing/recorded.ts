@@ -3,7 +3,13 @@
  * recorded lanes is measured with them, not as its bed alone. Fetched once from the dev server
  * (`public/`), decoded once per sample rate.
  */
-import { RECORDED_SETS, type ModePreset, type RecordedBank } from '../engine/index.ts';
+import {
+  RECORDED_SETS,
+  type ModePreset,
+  type PieceBank,
+  type PieceFile,
+  type RecordedBank,
+} from '../engine/index.ts';
 
 const files = new Map<string, Promise<ArrayBuffer>>();
 const banks = new Map<number, Promise<RecordedBank>>();
@@ -38,11 +44,30 @@ export function testRecorded(context: BaseAudioContext): Promise<RecordedBank> {
   return pending;
 }
 
-/** Hand a Soundscape's engine its recordings; nothing for one without recorded lanes. */
+/**
+ * A piece's recordings (ADR 0027), fetched from the dev server's `public/pieces/` (the import
+ * writes them there; they are never committed, so a fresh clone imports first).
+ */
+export async function testPieceBank(context: BaseAudioContext, files: readonly PieceFile[]) {
+  const decoded = await Promise.all(
+    files.map(
+      async (file) =>
+        [file.asset, context.decodeAudioData((await fetched(file.url)).slice(0))] as const,
+    ),
+  );
+  return new Map(
+    await Promise.all(decoded.map(async ([id, buffer]) => [id, await buffer] as const)),
+  );
+}
+
+/** Hand a Soundscape's engine its recordings; nothing for one without recorded lanes or piece. */
 export async function withRecorded(
-  engine: { setRecordedBank(bank: RecordedBank): void },
+  engine: { setRecordedBank(bank: RecordedBank): void; setPieceBank?(bank: PieceBank): void },
   context: BaseAudioContext,
-  preset: Pick<ModePreset, 'recorded'>,
+  preset: Pick<ModePreset, 'recorded' | 'piece'>,
 ): Promise<void> {
   if (preset.recorded?.length) engine.setRecordedBank(await testRecorded(context));
+  if (preset.piece?.files && engine.setPieceBank) {
+    engine.setPieceBank(await testPieceBank(context, preset.piece.files));
+  }
 }

@@ -50,7 +50,11 @@ describe.skipIf(!PRESET)('soundscape preview', () => {
     engine.start();
     const rendered = await context.startRendering();
     assertNumericallyClean(rendered);
-    assertNoClicks(rendered, undefined, SPAN);
+    // A soundscape-skills piece's recordings (rain on canvas, drips) are full of real transients
+    // the click detector, made for synthesis, takes for clicks (ADR 0027: Rainfall's own source
+    // files trip it in 38 of 40 ten-second windows). Its joins are held click-free on smooth test
+    // tones instead (`src/engine/manifest/player.test.ts`).
+    if (!preset.piece) assertNoClicks(rendered, undefined, SPAN);
     const name = preset.id.slice(preset.mode.length + 1);
     const wav = await saveRender(rendered, `soundscape-${name}`, { enabled: true });
 

@@ -20,4 +20,17 @@ describe('credits', () => {
     });
     expect(lines).toEqual(['Whales, by someone', ...COURTESY_CREDITS]);
   });
+
+  it('credits the recordings of a piece a Soundscape plays, and no other piece', () => {
+    const piece = (credits: string[]) => ({
+      id: 'p',
+      manifest: {} as never,
+      catalogue: [],
+      credits,
+    });
+    expect(creditLines({}, [{ piece: piece(['Rain, by someone (CC BY).']) }, {}])).toEqual([
+      'Rain, by someone (CC BY).',
+      ...COURTESY_CREDITS,
+    ]);
+  });
 });

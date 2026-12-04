@@ -242,6 +242,7 @@ export function compileRecipe(recipe: unknown, natureManifest?: unknown): Compil
     ...pick('pulse'),
     ...(nature ? { nature } : {}),
     ...pick('recorded'),
+    ...pick('piece'),
     ...pick('controls'),
     ...(matches.length > 0 ? { layers: matches } : {}),
   };

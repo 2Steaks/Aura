@@ -22,12 +22,17 @@ export async function buildForTests(stamp = ''): Promise<void> {
   // wait for a paused session to end.
   process.env.VITE_AURA_SESSION_GRACE_MS = String(E2E_SESSION_GRACE_MS);
   process.env.AURA_BUILD = stamp;
+  // A clone may lack the pieces' audio (never in git): precache only what is on disk.
+  process.env.AURA_PIECES_ON_DISK = '1';
+  process.env.AURA_OUT_DIR = E2E_OUT_DIR;
   try {
     await build({ logLevel: 'silent', build: { outDir: E2E_OUT_DIR, emptyOutDir: true } });
   } finally {
     delete process.env.VITE_AURA_TEST_HOOK;
     delete process.env.VITE_AURA_SESSION_GRACE_MS;
     delete process.env.AURA_BUILD;
+    delete process.env.AURA_PIECES_ON_DISK;
+    delete process.env.AURA_OUT_DIR;
   }
 }
 

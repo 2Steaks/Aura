@@ -55,6 +55,15 @@ export interface DesignedLane {
   readonly maxVoices?: number;
 }
 
+/**
+ * A soundscape-skills piece (ADR 0027), by its manifest id in `src/engine/manifest/pieces/`,
+ * played under the bed at `gainDb` (its levelling against the music, ticket 07).
+ */
+export interface DesignedPiece {
+  readonly id: string;
+  readonly gainDb?: number;
+}
+
 /** A compiled Soundscape file, as the soundscape tool writes it. */
 export interface DesignedSoundscape {
   readonly id: string;
@@ -70,6 +79,7 @@ export interface DesignedSoundscape {
   /** A Nature scene (ADR 0024): a fixed mix of up to four Nature sources. */
   readonly nature?: NatureScene;
   readonly recorded?: readonly DesignedLane[];
+  readonly piece?: DesignedPiece;
   /** The controls it shows (`SOUNDSCAPE_CONTROLS`); derived from what it has when absent. */
   readonly controls?: readonly string[];
 }
@@ -202,6 +212,17 @@ export function designedProblems(value: unknown): string[] {
       });
     }
   }
+  if (value.piece !== undefined) {
+    const piece = value.piece;
+    if (!isRecord(piece) || typeof piece.id !== 'string' || !SLUG.test(piece.id)) {
+      problems.push('piece.id is not a slug');
+    } else {
+      if (piece.gainDb !== undefined && !(isFinite(piece.gainDb) && Math.abs(piece.gainDb) <= 24)) {
+        problems.push('piece.gainDb is not within ±24');
+      }
+      audible = true;
+    }
+  }
   if (value.controls !== undefined) {
     if (
       !Array.isArray(value.controls) ||
@@ -211,6 +232,8 @@ export function designedProblems(value: unknown): string[] {
     }
   }
   if (!audible)
-    problems.push('nothing to hear: give it a bed, a beat, a nature scene or a recorded lane');
+    problems.push(
+      'nothing to hear: give it a bed, a beat, a nature scene, a recorded lane or a piece',
+    );
   return problems;
 }

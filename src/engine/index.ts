@@ -58,9 +58,11 @@ export {
   type Piece,
   type PieceBank,
   type PieceLayerSetting,
+  type PieceFile,
   type PieceLayerState,
   type PieceState,
 } from './manifest/player.ts';
+export { PIECES, type ImportedPiece } from './manifest/pieces.ts';
 export { ENGINE_DECISIONS_VERSION, type CatalogueAsset, type Manifest } from './manifest/plan.ts';
 export type {
   MacroDefaults,

@@ -13,6 +13,7 @@ import { isLayerId, LAYER_IDS, type LayerId } from '../../layers/registry.ts';
 import { PULSE_STYLES, pulseTempoRange, type PulseStyle } from '../../layers/pulse.ts';
 import { BEAT_KITS, type BeatKit } from '../../pulse/beat-bank.ts';
 import { RECORDED_SETS, type RecordedLane } from '../../recorded/recorded-bus.ts';
+import { PIECES } from '../../manifest/pieces.ts';
 import {
   SOUNDSCAPE_CONTROLS,
   type ModePreset,
@@ -62,6 +63,9 @@ export function engineProblems(file: DesignedSoundscape): string[] {
   for (const control of file.controls ?? []) {
     if (!isControl(control)) problems.push(`controls has an unknown control "${control}"`);
   }
+  if (file.piece && !PIECES.has(file.piece.id)) {
+    problems.push(`piece "${file.piece.id}" is not imported (npm run import-piece)`);
+  }
   return problems;
 }
 
@@ -106,6 +110,8 @@ export function designedPreset(file: DesignedSoundscape, flagship: ModePreset): 
   }
   const texture = file.bed?.texture;
   const recorded = (file.recorded ?? []) as readonly RecordedLane[];
+  const imported = file.piece ? PIECES.get(file.piece.id) : undefined;
+  const piece = imported ? { ...imported, gainDb: file.piece?.gainDb ?? 0 } : undefined;
   return {
     id,
     mode,
@@ -115,6 +121,7 @@ export function designedPreset(file: DesignedSoundscape, flagship: ModePreset): 
     controls: file.controls ? file.controls.filter(isControl) : derivedControls(file),
     ...(file.nature ? { nature: file.nature } : {}),
     ...(recorded.length > 0 ? { recorded } : {}),
+    ...(piece ? { piece } : {}),
     // Without the flagship's music, no Scenes (the Mode's would bring the Layers back), and
     // nature's acceptance profile: what plays is recordings and nature, not the Mode's music.
     ...(music ? {} : { scenes: [], acceptance: 'nature' as const }),
