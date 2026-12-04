@@ -35,6 +35,7 @@ Refused at import with a reason: `duration.mode: fixed`, procedural sources, int
 ## Budgets and limits
 
 - 15 MB per piece, 160 kbps MP3 stereo at 48 kHz, precached.
+- Piece audio is never committed: the import writes it to gitignored `public/pieces/`, a committed `files.json` lists it with hashes for the precache, and a deploy uploads it to a volume nginx serves (ticket 11).
 - Loudness: one static gain to the Mode's target; the Mode's profile with Nature's high (≤ 15%) and presence (≤ 25%) ceilings.
 - Licences: CC0, public domain, CC BY (with a credit in Settings → Credits). Never NC.
 
@@ -44,4 +45,4 @@ Events and phrase pools (needs numpy's ziggurat normal and exponential), trigger
 
 ## Tickets
 
-`issues/01`–`10`. Order: 01 → 02 → 03 → 04 → 05/06 → 07 → 08 → 09. Ticket 01 can start now; 02 waits for handoff H1, and 08 for H2.
+`issues/01`–`11`. Order: 01 → 02 → 03 → 04 → 05/06 → 11 → 07 → 08 → 09. Ticket 01 can start now. 02 can start once soundscape-skills' `aura-plan` branch (handoff H1) is merged; 08 waits for the owner's sign-off of Rainfall rev 5 (H2, originals swapped in).
