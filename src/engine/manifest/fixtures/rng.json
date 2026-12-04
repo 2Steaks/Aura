@@ -1,0 +1,2022 @@
+{
+  "$comment": "Written by tools/manifest-player/rng-fixtures.py from real numpy. Do not edit.",
+  "numpy": "2.5.5",
+  "cases": [
+    {
+      "seed": "42",
+      "keys": ["bed-rain-tent", "segment", 0, 0],
+      "calls": [
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "7386873253332346501"
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.774172387125279
+        },
+        {
+          "method": "integers",
+          "args": [0, 10],
+          "result": 7
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.3534934459527469
+        },
+        {
+          "method": "integers",
+          "args": [0, 30000001],
+          "result": 4598930
+        },
+        {
+          "method": "integers",
+          "args": [0, 2],
+          "result": 1
+        },
+        {
+          "method": "uniform",
+          "args": [-1, 1],
+          "result": -0.9441384736579497
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 1516815428
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 2226737307
+        },
+        {
+          "method": "integers",
+          "args": [-5, 5],
+          "result": 1
+        },
+        {
+          "method": "integers",
+          "args": [0, 1099511627783],
+          "result": 162626288316
+        },
+        {
+          "method": "uniform",
+          "args": [40, 90],
+          "result": 79.8404705082824
+        },
+        {
+          "method": "uniform",
+          "args": [0, 3.7],
+          "result": 0.8015025595017153
+        },
+        {
+          "method": "uniform",
+          "args": [-0.25, 0.001],
+          "result": -0.19029185957345335
+        },
+        {
+          "method": "uniform",
+          "args": [60, 180],
+          "result": 115.88423472494767
+        },
+        {
+          "method": "integers",
+          "args": [0, 3],
+          "result": 0
+        },
+        {
+          "method": "choice",
+          "args": [[-85, -70, -55, 55, 70, 85]],
+          "result": 85.0
+        },
+        {
+          "method": "integers",
+          "args": [0, 1],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [10, 2147483648],
+          "result": 2055930098
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.8704487146126381
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 5
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 4
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 0
+        },
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "6898197775003050694"
+        }
+      ]
+    },
+    {
+      "seed": "42",
+      "keys": ["bed-rain-tent", "segment", 17, 0],
+      "calls": [
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "10411062115390005594"
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.08505398348642046
+        },
+        {
+          "method": "integers",
+          "args": [0, 10],
+          "result": 8
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.4481944931210743
+        },
+        {
+          "method": "integers",
+          "args": [0, 30000001],
+          "result": 29668463
+        },
+        {
+          "method": "integers",
+          "args": [0, 2],
+          "result": 1
+        },
+        {
+          "method": "uniform",
+          "args": [-1, 1],
+          "result": 0.5842749450442473
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 3302201661
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 3662154304
+        },
+        {
+          "method": "integers",
+          "args": [-5, 5],
+          "result": -5
+        },
+        {
+          "method": "integers",
+          "args": [0, 1099511627783],
+          "result": 531091427872
+        },
+        {
+          "method": "uniform",
+          "args": [40, 90],
+          "result": 50.053766118860196
+        },
+        {
+          "method": "uniform",
+          "args": [0, 3.7],
+          "result": 0.7581199463968562
+        },
+        {
+          "method": "uniform",
+          "args": [-0.25, 0.001],
+          "result": -0.018259566167642117
+        },
+        {
+          "method": "uniform",
+          "args": [60, 180],
+          "result": 172.60015102360416
+        },
+        {
+          "method": "integers",
+          "args": [0, 3],
+          "result": 2
+        },
+        {
+          "method": "choice",
+          "args": [[-85, -70, -55, 55, 70, 85]],
+          "result": -70.0
+        },
+        {
+          "method": "integers",
+          "args": [0, 1],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [10, 2147483648],
+          "result": 218527137
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.8022054085532732
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 4
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 5
+        },
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "1424054781407676340"
+        }
+      ]
+    },
+    {
+      "seed": "42",
+      "keys": ["bed-rain-tent", "drift-period"],
+      "calls": [
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "5883870340140639977"
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.7982576034210076
+        },
+        {
+          "method": "integers",
+          "args": [0, 10],
+          "result": 1
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.5142252065367453
+        },
+        {
+          "method": "integers",
+          "args": [0, 30000001],
+          "result": 22689091
+        },
+        {
+          "method": "integers",
+          "args": [0, 2],
+          "result": 0
+        },
+        {
+          "method": "uniform",
+          "args": [-1, 1],
+          "result": -0.18313340653973764
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 3567106675
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 1254973288
+        },
+        {
+          "method": "integers",
+          "args": [-5, 5],
+          "result": 4
+        },
+        {
+          "method": "integers",
+          "args": [0, 1099511627783],
+          "result": 717833206396
+        },
+        {
+          "method": "uniform",
+          "args": [40, 90],
+          "result": 88.6498712572762
+        },
+        {
+          "method": "uniform",
+          "args": [0, 3.7],
+          "result": 2.1362173771916755
+        },
+        {
+          "method": "uniform",
+          "args": [-0.25, 0.001],
+          "result": -0.1401741982282225
+        },
+        {
+          "method": "uniform",
+          "args": [60, 180],
+          "result": 83.00911486556441
+        },
+        {
+          "method": "integers",
+          "args": [0, 3],
+          "result": 0
+        },
+        {
+          "method": "choice",
+          "args": [[-85, -70, -55, 55, 70, 85]],
+          "result": -85.0
+        },
+        {
+          "method": "integers",
+          "args": [0, 1],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [10, 2147483648],
+          "result": 2078795599
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.06546645617419233
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 6
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 1
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 1
+        },
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "15861769863269223237"
+        }
+      ]
+    },
+    {
+      "seed": "42",
+      "keys": ["bed-rain-tent", "drift", 0],
+      "calls": [
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "8271303092533790814"
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.028325753195819425
+        },
+        {
+          "method": "integers",
+          "args": [0, 10],
+          "result": 9
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.6435923799885107
+        },
+        {
+          "method": "integers",
+          "args": [0, 30000001],
+          "result": 17443133
+        },
+        {
+          "method": "integers",
+          "args": [0, 2],
+          "result": 0
+        },
+        {
+          "method": "uniform",
+          "args": [-1, 1],
+          "result": -0.5583406238750683
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 2159002043
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 438705258
+        },
+        {
+          "method": "integers",
+          "args": [-5, 5],
+          "result": -1
+        },
+        {
+          "method": "integers",
+          "args": [0, 1099511627783],
+          "result": 934908785134
+        },
+        {
+          "method": "uniform",
+          "args": [40, 90],
+          "result": 71.46812350712177
+        },
+        {
+          "method": "uniform",
+          "args": [0, 3.7],
+          "result": 0.21498247221588937
+        },
+        {
+          "method": "uniform",
+          "args": [-0.25, 0.001],
+          "result": -0.11214239302998877
+        },
+        {
+          "method": "uniform",
+          "args": [60, 180],
+          "result": 118.2879578348718
+        },
+        {
+          "method": "integers",
+          "args": [0, 3],
+          "result": 0
+        },
+        {
+          "method": "choice",
+          "args": [[-85, -70, -55, 55, 70, 85]],
+          "result": 85.0
+        },
+        {
+          "method": "integers",
+          "args": [0, 1],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [10, 2147483648],
+          "result": 1817759922
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.4825171408830857
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 4
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 6
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 2
+        },
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "621392564237627125"
+        }
+      ]
+    },
+    {
+      "seed": "42",
+      "keys": ["bed-rain-tent", "drift", 123],
+      "calls": [
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "5444892167136792699"
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.8193738617546703
+        },
+        {
+          "method": "integers",
+          "args": [0, 10],
+          "result": 9
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.9563052969260534
+        },
+        {
+          "method": "integers",
+          "args": [0, 30000001],
+          "result": 2144286
+        },
+        {
+          "method": "integers",
+          "args": [0, 2],
+          "result": 0
+        },
+        {
+          "method": "uniform",
+          "args": [-1, 1],
+          "result": -0.24541493282622984
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 1143661474
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 3584863523
+        },
+        {
+          "method": "integers",
+          "args": [-5, 5],
+          "result": -2
+        },
+        {
+          "method": "integers",
+          "args": [0, 1099511627783],
+          "result": 422899704598
+        },
+        {
+          "method": "uniform",
+          "args": [40, 90],
+          "result": 88.81118341678246
+        },
+        {
+          "method": "uniform",
+          "args": [0, 3.7],
+          "result": 0.11078524036155087
+        },
+        {
+          "method": "uniform",
+          "args": [-0.25, 0.001],
+          "result": -0.2173430249266159
+        },
+        {
+          "method": "uniform",
+          "args": [60, 180],
+          "result": 84.97628017181422
+        },
+        {
+          "method": "integers",
+          "args": [0, 3],
+          "result": 1
+        },
+        {
+          "method": "choice",
+          "args": [[-85, -70, -55, 55, 70, 85]],
+          "result": -55.0
+        },
+        {
+          "method": "integers",
+          "args": [0, 1],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [10, 2147483648],
+          "result": 1909398959
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.4045243358694999
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 3
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 1
+        },
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "16608221816256971570"
+        }
+      ]
+    },
+    {
+      "seed": "42",
+      "keys": ["bed-rain-tent", "placement"],
+      "calls": [
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "2536545510985572382"
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.8046527055733758
+        },
+        {
+          "method": "integers",
+          "args": [0, 10],
+          "result": 5
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.011379589973117055
+        },
+        {
+          "method": "integers",
+          "args": [0, 30000001],
+          "result": 21270981
+        },
+        {
+          "method": "integers",
+          "args": [0, 2],
+          "result": 0
+        },
+        {
+          "method": "uniform",
+          "args": [-1, 1],
+          "result": -0.18839865059295935
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 4201943078
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 3692348165
+        },
+        {
+          "method": "integers",
+          "args": [-5, 5],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [0, 1099511627783],
+          "result": 627808757176
+        },
+        {
+          "method": "uniform",
+          "args": [40, 90],
+          "result": 62.535712034987185
+        },
+        {
+          "method": "uniform",
+          "args": [0, 3.7],
+          "result": 1.479121165278963
+        },
+        {
+          "method": "uniform",
+          "args": [-0.25, 0.001],
+          "result": -0.16706403780636372
+        },
+        {
+          "method": "uniform",
+          "args": [60, 180],
+          "result": 96.70462138358799
+        },
+        {
+          "method": "integers",
+          "args": [0, 3],
+          "result": 1
+        },
+        {
+          "method": "choice",
+          "args": [[-85, -70, -55, 55, 70, 85]],
+          "result": -70.0
+        },
+        {
+          "method": "integers",
+          "args": [0, 1],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [10, 2147483648],
+          "result": 852183855
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.19275923699369257
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 6
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 6
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 0
+        },
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "6099677769552849163"
+        }
+      ]
+    },
+    {
+      "seed": "20261130",
+      "keys": ["texture-canopy-wind", "segment", 3, 1],
+      "calls": [
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "11980950546633822703"
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.016851774917939766
+        },
+        {
+          "method": "integers",
+          "args": [0, 10],
+          "result": 0
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.1133865913448211
+        },
+        {
+          "method": "integers",
+          "args": [0, 30000001],
+          "result": 27803983
+        },
+        {
+          "method": "integers",
+          "args": [0, 2],
+          "result": 1
+        },
+        {
+          "method": "uniform",
+          "args": [-1, 1],
+          "result": 0.36246020471544527
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 2087176770
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 1578909249
+        },
+        {
+          "method": "integers",
+          "args": [-5, 5],
+          "result": 4
+        },
+        {
+          "method": "integers",
+          "args": [0, 1099511627783],
+          "result": 419441204006
+        },
+        {
+          "method": "uniform",
+          "args": [40, 90],
+          "result": 53.99354134655265
+        },
+        {
+          "method": "uniform",
+          "args": [0, 3.7],
+          "result": 0.8244750667831731
+        },
+        {
+          "method": "uniform",
+          "args": [-0.25, 0.001],
+          "result": -0.12562694385932696
+        },
+        {
+          "method": "uniform",
+          "args": [60, 180],
+          "result": 60.095403045242634
+        },
+        {
+          "method": "integers",
+          "args": [0, 3],
+          "result": 0
+        },
+        {
+          "method": "choice",
+          "args": [[-85, -70, -55, 55, 70, 85]],
+          "result": 70.0
+        },
+        {
+          "method": "integers",
+          "args": [0, 1],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [10, 2147483648],
+          "result": 1797279183
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.4032946595822381
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 6
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 4
+        },
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "9854907281263348815"
+        }
+      ]
+    },
+    {
+      "seed": "20261130",
+      "keys": ["bed-forest-air", "drift", 40],
+      "calls": [
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "2256849982087343909"
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.9991656527690581
+        },
+        {
+          "method": "integers",
+          "args": [0, 10],
+          "result": 7
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.30104996572934806
+        },
+        {
+          "method": "integers",
+          "args": [0, 30000001],
+          "result": 12607362
+        },
+        {
+          "method": "integers",
+          "args": [0, 2],
+          "result": 1
+        },
+        {
+          "method": "uniform",
+          "args": [-1, 1],
+          "result": 0.3594915612159504
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 417786591
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 4215997036
+        },
+        {
+          "method": "integers",
+          "args": [-5, 5],
+          "result": 4
+        },
+        {
+          "method": "integers",
+          "args": [0, 1099511627783],
+          "result": 457079260543
+        },
+        {
+          "method": "uniform",
+          "args": [40, 90],
+          "result": 83.45050888475298
+        },
+        {
+          "method": "uniform",
+          "args": [0, 3.7],
+          "result": 1.2466056571142925
+        },
+        {
+          "method": "uniform",
+          "args": [-0.25, 0.001],
+          "result": -0.23160301521952753
+        },
+        {
+          "method": "uniform",
+          "args": [60, 180],
+          "result": 129.3011769345418
+        },
+        {
+          "method": "integers",
+          "args": [0, 3],
+          "result": 1
+        },
+        {
+          "method": "choice",
+          "args": [[-85, -70, -55, 55, 70, 85]],
+          "result": 85.0
+        },
+        {
+          "method": "integers",
+          "args": [0, 1],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [10, 2147483648],
+          "result": 1288272779
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.6235401454504431
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 1
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 6
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 2
+        },
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "8245882801468951147"
+        }
+      ]
+    },
+    {
+      "seed": "20261130",
+      "keys": ["event-robin", "onsets", "cycle", 2],
+      "calls": [
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "7539126380111951138"
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.09072326058150892
+        },
+        {
+          "method": "integers",
+          "args": [0, 10],
+          "result": 5
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.9345012526736456
+        },
+        {
+          "method": "integers",
+          "args": [0, 30000001],
+          "result": 25101817
+        },
+        {
+          "method": "integers",
+          "args": [0, 2],
+          "result": 0
+        },
+        {
+          "method": "uniform",
+          "args": [-1, 1],
+          "result": 0.16013448514348894
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 2062274267
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 1964811564
+        },
+        {
+          "method": "integers",
+          "args": [-5, 5],
+          "result": -2
+        },
+        {
+          "method": "integers",
+          "args": [0, 1099511627783],
+          "result": 403119980728
+        },
+        {
+          "method": "uniform",
+          "args": [40, 90],
+          "result": 86.29604595343082
+        },
+        {
+          "method": "uniform",
+          "args": [0, 3.7],
+          "result": 1.5085688091468477
+        },
+        {
+          "method": "uniform",
+          "args": [-0.25, 0.001],
+          "result": -0.14293025426756395
+        },
+        {
+          "method": "uniform",
+          "args": [60, 180],
+          "result": 65.42059509484562
+        },
+        {
+          "method": "integers",
+          "args": [0, 3],
+          "result": 2
+        },
+        {
+          "method": "choice",
+          "args": [[-85, -70, -55, 55, 70, 85]],
+          "result": 70.0
+        },
+        {
+          "method": "integers",
+          "args": [0, 1],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [10, 2147483648],
+          "result": 207755258
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.3271987850386139
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 6
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 1
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 0
+        },
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "11577119186976473503"
+        }
+      ]
+    },
+    {
+      "seed": "20261130",
+      "keys": ["reverb"],
+      "calls": [
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "5255844185019430938"
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.4547853086910516
+        },
+        {
+          "method": "integers",
+          "args": [0, 10],
+          "result": 6
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.0014670857827833172
+        },
+        {
+          "method": "integers",
+          "args": [0, 30000001],
+          "result": 13953917
+        },
+        {
+          "method": "integers",
+          "args": [0, 2],
+          "result": 0
+        },
+        {
+          "method": "uniform",
+          "args": [-1, 1],
+          "result": -0.4214196404550212
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 3286653457
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 1578129471
+        },
+        {
+          "method": "integers",
+          "args": [-5, 5],
+          "result": -3
+        },
+        {
+          "method": "integers",
+          "args": [0, 1099511627783],
+          "result": 1041136071177
+        },
+        {
+          "method": "uniform",
+          "args": [40, 90],
+          "result": 82.0232757453156
+        },
+        {
+          "method": "uniform",
+          "args": [0, 3.7],
+          "result": 0.998384725255108
+        },
+        {
+          "method": "uniform",
+          "args": [-0.25, 0.001],
+          "result": -0.18735314691538435
+        },
+        {
+          "method": "uniform",
+          "args": [60, 180],
+          "result": 164.70962799755364
+        },
+        {
+          "method": "integers",
+          "args": [0, 3],
+          "result": 0
+        },
+        {
+          "method": "choice",
+          "args": [[-85, -70, -55, 55, 70, 85]],
+          "result": 70.0
+        },
+        {
+          "method": "integers",
+          "args": [0, 1],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [10, 2147483648],
+          "result": 1165139612
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.8644864797219592
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 2
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 6
+        },
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "124972730517600722"
+        }
+      ]
+    },
+    {
+      "seed": "0",
+      "keys": [],
+      "calls": [
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "11749869230777074271"
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.2697867137638703
+        },
+        {
+          "method": "integers",
+          "args": [0, 10],
+          "result": 3
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.016527635528529094
+        },
+        {
+          "method": "integers",
+          "args": [0, 30000001],
+          "result": 1229205
+        },
+        {
+          "method": "integers",
+          "args": [0, 2],
+          "result": 0
+        },
+        {
+          "method": "uniform",
+          "args": [-1, 1],
+          "result": 0.8255111545554434
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 3492969080
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 2163061375
+        },
+        {
+          "method": "integers",
+          "args": [-5, 5],
+          "result": 1
+        },
+        {
+          "method": "integers",
+          "args": [0, 1099511627783],
+          "result": 802089951229
+        },
+        {
+          "method": "uniform",
+          "args": [40, 90],
+          "result": 67.18124957327115
+        },
+        {
+          "method": "uniform",
+          "args": [0, 3.7],
+          "result": 3.4597679680147424
+        },
+        {
+          "method": "uniform",
+          "args": [-0.25, 0.001],
+          "result": -0.04522075791549543
+        },
+        {
+          "method": "uniform",
+          "args": [60, 180],
+          "result": 60.32862002041777
+        },
+        {
+          "method": "integers",
+          "args": [0, 3],
+          "result": 1
+        },
+        {
+          "method": "choice",
+          "args": [[-85, -70, -55, 55, 70, 85]],
+          "result": 85.0
+        },
+        {
+          "method": "integers",
+          "args": [0, 1],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [10, 2147483648],
+          "result": 1190382227
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.7296554464299441
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 5
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 1
+        },
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "15922840670408769294"
+        }
+      ]
+    },
+    {
+      "seed": "0",
+      "keys": ["x"],
+      "calls": [
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "14792098528923663748"
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.8451448317291824
+        },
+        {
+          "method": "integers",
+          "args": [0, 10],
+          "result": 7
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.9714456598443993
+        },
+        {
+          "method": "integers",
+          "args": [0, 30000001],
+          "result": 28684376
+        },
+        {
+          "method": "integers",
+          "args": [0, 2],
+          "result": 0
+        },
+        {
+          "method": "uniform",
+          "args": [-1, 1],
+          "result": -0.19334277483354878
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 520365985
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 157619394
+        },
+        {
+          "method": "integers",
+          "args": [-5, 5],
+          "result": 2
+        },
+        {
+          "method": "integers",
+          "args": [0, 1099511627783],
+          "result": 191010143240
+        },
+        {
+          "method": "uniform",
+          "args": [40, 90],
+          "result": 83.68160005317246
+        },
+        {
+          "method": "uniform",
+          "args": [0, 3.7],
+          "result": 3.5210781872384755
+        },
+        {
+          "method": "uniform",
+          "args": [-0.25, 0.001],
+          "result": -0.04559049626844957
+        },
+        {
+          "method": "uniform",
+          "args": [60, 180],
+          "result": 84.04527195095575
+        },
+        {
+          "method": "integers",
+          "args": [0, 3],
+          "result": 1
+        },
+        {
+          "method": "choice",
+          "args": [[-85, -70, -55, 55, 70, 85]],
+          "result": 85.0
+        },
+        {
+          "method": "integers",
+          "args": [0, 1],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [10, 2147483648],
+          "result": 677884955
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.8771170064009627
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 4
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 1
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 4
+        },
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "14292420768689709067"
+        }
+      ]
+    },
+    {
+      "seed": "7",
+      "keys": ["ünïcode-layer", "segment", 1, 0],
+      "calls": [
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "1492525595871306601"
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.04374667968377188
+        },
+        {
+          "method": "integers",
+          "args": [0, 10],
+          "result": 5
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.23948129339728752
+        },
+        {
+          "method": "integers",
+          "args": [0, 30000001],
+          "result": 25610193
+        },
+        {
+          "method": "integers",
+          "args": [0, 2],
+          "result": 0
+        },
+        {
+          "method": "uniform",
+          "args": [-1, 1],
+          "result": 0.09191754171968713
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 3977041107
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 292805569
+        },
+        {
+          "method": "integers",
+          "args": [-5, 5],
+          "result": -3
+        },
+        {
+          "method": "integers",
+          "args": [0, 1099511627783],
+          "result": 547595139437
+        },
+        {
+          "method": "uniform",
+          "args": [40, 90],
+          "result": 54.006520557570866
+        },
+        {
+          "method": "uniform",
+          "args": [0, 3.7],
+          "result": 3.2389123454015603
+        },
+        {
+          "method": "uniform",
+          "args": [-0.25, 0.001],
+          "result": -0.10009719990670322
+        },
+        {
+          "method": "uniform",
+          "args": [60, 180],
+          "result": 75.70439806226668
+        },
+        {
+          "method": "integers",
+          "args": [0, 3],
+          "result": 1
+        },
+        {
+          "method": "choice",
+          "args": [[-85, -70, -55, 55, 70, 85]],
+          "result": -85.0
+        },
+        {
+          "method": "integers",
+          "args": [0, 1],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [10, 2147483648],
+          "result": 1944448023
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.3543743578454137
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 4
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 2
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 3
+        },
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "18231383708059403529"
+        }
+      ]
+    },
+    {
+      "seed": "4294967295",
+      "keys": ["a", "b", "c", "d", "e", "f"],
+      "calls": [
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "955668701654510000"
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.48676437049275045
+        },
+        {
+          "method": "integers",
+          "args": [0, 10],
+          "result": 5
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.14284310808430312
+        },
+        {
+          "method": "integers",
+          "args": [0, 30000001],
+          "result": 23094510
+        },
+        {
+          "method": "integers",
+          "args": [0, 2],
+          "result": 0
+        },
+        {
+          "method": "uniform",
+          "args": [-1, 1],
+          "result": -0.6518250669746553
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 912693827
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 726121918
+        },
+        {
+          "method": "integers",
+          "args": [-5, 5],
+          "result": 2
+        },
+        {
+          "method": "integers",
+          "args": [0, 1099511627783],
+          "result": 1064247690589
+        },
+        {
+          "method": "uniform",
+          "args": [40, 90],
+          "result": 50.075226092354086
+        },
+        {
+          "method": "uniform",
+          "args": [0, 3.7],
+          "result": 0.3015690493873672
+        },
+        {
+          "method": "uniform",
+          "args": [-0.25, 0.001],
+          "result": -0.012193354250667974
+        },
+        {
+          "method": "uniform",
+          "args": [60, 180],
+          "result": 123.59529952354451
+        },
+        {
+          "method": "integers",
+          "args": [0, 3],
+          "result": 2
+        },
+        {
+          "method": "choice",
+          "args": [[-85, -70, -55, 55, 70, 85]],
+          "result": -70.0
+        },
+        {
+          "method": "integers",
+          "args": [0, 1],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [10, 2147483648],
+          "result": 760575821
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.7531264160108344
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 2
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 5
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 3
+        },
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "11165209618221682639"
+        }
+      ]
+    },
+    {
+      "seed": "4294967296",
+      "keys": ["large-seed"],
+      "calls": [
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "7516466728515336745"
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.9036939280099524
+        },
+        {
+          "method": "integers",
+          "args": [0, 10],
+          "result": 7
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.060221693810990184
+        },
+        {
+          "method": "integers",
+          "args": [0, 30000001],
+          "result": 28479949
+        },
+        {
+          "method": "integers",
+          "args": [0, 2],
+          "result": 0
+        },
+        {
+          "method": "uniform",
+          "args": [-1, 1],
+          "result": -0.23626861955571488
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 3120620280
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 2302458537
+        },
+        {
+          "method": "integers",
+          "args": [-5, 5],
+          "result": -1
+        },
+        {
+          "method": "integers",
+          "args": [0, 1099511627783],
+          "result": 396722240370
+        },
+        {
+          "method": "uniform",
+          "args": [40, 90],
+          "result": 48.15615344404299
+        },
+        {
+          "method": "uniform",
+          "args": [0, 3.7],
+          "result": 0.9837964048404336
+        },
+        {
+          "method": "uniform",
+          "args": [-0.25, 0.001],
+          "result": -0.1348611430446518
+        },
+        {
+          "method": "uniform",
+          "args": [60, 180],
+          "result": 100.93555550163626
+        },
+        {
+          "method": "integers",
+          "args": [0, 3],
+          "result": 2
+        },
+        {
+          "method": "choice",
+          "args": [[-85, -70, -55, 55, 70, 85]],
+          "result": -70.0
+        },
+        {
+          "method": "integers",
+          "args": [0, 1],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [10, 2147483648],
+          "result": 520491770
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.14771051562977244
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 2
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 5
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 1
+        },
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "3281264353740764897"
+        }
+      ]
+    },
+    {
+      "seed": "18446744073709563961",
+      "keys": ["two-word-seed", 9],
+      "calls": [
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "14874060425347612692"
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.056430259075633704
+        },
+        {
+          "method": "integers",
+          "args": [0, 10],
+          "result": 2
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.41801440012917856
+        },
+        {
+          "method": "integers",
+          "args": [0, 30000001],
+          "result": 2867052
+        },
+        {
+          "method": "integers",
+          "args": [0, 2],
+          "result": 0
+        },
+        {
+          "method": "uniform",
+          "args": [-1, 1],
+          "result": -0.2537006479678008
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 2741220961
+        },
+        {
+          "method": "integers",
+          "args": [0, 4294967296],
+          "result": 251338493
+        },
+        {
+          "method": "integers",
+          "args": [-5, 5],
+          "result": -5
+        },
+        {
+          "method": "integers",
+          "args": [0, 1099511627783],
+          "result": 668666592340
+        },
+        {
+          "method": "uniform",
+          "args": [40, 90],
+          "result": 86.13840536228224
+        },
+        {
+          "method": "uniform",
+          "args": [0, 3.7],
+          "result": 2.1936546266932466
+        },
+        {
+          "method": "uniform",
+          "args": [-0.25, 0.001],
+          "result": -0.1386471214156985
+        },
+        {
+          "method": "uniform",
+          "args": [60, 180],
+          "result": 152.80148130491463
+        },
+        {
+          "method": "integers",
+          "args": [0, 3],
+          "result": 1
+        },
+        {
+          "method": "choice",
+          "args": [[-85, -70, -55, 55, 70, 85]],
+          "result": -55.0
+        },
+        {
+          "method": "integers",
+          "args": [0, 1],
+          "result": 0
+        },
+        {
+          "method": "integers",
+          "args": [10, 2147483648],
+          "result": 1574563340
+        },
+        {
+          "method": "random",
+          "args": [],
+          "result": 0.8458312662978418
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 1
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 5
+        },
+        {
+          "method": "integers",
+          "args": [0, 7],
+          "result": 2
+        },
+        {
+          "method": "next_uint64",
+          "args": [],
+          "result": "12228863239106921322"
+        }
+      ]
+    }
+  ]
+}
