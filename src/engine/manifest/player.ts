@@ -31,11 +31,13 @@ import { afterAudioTime } from '../audio-clock.ts';
 import { CONTROL_TICK_SECONDS, type ControlClock } from '../clock/control-clock.ts';
 import { levelToGain, smoothGainTo } from '../params/parameter.ts';
 import type { RandomSource } from '../random/random-source.ts';
-import { butterworth, type IirCoefficients, lowpassFor, tilt } from './filters.ts';
+import { butterworth, type IirCoefficients, lowpassFor, shelf, tilt } from './filters.ts';
+import type { EventLayer, PieceEvent } from './timeline.ts';
 import {
   type CatalogueAsset,
   type Manifest,
   ManifestDecisions,
+  type AssetRegion,
   type ManifestLayer,
   type RecordingChoice,
   REF_RMS,
@@ -276,6 +278,8 @@ interface RunLayer {
   readonly role: GainNode;
   readonly scheduled: Set<number>;
   readonly preparing: Set<number>;
+  /** Event layers: events scheduled or being prepared, by seed and onset. */
+  readonly events: Set<string>;
   readonly driftPeriod: number | null;
   readonly driftPoints: Map<number, number>;
   automatedUntil: number;
@@ -329,11 +333,11 @@ export function createManifestPlayer(
 
   /** Why a layer, or part of it, can't play in this version (null: it all plays). */
   function unsupported(layer: ManifestLayer): string | null {
-    if (layer.behaviour !== 'continuous') return 'event layers (manifest-player ticket 10)';
     const used = decisions?.used.get(layer.id) ?? [];
     if (!used.length) return 'no source resolves';
     if (used.some((u) => u.resolution.method !== 'recording')) return 'procedural sources';
     if (used.some((u) => u.component?.band_hz)) return 'band-limited components';
+    if (layer.behaviour !== 'continuous') return null;
     const n = decisions?.segmentLength() ?? 0;
     const short = used.some((u) =>
       u.resolution.assets.some((a) =>
@@ -529,6 +533,210 @@ export function createManifestPlayer(
     rl.segments += 1;
   }
 
+  /** Phrases cut and normalised, by asset and stretch, kept for the next events that use them. */
+  const phrases = new Map<string, Promise<AudioBuffer>>();
+  const phraseBytes = new Map<string, number>();
+  const PHRASE_CACHE = 24;
+
+  /**
+   * `_cut_phrase`: a phrase of a recording, mono (the channels' mean), with 8 ms sin² edges so a
+   * cut never clicks, normalised to a peak of 1 (the event's level is its peak).
+   */
+  function phrase(asset: CatalogueAsset, region: AssetRegion): Promise<AudioBuffer> | null {
+    const key = `${asset.id}:${region.start_s}:${region.end_s}`;
+    const known = phrases.get(key);
+    if (known) {
+      phrases.delete(key);
+      phrases.set(key, known);
+      return known;
+    }
+    const mr = decisions?.sampleRate ?? context.sampleRate;
+    const cr = context.sampleRate;
+    const start = Math.trunc(region.start_s * mr);
+    const end = Math.trunc(region.end_s * mr);
+    const rec = piece?.recordings?.find((each) => each.asset === asset.id);
+    const fetch = fetchBytes;
+    const whole = rec ? undefined : bank.get(asset.id);
+    if (!(rec && fetch) && !whole) return null;
+    const made = (async () => {
+      let stereo: AudioBuffer;
+      if (rec && fetch) stereo = await assemble(rec, start, end - start, fetch);
+      else {
+        const source = whole as AudioBuffer;
+        const from = Math.round((start / mr) * cr);
+        const to = Math.min(source.length, Math.round((end / mr) * cr));
+        stereo = context.createBuffer(2, Math.max(1, to - from), cr);
+        for (let c = 0; c < 2; c += 1) {
+          const data = source.getChannelData(Math.min(c, source.numberOfChannels - 1));
+          stereo.getChannelData(c).set(data.subarray(from, to));
+        }
+      }
+      const mono = context.createBuffer(1, stereo.length, cr);
+      const out = mono.getChannelData(0);
+      const left = stereo.getChannelData(0);
+      const right = stereo.getChannelData(Math.min(1, stereo.numberOfChannels - 1));
+      for (let i = 0; i < out.length; i += 1)
+        out[i] = ((left[i] as number) + (right[i] as number)) / 2;
+      const f = Math.min(Math.floor(out.length / 4), Math.trunc(0.008 * cr));
+      for (let i = 0; i < f; i += 1) {
+        const ramp = Math.sin((Math.PI / 2) * (f > 1 ? i / (f - 1) : 0)) ** 2;
+        out[i] = (out[i] as number) * ramp;
+        out[out.length - 1 - i] = (out[out.length - 1 - i] as number) * ramp;
+      }
+      let peak = 0;
+      for (const x of out) peak = Math.max(peak, Math.abs(x));
+      if (peak > 0) for (let i = 0; i < out.length; i += 1) out[i] = (out[i] as number) / peak;
+      return mono;
+    })();
+    phrases.set(key, made);
+    void made.then(
+      (buffer) => {
+        const bytes = buffer.length * 4;
+        if (phrases.get(key) === made) {
+          phraseBytes.set(key, bytes);
+          hold(bytes);
+        }
+      },
+      () => phrases.delete(key),
+    );
+    while (phrases.size > PHRASE_CACHE) {
+      const oldest = phrases.keys().next().value as string;
+      phrases.delete(oldest);
+      hold(-(phraseBytes.get(oldest) ?? 0));
+      phraseBytes.delete(oldest);
+    }
+    return made;
+  }
+
+  /** Every recording component's phrase for an event, with that component's level. */
+  async function prepareEvent(
+    rl: RunLayer,
+    e: PieceEvent,
+  ): Promise<{ buffer: AudioBuffer; level: number }[] | null> {
+    if (!decisions) return null;
+    const parts: { buffer: AudioBuffer; level: number }[] = [];
+    for (const { component, resolution } of decisions.used.get(rl.layer.id) ?? []) {
+      if (resolution.method !== 'recording') continue;
+      const [asset, region] = decisions.phraseFor(rl.layer.id, resolution, e);
+      const made = phrase(asset, region);
+      if (!made) return null;
+      parts.push({ buffer: await made, level: 10 ** ((component?.gain_db ?? 0) / 20) });
+    }
+    return parts;
+  }
+
+  /**
+   * `_render_event` and `_events`: each phrase at the event's pitch and stretch (one playback
+   * rate), through its own low-pass, at its level (the event's gain plus the layer's gain curve
+   * at its onset, less the curve's base), faded in, then placed: equal-power pan with the far
+   * ear delayed and a shelf for sources behind, or a pan that moves.
+   */
+  function scheduleEvent(
+    r: Run,
+    rl: RunLayer,
+    e: PieceEvent,
+    parts: readonly { buffer: AudioBuffer; level: number }[],
+  ): void {
+    if (!decisions) return;
+    const at = r.originContext + (e.onset_s - r.originPiece);
+    if (at < context.currentTime + 0.01) return; // too late to start whole: skipped
+    const layer = rl.layer as EventLayer & { timing?: { fade_in_s?: number } };
+    const automation = decisions.automation.get(layer.id)?.gain_db;
+    const curve = decisions.gainDb(layer.id, e.onset_s) - (automation?.base ?? 0);
+    const level = 10 ** ((e.gain_db + curve) / 20);
+    const rate = e.pitch_ratio * (Math.abs(e.stretch - 1) > 1e-3 ? 1 / e.stretch : 1);
+    const fade = layer.timing?.fade_in_s ?? 0;
+    const cr = context.sampleRate;
+    for (const part of parts) {
+      const duration = part.buffer.duration / rate;
+      const source = new AudioBufferSourceNode(context, {
+        buffer: part.buffer,
+        playbackRate: rate,
+      });
+      const nodes: AudioNode[] = [source];
+      let tail: AudioNode = source;
+      const lowpass = e.lowpass_hz !== null ? lowpassFor(e.lowpass_hz, cr) : null;
+      if (lowpass) {
+        const filter = iir(context, lowpass);
+        tail = tail.connect(filter);
+        nodes.push(filter);
+      }
+      const gain = new GainNode(context, { gain: 0 });
+      const target = level * part.level;
+      if (fade > 0) {
+        gain.gain.setValueAtTime(0, at);
+        gain.gain.linearRampToValueAtTime(target, at + Math.min(duration, fade));
+      } else {
+        gain.gain.setValueAtTime(target, at);
+      }
+      tail.connect(gain);
+      nodes.push(gain);
+      const left = new GainNode(context, { gain: 0 });
+      const right = new GainNode(context, { gain: 0 });
+      const merger = new ChannelMergerNode(context, { numberOfInputs: 2 });
+      nodes.push(left, right, merger);
+      const pan = (az: number) => {
+        const p = Math.sin((az * Math.PI) / 180);
+        const th = ((p + 1) * Math.PI) / 4;
+        return { l: Math.cos(th), r: Math.sin(th), p };
+      };
+      let out: AudioNode = merger;
+      if (e.speed_deg_per_s) {
+        const points = Math.max(2, Math.ceil(duration * 100));
+        const az = (t: number) =>
+          ((((e.azimuth_deg + e.speed_deg_per_s * t + 180) % 360) + 360) % 360) - 180;
+        const ls = new Float32Array(points);
+        const rs = new Float32Array(points);
+        for (let k = 0; k < points; k += 1) {
+          const g = pan(az((duration * k) / (points - 1)));
+          ls[k] = g.l;
+          rs[k] = g.r;
+        }
+        left.gain.setValueCurveAtTime(ls, at, duration);
+        right.gain.setValueCurveAtTime(rs, at, duration);
+        gain.connect(left).connect(merger, 0, 0);
+        gain.connect(right).connect(merger, 0, 1);
+      } else {
+        const g = pan(e.azimuth_deg);
+        left.gain.value = g.l;
+        right.gain.value = g.r;
+        const d = Math.round(Math.abs(g.p) * 0.00063 * cr);
+        const delay =
+          d > 0 ? new DelayNode(context, { delayTime: d / cr, maxDelayTime: 0.01 }) : null;
+        const far = g.p > 0 ? left : right;
+        gain.connect(left);
+        gain.connect(right);
+        if (delay) {
+          nodes.push(delay);
+          far.connect(delay).connect(merger, 0, far === left ? 0 : 1);
+          (far === left ? right : left).connect(merger, 0, far === left ? 1 : 0);
+        } else {
+          left.connect(merger, 0, 0);
+          right.connect(merger, 0, 1);
+        }
+        const rear = Math.max(
+          0,
+          (Math.abs(((((e.azimuth_deg + 180) % 360) + 360) % 360) - 180) - 90) / 90,
+        );
+        if (rear > 0) {
+          const shelfNode = iir(context, shelf('highshelf', 3500, -4 * rear, 0.6, cr));
+          out = merger.connect(shelfNode);
+          nodes.push(shelfNode);
+        }
+      }
+      out.connect(rl.input);
+      source.start(at);
+      source.stop(at + duration + 0.05);
+      const voice: Voice = { source, endsAt: at + duration };
+      r.voices.push(voice);
+      source.onended = () => {
+        for (const node of nodes) node.disconnect();
+        r.voices = r.voices.filter((each) => each !== voice);
+      };
+    }
+    rl.segments += 1;
+  }
+
   /** The layer's gain in dB at piece time `t`: its automation plus drift. */
   function layerGainDb(rl: RunLayer, t: number): number {
     if (!decisions) return 0;
@@ -559,7 +767,39 @@ export function createManifestPlayer(
     if (r.ending) return undefined;
     const now = context.currentTime;
     const until = now + HORIZON_SECONDS;
+    const ahead = pieceTime(r, now + PREPARE_AHEAD_SECONDS);
+    const soonest = pieceTime(r, Math.max(now + 0.05, r.originContext));
+    const due = decisions?.eventsBetween(soonest, ahead);
     for (const rl of r.layers.values()) {
+      if (rl.layer.behaviour !== 'continuous') {
+        for (const e of due?.get(rl.layer.id) ?? []) {
+          const key = `${e.seed}:${e.onset_s}`;
+          if (rl.events.has(key)) continue;
+          rl.events.add(key);
+          const job = prepareEvent(rl, e).then(
+            (parts) => {
+              if (!parts) rl.events.delete(key);
+              else if (!r.ending) scheduleEvent(r, rl, e, parts);
+            },
+            (error: unknown) => {
+              rl.events.delete(key);
+              const known = `${rl.layer.id}:${String(error)}`;
+              if (!failed.has(known)) {
+                failed.add(known);
+                console.warn(`AURA: a piece's recording didn't load (${rl.layer.id}):`, error);
+              }
+            },
+          );
+          r.pending.add(job);
+          void job.finally(() => r.pending.delete(job));
+        }
+        if (rl.events.size > 512) {
+          for (const key of rl.events) {
+            if (Number(key.split(':')[1]) < soonest - 60) rl.events.delete(key);
+          }
+        }
+        continue;
+      }
       // the gain curve, as ramps on a fixed grid of the run's clock
       const param = rl.automation.gain;
       if (rl.automatedUntil < 0) {
@@ -647,7 +887,8 @@ export function createManifestPlayer(
           ? [lowpassFor(processing.lowpass_hz, sr)].flatMap((c) => (c ? [iir(context, c)] : []))
           : []),
       ];
-      const automation = new GainNode(context, { gain: 0 });
+      // an event layer's gain curve goes into each event's own level, as in Python
+      const automation = new GainNode(context, { gain: layer.behaviour === 'continuous' ? 0 : 1 });
       const control = new GainNode(context, { gain: controlGain(settingOf(layer.id)) });
       const role = new GainNode(context, { gain: roleGain(layerRole(layer)) });
       chain(input, [...filters, automation, control, role]);
@@ -671,6 +912,7 @@ export function createManifestPlayer(
         role,
         scheduled: new Set(),
         preparing: new Set(),
+        events: new Set(),
         driftPeriod: drift,
         driftPoints: new Map(),
         automatedUntil: -1,

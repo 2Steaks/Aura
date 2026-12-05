@@ -28,9 +28,9 @@ Under the category's flagship music, as a recipe element (`soundscapes/<id>/reci
 
 ## First version scope
 
-Endless manifests, continuous recorded layers (random and sequential order), gain drift, `gain_db` automation by phase (cycles wrap), per-layer `highpass_hz`/`lowpass_hz` (constant), master `highpass_hz`/`lowpass_hz`/`spectral_tilt_db_per_octave`, width 1. Pieces: Rainfall, Woodland Endless.
+Endless manifests, continuous recorded layers (random and sequential order) and, since ticket 10, recorded event layers with their triggers and constraints, gain drift, `gain_db` automation by phase (cycles wrap), per-layer `highpass_hz`/`lowpass_hz` (constant), master `highpass_hz`/`lowpass_hz`/`spectral_tilt_db_per_octave`, width 1. Pieces: Rainfall, Woodland Endless.
 
-Refused at import with a reason: `duration.mode: fixed`, procedural sources, intermittent layers and triggers, `reverb_send > 0`, width < 1, binaural output, time-varying low-pass, EQ bands, status other than `approved`, assets flagged `lossy-preview` (unless `--draft`, which never ships).
+Refused at import with a reason: `duration.mode: fixed`, procedural sources, `reverb_send > 0`, width < 1, binaural output, time-varying low-pass, EQ bands, status other than `approved`, assets flagged `lossy-preview` (unless `--draft`, which never ships).
 
 ## Budgets and limits
 

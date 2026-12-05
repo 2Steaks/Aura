@@ -87,12 +87,17 @@ def main(argv=None) -> int:
         diff = {b: round(bands_a[b] - bands_p[b], 2) for b in BANDS}
         # how alike the two are sample for sample, at the best lag within ±50 ms (an MP3 decoder may
         # add its delay); for information, not a tolerance
-        a, p = ours[: 30 * sr].mean(axis=1), theirs[: 30 * sr].mean(axis=1)
+        # over the loudest 30 s (a sparse event layer can be silent for a minute at a time)
+        block = 30 * sr
+        energy_by_block = [float(np.sum(ours[i:i + block] ** 2)) for i in range(0, max(1, n - block), block)]
+        i0 = int(np.argmax(energy_by_block)) * block
+        a, p = ours[i0:i0 + block].mean(axis=1), theirs[i0:i0 + block].mean(axis=1)
         lags = range(-int(0.05 * sr), int(0.05 * sr) + 1, 1)
         spec = np.fft.rfft(a, 2 * len(a)) * np.conj(np.fft.rfft(p, 2 * len(p)))
         xc = np.fft.irfft(spec)
         best = max(lags, key=lambda k: xc[k])
-        corr = float(xc[best] / np.sqrt(np.sum(a ** 2) * np.sum(p ** 2)))
+        energy = float(np.sqrt(np.sum(a ** 2) * np.sum(p ** 2)))
+        corr = float(xc[best] / energy) if energy > 0 else float("nan")
         ok = abs(lufs["aura"] - lufs["python"]) <= LOUDNESS_LU and all(abs(d) <= BAND_DB for d in diff.values())
         report["layers"][key] = {
             "lufs": {k: round(v, 2) for k, v in lufs.items()},

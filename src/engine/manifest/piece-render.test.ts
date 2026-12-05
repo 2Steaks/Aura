@@ -37,7 +37,20 @@ describe.skipIf(!PIECE)('a piece alone', () => {
     const piece = PIECES.get(PIECE);
     expect(piece, `${PIECE} is not imported`).toBeDefined();
     if (!piece?.recordings) return;
-    const layers = piece.manifest.layers.filter((l) => l.behaviour === 'continuous');
+    // every layer the player can play, continuous or events
+    const probe = createManifestPlayer(
+      new OfflineAudioContext(2, RATE, RATE),
+      createRandomSource(1),
+      { every: () => undefined, dispose: () => undefined },
+    );
+    probe.setPiece(piece, 0);
+    const playable = new Set(
+      probe
+        .state()
+        .layers.filter((l) => !l.unsupported)
+        .map((l) => l.id),
+    );
+    const layers = piece.manifest.layers.filter((l) => playable.has(l.id));
     const render = async (solo: string | null) => {
       const context = new OfflineAudioContext({
         numberOfChannels: 2,
