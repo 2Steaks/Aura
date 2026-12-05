@@ -10,6 +10,7 @@ import { createControlClock } from '../clock/control-clock.ts';
 import { createRandomSource } from '../random/random-source.ts';
 import { assertNoClicks } from '../../testing/audio-assertions.ts';
 import { at } from '../../testing/render-harness.ts';
+import { encodeWav } from '../../testing/wav.ts';
 import { ManifestDecisions, REF_RMS } from './plan.ts';
 import { createManifestPlayer, type PieceBank } from './player.ts';
 import { MANIFEST, PIECE, RATE, SHORT_S, TAKE_S, noise, tone } from './test-piece.ts';
@@ -194,49 +195,90 @@ describe('manifest player', () => {
     expect(resumedAt - stoppedAt).toBeCloseTo(2 + 0.9, 1);
   });
 
-  it('skips the MP3 encoder delay when the decoder leaves it in, and only then', async () => {
+  it('plays chunked recordings through their joins, holding a few slices at most', async () => {
     const DELAY = 1105;
-    const files = (['take', 'a', 'b'] as const).map((asset) => ({
-      asset,
-      url: '',
-      start_frame: 0,
-      end_frame: (asset === 'take' ? TAKE_S : SHORT_S) * RATE,
-      encoder_delay_frames: DELAY,
-      bytes: 0,
-      sha256: '',
-    }));
-    const worstError = async (delayed: boolean) => {
-      const c = context(80);
+    const CHUNK = 30 * RATE;
+    const MARGIN = RATE / 2;
+    /** Chunks as the import cuts them, as WAV bytes (lossless), optionally after a delay. */
+    const chunked = (c: BaseAudioContext, asset: string, whole: AudioBuffer, delayed: boolean) => {
+      const bytes = new Map<string, ArrayBuffer>();
+      const chunks = [];
+      for (let core = 0; core < whole.length; core += CHUNK) {
+        const coreEnd = Math.min(whole.length, core + CHUNK);
+        const lo = Math.max(0, core - MARGIN);
+        const hi = Math.min(whole.length, coreEnd + MARGIN);
+        const pad = delayed ? DELAY : 0;
+        const part = c.createBuffer(2, hi - lo + pad + (delayed ? 47 : 0), RATE);
+        for (let ch = 0; ch < 2; ch += 1) {
+          part.getChannelData(ch).set(whole.getChannelData(ch).subarray(lo, hi), pad);
+        }
+        const url = `${asset}-${core}.wav`;
+        bytes.set(url, encodeWav(part).slice().buffer);
+        chunks.push({
+          url,
+          start_frame: lo,
+          end_frame: hi,
+          core_start_frame: core,
+          core_end_frame: coreEnd,
+          bytes: 0,
+          sha256: '',
+        });
+      }
+      return {
+        bytes,
+        recording: {
+          asset,
+          start_frame: 0,
+          end_frame: whole.length,
+          chunks,
+          ...(delayed ? { encoder_delay_frames: DELAY } : {}),
+        },
+      };
+    };
+    const play = async (delayed: boolean) => {
+      const c = context(200);
+      const take = tone(c, TAKE_S, 220);
+      const parts = [
+        chunked(c, 'take', take, delayed),
+        chunked(c, 'a', noise(c, SHORT_S, 1), delayed),
+        chunked(c, 'b', noise(c, SHORT_S, 2), delayed),
+      ];
+      const bytes = new Map(parts.flatMap((part) => [...part.bytes]));
       const p = createManifestPlayer(c, createRandomSource(11), createControlClock(c));
       p.output.connect(c.destination);
-      p.setPiece({ ...PIECE, files }, 0);
-      const take = tone(c, TAKE_S, 220);
-      // as Chrome decodes an MP3: the encoder's delay first, then the recording, then padding
-      const decoded = c.createBuffer(2, take.length + (delayed ? DELAY + 47 : 0), RATE);
-      for (let ch = 0; ch < 2; ch += 1) {
-        decoded.getChannelData(ch).set(take.getChannelData(ch), delayed ? DELAY : 0);
-      }
-      p.setBank(
-        new Map([
-          ['take', decoded],
-          ['a', noise(c, SHORT_S, 1)],
-          ['b', noise(c, SHORT_S, 2)],
-        ]),
+      // as the import does: a sequential take's RMS over both channels, for its one gain
+      const both = [0, 1].map((ch) => rmsOf(take.getChannelData(ch), 0, take.length) ** 2);
+      const takeRms = Math.sqrt(((both[0] as number) + (both[1] as number)) / 2);
+      const recordings = parts.map((part) =>
+        part.recording.asset === 'take' ? { ...part.recording, take_rms: takeRms } : part.recording,
       );
+      p.setPiece({ ...PIECE, recordings }, 0);
+      p.setFetch(async (url) => (bytes.get(url) as ArrayBuffer).slice(0));
       p.setLayer('texture', { muted: true }, 0);
       p.start(65); // inside segment 1, a contiguous stretch of the take
       const rendered = await c.startRendering();
       const source = take.getChannelData(0);
       const out = rendered.getChannelData(0);
-      const gain = (REF_RMS / rmsOf(source, 0, source.length)) * 10 ** (-20 / 20);
+      const gain = (REF_RMS / takeRms) * 10 ** (-20 / 20);
       let worst = 0;
-      for (let n = 5 * RATE; n < 50 * RATE; n += 5) {
-        const position = Math.round((65 + n / RATE - 0.1) * RATE);
+      for (let n = 5 * RATE; n < out.length; n += 5) {
+        const t = 65 + n / RATE - 0.1;
+        const i = Math.floor(t / 60);
+        const into = t - 60 * i;
+        if (i % 3 === 0 && into < 10) continue; // the take's wrap: a real crossfade
+        const position = Math.round(((i % 3) * 60 + into) * RATE);
         worst = Math.max(worst, Math.abs((out[n] as number) - gain * (source[position] as number)));
       }
-      return worst;
+      return { worst, state: p.state() };
     };
-    expect(await worstError(true)).toBeLessThan(1e-4);
-    expect(await worstError(false)).toBeLessThan(1e-4);
-  }, 60_000);
+    const slice = 70 * RATE * 2 * 4;
+    for (const delayed of [true, false]) {
+      const { worst, state } = await play(delayed);
+      // chunk joins (every 30 s) and segment joins (every 60 s) reproduce the take
+      expect(worst).toBeLessThan(1e-4);
+      // two layers, each holding its playing slice and at most the next one
+      expect(state.peakDecodedBytes).toBeGreaterThan(0);
+      expect(state.peakDecodedBytes).toBeLessThanOrEqual(4 * slice);
+    }
+  }, 120_000);
 });

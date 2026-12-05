@@ -20,9 +20,12 @@
 export interface ControlClock {
   /**
    * Call `tick` on every clock tick from now on (first call: now). Every subscriber shares one
-   * tick chain: offline, two chains would compete for the same suspend slot.
+   * tick chain: offline, two chains would compete for the same suspend slot. A tick may return a
+   * promise (work it can't finish synchronously, such as decoding audio): offline, the render
+   * waits for it before going on, so an offline render hears exactly what a live one would have
+   * prepared in time; live, nothing waits.
    */
-  every(tick: () => void): void;
+  every(tick: () => unknown): void;
   /** Stop ticking. Idempotent. */
   dispose(): void;
 }
@@ -52,9 +55,12 @@ const MAX_SLOT_RETRIES = 8;
 export function createControlClock(context: BaseAudioContext): ControlClock {
   let disposed = false;
   let started = false;
-  const ticks: (() => void)[] = [];
-  const runTicks = () => {
-    if (!disposed) for (const tick of ticks) tick();
+  const ticks: (() => unknown)[] = [];
+  /** Every tick, and what they are still waiting for (offline only waits). */
+  const runTicks = (): Promise<unknown> | null => {
+    if (disposed) return null;
+    const pending = ticks.map((tick) => tick()).filter((each) => each instanceof Promise);
+    return pending.length ? Promise.allSettled(pending) : null;
   };
 
   function startOffline(target: Suspendable): void {
@@ -64,11 +70,13 @@ export function createControlClock(context: BaseAudioContext): ControlClock {
       if (disposed || time >= end) return;
       target.suspend(time).then(
         () => {
+          let waiting: Promise<unknown> | null = null;
           try {
-            runTicks();
+            waiting = runTicks();
             schedule(time + CONTROL_TICK_SECONDS, 0);
           } finally {
-            void target.resume();
+            if (waiting) void waiting.finally(() => target.resume());
+            else void target.resume();
           }
         },
         // The slot is taken (one suspend per quantum, e.g. by a test's own) or has passed:

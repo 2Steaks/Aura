@@ -37,6 +37,7 @@ import {
   type Manifest,
   ManifestDecisions,
   type ManifestLayer,
+  type RecordingChoice,
   REF_RMS,
   SEGMENT_S,
   SEGMENT_XFADE_S,
@@ -59,29 +60,60 @@ export interface Piece {
   /** The piece's level in its Soundscape on top of that (levelling, ticket 07), dB. Default 0. */
   readonly gainDb?: number;
   /**
-   * The encoded recordings (the import's `files.json`): each holds frames `start_frame` to
-   * `end_frame` of its asset, at the manifest's rate. Absent: each holds its whole asset.
+   * The encoded recordings (the import's `files.json`), each in chunks the player decodes one
+   * segment at a time. Absent: the recordings come whole, through `setBank` (tests).
    */
+  readonly recordings?: readonly PieceRecording[];
+  /** Every encoded file, flat: what the build precaches and the deploy uploads. */
   readonly files?: readonly PieceFile[];
   /** Credit lines its recordings' licences ask for (Settings → Credits). */
   readonly credits?: readonly string[];
 }
 
-/** One encoded recording of a piece, as the import writes it (ticket 05). */
-export interface PieceFile {
+/** One recording of a piece as the import encodes it (ticket 05, ticket 12). */
+export interface PieceRecording {
   readonly asset: string;
-  /** Relative to the app's base URL, e.g. `pieces/<id>/<asset>-<hash8>.mp3`. */
-  readonly url: string;
+  /** The stretch of the asset it holds, frames at the manifest's rate. */
   readonly start_frame: number;
   readonly end_frame: number;
   /**
    * The MP3 encoder's and decoder's delay, frames at the manifest's rate: a decoder that ignores
-   * the gapless header (Chrome's) puts this much before the recording. Absent: none.
+   * the gapless header (Chrome's) puts this much before each chunk. Absent: none.
    */
   readonly encoder_delay_frames?: number;
+  /** A sequential take's RMS as the Python engine measures it (one gain for the whole take). */
+  readonly take_rms?: number;
+  readonly chunks: readonly PieceChunk[];
+}
+
+/**
+ * One encoded chunk: frames `start_frame` to `end_frame` of its asset, of which the core,
+ * `core_start_frame` to `core_end_frame`, is what it contributes; the rest is overlap with its
+ * neighbours, where joins are made away from the edges an encoder blurs.
+ */
+export interface PieceChunk {
+  /** Relative to the app's base URL, e.g. `pieces/<id>/<asset>-<n>-<hash8>.mp3`. */
+  readonly url: string;
+  readonly start_frame: number;
+  readonly end_frame: number;
+  readonly core_start_frame: number;
+  readonly core_end_frame: number;
   readonly bytes: number;
   readonly sha256: string;
 }
+
+/** An encoded file, for the precache and the upload. */
+export interface PieceFile {
+  readonly url: string;
+  readonly bytes: number;
+  readonly sha256: string;
+}
+
+/**
+ * Fetches one encoded file's bytes (the app's job: the engine never fetches by itself,
+ * architecture §2); the player decodes them.
+ */
+export type PieceFetch = (url: string) => Promise<ArrayBuffer>;
 
 /** Decoded recordings, by catalogue asset id. */
 export type PieceBank = ReadonlyMap<string, AudioBuffer>;
@@ -107,8 +139,11 @@ export interface PieceState {
   readonly id: string | null;
   /** Where the piece is on its own timeline, seconds, while a run plays; null otherwise. */
   readonly position: number | null;
-  /** Whether every recording the piece plays has been decoded and handed in. */
+  /** Whether the piece can get its recordings: a fetch for its chunks, or a bank holding them. */
   readonly hasBank: boolean;
+  /** Decoded audio held now, and at most since the piece was chosen, bytes. */
+  readonly decodedBytes: number;
+  readonly peakDecodedBytes: number;
   readonly layers: readonly PieceLayerState[];
 }
 
@@ -116,7 +151,10 @@ export interface ManifestPlayer {
   readonly output: AudioNode;
   /** The playing Soundscape's piece, or null; a change while playing cross-fades over `seconds`. */
   setPiece(piece: Piece | null, seconds: number): void;
+  /** Whole decoded recordings by asset id, for a piece without chunks (tests). */
   setBank(bank: PieceBank): void;
+  /** How to fetch a chunk's bytes; until there is one, a chunked piece is silent. */
+  setFetch(fetch: PieceFetch | null): void;
   /** A layer's level and mute, gliding over `seconds` (default a short glide). */
   setLayer(layerId: string, setting: Partial<PieceLayerSetting>, seconds?: number): void;
   /** The sleep timer's wind-down, 0–1: events and textures recede before the bed. */
@@ -144,6 +182,13 @@ export const ROLE_WIND_DOWN_DB: Readonly<Record<string, number>> = { event: -24,
 const LAYER_GLIDE_SECONDS = 0.3;
 /** Scheduled at least this far ahead: two ticks, plus one for a late tick. */
 const HORIZON_SECONDS = 2 * CONTROL_TICK_SECONDS + 1;
+/**
+ * A segment's slice is prepared (its chunks fetched and decoded) this far ahead of its start, so
+ * a slow decode on a phone still lands in time; until then only the playing slices are held.
+ */
+const PREPARE_AHEAD_SECONDS = 20;
+/** Chunks join with a crossfade this long, inside their overlap. */
+const CHUNK_JOIN_SECONDS = 0.005;
 /** A run starts this long after it is made. */
 const START_DELAY_SECONDS = 0.1;
 /** A segment that has to start partway (its recording arrived late) fades in over this. */
@@ -209,6 +254,16 @@ interface Voice {
   readonly endsAt: number;
 }
 
+/** One component's slice, ready to play: a buffer, where in it the slice starts, its gain. */
+interface Slice {
+  readonly component: SegmentComponent;
+  readonly buffer: AudioBuffer;
+  readonly offsetSeconds: number;
+  readonly gain: number;
+  /** Decoded bytes this slice holds of its own (0 for a bank's whole recording). */
+  readonly bytes: number;
+}
+
 interface RunLayer {
   readonly layer: ManifestLayer;
   readonly input: GainNode;
@@ -216,6 +271,7 @@ interface RunLayer {
   readonly control: GainNode;
   readonly role: GainNode;
   readonly scheduled: Set<number>;
+  readonly preparing: Set<number>;
   readonly driftPeriod: number | null;
   readonly driftPoints: Map<number, number>;
   automatedUntil: number;
@@ -228,6 +284,8 @@ interface Run {
   readonly gain: GainNode;
   readonly nodes: AudioNode[];
   readonly layers: Map<string, RunLayer>;
+  /** Slices still being prepared: an offline tick waits for every one of them. */
+  readonly pending: Set<Promise<unknown>>;
   voices: Voice[];
   ending: boolean;
 }
@@ -241,6 +299,10 @@ export function createManifestPlayer(
   let piece: Piece | null = null;
   let decisions: ManifestDecisions | null = null;
   let bank: PieceBank = new Map();
+  let fetchBytes: PieceFetch | null = null;
+  let decodedBytes = 0;
+  let peakDecodedBytes = 0;
+  const failed = new Set<string>();
   let settings = new Map<string, PieceLayerSetting>();
   let run: Run | null = null;
   /** Where the next run starts on the piece's timeline; null: a fresh random point. */
@@ -248,8 +310,12 @@ export function createManifestPlayer(
   let windDown = 0;
   let playing = false;
   let disposed = false;
-  /** RMS gains by asset and slice (sequential takes: by asset), measured once. */
+  /** RMS gains of whole-bank takes (sequential order: by asset), measured once. */
   const gains = new Map<string, number>();
+  const hold = (bytes: number) => {
+    decodedBytes += bytes;
+    peakDecodedBytes = Math.max(peakDecodedBytes, decodedBytes);
+  };
 
   const settingOf = (id: string) => settings.get(id) ?? DEFAULT_SETTING;
   const controlGain = ({ level, muted }: PieceLayerSetting) =>
@@ -276,64 +342,131 @@ export function createManifestPlayer(
     return null;
   }
 
-  /**
-   * Seconds into the asset where its decoded buffer's audio begins: the trimmed file's start,
-   * less the encoder delay when the decoder left it in (the buffer is longer than the file's
-   * frames by at least that delay; a decoder that honours the gapless header gives the frames).
-   */
-  const fileStartSeconds = (assetId: string, buffer: AudioBuffer) => {
-    const file = piece?.files?.find((each) => each.asset === assetId);
-    if (!file) return 0;
-    const rate = decisions?.sampleRate ?? buffer.sampleRate;
-    const delay = file.encoder_delay_frames ?? 0;
-    const frames = file.end_frame - file.start_frame;
-    const expected = (frames / rate) * buffer.sampleRate;
-    const delayed = delay > 0 && buffer.length >= expected + (delay / rate) * buffer.sampleRate - 1;
-    return (file.start_frame - (delayed ? delay : 0)) / rate;
-  };
-
-  function sliceGain(component: SegmentComponent, buffer: AudioBuffer): number {
-    const choice = component.choice;
-    if (!choice) return 0;
+  /** A whole-bank recording's slice gain (tests): the engine's `_recording_slice` RMS. */
+  function bankGain(choice: RecordingChoice, buffer: AudioBuffer, offsetSeconds: number): number {
     const rate = buffer.sampleRate;
     const region = choice.region;
-    const shift = Math.round(fileStartSeconds(choice.asset.id, buffer) * rate);
-    const regionStart = (region ? Math.trunc(region.start_s * rate) : 0) - shift;
-    const whole =
-      choice.asset.frames === null
-        ? buffer.length
-        : Math.round((choice.asset.frames / (decisions?.sampleRate ?? rate)) * rate) - shift;
-    const regionEnd = region ? Math.trunc(region.end_s * rate) - shift : whole;
+    const regionStart = region ? Math.trunc(region.start_s * rate) : 0;
+    const regionEnd = region ? Math.trunc(region.end_s * rate) : buffer.length;
     if (choice.order === 'sequential') {
-      const key = choice.asset.id;
-      let take = gains.get(key);
+      let take = gains.get(choice.asset.id);
       if (take === undefined) {
         take = REF_RMS / Math.max(1e-9, rms(buffer, regionStart, regionEnd - regionStart));
-        gains.set(key, take);
+        gains.set(choice.asset.id, take);
       }
       return take;
     }
-    const key = `${choice.asset.id}:${choice.offset}`;
-    let gain = gains.get(key);
-    if (gain === undefined) {
-      const start =
-        regionStart + Math.round((choice.offset / (decisions?.sampleRate ?? rate)) * rate);
-      const count = Math.round((SEGMENT_S + SEGMENT_XFADE_S) * rate);
-      gain = REF_RMS / Math.max(1e-9, rms(buffer, start, Math.min(count, regionEnd - start)));
-      gains.set(key, gain);
+    const start = Math.round(offsetSeconds * rate);
+    const count = Math.round((SEGMENT_S + SEGMENT_XFADE_S) * rate);
+    return REF_RMS / Math.max(1e-9, rms(buffer, start, Math.min(count, regionEnd - start)));
+  }
+
+  /**
+   * A slice of `n` frames (manifest rate) of a recording from absolute frame `from`, decoded from
+   * just the chunks it needs into a buffer of its own at the context's rate. Each chunk gives its
+   * core; neighbours meet in a 5 ms crossfade inside their overlap. A chunk the decoder left the
+   * encoder's delay in (it is longer than its frames by that much) is read past it.
+   */
+  async function assemble(rec: PieceRecording, from: number, n: number, fetch: PieceFetch) {
+    const mr = decisions?.sampleRate ?? context.sampleRate;
+    const cr = context.sampleRate;
+    const length = Math.round((n / mr) * cr);
+    const needed = rec.chunks.filter(
+      (ch) => ch.core_start_frame < from + n && ch.core_end_frame > from,
+    );
+    const out = context.createBuffer(2, length, cr);
+    const half = Math.round(CHUNK_JOIN_SECONDS * cr) / 2;
+    const at = (frame: number) =>
+      Math.min(length, Math.max(0, Math.ceil(((frame - from) / mr) * cr)));
+    // One chunk decoded at a time, and only the last kept (for the join with the next), so a
+    // slice never needs more than two chunks' decoded audio beside itself.
+    let previous: { buffer: AudioBuffer; shift: number; end: number } | null = null;
+    for (const ch of needed) {
+      const buffer = await context.decodeAudioData(await fetch(ch.url));
+      const delay = rec.encoder_delay_frames ?? 0;
+      const expected = ((ch.end_frame - ch.start_frame) / mr) * cr;
+      const delayed = delay > 0 && buffer.length >= expected + (delay / mr) * cr - 1;
+      const part = {
+        buffer,
+        shift: Math.round(((from - ch.start_frame + (delayed ? delay : 0)) / mr) * cr),
+        begin: at(ch.core_start_frame),
+        end: at(ch.core_end_frame),
+      };
+      for (let c = 0; c < 2; c += 1) {
+        const data = out.getChannelData(c);
+        const channel = (b: AudioBuffer) => b.getChannelData(Math.min(c, b.numberOfChannels - 1));
+        const src = channel(buffer);
+        const lo = Math.max(part.begin, -part.shift);
+        const hi = Math.min(part.end, src.length - part.shift);
+        if (hi > lo) data.set(src.subarray(lo + part.shift, hi + part.shift), lo);
+        if (previous) {
+          const left = channel(previous.buffer);
+          const join = previous.end;
+          const first = Math.max(0, Math.floor(join - half));
+          const last = Math.min(length, Math.ceil(join + half));
+          for (let j = first; j < last; j += 1) {
+            const w = (j - (join - half)) / (2 * half);
+            data[j] = (left[j + previous.shift] ?? 0) * (1 - w) + (src[j + part.shift] ?? 0) * w;
+          }
+        }
+      }
+      previous = { buffer, shift: part.shift, end: part.end };
     }
-    return gain;
+    return out;
+  }
+
+  /**
+   * Preparations run one at a time, across layers: segments of every layer start on the same
+   * grid, and decoding them together would hold all their chunks at once.
+   */
+  let queue: Promise<unknown> = Promise.resolve();
+  function inTurn<T>(job: () => Promise<T>): Promise<T> {
+    const next = queue.then(job, job);
+    queue = next.catch(() => undefined);
+    return next;
+  }
+
+  /** Everything segment `i` of a layer plays, ready; null when its recordings aren't to hand. */
+  async function prepare(rl: RunLayer, i: number): Promise<Slice[] | null> {
+    if (!decisions) return null;
+    const rate = decisions.sampleRate;
+    const n = decisions.segmentLength();
+    const plan = decisions.segmentPlan(rl.layer.id, i).filter((c) => c.choice);
+    const fetch = fetchBytes;
+    const slices: Slice[] = [];
+    for (const component of plan) {
+      const choice = component.choice as RecordingChoice;
+      const level = 10 ** ((component.component?.gain_db ?? 0) / 20);
+      const regionStart = choice.region ? Math.trunc(choice.region.start_s * rate) : 0;
+      const rec = piece?.recordings?.find((each) => each.asset === choice.asset.id);
+      if (rec && fetch) {
+        const buffer = await assemble(rec, regionStart + choice.offset, n, fetch);
+        const gain =
+          choice.order === 'sequential' && rec.take_rms
+            ? REF_RMS / Math.max(1e-9, rec.take_rms)
+            : REF_RMS / Math.max(1e-9, rms(buffer, 0, buffer.length));
+        const bytes = buffer.length * buffer.numberOfChannels * 4;
+        hold(bytes);
+        slices.push({ component, buffer, offsetSeconds: 0, gain: gain * level, bytes });
+        continue;
+      }
+      const whole = rec ? undefined : bank.get(choice.asset.id);
+      if (!whole) {
+        for (const slice of slices) hold(-slice.bytes);
+        return null;
+      }
+      const offsetSeconds = (regionStart + choice.offset) / rate;
+      const gain = bankGain(choice, whole, offsetSeconds) * level;
+      slices.push({ component, buffer: whole, offsetSeconds, gain, bytes: 0 });
+    }
+    return slices;
   }
 
   /** Schedule segment `i` of a layer: every component's slice with its envelope. */
-  function scheduleSegment(r: Run, rl: RunLayer, i: number, now: number): boolean {
-    if (!decisions) return false;
+  function scheduleSegment(r: Run, rl: RunLayer, i: number, slices: readonly Slice[]): void {
+    if (!decisions) return;
     const lid = rl.layer.id;
-    const plan = decisions.segmentPlan(lid, i);
-    const playable = plan.filter((c) => c.choice);
-    if (playable.some((c) => !bank.has((c.choice as NonNullable<typeof c.choice>).asset.id))) {
-      return false; // silent until its recordings arrive
-    }
+    const now = context.currentTime;
     const segmentAt = r.originContext + (i * SEGMENT_S - r.originPiece);
     // The run's first segments start where the run does (its fade-in covers them); a later one
     // that is already under way starts now, with a short fade of its own.
@@ -341,19 +474,15 @@ export function createManifestPlayer(
     const startAt = Math.max(segmentAt, earliest);
     const into = startAt - segmentAt;
     const length = SEGMENT_S + SEGMENT_XFADE_S;
-    if (into >= length) return true;
+    if (into >= length) {
+      for (const slice of slices) hold(-slice.bytes);
+      return;
+    }
     const late = startAt > r.originContext + 1e-6 && into > 0;
     const fadeIn =
       i === 0 ? 'none' : decisions.sequentialContiguous(lid, i) ? 'squared' : 'equal-power';
     const fadeOut = decisions.sequentialContiguous(lid, i + 1) ? 'squared' : 'equal-power';
-    const rate = decisions.sampleRate;
-    for (const c of playable) {
-      const choice = c.choice as NonNullable<typeof c.choice>;
-      const buffer = bank.get(choice.asset.id) as AudioBuffer;
-      const regionStart = choice.region ? Math.trunc(choice.region.start_s * rate) : 0;
-      const offset =
-        (regionStart + choice.offset) / rate - fileStartSeconds(choice.asset.id, buffer) + into;
-      const gain = sliceGain(c, buffer) * 10 ** ((c.component?.gain_db ?? 0) / 20);
+    for (const { buffer, offsetSeconds, gain, bytes } of slices) {
       const source = new AudioBufferSourceNode(context, { buffer });
       const env = new GainNode(context, { gain: 0 });
       const nodes: AudioNode[] = [source, env];
@@ -382,17 +511,18 @@ export function createManifestPlayer(
       }
       const outFrom = Math.max(into, SEGMENT_S);
       env.gain.setValueCurveAtTime(curve(outFrom, length), at(outFrom), length - outFrom);
-      source.start(startAt, offset, length - into);
+      source.start(startAt, offsetSeconds + into, length - into);
       const endsAt = at(length);
       const voice: Voice = { source, endsAt };
       r.voices.push(voice);
+      // the slice's decoded audio goes with its source once played
       source.onended = () => {
         for (const node of nodes) node.disconnect();
         r.voices = r.voices.filter((each) => each !== voice);
+        hold(-bytes);
       };
     }
     rl.segments += 1;
-    return true;
   }
 
   /** The layer's gain in dB at piece time `t`: its automation plus drift. */
@@ -420,8 +550,9 @@ export function createManifestPlayer(
     return db;
   }
 
-  function fillRun(r: Run): void {
-    if (r.ending) return;
+  /** Keep a run's gain curves scheduled to the horizon and its slices prepared ahead. */
+  function fillRun(r: Run): Promise<unknown> | undefined {
+    if (r.ending) return undefined;
     const now = context.currentTime;
     const until = now + HORIZON_SECONDS;
     for (const rl of r.layers.values()) {
@@ -438,18 +569,41 @@ export function createManifestPlayer(
         param.linearRampToValueAtTime(10 ** (layerGainDb(rl, pieceTime(r, t)) / 20), t);
       }
       const from = pieceTime(r, Math.max(now, r.originContext));
-      for (const i of segmentRange(from, pieceTime(r, until))) {
-        if (rl.scheduled.has(i)) continue;
-        if (scheduleSegment(r, rl, i, now)) rl.scheduled.add(i);
+      for (const i of segmentRange(from, pieceTime(r, now + PREPARE_AHEAD_SECONDS))) {
+        if (rl.scheduled.has(i) || rl.preparing.has(i)) continue;
+        rl.preparing.add(i);
+        const job = inTurn(() => prepare(rl, i)).then(
+          (slices) => {
+            rl.preparing.delete(i);
+            if (!slices) return;
+            if (r.ending) {
+              for (const slice of slices) hold(-slice.bytes);
+              return;
+            }
+            rl.scheduled.add(i);
+            scheduleSegment(r, rl, i, slices);
+          },
+          (error: unknown) => {
+            rl.preparing.delete(i);
+            const key = `${rl.layer.id}:${String(error)}`;
+            if (!failed.has(key)) {
+              failed.add(key);
+              console.warn(`AURA: a piece's recording didn't load (${rl.layer.id}):`, error);
+            }
+          },
+        );
+        r.pending.add(job);
+        void job.finally(() => r.pending.delete(job));
       }
       for (const i of rl.scheduled)
         if (i < Math.floor(from / SEGMENT_S) - 2) rl.scheduled.delete(i);
     }
+    return r.pending.size ? Promise.all([...r.pending]) : undefined;
   }
 
-  function fill(): void {
-    if (!playing || disposed || !run) return;
-    fillRun(run);
+  function fill(): Promise<unknown> | undefined {
+    if (!playing || disposed || !run) return undefined;
+    return fillRun(run);
   }
 
   function makeRun(p: Piece, d: ManifestDecisions, fadeIn: number): Run {
@@ -512,6 +666,7 @@ export function createManifestPlayer(
         control,
         role,
         scheduled: new Set(),
+        preparing: new Set(),
         driftPeriod: drift,
         driftPoints: new Map(),
         automatedUntil: -1,
@@ -519,7 +674,16 @@ export function createManifestPlayer(
       });
     }
     previous?.connect(sum);
-    return { originContext, originPiece, gain, nodes, layers, voices: [], ending: false };
+    return {
+      originContext,
+      originPiece,
+      gain,
+      nodes,
+      layers,
+      pending: new Set(),
+      voices: [],
+      ending: false,
+    };
   }
 
   /** Fade a run out over `seconds` and release it; remember where it got to. */
@@ -541,7 +705,7 @@ export function createManifestPlayer(
   function begin(fadeIn: number): void {
     if (!piece || !decisions) return;
     run = makeRun(piece, decisions, fadeIn);
-    fill();
+    void fill();
   }
 
   clock.every(fill);
@@ -558,13 +722,20 @@ export function createManifestPlayer(
       settings = new Map();
       resumeAt = null;
       gains.clear();
+      peakDecodedBytes = decodedBytes;
       if (playing) begin(Math.max(glide, PIECE_FADE_IN_SECONDS));
     },
     setBank(next) {
       if (disposed) return;
       bank = next;
       gains.clear();
-      fill();
+      void fill();
+    },
+    setFetch(next) {
+      if (disposed) return;
+      fetchBytes = next;
+      failed.clear();
+      void fill();
     },
     setLayer(layerId, setting, seconds = LAYER_GLIDE_SECONDS) {
       if (disposed || !piece?.manifest.layers.some((l) => l.id === layerId)) return;
@@ -617,10 +788,15 @@ export function createManifestPlayer(
       for (const used of decisions?.used.values() ?? []) {
         for (const u of used) for (const a of u.resolution.assets) needed.add(a.id);
       }
+      const chunked = new Set((piece?.recordings ?? []).map((each) => each.asset));
       return {
         id: piece?.id ?? null,
         position: run && playing ? pieceTime(run, context.currentTime) : null,
-        hasBank: needed.size > 0 && [...needed].every((id) => bank.has(id)),
+        hasBank:
+          needed.size > 0 &&
+          [...needed].every((id) => (chunked.has(id) ? fetchBytes !== null : bank.has(id))),
+        decodedBytes,
+        peakDecodedBytes,
         layers: (piece?.manifest.layers ?? []).map((layer) => ({
           id: layer.id,
           role: layerRole(layer),

@@ -60,6 +60,7 @@ import {
 import {
   createManifestPlayer,
   type PieceBank,
+  type PieceFetch,
   type PieceLayerSetting,
   type PieceState,
 } from './manifest/player.ts';
@@ -319,10 +320,16 @@ export interface Engine {
    */
   setRecordedBank(bank: RecordedBank): void;
   /**
-   * Give the Preset's piece (ADR 0027) its decoded recordings, by catalogue asset id, from the
-   * files the import makes (ticket 05). The piece is silent until they arrive.
+   * Give a piece without chunks (ADR 0027) its whole decoded recordings, by catalogue asset id:
+   * tests. Imported pieces come in chunks, through `setPieceFetch`.
    */
   setPieceBank(bank: PieceBank): void;
+  /**
+   * How the engine gets a piece's recordings (ADR 0027): a function the app supplies that fetches
+   * one encoded chunk's bytes (`files.json` URLs). The engine decodes only what the next segments
+   * need and lets each go once played, so a piece is never held decoded whole.
+   */
+  setPieceFetch(fetch: PieceFetch): void;
   /**
    * A piece layer's level (0–1 through the level taper; 1 as designed) and mute, by manifest
    * layer id. Unknown ids are ignored; the setting lasts until the piece changes.
@@ -750,6 +757,10 @@ export function createEngineWithDrive(
     setPieceBank(bank) {
       if (disposed) return;
       piece.setBank(bank);
+    },
+    setPieceFetch(fetch) {
+      if (disposed) return;
+      piece.setFetch(fetch);
     },
     setPieceLayer(layerId, setting) {
       if (disposed) return;

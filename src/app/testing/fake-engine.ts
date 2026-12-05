@@ -79,6 +79,7 @@ export function createFakeEngine(seed = 1): FakeEngine {
     setRecordedBank: record('setRecordedBank'),
     setPieceBank: record('setPieceBank'),
     setPieceLayer: record('setPieceLayer'),
+    setPieceFetch: record('setPieceFetch'),
     resetOverrides: record('resetOverrides'),
     dispose: record('dispose'),
     getState: () => ({ ...real.getState(), ...overrides }),

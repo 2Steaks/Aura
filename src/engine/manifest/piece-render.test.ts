@@ -18,7 +18,7 @@ import {
   assertNumericallyClean,
   truePeak,
 } from '../../testing/audio-assertions.ts';
-import { testPieceBank } from '../../testing/recorded.ts';
+import { testPieceFetch } from '../../testing/recorded.ts';
 import { saveRender } from '../../testing/wav.ts';
 import { createControlClock } from '../clock/control-clock.ts';
 import { createManifestPlayer } from './player.ts';
@@ -36,7 +36,7 @@ describe.skipIf(!PIECE)('a piece alone', () => {
   it(`renders ${PIECE}`, async () => {
     const piece = PIECES.get(PIECE);
     expect(piece, `${PIECE} is not imported`).toBeDefined();
-    if (!piece?.files) return;
+    if (!piece?.recordings) return;
     const layers = piece.manifest.layers.filter((l) => l.behaviour === 'continuous');
     const render = async (solo: string | null) => {
       const context = new OfflineAudioContext({
@@ -54,11 +54,15 @@ describe.skipIf(!PIECE)('a piece alone', () => {
       for (const layer of layers) {
         if (solo && layer.id !== solo) player.setLayer(layer.id, { muted: true }, 0);
       }
-      player.setBank(await testPieceBank(context, piece.files ?? []));
+      player.setFetch(testPieceFetch);
       player.start(START);
-      return context.startRendering();
+      const rendered = await context.startRendering();
+      peakMegabytes = Math.max(peakMegabytes, player.state().peakDecodedBytes / 1e6);
+      return rendered;
     };
+    let peakMegabytes = 0;
     const whole = await render(null);
+    const wholePeakMegabytes = peakMegabytes;
     assertNumericallyClean(whole);
     const peakDbfs = 20 * Math.log10(truePeak(whole));
     // No audible rhythm in the level from the segment grid (60 s) or a short loop.
@@ -80,6 +84,8 @@ describe.skipIf(!PIECE)('a piece alone', () => {
           fade_in_s: 3,
           sample_rate: RATE,
           true_peak_dbfs: Number(peakDbfs.toFixed(2)),
+          // the most decoded audio the player held at once, playing every layer
+          peak_decoded_mb: Number(wholePeakMegabytes.toFixed(1)),
           layers: layers.map((l) => l.id),
         },
         null,

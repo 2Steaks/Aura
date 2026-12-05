@@ -72,7 +72,9 @@ def main(argv=None) -> int:
         assert rate == sr, f"{name}.wav is {rate} Hz"
         return x[skip: skip + int(round(seconds * sr)) - trim]
 
+    print(f"  AURA's player held at most {meta.get('peak_decoded_mb')} MB of decoded audio")
     report = {"piece": args.piece, "start_s": start, "seconds": seconds, "calibration_db": calibration,
+              "peak_decoded_mb": meta.get("peak_decoded_mb"),
               "tolerance": {"loudness_lu": LOUDNESS_LU, "band_db": BAND_DB}, "layers": {}, "ok": True}
     for solo in [None, *meta["layers"]]:
         key = solo or "whole"

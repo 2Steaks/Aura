@@ -1,6 +1,6 @@
 # 12: A piece's memory and download size
 
-**Status:** needs-owner-decision
+**Status:** memory done (option A); the download size still needs the owner's decision
 
 **Blocked by:** none (affects 05, 08, 09)
 
@@ -23,3 +23,41 @@ Options:
 - **C. Ask soundscape-skills for a shorter wind pool** (a region of fs-489774): changes the rendered audio, so it is a proposal there and the piece goes back to review.
 
 Memory needs A whatever is chosen for the download.
+
+## Comments
+
+**2026-12-05, memory: option A done.** The import encodes each recording in 30 s chunks with 0.5 s of overlap each side (`public/pieces/<id>/<asset>-<n>-<hash8>.mp3`; `files.json` gains `recordings`, each with its chunks, and keeps the flat `files` list the build and the upload read). The player asks the app for a chunk's bytes (`engine.setPieceFetch`, the app's `fetch`), decodes only what a segment needs 20 s before it starts, one chunk and one preparation at a time, builds that segment's 70 s slice (cores joined by a 5 ms crossfade inside the overlap, the encoder delay skipped when the decoder leaves it in) and lets it go when it has played. Offline, the control clock now waits for a tick's promise, so renders stay exactly what a live run prepares in time.
+
+Measured (`npm run compare-piece`, the player's own count of decoded audio held):
+
+| Piece | Before (whole recordings) | Now (peak) |
+| --- | --- | --- |
+| Rainfall rev 5 | about 157 MB | 54 MB (two 70 s slices) |
+| Woodland Endless rev 12 | about 610 MB | 161 MB (two slices for each of three layers) |
+
+Plus, briefly, at most two decoded chunks (about 12 MB each) during a preparation. Both pieces still match soundscape-skills within 0.04 LU and 0.06 dB per layer.
+
+Found on the way: LAME at 160 kbps leaves noise-like material about 0.4 dB quieter (it drops detail under the masking threshold). Random slices are normalised on the decoded audio, so that cancels; a sequential take's one gain now comes from `take_rms` measured on the decoded MP3 cores by the import (from the original it played the Woodland bed 0.43 dB quiet).
+
+Further, if a phone needs it: play each segment as short sub-buffers decoded just in time (about 10 s each), for roughly a third of today's peak; it needs a separate RMS pass per random slice and frame-aligned start times. Not done.
+
+**Still open: the download.** Chunking adds about 3% (the overlaps): Rainfall 8.1 MB, Woodland Endless 31.3 MB against the 15 MB budget. Options B and C above stand.
+
+## Comments
+
+**2026-12-05, memory: option A done.** The import encodes each recording in 30 s chunks with 0.5 s of overlap each side (`public/pieces/<id>/<asset>-<n>-<hash8>.mp3`; `files.json` gains `recordings`, each with its chunks, and keeps the flat `files` list the build and the upload read). The player asks the app for a chunk's bytes (`engine.setPieceFetch`, the app's `fetch`), decodes only what a segment needs 20 s before it starts, one chunk and one preparation at a time, builds that segment's 70 s slice (cores joined by a 5 ms crossfade inside the overlap, the encoder delay skipped when the decoder leaves it in) and lets it go when it has played. Offline, the control clock now waits for a tick's promise, so renders stay exactly what a live run prepares in time.
+
+Measured (`npm run compare-piece`, the player's own count of decoded audio held):
+
+| Piece | Before (whole recordings) | Now (peak) |
+| --- | --- | --- |
+| Rainfall rev 5 | about 157 MB | 54 MB (two 70 s slices) |
+| Woodland Endless rev 12 | about 610 MB | 161 MB (two slices for each of three layers) |
+
+Plus, briefly, at most two decoded chunks (about 12 MB each) during a preparation. Both pieces still match soundscape-skills within 0.04 LU and 0.06 dB per layer.
+
+Found on the way: LAME at 160 kbps leaves noise-like material about 0.4 dB quieter (it drops detail under the masking threshold). Random slices are normalised on the decoded audio, so that cancels; a sequential take's one gain now comes from `take_rms` measured on the decoded MP3 cores by the import (from the original it played the Woodland bed 0.43 dB quiet).
+
+Further, if a phone needs it: play each segment as short sub-buffers decoded just in time (about 10 s each), for roughly a third of today's peak; it needs a separate RMS pass per random slice and frame-aligned start times. Not done.
+
+**Still open: the download.** Chunking adds about 3% (the overlaps): Rainfall 8.1 MB, Woodland Endless 31.3 MB against the 15 MB budget. Options B and C above stand.

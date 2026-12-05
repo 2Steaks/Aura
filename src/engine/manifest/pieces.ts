@@ -7,7 +7,7 @@
  * in development only.
  */
 import type { CatalogueAsset, Manifest } from './plan.ts';
-import type { Piece, PieceFile } from './player.ts';
+import type { Piece, PieceFile, PieceRecording } from './player.ts';
 
 /** `files.json`, as the import writes it. */
 export interface PieceFiles {
@@ -16,6 +16,7 @@ export interface PieceFiles {
   readonly bytes: number;
   /** The Python player's loudness calibration, dB (`stream.calibrate`). */
   readonly calibration_db: number;
+  readonly recordings: readonly PieceRecording[];
   readonly files: readonly PieceFile[];
   /** One line per recording whose licence asks for attribution. */
   readonly credits: readonly string[];
@@ -59,6 +60,7 @@ export function importedPieces(
       id: manifest.id,
       manifest,
       catalogue: catalogue.assets,
+      recordings: files.recordings,
       files: files.files,
       calibrationDb: files.calibration_db,
       draft: files.draft,

@@ -10,9 +10,10 @@
 2. Reads each recording from soundscape-skills' local cache (`python -m soundscape catalogue
    fetch` there fills it) and checks its sha256 against the catalogue.
 3. Resamples each to the manifest's rate exactly as the engine does, trims it to the stretch the
-   piece can play (its usable regions, else the whole recording), and encodes it to 160 kbps MP3 in
-   `public/pieces/<id>/<asset>-<hash8>.mp3` (gitignored: uploaded on deploy, ticket 11; the hash in
-   the name lets nginx cache it for good). Over 15 MB in all is refused.
+   piece can play (its usable regions, else the whole recording), and encodes it in 30 s chunks
+   (with half a second of overlap each side) to 160 kbps MP3 in
+   `public/pieces/<id>/<asset>-<n>-<hash8>.mp3` (gitignored: uploaded on deploy, ticket 11; the
+   hash in the name lets nginx cache it for good). Over 15 MB in all is refused.
 4. Writes `src/engine/manifest/pieces/<id>/`: the manifest, the catalogue entries it plays (in
    catalogue order, the order the engine resolves them in, with `frames` at the manifest's rate),
    and `files.json` (every MP3's URL, frames, bytes and sha256, the credits CC BY asks for, and
@@ -45,6 +46,16 @@ BITRATE = "160k"
 # that ignores the LAME header's gapless info (Chrome's) starts this late; the player detects that
 # from the decoded length and skips it (files.json `encoder_delay_frames`).
 ENCODER_DELAY_FRAMES = 1105
+# Each recording is encoded in chunks the player decodes one segment at a time, so it never holds a
+# piece decoded whole (manifest-player ticket 12). A chunk's core is CHUNK_S long; it carries
+# CHUNK_MARGIN_S of the audio on either side, so the player can join cores away from the edges an
+# MP3 encoder and a resampler blur.
+CHUNK_S = 30
+CHUNK_MARGIN_S = 0.5
+
+
+def CHUNK_FRAMES(sample_rate: int) -> int:  # noqa: N802
+    return CHUNK_S * sample_rate
 CATEGORIES = ("focus", "adhd", "relax", "sleep")
 MAX_TITLE = 32
 MAX_DESCRIPTION = 240
@@ -90,6 +101,21 @@ def encode(audio, sample_rate: int) -> bytes:
                         "-codec:a", "libmp3lame", "-b:a", BITRATE, "-f", "mp3", "-"],
                        input=audio.astype("<f4").tobytes(), capture_output=True, check=True)
     return p.stdout
+
+
+def decoded_rms(folder: Path, chunks: list[dict]) -> float:
+    """RMS over the cores of a recording's chunks as an MP3 decoder gives them (both channels)."""
+    import numpy as np
+    total, count = 0.0, 0
+    for ch in chunks:
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(folder / Path(ch["url"]).name), "-f", "f32le",
+                              "-ac", "2", "-"], capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, dtype="<f4").reshape(-1, 2).astype(np.float64)
+        lo = ch["core_start_frame"] - ch["start_frame"]
+        core = x[lo: lo + ch["core_end_frame"] - ch["core_start_frame"]]
+        total += float(np.sum(core ** 2))
+        count += core.size
+    return float(np.sqrt(total / max(1, count)))
 
 
 def credit(asset: dict) -> str | None:
@@ -181,7 +207,10 @@ def run(args) -> int:
     # 2–3. the recordings: verified, resampled, trimmed, encoded
     out_audio = PIECES_AUDIO / pid
     out_audio.mkdir(parents=True, exist_ok=True)
-    files, credits, total = [], [], 0
+    files, recordings, credits, total = [], [], [], 0
+    sequential = {a["id"] for lid, layer in e.layers.items()
+                  if layer.get("continuity", {}).get("order") == "sequential"
+                  for _, res in e.used[lid] for a in res.assets}
     for aid in sorted(used):
         a = used[aid]
         path = cat.base / a["path"]
@@ -196,16 +225,33 @@ def run(args) -> int:
             end = min(len(audio), max(int(r["end_s"] * e.sr) for r in regions))
         else:
             start, end = 0, len(audio)
-        mp3 = encode(audio[start:end], e.sr)
-        digest = hashlib.sha256(mp3).hexdigest()
-        name = f"{aid}-{digest[:8]}.mp3"
-        (out_audio / name).write_bytes(mp3)
-        files.append({"asset": aid, "url": f"pieces/{pid}/{name}", "start_frame": start, "end_frame": end,
-                      "encoder_delay_frames": ENCODER_DELAY_FRAMES, "bytes": len(mp3), "sha256": digest})
-        total += len(mp3)
+        chunks = []
+        for core_start in range(start, end, CHUNK_FRAMES(e.sr)):
+            core_end = min(end, core_start + CHUNK_FRAMES(e.sr))
+            margin = int(CHUNK_MARGIN_S * e.sr)
+            lo, hi = max(0, core_start - margin), min(len(audio), core_end + margin)
+            mp3 = encode(audio[lo:hi], e.sr)
+            digest = hashlib.sha256(mp3).hexdigest()
+            name = f"{aid}-{len(chunks):03d}-{digest[:8]}.mp3"
+            (out_audio / name).write_bytes(mp3)
+            chunks.append({"url": f"pieces/{pid}/{name}", "start_frame": lo, "end_frame": hi,
+                           "core_start_frame": core_start, "core_end_frame": core_end,
+                           "bytes": len(mp3), "sha256": digest})
+            files.append({"url": f"pieces/{pid}/{name}", "bytes": len(mp3), "sha256": digest})
+            total += len(mp3)
+        recording = {"asset": aid, "start_frame": start, "end_frame": end,
+                     "encoder_delay_frames": ENCODER_DELAY_FRAMES, "chunks": chunks}
+        if aid in sequential:
+            # A sequential take plays at one gain for the whole take, and the player never holds it
+            # whole: its RMS comes from here. Measured on the decoded MP3 cores, the audio that plays,
+            # as the engine measures the take it plays (`_take_rms`): LAME leaves noise-like material
+            # about 0.4 dB quieter, so the original's RMS would play the take that much too quiet.
+            recording["take_rms"] = decoded_rms(out_audio, chunks)
+        recordings.append(recording)
         if (c := credit(a)) is not None:
             credits.append(c)
-        print(f"  {aid}: {(end - start) / e.sr:.1f} s → {name} ({len(mp3) / 1e6:.1f} MB)")
+        size = sum(ch["bytes"] for ch in chunks)
+        print(f"  {aid}: {(end - start) / e.sr:.1f} s → {len(chunks)} chunks ({size / 1e6:.1f} MB)")
     keep = {Path(f["url"]).name for f in files}
     for stale in out_audio.glob("*.mp3"):
         if stale.name not in keep:
@@ -232,7 +278,10 @@ def run(args) -> int:
         "piece": pid, "draft": args.draft, "bytes": total,
         # the Python player's own loudness calibration: the level the piece was signed off at
         "calibration_db": round(calibrate(e), 3),
-        "files": files, "credits": credits,
+        "recordings": recordings,
+        # every file, flat: what the build precaches and `npm run upload-pieces` copies
+        "files": files,
+        "credits": credits,
     })
     print(f"  wrote src/engine/manifest/pieces/{pid}/ ({total / 1024 / 1024:.1f} MB of recordings)")
 
