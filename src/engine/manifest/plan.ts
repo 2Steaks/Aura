@@ -17,6 +17,7 @@
  * Not ported yet: intermittent (event) layers and normal-distributed values (ticket 10).
  */
 import { type NumpyGenerator, rngFor } from './numpy-random.ts';
+import { compileEvents, mean, type PieceEvent, sample } from './timeline.ts';
 
 /** The version of the Python engine's decisions this port implements. */
 export const ENGINE_DECISIONS_VERSION = 1;
@@ -37,7 +38,14 @@ export type Distribution =
   | { readonly dist: 'const'; readonly value: number }
   | { readonly dist: 'choose'; readonly choices: readonly number[] }
   | { readonly dist: 'uniform'; readonly min: number; readonly max: number }
-  | { readonly dist: 'normal' | 'truncnorm'; readonly mean: number; readonly std: number };
+  | { readonly dist: 'normal'; readonly mean: number; readonly std: number }
+  | {
+      readonly dist: 'truncnorm';
+      readonly mean: number;
+      readonly std: number;
+      readonly min: number;
+      readonly max: number;
+    };
 
 export interface ManifestSource {
   readonly type: 'recording' | 'procedural' | 'generative' | 'hybrid';
@@ -147,34 +155,14 @@ export interface CatalogueAsset {
 
 // ---------- distributions (dist.py) ----------
 
-/** `sample(d, rng)`. Normal distributions need numpy's ziggurat, not ported yet (ticket 10). */
+/** `sample(d, rng)` (`dist.py`; in `timeline.ts`, with numpy's normal and truncnorm). */
 export function sampleDistribution(d: Distribution, rng: NumpyGenerator): number {
-  if (typeof d === 'number') return d;
-  switch (d.dist) {
-    case 'const':
-      return d.value;
-    case 'choose':
-      return rng.choice(d.choices);
-    case 'uniform':
-      return rng.uniform(d.min, d.max);
-    default:
-      throw new Error(`distribution '${d.dist}' isn't ported yet (manifest-player ticket 10)`);
-  }
+  return sample(d, rng);
 }
 
-/** `mean(d)`. A choice's mean sums in order, as numpy does for fewer than eight choices. */
+/** `mean(d)`. */
 export function distributionMean(d: Distribution): number {
-  if (typeof d === 'number') return d;
-  switch (d.dist) {
-    case 'const':
-      return d.value;
-    case 'choose':
-      return d.choices.reduce((sum, each) => sum + each, 0) / d.choices.length;
-    case 'uniform':
-      return (d.min + d.max) / 2;
-    default:
-      return d.mean;
-  }
+  return mean(d);
 }
 
 // ---------- automation (timeline.py) ----------
@@ -298,17 +286,27 @@ export function findAssets(
     .sort((a, b) => (b.quality?.rating ?? 3) - (a.quality?.rating ?? 3));
 }
 
-/** `Resolver.resolve_leaf` for a continuous layer: the source, then its fallbacks. */
+/** The engine's event procedural models (`models.EVENT_MODELS`). */
+export const EVENT_MODELS: ReadonlySet<string> = new Set([
+  'drip.leaf-impact',
+  'drip.resonant-plop',
+  'drip.membrane-thud',
+  'wind.canopy-gust',
+  'foliage.rustle',
+]);
+
+/** `Resolver.resolve_leaf`: the source, then its fallbacks (models by the layer's behaviour). */
 function resolveLeaf(
   source: ManifestSource,
   catalogue: readonly CatalogueAsset[],
+  models: ReadonlySet<string> = CONTINUOUS_MODELS,
 ): Resolution | null {
   for (const candidate of [source, ...(source.fallbacks ?? [])]) {
     if (candidate.type === 'recording') {
       const assets = findAssets(candidate, catalogue);
       if (assets.length) return { method: 'recording', source: candidate, assets };
     } else if (candidate.type === 'procedural') {
-      if (CONTINUOUS_MODELS.has(candidate.model ?? '')) {
+      if (models.has(candidate.model ?? '')) {
         return { method: 'procedural', source: candidate, assets: [] };
       }
     }
@@ -328,10 +326,11 @@ export function resolveLayer(
   layer: ManifestLayer,
   catalogue: readonly CatalogueAsset[],
 ): UsedComponent[] {
+  const models = layer.behaviour === 'continuous' ? CONTINUOUS_MODELS : EVENT_MODELS;
   const pairs: [ManifestComponent | null, Resolution | null][] =
     layer.source.type === 'hybrid'
-      ? (layer.source.components ?? []).map((c) => [c, resolveLeaf(c.source, catalogue)])
-      : [[null, resolveLeaf(layer.source, catalogue)]];
+      ? (layer.source.components ?? []).map((c) => [c, resolveLeaf(c.source, catalogue, models)])
+      : [[null, resolveLeaf(layer.source, catalogue, models)]];
   return pairs.flatMap(([component, resolution]) =>
     resolution ? [{ component, resolution }] : [],
   );
@@ -546,6 +545,133 @@ export class ManifestDecisions {
     return this.driftPoint(layerId, k) * (1 - f) + this.driftPoint(layerId, k + 1) * f;
   }
 
+  private readonly cycles = new Map<number, Map<string, PieceEvent[]>>();
+
+  /** `_timeline_for(cycle)`'s events: one cycle of an endless piece, or the whole fixed piece. */
+  eventsOfCycle(cycle: number): Map<string, PieceEvent[]> {
+    const key = this.endless ? cycle : 0;
+    let events = this.cycles.get(key);
+    if (!events) {
+      events = compileEvents(this.manifest, this.automation, this.span, key);
+      this.cycles.set(key, events);
+      if (this.cycles.size > 4) this.cycles.delete(this.cycles.keys().next().value as number);
+    }
+    return events;
+  }
+
+  /**
+   * `events_between(a, b)`: events with onset in [a, b), absolute times, by intermittent layer.
+   * Endless: cycles stitched, a cycle's first events kept clear of the last one's by `min_gap_s`.
+   */
+  eventsBetween(a: number, b: number): Map<string, PieceEvent[]> {
+    const out = new Map<string, PieceEvent[]>();
+    for (const layer of this.manifest.layers)
+      if (layer.behaviour === 'intermittent') out.set(layer.id, []);
+    if (!this.endless) {
+      for (const [lid, events] of this.eventsOfCycle(0)) {
+        out.set(
+          lid,
+          events.filter((e) => a <= e.onset_s && e.onset_s < b),
+        );
+      }
+      return out;
+    }
+    const first = Math.max(0, Math.floor(a / this.span));
+    const last = Math.floor(Math.max(a, b - 1e-9) / this.span);
+    for (let c = first; c <= last; c += 1) {
+      const events = this.eventsOfCycle(c);
+      const base = c * this.span;
+      const previous = c > 0 ? this.eventsOfCycle(c - 1) : null;
+      for (const [lid, list] of events) {
+        const layer = this.layer(lid) as ManifestLayer & { timing?: { min_gap_s?: number } };
+        const gap = layer.timing?.min_gap_s ?? 0;
+        const before = previous?.get(lid);
+        const lastPrevious = before?.length
+          ? (before[before.length - 1] as PieceEvent).onset_s - this.span
+          : -1e9;
+        for (const e of list) {
+          if (e.onset_s - lastPrevious < gap && e.triggered_by === null) continue;
+          const t = e.onset_s + base;
+          if (a <= t && t < b) out.get(lid)?.push({ ...e, onset_s: t });
+        }
+      }
+    }
+    return out;
+  }
+
+  /** `_phrase_pool`: every usable phrase across a recording component's assets. */
+  phrasePool(layerId: string, resolution: Resolution): [CatalogueAsset, AssetRegion][] {
+    const layer = this.layer(layerId) as ManifestLayer & {
+      timing?: { event_duration_s?: Distribution };
+    };
+    const d = layer.timing?.event_duration_s;
+    let hi: number | undefined;
+    if (typeof d === 'number') hi = d;
+    else if (d && 'max' in d) hi = d.max;
+    else if (d && 'mean' in d) hi = d.mean;
+    const pool = resolution.assets.flatMap((a) =>
+      (a.segments?.length ? a.segments : [{ start_s: 0, end_s: a.technical.duration_s }]).map(
+        (sg) => [a, sg] as [CatalogueAsset, AssetRegion],
+      ),
+    );
+    if (hi) {
+      const limit = 1.5 * hi;
+      const fit = pool.filter(([, sg]) => sg.end_s - sg.start_s <= limit);
+      if (fit.length) return fit;
+    }
+    return pool;
+  }
+
+  private readonly assignments = new Map<string, Map<number, number>>();
+
+  /**
+   * `_phrase_assignment`: event seed → phrase index for one cycle, never reusing a phrase until
+   * about half the pool has been heard.
+   */
+  phraseAssignment(layerId: string, resolution: Resolution, cycle: number): Map<number, number> {
+    // keyed by layer and cycle alone, as Python's cache is: a layer's second recording component
+    // reuses the first one's assignment
+    const key = `${layerId}:${cycle}`;
+    const known = this.assignments.get(key);
+    if (known) return known;
+    const layer = this.layer(layerId) as ManifestLayer & {
+      variation?: { no_repeat_within?: number };
+    };
+    const poolN = this.phrasePool(layerId, resolution).length;
+    const k = Math.min(
+      poolN - 1,
+      Math.max(layer.variation?.no_repeat_within ?? 0, Math.floor(poolN / 2)),
+    );
+    const rng = rngFor(this.manifest.seed, layerId, 'phrases', cycle);
+    let recent: number[] = [];
+    if (cycle > 0 && this.endless) {
+      const previous = this.eventsOfCycle(cycle - 1).get(layerId) ?? [];
+      const prng = rngFor(this.manifest.seed, layerId, 'phrases', cycle - 1);
+      recent = k > 0 ? previous.map(() => prng.integers(0, poolN)).slice(-k) : [];
+    }
+    const out = new Map<number, number>();
+    for (const e of this.eventsOfCycle(cycle).get(layerId) ?? []) {
+      const avoid = new Set(k > 0 ? recent.slice(-k) : []);
+      const open = Array.from({ length: poolN }, (_, i) => i).filter((i) => !avoid.has(i));
+      const i = rng.choice(open.length ? open : Array.from({ length: poolN }, (_, j) => j));
+      recent.push(i);
+      out.set(e.seed, i);
+    }
+    this.assignments.set(key, out);
+    if (this.assignments.size > 32)
+      this.assignments.delete(this.assignments.keys().next().value as string);
+    return out;
+  }
+
+  /** `_phrase_for`: the phrase an event plays from a recording component. */
+  phraseFor(layerId: string, resolution: Resolution, e: PieceEvent): [CatalogueAsset, AssetRegion] {
+    const pool = this.phrasePool(layerId, resolution);
+    const cycle = this.endless ? Math.floor(e.onset_s / this.span) : 0;
+    const index =
+      this.phraseAssignment(layerId, resolution, cycle).get(e.seed) ?? e.seed % pool.length;
+    return pool[index] as [CatalogueAsset, AssetRegion];
+  }
+
   /** A layer's gain automation at absolute time `t` (cycles wrap for an endless piece). */
   gainDb(layerId: string, t: number): number {
     const automation = this.automation.get(layerId)?.gain_db;
@@ -607,8 +733,24 @@ export interface PlanContinuousLayer {
   readonly segments: readonly PlanSegment[];
 }
 
+export interface PlanEvent extends PieceEvent {
+  readonly phrases?: readonly {
+    readonly k: number;
+    readonly asset: string;
+    readonly start_s: number;
+    readonly end_s: number;
+  }[];
+}
+
+export interface PlanIntermittentLayer {
+  readonly behaviour: 'intermittent';
+  readonly gain_automation: { readonly base: number; readonly segments: AutomationSegment[] };
+  readonly events: readonly PlanEvent[];
+}
+
 export type PlanLayer =
   | PlanContinuousLayer
+  | PlanIntermittentLayer
   | { readonly behaviour: ManifestLayer['behaviour']; readonly rendered: false };
 
 /** `soundscape-plan/1`, without the slices' `rms_gain` (that needs the audio; ticket 04). */
@@ -677,6 +819,33 @@ function planComponent(
   return out as unknown as PlanComponent;
 }
 
+/** `_intermittent`: a layer's events in the window, each with the phrase every recording plays. */
+function planIntermittent(
+  d: ManifestDecisions,
+  layer: ManifestLayer,
+  events: readonly PieceEvent[],
+): PlanIntermittentLayer {
+  const recordings = (d.used.get(layer.id) ?? []).flatMap((u, k) =>
+    u.resolution.method === 'recording' ? [[k, u.resolution] as const] : [],
+  );
+  const gain = d.automation.get(layer.id)?.gain_db as Automation;
+  return {
+    behaviour: 'intermittent',
+    gain_automation: { base: gain.base, segments: gain.segments.map((s) => [...s]) },
+    events: events.map((e) =>
+      recordings.length
+        ? {
+            ...e,
+            phrases: recordings.map(([k, resolution]) => {
+              const [asset, sg] = d.phraseFor(layer.id, resolution, e);
+              return { k, asset: asset.id, start_s: sg.start_s, end_s: sg.end_s };
+            }),
+          }
+        : { ...e },
+    ),
+  };
+}
+
 function planContinuous(
   d: ManifestDecisions,
   layer: ManifestLayer,
@@ -721,6 +890,7 @@ export function plan(
 ): Plan {
   const m = options.seed === undefined ? manifest : { ...manifest, seed: options.seed };
   const d = new ManifestDecisions(m, catalogue, options.sampleRate);
+  const events = d.eventsBetween(fromS, toS);
   const layers: Record<string, PlanLayer> = {};
   const usedAssets = new Map<string, CatalogueAsset>();
   for (const layer of m.layers) {
@@ -730,12 +900,10 @@ export function plan(
       continue;
     }
     for (const u of used) for (const a of u.resolution.assets) usedAssets.set(a.id, a);
-    if (layer.behaviour !== 'continuous') {
-      throw new Error(
-        `layer ${layer.id}: event layers aren't ported yet (manifest-player ticket 10)`,
-      );
-    }
-    layers[layer.id] = planContinuous(d, layer, fromS, toS);
+    layers[layer.id] =
+      layer.behaviour === 'continuous'
+        ? planContinuous(d, layer, fromS, toS)
+        : planIntermittent(d, layer, events.get(layer.id) ?? []);
   }
   const assets: Plan['assets'] = {};
   for (const [id, a] of [...usedAssets].sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0))) {

@@ -1,0 +1,160 @@
+{
+  "format": "soundscape-plan/1",
+  "engine_decisions_version": 1,
+  "manifest_id": "shingle-beach-calm-evening",
+  "revision": 1,
+  "seed": 7,
+  "sample_rate": 48000,
+  "duration": {
+    "mode": "fixed",
+    "seconds": 600
+  },
+  "window": {
+    "from_s": 0.0,
+    "to_s": 300.0
+  },
+  "constants": {
+    "segment_s": 60.0,
+    "segment_xfade_s": 10.0,
+    "ref_rms": 0.1
+  },
+  "assets": {},
+  "layers": {
+    "bed-open-sea": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": -16.0,
+        "segments": []
+      },
+      "drift": {
+        "depth_db": 1.5,
+        "period_s": 36.118204509622316,
+        "points": [
+          {
+            "k": 0,
+            "value": 0.5376514628098312
+          },
+          {
+            "k": 1,
+            "value": 0.6424779892355574
+          },
+          {
+            "k": 2,
+            "value": -0.23860782411868064
+          },
+          {
+            "k": 3,
+            "value": -0.8198655516271021
+          },
+          {
+            "k": 4,
+            "value": 0.427747948007986
+          },
+          {
+            "k": 5,
+            "value": -0.2511295345144031
+          },
+          {
+            "k": 6,
+            "value": -0.18064789545423965
+          },
+          {
+            "k": 7,
+            "value": -0.04682187528487902
+          },
+          {
+            "k": 8,
+            "value": -0.9372387572937078
+          },
+          {
+            "k": 9,
+            "value": -0.18687590733583015
+          }
+        ]
+      },
+      "segments": [
+        {
+          "index": 0,
+          "start_s": 0.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "procedural",
+              "gain_db": -3,
+              "band_hz": [30, 300],
+              "model": "sea.swell-rumble"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "start_s": 60.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "procedural",
+              "gain_db": -3,
+              "band_hz": [30, 300],
+              "model": "sea.swell-rumble"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "start_s": 120.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "procedural",
+              "gain_db": -3,
+              "band_hz": [30, 300],
+              "model": "sea.swell-rumble"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "start_s": 180.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "procedural",
+              "gain_db": -3,
+              "band_hz": [30, 300],
+              "model": "sea.swell-rumble"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "start_s": 240.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "procedural",
+              "gain_db": -3,
+              "band_hz": [30, 300],
+              "model": "sea.swell-rumble"
+            }
+          ]
+        }
+      ]
+    },
+    "event-near-wave": {
+      "behaviour": "intermittent",
+      "rendered": false
+    },
+    "event-shoreline-surf": {
+      "behaviour": "intermittent",
+      "rendered": false
+    },
+    "accent-distant-gulls": {
+      "behaviour": "intermittent",
+      "rendered": false
+    }
+  }
+}

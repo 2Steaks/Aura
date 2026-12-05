@@ -1,0 +1,1176 @@
+{
+  "format": "soundscape-plan/1",
+  "engine_decisions_version": 1,
+  "manifest_id": "woodland-after-rain-endless",
+  "revision": 6,
+  "seed": 7,
+  "sample_rate": 48000,
+  "duration": {
+    "mode": "endless",
+    "cycle_s": 900
+  },
+  "window": {
+    "from_s": 870.0,
+    "to_s": 930.0
+  },
+  "constants": {
+    "segment_s": 60.0,
+    "segment_xfade_s": 10.0,
+    "ref_rms": 0.1
+  },
+  "assets": {
+    "fs-116791": {
+      "frames": 8262651,
+      "source_sample_rate": 44100,
+      "segments": [
+        {
+          "start_s": 0,
+          "end_s": 5.15
+        },
+        {
+          "start_s": 5.3,
+          "end_s": 8.3
+        },
+        {
+          "start_s": 9.55,
+          "end_s": 12.2
+        },
+        {
+          "start_s": 13.0,
+          "end_s": 17.15
+        },
+        {
+          "start_s": 17.25,
+          "end_s": 24.7
+        },
+        {
+          "start_s": 26.15,
+          "end_s": 28.7
+        },
+        {
+          "start_s": 28.85,
+          "end_s": 33.4
+        },
+        {
+          "start_s": 33.95,
+          "end_s": 34.65
+        },
+        {
+          "start_s": 34.8,
+          "end_s": 39.85
+        },
+        {
+          "start_s": 41.35,
+          "end_s": 46.55
+        },
+        {
+          "start_s": 46.95,
+          "end_s": 53.45
+        },
+        {
+          "start_s": 54.0,
+          "end_s": 59.55
+        },
+        {
+          "start_s": 59.85,
+          "end_s": 72.4
+        },
+        {
+          "start_s": 72.9,
+          "end_s": 76.65
+        },
+        {
+          "start_s": 77.3,
+          "end_s": 80.5
+        },
+        {
+          "start_s": 81.85,
+          "end_s": 83.85
+        },
+        {
+          "start_s": 87.0,
+          "end_s": 91.05
+        },
+        {
+          "start_s": 92.1,
+          "end_s": 95.4
+        },
+        {
+          "start_s": 96.0,
+          "end_s": 105.25
+        },
+        {
+          "start_s": 106.95,
+          "end_s": 110.8
+        },
+        {
+          "start_s": 111.45,
+          "end_s": 114.85
+        },
+        {
+          "start_s": 115.95,
+          "end_s": 119.65
+        },
+        {
+          "start_s": 120.2,
+          "end_s": 124.75
+        },
+        {
+          "start_s": 125.6,
+          "end_s": 128.7
+        },
+        {
+          "start_s": 129.05,
+          "end_s": 132.3
+        },
+        {
+          "start_s": 132.9,
+          "end_s": 137.45
+        },
+        {
+          "start_s": 138.3,
+          "end_s": 140.1
+        },
+        {
+          "start_s": 141.3,
+          "end_s": 143.9
+        },
+        {
+          "start_s": 144.5,
+          "end_s": 148.1
+        },
+        {
+          "start_s": 150.45,
+          "end_s": 153.15
+        },
+        {
+          "start_s": 153.45,
+          "end_s": 154.1
+        },
+        {
+          "start_s": 154.85,
+          "end_s": 159.55
+        },
+        {
+          "start_s": 160.0,
+          "end_s": 167.8
+        },
+        {
+          "start_s": 168.05,
+          "end_s": 168.75
+        },
+        {
+          "start_s": 169.25,
+          "end_s": 171.95
+        }
+      ]
+    },
+    "fs-212697": {
+      "frames": 8616000,
+      "source_sample_rate": 48000,
+      "segments": []
+    },
+    "fs-277466": {
+      "frames": 13713408,
+      "source_sample_rate": 48000,
+      "segments": []
+    },
+    "fs-319512": {
+      "frames": 612270,
+      "source_sample_rate": 44100,
+      "segments": [
+        {
+          "start_s": 0.5,
+          "end_s": 12.15
+        }
+      ]
+    },
+    "fs-326444": {
+      "frames": 8420142,
+      "source_sample_rate": 48000,
+      "segments": []
+    },
+    "fs-350594": {
+      "frames": 8139273,
+      "source_sample_rate": 48000,
+      "segments": [
+        {
+          "start_s": 0.5,
+          "end_s": 2.45
+        },
+        {
+          "start_s": 7.35,
+          "end_s": 10.8
+        },
+        {
+          "start_s": 15.65,
+          "end_s": 18.8
+        },
+        {
+          "start_s": 24.15,
+          "end_s": 27.55
+        },
+        {
+          "start_s": 31.15,
+          "end_s": 35.0
+        },
+        {
+          "start_s": 40.3,
+          "end_s": 43.9
+        },
+        {
+          "start_s": 47.95,
+          "end_s": 52.1
+        },
+        {
+          "start_s": 56.0,
+          "end_s": 58.9
+        },
+        {
+          "start_s": 63.5,
+          "end_s": 66.2
+        },
+        {
+          "start_s": 69.7,
+          "end_s": 72.5
+        },
+        {
+          "start_s": 76.55,
+          "end_s": 80.45
+        },
+        {
+          "start_s": 84.85,
+          "end_s": 86.9
+        },
+        {
+          "start_s": 89.4,
+          "end_s": 91.1
+        },
+        {
+          "start_s": 94.7,
+          "end_s": 97.9
+        },
+        {
+          "start_s": 101.7,
+          "end_s": 104.45
+        },
+        {
+          "start_s": 109.15,
+          "end_s": 112.45
+        },
+        {
+          "start_s": 118.6,
+          "end_s": 121.3
+        },
+        {
+          "start_s": 124.8,
+          "end_s": 127.6
+        },
+        {
+          "start_s": 131.8,
+          "end_s": 135.55
+        },
+        {
+          "start_s": 139.95,
+          "end_s": 142.0
+        },
+        {
+          "start_s": 144.5,
+          "end_s": 146.2
+        },
+        {
+          "start_s": 150.45,
+          "end_s": 153.65
+        },
+        {
+          "start_s": 157.45,
+          "end_s": 160.2
+        },
+        {
+          "start_s": 164.9,
+          "end_s": 168.2
+        }
+      ]
+    },
+    "fs-414098": {
+      "frames": 9216000,
+      "source_sample_rate": 48000,
+      "segments": [
+        {
+          "start_s": 55.0,
+          "end_s": 190.0
+        }
+      ]
+    },
+    "fs-452447": {
+      "frames": 12460448,
+      "source_sample_rate": 48000,
+      "segments": []
+    },
+    "fs-513237": {
+      "frames": 23630589,
+      "source_sample_rate": 48000,
+      "segments": []
+    },
+    "fs-577568": {
+      "frames": 19561657,
+      "source_sample_rate": 96000,
+      "segments": [
+        {
+          "start_s": 240.0,
+          "end_s": 400.0
+        }
+      ]
+    },
+    "fs-583979": {
+      "frames": 13022387,
+      "source_sample_rate": 48000,
+      "segments": [
+        {
+          "start_s": 90.0,
+          "end_s": 195.0
+        }
+      ]
+    },
+    "fs-613924": {
+      "frames": 665665,
+      "source_sample_rate": 48000,
+      "segments": [
+        {
+          "start_s": 1.5,
+          "end_s": 3.9
+        },
+        {
+          "start_s": 4.05,
+          "end_s": 6.6
+        },
+        {
+          "start_s": 7.6,
+          "end_s": 8.85
+        },
+        {
+          "start_s": 9.6,
+          "end_s": 11.65
+        }
+      ]
+    },
+    "fs-623011": {
+      "frames": 8619655,
+      "source_sample_rate": 48000,
+      "segments": []
+    },
+    "fs-623561": {
+      "frames": 15163411,
+      "source_sample_rate": 48000,
+      "segments": []
+    },
+    "fs-669113": {
+      "frames": 27460436,
+      "source_sample_rate": 96096,
+      "segments": []
+    },
+    "fs-676859": {
+      "frames": 10558019,
+      "source_sample_rate": 48000,
+      "segments": []
+    },
+    "fs-676909": {
+      "frames": 8911878,
+      "source_sample_rate": 48000,
+      "segments": []
+    },
+    "fs-683893": {
+      "frames": 25315200,
+      "source_sample_rate": 48000,
+      "segments": []
+    },
+    "fs-690705": {
+      "frames": 23786864,
+      "source_sample_rate": 48000,
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 88.0
+        },
+        {
+          "start_s": 175.0,
+          "end_s": 285.0
+        },
+        {
+          "start_s": 305.0,
+          "end_s": 495.0
+        }
+      ]
+    },
+    "fs-715066": {
+      "frames": 7250804,
+      "source_sample_rate": 48000,
+      "segments": []
+    },
+    "fs-72947": {
+      "frames": 8826358,
+      "source_sample_rate": 44100,
+      "segments": [
+        {
+          "start_s": 0.05,
+          "end_s": 3.25
+        },
+        {
+          "start_s": 3.7,
+          "end_s": 10.55
+        },
+        {
+          "start_s": 10.65,
+          "end_s": 14.7
+        },
+        {
+          "start_s": 14.85,
+          "end_s": 17.7
+        },
+        {
+          "start_s": 17.95,
+          "end_s": 18.95
+        },
+        {
+          "start_s": 19.05,
+          "end_s": 19.7
+        },
+        {
+          "start_s": 19.8,
+          "end_s": 25.5
+        },
+        {
+          "start_s": 26.8,
+          "end_s": 29.9
+        },
+        {
+          "start_s": 30.2,
+          "end_s": 31.8
+        },
+        {
+          "start_s": 32.05,
+          "end_s": 39.65
+        },
+        {
+          "start_s": 40.15,
+          "end_s": 41.05
+        },
+        {
+          "start_s": 41.45,
+          "end_s": 44.15
+        },
+        {
+          "start_s": 44.85,
+          "end_s": 53.3
+        },
+        {
+          "start_s": 54.6,
+          "end_s": 58.75
+        },
+        {
+          "start_s": 59.0,
+          "end_s": 59.75
+        },
+        {
+          "start_s": 59.95,
+          "end_s": 63.3
+        },
+        {
+          "start_s": 63.85,
+          "end_s": 67.5
+        },
+        {
+          "start_s": 68.75,
+          "end_s": 72.25
+        },
+        {
+          "start_s": 72.9,
+          "end_s": 75.6
+        },
+        {
+          "start_s": 75.75,
+          "end_s": 85.25
+        },
+        {
+          "start_s": 86.2,
+          "end_s": 91.05
+        },
+        {
+          "start_s": 91.15,
+          "end_s": 93.65
+        },
+        {
+          "start_s": 94.65,
+          "end_s": 98.55
+        },
+        {
+          "start_s": 100.3,
+          "end_s": 103.35
+        },
+        {
+          "start_s": 103.8,
+          "end_s": 108.15
+        },
+        {
+          "start_s": 109.7,
+          "end_s": 111.95
+        },
+        {
+          "start_s": 114.5,
+          "end_s": 118.25
+        },
+        {
+          "start_s": 119.2,
+          "end_s": 121.65
+        },
+        {
+          "start_s": 122.1,
+          "end_s": 122.95
+        },
+        {
+          "start_s": 123.45,
+          "end_s": 127.05
+        },
+        {
+          "start_s": 127.9,
+          "end_s": 131.4
+        },
+        {
+          "start_s": 133.45,
+          "end_s": 136.35
+        },
+        {
+          "start_s": 137.55,
+          "end_s": 140.9
+        },
+        {
+          "start_s": 141.3,
+          "end_s": 143.05
+        },
+        {
+          "start_s": 143.7,
+          "end_s": 146.35
+        },
+        {
+          "start_s": 147.85,
+          "end_s": 154.55
+        },
+        {
+          "start_s": 155.95,
+          "end_s": 158.25
+        },
+        {
+          "start_s": 159.15,
+          "end_s": 164.25
+        },
+        {
+          "start_s": 166.4,
+          "end_s": 171.95
+        },
+        {
+          "start_s": 172.65,
+          "end_s": 182.6
+        }
+      ]
+    },
+    "fs-828518": {
+      "frames": 35268125,
+      "source_sample_rate": 48000,
+      "segments": []
+    },
+    "fs-841641": {
+      "frames": 11363275,
+      "source_sample_rate": 96000,
+      "segments": []
+    }
+  },
+  "layers": {
+    "bed-forest-air": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": -20.0,
+        "segments": []
+      },
+      "drift": {
+        "depth_db": 1.5,
+        "period_s": 79.7155716317312,
+        "points": [
+          {
+            "k": 10,
+            "value": 0.17303419675312326
+          },
+          {
+            "k": 11,
+            "value": -0.6690729489740326
+          },
+          {
+            "k": 12,
+            "value": 0.11350413968285755
+          }
+        ]
+      },
+      "segments": [
+        {
+          "index": 14,
+          "start_s": 840.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "procedural",
+              "model": "ambience.pink-noise-bed"
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "start_s": 900.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "procedural",
+              "model": "ambience.pink-noise-bed"
+            }
+          ]
+        }
+      ]
+    },
+    "texture-canopy-drip-wash": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 31.647871546746163
+      },
+      "gain_automation": {
+        "base": -21.0,
+        "segments": [
+          [240, 330, -21.0, -20, "s-curve"],
+          [480, 600, -20, -22, "s-curve"],
+          [720, 870, -22, -21, "s-curve"]
+        ]
+      },
+      "drift": {
+        "depth_db": 2,
+        "period_s": 43.06023967705088,
+        "points": [
+          {
+            "k": 20,
+            "value": -0.018966788781814126
+          },
+          {
+            "k": 21,
+            "value": 0.18429568930713858
+          },
+          {
+            "k": 22,
+            "value": 0.16119714372616833
+          }
+        ]
+      },
+      "segments": [
+        {
+          "index": 14,
+          "start_s": 840.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "gain_db": 0,
+              "asset": "fs-669113",
+              "region": null,
+              "order": "random",
+              "offset_frames": 23326312,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 2.1923508644104004
+            },
+            {
+              "k": 1,
+              "method": "procedural",
+              "gain_db": -6,
+              "band_hz": [1000, 9000],
+              "model": "drip.granular-cloud"
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "start_s": 900.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "gain_db": 0,
+              "asset": "fs-683893",
+              "region": null,
+              "order": "random",
+              "offset_frames": 154344,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 28.730175018310547
+            },
+            {
+              "k": 1,
+              "method": "procedural",
+              "gain_db": -6,
+              "band_hz": [1000, 9000],
+              "model": "drip.granular-cloud"
+            }
+          ]
+        }
+      ]
+    },
+    "texture-runoff-trickle": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": -70.0,
+        "elevation_deg": -10.0
+      },
+      "gain_automation": {
+        "base": -30.0,
+        "segments": []
+      },
+      "drift": {
+        "depth_db": 1,
+        "period_s": 50.3116387794403,
+        "points": [
+          {
+            "k": 17,
+            "value": -0.8335629646949898
+          },
+          {
+            "k": 18,
+            "value": 0.1762955649792226
+          },
+          {
+            "k": 19,
+            "value": -0.7650374477367388
+          }
+        ]
+      },
+      "segments": [
+        {
+          "index": 14,
+          "start_s": 840.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "procedural",
+              "model": "water.bubble-stream"
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "start_s": 900.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "procedural",
+              "model": "water.bubble-stream"
+            }
+          ]
+        }
+      ]
+    },
+    "event-leaf-drips": {
+      "behaviour": "intermittent",
+      "gain_automation": {
+        "base": -18.0,
+        "segments": []
+      },
+      "events": [
+        {
+          "layer": "event-leaf-drips",
+          "onset_s": 875.0872,
+          "duration_s": 0.257,
+          "gain_db": -22.403692116684226,
+          "azimuth_deg": 29.192393624697697,
+          "elevation_deg": -25.642722600558006,
+          "distance_m": 6.888571932575429,
+          "pitch_ratio": 1.1534122505002429,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 1687742281,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null
+        },
+        {
+          "layer": "event-leaf-drips",
+          "onset_s": 880.41,
+          "duration_s": 0.3534,
+          "gain_db": -16.002204507345084,
+          "azimuth_deg": 53.33322450520834,
+          "elevation_deg": 9.47776483885001,
+          "distance_m": 4.609096056598486,
+          "pitch_ratio": 1.0725403691871103,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 21,
+          "seed": 455934281,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null
+        },
+        {
+          "layer": "event-leaf-drips",
+          "onset_s": 881.3474,
+          "duration_s": 0.2348,
+          "gain_db": -15.467640266968244,
+          "azimuth_deg": -122.84594227362247,
+          "elevation_deg": -15.4276844526612,
+          "distance_m": 4.238708695409663,
+          "pitch_ratio": 1.0692403840563904,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 14,
+          "seed": 12822513,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null
+        },
+        {
+          "layer": "event-leaf-drips",
+          "onset_s": 886.0854,
+          "duration_s": 0.3529,
+          "gain_db": -15.854300901115586,
+          "azimuth_deg": 100.47948348189402,
+          "elevation_deg": 3.8472236930246417,
+          "distance_m": 5.696135198299219,
+          "pitch_ratio": 0.9353524149234419,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 19,
+          "seed": 373788004,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null
+        },
+        {
+          "layer": "event-leaf-drips",
+          "onset_s": 896.7631,
+          "duration_s": 0.2608,
+          "gain_db": -19.99340782975389,
+          "azimuth_deg": 95.61495734833808,
+          "elevation_deg": 6.871338853980118,
+          "distance_m": 2.292591476892148,
+          "pitch_ratio": 1.0135868963089059,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 630129672,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null
+        },
+        {
+          "layer": "event-leaf-drips",
+          "onset_s": 904.8076,
+          "duration_s": 0.2882,
+          "gain_db": -14.384809397105013,
+          "azimuth_deg": 99.54321402633566,
+          "elevation_deg": -27.69759168096781,
+          "distance_m": 1.8585937021318961,
+          "pitch_ratio": 1.0167450842235475,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 21,
+          "seed": 774688663,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null
+        },
+        {
+          "layer": "event-leaf-drips",
+          "onset_s": 905.2686,
+          "duration_s": 0.2267,
+          "gain_db": -16.536462787116083,
+          "azimuth_deg": 57.90896992730638,
+          "elevation_deg": -22.876183640300763,
+          "distance_m": 3.6006214672739434,
+          "pitch_ratio": 1.137539780332431,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 12,
+          "seed": 2023767972,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null
+        },
+        {
+          "layer": "event-leaf-drips",
+          "onset_s": 912.7163,
+          "duration_s": 0.1273,
+          "gain_db": -12.245512279236035,
+          "azimuth_deg": -39.30935299575212,
+          "elevation_deg": -24.03014270991239,
+          "distance_m": 1.5209944675726725,
+          "pitch_ratio": 0.9373341331716696,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 17,
+          "seed": 2098825837,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null
+        },
+        {
+          "layer": "event-leaf-drips",
+          "onset_s": 913.1025,
+          "duration_s": 0.1815,
+          "gain_db": -25.612339230829576,
+          "azimuth_deg": 63.124146486358164,
+          "elevation_deg": 2.6697133469100622,
+          "distance_m": 7.566481815286282,
+          "pitch_ratio": 1.0682474443835328,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 13,
+          "seed": 975873213,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null
+        },
+        {
+          "layer": "event-leaf-drips",
+          "onset_s": 920.9002,
+          "duration_s": 0.3869,
+          "gain_db": -16.74124551469452,
+          "azimuth_deg": 156.6452240047147,
+          "elevation_deg": 14.02337292541234,
+          "distance_m": 2.726981622494114,
+          "pitch_ratio": 1.07939015801205,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 1798963278,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null
+        },
+        {
+          "layer": "event-leaf-drips",
+          "onset_s": 921.8326,
+          "duration_s": 0.2149,
+          "gain_db": -23.85742470127083,
+          "azimuth_deg": 152.79081548071244,
+          "elevation_deg": -3.3807315511960767,
+          "distance_m": 7.488638654283841,
+          "pitch_ratio": 1.1638964027988623,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 10,
+          "seed": 522620187,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null
+        },
+        {
+          "layer": "event-leaf-drips",
+          "onset_s": 929.2624,
+          "duration_s": 0.1625,
+          "gain_db": -27.39139066689214,
+          "azimuth_deg": -102.44729007546543,
+          "elevation_deg": -13.606433815131009,
+          "distance_m": 4.903029927097216,
+          "pitch_ratio": 0.8615751037417476,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 1925745810,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null
+        }
+      ]
+    },
+    "event-puddle-drips": {
+      "behaviour": "intermittent",
+      "gain_automation": {
+        "base": -24.0,
+        "segments": []
+      },
+      "events": [
+        {
+          "layer": "event-puddle-drips",
+          "onset_s": 870.2376,
+          "duration_s": 0.2024,
+          "gain_db": -22.81836574245993,
+          "azimuth_deg": 30.74502688388011,
+          "elevation_deg": -25.0,
+          "distance_m": 3.8073358935385517,
+          "pitch_ratio": 1.001386781343243,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 4,
+          "seed": 1742790252,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null
+        },
+        {
+          "layer": "event-puddle-drips",
+          "onset_s": 885.9084,
+          "duration_s": 0.1019,
+          "gain_db": -24.10711264303249,
+          "azimuth_deg": 34.984001455196015,
+          "elevation_deg": -25.0,
+          "distance_m": 3.1314671883511167,
+          "pitch_ratio": 0.9835943585192647,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 528419530,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null
+        },
+        {
+          "layer": "event-puddle-drips",
+          "onset_s": 897.4672,
+          "duration_s": 0.2785,
+          "gain_db": -21.301451693142077,
+          "azimuth_deg": 34.11623991313079,
+          "elevation_deg": -25.0,
+          "distance_m": 3.5491100764814703,
+          "pitch_ratio": 0.9620038746187445,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 2,
+          "seed": 650990364,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null
+        },
+        {
+          "layer": "event-puddle-drips",
+          "onset_s": 904.7699,
+          "duration_s": 0.2517,
+          "gain_db": -23.49786098859885,
+          "azimuth_deg": 33.8486072251031,
+          "elevation_deg": -25.0,
+          "distance_m": 3.6420243578375637,
+          "pitch_ratio": 0.9308173840214382,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 9,
+          "seed": 1643628847,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null
+        },
+        {
+          "layer": "event-puddle-drips",
+          "onset_s": 924.8809,
+          "duration_s": 0.1769,
+          "gain_db": -22.54150129797228,
+          "azimuth_deg": 31.031454794651026,
+          "elevation_deg": -25.0,
+          "distance_m": 3.0801283076528607,
+          "pitch_ratio": 1.0074780421495846,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 4,
+          "seed": 760689389,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null
+        }
+      ]
+    },
+    "event-canopy-gusts": {
+      "behaviour": "intermittent",
+      "gain_automation": {
+        "base": -23.0,
+        "segments": []
+      },
+      "events": []
+    },
+    "event-robin": {
+      "behaviour": "intermittent",
+      "gain_automation": {
+        "base": -22.5,
+        "segments": []
+      },
+      "events": [
+        {
+          "layer": "event-robin",
+          "onset_s": 875.1489,
+          "duration_s": 3.8867,
+          "gain_db": -18.61720673910276,
+          "azimuth_deg": 58.94157480106451,
+          "elevation_deg": 15.207640611642166,
+          "distance_m": 74.56282303638034,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 714059520,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 76.55,
+              "end_s": 80.45
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 885.5497,
+          "duration_s": 3.8185,
+          "gain_db": -20.963110798690177,
+          "azimuth_deg": 56.759783681825986,
+          "elevation_deg": 10.755248481490105,
+          "distance_m": 56.099077188548094,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 3,
+          "seed": 861618245,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 124.8,
+              "end_s": 127.6
+            }
+          ]
+        }
+      ]
+    },
+    "event-blackbird": {
+      "behaviour": "intermittent",
+      "gain_automation": {
+        "base": -25.5,
+        "segments": []
+      },
+      "events": []
+    },
+    "accent-woodpigeon": {
+      "behaviour": "intermittent",
+      "gain_automation": {
+        "base": -28.0,
+        "segments": []
+      },
+      "events": [
+        {
+          "layer": "accent-woodpigeon",
+          "onset_s": 925.1734,
+          "duration_s": 3.3537,
+          "gain_db": -28.6893325339688,
+          "azimuth_deg": 159.2642035706631,
+          "elevation_deg": 15.0,
+          "distance_m": 196.27564985545644,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 1841431217,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-613924",
+              "start_s": 9.6,
+              "end_s": 11.65
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

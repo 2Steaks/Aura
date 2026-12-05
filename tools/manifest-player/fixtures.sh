@@ -39,6 +39,11 @@ PIECES=(
   # not a piece: every decision path the two pieces never take (short-take loops, curator regions,
   # a sequential take in a region, tag search, hybrid and fallback sources, a fixed duration)
   "coverage $ROOT/tools/manifest-player/coverage.manifest.json 5,11 0:600: 250:350:-window"
+  # event layers (ticket 10): a fixed piece with recorded events, and an endless one with all three
+  # onset patterns, triggers and constraints (soundscape-skills' own test fixture)
+  "ocean examples/ocean/manifest.json 7,13 0:300: 100:160:-window"
+  "events tests/fixtures/woodland-endless-synthetic.json 20261130,7 0:1800: 870:930:-cycle"
+  "events-fixed $ROOT/tools/manifest-player/events-fixed.manifest.json 3 0:900: 200:260:-window"
 )
 
 mkdir -p "$OUT"

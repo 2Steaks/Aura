@@ -42,6 +42,39 @@ function withoutRmsGain(value: unknown): unknown {
   return value;
 }
 
+/**
+ * Equal, field for field, floats to 1e-9 (relative): a few event values go through `pow`, `exp`
+ * or `log1p`, whose last bit may differ between JavaScript and the C library. Names the first
+ * difference by its path.
+ */
+function expectClose(actual: unknown, expected: unknown, path = '$'): void {
+  if (typeof expected === 'number' && typeof actual === 'number') {
+    const scale = Math.max(1, Math.abs(expected));
+    if (Math.abs(actual - expected) > 1e-9 * scale) {
+      expect.fail(`${path}: ${actual} is not ${expected}`);
+    }
+    return;
+  }
+  if (Array.isArray(expected)) {
+    if (!Array.isArray(actual) || actual.length !== expected.length) {
+      expect.fail(
+        `${path}: ${JSON.stringify(actual)?.slice(0, 200)} is not ${JSON.stringify(expected).slice(0, 200)}`,
+      );
+    }
+    expected.forEach((each, i) => expectClose((actual as unknown[])[i], each, `${path}[${i}]`));
+    return;
+  }
+  if (expected && typeof expected === 'object') {
+    if (!actual || typeof actual !== 'object') expect.fail(`${path}: missing`);
+    const a = actual as Record<string, unknown>;
+    const keys = new Set([...Object.keys(expected), ...Object.keys(a)]);
+    for (const key of keys)
+      expectClose(a[key], (expected as Record<string, unknown>)[key], `${path}.${key}`);
+    return;
+  }
+  if (actual !== expected) expect.fail(`${path}: ${String(actual)} is not ${String(expected)}`);
+}
+
 interface PythonPlan {
   readonly engine_decisions_version: number;
   readonly seed: number;
@@ -60,7 +93,7 @@ describe('decision port', () => {
     const ported = plan(manifest, catalogue, python.window.from_s, python.window.to_s, {
       seed: python.seed,
     });
-    expect(ported).toEqual(withoutRmsGain(python));
+    expectClose(JSON.parse(JSON.stringify(ported)), withoutRmsGain(python));
   });
 
   it('resolves recordings in catalogue order, not the order the manifest pins them', () => {
