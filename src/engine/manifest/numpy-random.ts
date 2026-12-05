@@ -4,9 +4,10 @@
  * give the same numbers as `np.random.default_rng`, so a piece's segments, offsets and drift points
  * land where the Python engine put them. Held to real numpy by `numpy-random.test.ts`.
  *
- * Not ported yet: `normal`, `standard_normal` and `exponential` (numpy's ziggurat), which only event
- * layers need (manifest-player ticket 10).
+ * `normal` and `exponential` follow numpy's ziggurat (`distributions.c`, tables in
+ * `numpy-ziggurat.ts`), which event layers draw from (manifest-player ticket 10).
  */
+import { EXP_R, FE, FI, KE, KI, NOR_INV_R, NOR_R, WE, WI } from './numpy-ziggurat.ts';
 
 const MASK32 = 0xffffffffn;
 const MASK64 = (1n << 64n) - 1n;
@@ -174,6 +175,59 @@ export class NumpyGenerator {
    */
   uniform(low: number, high: number): number {
     return fusedMultiplyAdd(high - low, this.random(), low);
+  }
+
+  /**
+   * `Generator.standard_normal()`: numpy's 256-layer ziggurat (`random_standard_normal`). Its
+   * multiply-adds are fused, as numpy's are on arm64 (see `uniform`).
+   */
+  standardNormal(): number {
+    for (;;) {
+      let r = this.nextUint64();
+      const idx = Number(r & 0xffn);
+      r >>= 8n;
+      const negative = (r & 1n) === 1n;
+      const rabs = (r >> 1n) & 0x000fffffffffffffn;
+      const x = (negative ? -1 : 1) * Number(rabs) * (WI[idx] as number);
+      if (Number(rabs) < (KI[idx] as number)) return x;
+      if (idx === 0) {
+        for (;;) {
+          const xx = -NOR_INV_R * Math.log1p(-this.random());
+          const yy = -Math.log1p(-this.random());
+          if (yy + yy > xx * xx) return ((rabs >> 8n) & 1n) === 1n ? -(NOR_R + xx) : NOR_R + xx;
+        }
+      }
+      const f0 = FI[idx - 1] as number;
+      const f1 = FI[idx] as number;
+      if (fusedMultiplyAdd(f0 - f1, this.random(), f1) < Math.exp(-0.5 * x * x)) return x;
+    }
+  }
+
+  /** `Generator.normal(loc, scale)`: `loc + scale × standard_normal`, fused. */
+  normal(loc: number, scale: number): number {
+    return fusedMultiplyAdd(scale, this.standardNormal(), loc);
+  }
+
+  /** `Generator.standard_exponential()`: numpy's ziggurat (`random_standard_exponential`). */
+  standardExponential(): number {
+    for (;;) {
+      let ri = this.nextUint64() >> 3n;
+      const idx = Number(ri & 0xffn);
+      ri >>= 8n;
+      const r = Number(ri);
+      const x = r * (WE[idx] as number);
+      if (r < (KE[idx] as number)) return x;
+      if (idx === 0) return EXP_R - Math.log1p(-this.random());
+      const f0 = FE[idx - 1] as number;
+      const f1 = FE[idx] as number;
+      if (fusedMultiplyAdd(f0 - f1, this.random(), f1) < Math.exp(-x)) return x;
+      // else draw again, as numpy's tail-call does
+    }
+  }
+
+  /** `Generator.exponential(scale)`: `scale × standard_exponential`. */
+  exponential(scale: number): number {
+    return scale * this.standardExponential();
   }
 
   /** `Generator.integers(low, high)`: an int64 in [low, high), by numpy's Lemire method. */

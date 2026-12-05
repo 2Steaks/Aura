@@ -79,7 +79,18 @@ CALLS = [
     ('integers', [0, 7]),
     ('integers', [0, 7]),
     ('next_uint64', []),
+    ('normal', [0, 1]),
+    ('exponential', [1]),
+    ('normal', [12.5, 3.0]),
+    ('integers', [0, 7]),
+    ('exponential', [0.4]),
+    ('random', []),
+    ('normal', [-24, 0.35]),
 ]
+
+# Long runs, so the ziggurat's rare paths (its tail, the wedge tests) are hit many times over.
+LONG = [(42, ['long', 'normal']), (7, ['long', 'exponential']), (20261130, ['long', 'mixed'])]
+LONG_DRAWS = 4000
 
 
 def call(rng, method, args):
@@ -93,6 +104,10 @@ def call(rng, method, args):
         return int(rng.integers(*args))
     if method == 'choice':
         return float(rng.choice(args[0]))
+    if method == 'normal':
+        return float(rng.normal(*args))
+    if method == 'exponential':
+        return float(rng.exponential(*args))
     raise ValueError(method)
 
 
@@ -109,11 +124,21 @@ def main():
             'keys': keys,
             'calls': [{'method': m, 'args': a, 'result': call(rng, m, a)} for m, a in CALLS],
         })
+    long = []
+    for seed, keys in LONG:
+        rng = rng_for(seed, *keys)
+        kind = keys[1]
+        draws = []
+        for i in range(LONG_DRAWS):
+            use = kind if kind != 'mixed' else ('normal' if i % 3 else 'exponential')
+            draws.append(float(rng.standard_normal() if use == 'normal' else rng.standard_exponential()))
+        long.append({'seed': str(seed), 'keys': keys, 'kind': kind, 'draws': draws})
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({
         '$comment': 'Written by tools/manifest-player/rng-fixtures.py from real numpy. Do not edit.',
         'numpy': np.__version__,
         'cases': cases,
+        'long': long,
     }, indent=1, ensure_ascii=False) + '\n')
     print(f'wrote {OUT.relative_to(ROOT)}: {len(cases)} streams, numpy {np.__version__}')
 
