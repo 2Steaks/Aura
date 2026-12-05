@@ -33,11 +33,13 @@ const { version } = JSON.parse(
 
 /**
  * A soundscape-skills piece's recordings (ADR 0027, manifest-player ticket 11) are never in git:
- * the import writes them to gitignored `public/pieces/`, a deploy uploads them to a volume nginx
- * serves at `/pieces/`. So the build takes them from the committed `files.json` lists, never from
- * disk: the pieces a designed Soundscape plays are precached by URL and hash, and a build is the
- * same with or without the audio. Drafts never ship. `AURA_PIECES_ON_DISK=1` (the e2e build, run
- * on clones that may lack the audio) precaches only the files present.
+ * the import writes them to gitignored `public/pieces/`, and `npm run upload-pieces` puts them in a
+ * Cloudflare R2 bucket served at `VITE_PIECES_BASE_URL` (its public domain, set as a build
+ * variable). The build takes them from the committed `files.json` lists, never from disk: the
+ * pieces a designed Soundscape plays are precached by URL and hash (on the bucket's domain when
+ * set, else the app's own), so a build is the same with or without the audio. Drafts never ship.
+ * `AURA_PIECES_ON_DISK=1` (the e2e build, run on clones that may lack the audio) precaches only
+ * the files present.
  */
 const root = dirname(new URL(import.meta.url).pathname);
 interface PieceFileEntry {
@@ -69,14 +71,22 @@ function playedPieceFiles(): PieceFileEntry[] {
   });
 }
 const pieceFiles = playedPieceFiles();
+/** The bucket's public base URL, ending in `/`, or '' to serve the pieces from the app. */
+const rawPiecesBase = process.env.VITE_PIECES_BASE_URL ?? '';
+const piecesBase =
+  rawPiecesBase && !rawPiecesBase.endsWith('/') ? `${rawPiecesBase}/` : rawPiecesBase;
 
-/** After a build: `dist/pieces/` holds the played pieces' files only, those on disk. */
+/**
+ * After a build: `dist/pieces/` holds the played pieces' files only, those on disk, when the app
+ * serves them itself (development, e2e); none when they come from R2.
+ */
 const piecesInDist = {
   name: 'aura-pieces',
   apply: 'build' as const,
   closeBundle() {
     const out = join(root, process.env.AURA_OUT_DIR ?? 'dist');
     rmSync(join(out, 'pieces'), { recursive: true, force: true });
+    if (piecesBase) return;
     for (const { url } of pieceFiles) {
       const from = join(root, 'public', url);
       if (!existsSync(from)) continue;
@@ -120,7 +130,10 @@ const pwa = VitePWA({
     globPatterns: ['**/*.{js,css,html,woff2,png,svg,webmanifest,mp3}'],
     // A piece's recordings are never in git (ADR 0027): precached from files.json, not dist/.
     globIgnores: ['pieces/**'],
-    additionalManifestEntries: pieceFiles.map(({ url, sha256 }) => ({ url, revision: sha256 })),
+    additionalManifestEntries: pieceFiles.map(({ url, sha256 }) => ({
+      url: `${piecesBase}${url}`,
+      revision: sha256,
+    })),
     // A piece's recordings are a few MB each (budget 15 MB a piece).
     maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,
     cleanupOutdatedCaches: true,

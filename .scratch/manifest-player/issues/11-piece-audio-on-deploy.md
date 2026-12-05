@@ -1,6 +1,6 @@
 # 11: Piece audio is uploaded on deploy, not committed
 
-**Status:** resolved (the Coolify volume is the owner's step)
+**Status:** resolved; moved to Cloudflare R2 on 2026-12-05 (the bucket, its domain and CORS are the owner's steps)
 
 **Blocked by:** 05
 
@@ -20,3 +20,5 @@ Access: the owner reaches the Coolify host's volume over SSH, so the upload uses
 **2026-12-04, done but for the Coolify volume** (a setting in Coolify, the owner's; `docs/install.md` gives it). `nginx.conf` serves `/pieces/` immutable and answers a missing file with 404, never the app shell (the worker must not precache HTML as audio). `vite.config.ts` precaches the pieces **a designed Soundscape plays** (not every imported one: Rainfall's data alone adds nothing), from their `files.json`, and copies only those files into `dist/pieces/`; `AURA_PIECES_ON_DISK=1` (set by the e2e build) precaches only files on disk. `npm run upload-pieces` (`tools/manifest-player/upload-pieces.ts`): verifies hashes, rsyncs with `--ignore-existing`; `--check` HEADs each file on `AURA_URL`; `--prune [--yes]`. Tested against a local folder as the target and `vite preview` as the site, with a temporary Soundscape playing Rainfall: upload, a second upload (nothing to copy), prune of a stale file, check, precache list. Not run against the real host.
 
 Not done: leaving a piece whose files are missing out of the menu in development. With the e2e precache restricted to files on disk and the player silent until its recordings load, a clone without the audio builds, tests and runs; the Soundscape just plays without its piece. Worth revisiting when the first piece ships (ticket 08).
+
+**2026-12-05, on Cloudflare R2 instead of a volume** (the owner's call). The app fetches piece files from `VITE_PIECES_BASE_URL` (the bucket's public domain, a Coolify build variable passed through the `Dockerfile`), else from its own `public/pieces/`; the build precaches them at that address; nothing is copied into `dist/` when it is set; the e2e build always serves them itself (the suites allow no external requests). `nginx.conf` no longer has a `/pieces/` location, and no Coolify volume is needed. `npm run upload-pieces` uploads with `wrangler` (`AURA_PIECES_BUCKET`, immutable cache headers, `pieces/index.json` as the bucket's own list since wrangler can't list), `--check` HEADs each file with the app's origin to catch a missing CORS rule, `--prune [--yes]` reads the list, `--local` uses wrangler's local R2. Tested with `--local` (upload, nothing new on a second run, prune) and with builds with and without the base URL. Not run against a real bucket. Setup: `docs/install.md`.

@@ -7,6 +7,11 @@ import {
 } from '../engine/index.ts';
 import { loadBeatSamples } from './beat-samples.ts';
 import { loadRecorded } from './recorded.ts';
+
+/** Where piece recordings are served from: an R2 bucket's public domain, or the app itself. */
+const PIECES_BASE_URL: string = ((base: string) => (base.endsWith('/') ? base : `${base}/`))(
+  (import.meta.env.VITE_PIECES_BASE_URL as string | undefined) || import.meta.env.BASE_URL,
+);
 import { createEngineHost, type EngineHost } from './engine-host.ts';
 import { nowPlaying } from './now-playing.ts';
 import { browserSignals } from './platform-signals.ts';
@@ -62,9 +67,10 @@ export function createLiveEngineHost(): EngineHost {
           if (bank) engine.setRecordedBank(bank);
         });
       }, BEAT_SAMPLES_DELAY_MS);
-      // A piece's recordings (ADR 0027): the engine asks for each chunk as it needs it.
+      // A piece's recordings (ADR 0027): the engine asks for each chunk as it needs it, from
+      // Cloudflare R2 (`VITE_PIECES_BASE_URL`, set at build), else from the app's own `public/`.
       engine.setPieceFetch(async (url) => {
-        const response = await fetch(`${import.meta.env.BASE_URL}${url}`);
+        const response = await fetch(`${PIECES_BASE_URL}${url}`);
         if (!response.ok) throw new Error(`${url}: ${response.status}`);
         return response.arrayBuffer();
       });

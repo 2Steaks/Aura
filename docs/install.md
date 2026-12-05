@@ -44,17 +44,39 @@ For a container host such as Coolify, the `Dockerfile` builds the app and serves
 
 ### Pieces' recordings (soundscape-skills pieces, ADR 0027)
 
-A Soundscape that plays a soundscape-skills piece needs its recordings, and those are never in git: `npm run import-piece` writes them to `public/pieces/` (gitignored), and the image Coolify builds from git never has them. nginx serves them from a persistent volume instead. Once, in Coolify: add a persistent volume mounted at `/usr/share/nginx/html/pieces` (for example `/data/aura-pieces` on the host).
+A Soundscape that plays a soundscape-skills piece needs its recordings, and those are never in git: `npm run import-piece` writes them to `public/pieces/` (gitignored), and they are served from a Cloudflare R2 bucket in production. The app is built with the bucket's public address and precaches every file of every piece it plays from there, so it still plays offline.
+
+Once, in Cloudflare:
+
+1. **R2 → Create bucket**, e.g. `aura-pieces`.
+2. The bucket's **Settings → Public access → Custom Domains**: connect a subdomain of a domain on Cloudflare, e.g. `pieces.example.org`. (The `r2.dev` address works for trying it, but it is rate-limited and not meant for production.)
+3. The bucket's **Settings → CORS policy**, so the app may fetch from it (the service worker and Web Audio both need CORS):
+   ```json
+   [
+     {
+       "AllowedOrigins": ["https://your-aura-host", "http://localhost:5173"],
+       "AllowedMethods": ["GET", "HEAD"],
+       "AllowedHeaders": ["*"],
+       "MaxAgeSeconds": 86400
+     }
+   ]
+   ```
+4. On your machine: `npx wrangler login`.
+
+Once, in Coolify: add the environment variable `VITE_PIECES_BASE_URL=https://pieces.example.org` and mark it as a **build variable** (the app is built with it; the `Dockerfile` passes it to the build).
 
 Then every deploy that adds or changes a piece is three steps, in this order:
 
 ```sh
-AURA_PIECES_TARGET=user@host:/data/aura-pieces/ npm run upload-pieces   # 1. copy what the host lacks
+AURA_PIECES_BUCKET=aura-pieces npm run upload-pieces                 # 1. upload what the bucket lacks
 # 2. deploy as usual (push; Coolify builds)
-AURA_URL=https://your-aura-host npm run upload-pieces -- --check        # 3. every file is served
+VITE_PIECES_BASE_URL=https://pieces.example.org AURA_URL=https://your-aura-host \
+  npm run upload-pieces -- --check                                   # 3. every file served, with CORS
 ```
 
-Upload before deploying: the new service worker precaches every piece file, and one missing file stops it installing, so the update would never arrive. `--prune` lists files on the volume no Soundscape plays any more, and `--prune --yes` deletes them; run it only well after a deploy, once the previous version's service worker has gone. Keep `AURA_PIECES_TARGET` and `AURA_URL` out of the repo.
+Upload before deploying: the new service worker precaches every piece file, and one it can't fetch stops it installing, so the update would never arrive. `--prune` lists files in the bucket no Soundscape plays any more, and `--prune --yes` deletes them; run it only well after a deploy, once the previous version's service worker has gone. `--local` runs any of these against wrangler's local R2, to try them. Keep the bucket name and domains out of the repo.
+
+Without `VITE_PIECES_BASE_URL` (development, tests, a build anywhere else), the app serves the pieces from its own `public/pieces/`.
 
 ## Install it as an app
 

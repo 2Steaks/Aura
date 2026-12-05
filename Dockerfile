@@ -13,6 +13,9 @@ RUN --mount=type=cache,target=/root/.npm \
       echo "npm ci failed (attempt $attempt), retrying"; sleep 10; \
     done; exit 1
 COPY . .
+# Where piece recordings are served from (an R2 bucket's public domain; a Coolify build variable).
+ARG VITE_PIECES_BASE_URL=""
+ENV VITE_PIECES_BASE_URL=$VITE_PIECES_BASE_URL
 RUN npm run build
 
 FROM nginx:1.27-alpine

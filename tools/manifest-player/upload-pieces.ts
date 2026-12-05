@@ -1,32 +1,39 @@
 /**
- * Piece audio on deploy (ADR 0027, manifest-player ticket 11):
- * `npm run upload-pieces [-- --check | --prune [--yes]]`.
+ * Piece audio on Cloudflare R2 (ADR 0027, manifest-player ticket 11):
+ * `npm run upload-pieces [-- --check | --prune [--yes]] [--local]`.
  *
- * A piece's recordings are never in git, so Coolify's image never has them: nginx serves them from
- * a volume at `/pieces/`. This copies the files of every piece a designed Soundscape plays (those
- * the build precaches, from the committed `files.json` lists) to that volume, before a deploy:
+ * A piece's recordings are never in git. They live in an R2 bucket (`AURA_PIECES_BUCKET`), served
+ * at its public domain, which the app is built with (`VITE_PIECES_BASE_URL`). This puts the files
+ * of every piece a designed Soundscape plays (those the build precaches, from the committed
+ * `files.json` lists) in the bucket, before a deploy:
  *
  * - default: checks each file is in `public/pieces/` with its sha256 (run `npm run import-piece`
- *   on a machine with soundscape-skills' cache otherwise), then copies what the host lacks with
- *   rsync to `AURA_PIECES_TARGET` (e.g. `user@host:/data/aura-pieces/`, or a local folder). Names
- *   carry the content hash, so nothing is ever overwritten.
- * - `--check`: after the deploy, asks the live site (`AURA_URL`, e.g. `https://aura.example`) for
- *   every file (HEAD). A missing one would stop the new service worker installing.
- * - `--prune`: lists the files on the volume no current Soundscape plays; with `--yes`, deletes
- *   them. Run it only once the previous deploy's service worker has had time to go (the files of
- *   the build before are what an installed worker may still precache).
+ *   on a machine with soundscape-skills' cache otherwise), then uploads with `wrangler` what the
+ *   bucket lacks, at the same path (`pieces/<id>/…`), cached for good (names carry the content
+ *   hash). The bucket keeps a list of what it holds, `pieces/index.json`, as wrangler can't list.
+ * - `--check`: after the deploy, asks the bucket's public domain for every file (HEAD, with the
+ *   app's origin, `AURA_URL`, so a missing CORS rule shows too). A file the service worker can't
+ *   fetch stops it installing, so the update would never arrive.
+ * - `--prune`: lists what the bucket holds that no current Soundscape plays; with `--yes`,
+ *   deletes it. Run it only once the previous deploy's service worker has had time to go.
+ * - `--local`: against wrangler's local R2 (`.wrangler/`), to try it out.
  *
- * Upload first, then deploy, then `--check`.
+ * Once: `npx wrangler login` (or `CLOUDFLARE_API_TOKEN`). Upload first, then deploy, then
+ * `--check`. Keep the bucket name and domains out of the repo.
  */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '../..');
 const DESIGNED = join(ROOT, 'src/engine/modes/soundscapes');
 const PIECES = join(ROOT, 'src/engine/manifest/pieces');
 const AUDIO = join(ROOT, 'public');
+const INDEX = 'pieces/index.json';
+const WRANGLER = ['--yes', 'wrangler@4'];
+const IMMUTABLE = 'public, max-age=31536000, immutable';
 
 interface PieceFile {
   readonly url: string;
@@ -60,51 +67,75 @@ export function playedFiles(): PieceFile[] {
   });
 }
 
-/** `user@host:/path/` → ssh destination and path; a local folder → null. */
-function remote(target: string): { host: string; path: string } | null {
-  const match = /^([^/:]+):(.*)$/.exec(target);
-  return match ? { host: match[1] as string, path: match[2] as string } : null;
-}
-
-function run(command: string, args: string[], input?: string): string {
-  const result = spawnSync(command, args, { input, encoding: 'utf8' });
-  if (result.status !== 0) fail(`${command} ${args.join(' ')}: ${result.stderr || result.error}`);
-  return result.stdout;
-}
-
 const args = process.argv.slice(2);
+const where = args.includes('--local') ? '--local' : '--remote';
 const files = playedFiles();
-const relative = files.map((file) => file.url.replace(/^pieces\//, ''));
+
+/** `wrangler r2 object …` on the bucket; its output, or null when it fails and `quiet`. */
+function r2(command: string[], quiet = false): string | null {
+  const result = spawnSync('npx', [...WRANGLER, 'r2', 'object', ...command, where], {
+    cwd: ROOT,
+    encoding: 'utf8',
+  });
+  if (result.status === 0) return result.stdout;
+  if (quiet) return null;
+  fail(`wrangler r2 object ${command[0]}: ${result.stderr || result.error}`);
+}
 
 if (args.includes('--check')) {
-  const site = process.env.AURA_URL ?? fail('AURA_URL is not set (the live site, e.g. https://…)');
-  const missing: string[] = [];
+  const base = process.env.VITE_PIECES_BASE_URL ?? fail('VITE_PIECES_BASE_URL is not set');
+  const origin = process.env.AURA_URL;
+  const problems: string[] = [];
   for (const { url } of files) {
-    const response = await fetch(new URL(url, site.endsWith('/') ? site : `${site}/`), {
+    const response = await fetch(new URL(url, base.endsWith('/') ? base : `${base}/`), {
       method: 'HEAD',
+      headers: origin ? { Origin: origin } : {},
     });
-    if (!response.ok) missing.push(`${url} (${response.status})`);
+    if (!response.ok) problems.push(`${url}: ${response.status}`);
+    else if (origin) {
+      const allowed = response.headers.get('access-control-allow-origin');
+      if (allowed !== '*' && allowed !== origin) {
+        problems.push(`${url}: no CORS for ${origin} (the bucket's CORS policy)`);
+      }
+    }
   }
-  if (missing.length) fail(`missing on ${site}:\n  ${missing.join('\n  ')}`);
-  console.log(`✓ all ${files.length} piece files are served by ${site}`);
+  if (problems.length) fail(`not servable from ${base}:\n  ${problems.join('\n  ')}`);
+  console.log(`✓ all ${files.length} piece files are served by ${base}`);
   process.exit(0);
 }
 
-const target = process.env.AURA_PIECES_TARGET;
-if (!target) fail('AURA_PIECES_TARGET is not set (e.g. user@host:/data/aura-pieces/)');
+const bucket = process.env.AURA_PIECES_BUCKET ?? fail('AURA_PIECES_BUCKET is not set');
+const work = mkdtempSync(join(tmpdir(), 'aura-pieces-'));
+
+/** What the bucket holds, by its own list (empty before the first upload). */
+function held(): Map<string, string> {
+  const raw = r2(['get', `${bucket}/${INDEX}`, '--pipe'], true);
+  if (!raw) return new Map();
+  const list = JSON.parse(raw) as { files: { url: string; sha256: string }[] };
+  return new Map(list.files.map((each) => [each.url, each.sha256]));
+}
+
+function writeIndex(index: Map<string, string>): void {
+  const path = join(work, 'index.json');
+  const list = [...index].sort().map(([url, sha256]) => ({ url, sha256 }));
+  writeFileSync(path, `${JSON.stringify({ files: list }, null, 1)}\n`);
+  r2([
+    'put',
+    `${bucket}/${INDEX}`,
+    '--file',
+    path,
+    '--content-type',
+    'application/json',
+    '--cache-control',
+    'no-cache',
+  ]);
+}
+
+const index = held();
 
 if (args.includes('--prune')) {
-  const where = remote(target);
-  const listing = where
-    ? run('ssh', [where.host, 'cd', where.path, '&&', 'find', '.', '-type', 'f'])
-    : run('find', [target, '-type', 'f']);
-  const base = where ? '.' : target.replace(/\/$/, '');
-  const present = listing
-    .split('\n')
-    .filter(Boolean)
-    .map((path) => path.slice(base.length + 1));
-  const wanted = new Set(relative);
-  const stale = present.filter((path) => !wanted.has(path));
+  const wanted = new Set(files.map((file) => file.url));
+  const stale = [...index.keys()].filter((url) => !wanted.has(url));
   if (!stale.length) {
     console.log('nothing to prune');
     process.exit(0);
@@ -114,8 +145,11 @@ if (args.includes('--prune')) {
     console.log('\nrun again with --yes to delete them');
     process.exit(0);
   }
-  if (where) run('ssh', [where.host, 'cd', where.path, '&&', 'rm', '--', ...stale]);
-  else for (const path of stale) run('rm', ['--', join(target, path)]);
+  for (const url of stale) {
+    r2(['delete', `${bucket}/${url}`]);
+    index.delete(url);
+  }
+  writeIndex(index);
   console.log(`deleted ${stale.length}`);
   process.exit(0);
 }
@@ -131,17 +165,24 @@ if (!files.length) {
   console.log('no Soundscape plays a piece: nothing to upload');
   process.exit(0);
 }
-run(
-  'rsync',
-  [
-    '-a',
-    '--ignore-existing',
-    '--itemize-changes',
-    '--files-from=-',
-    join(AUDIO, 'pieces/'),
-    target,
-  ],
-  `${relative.join('\n')}\n`,
-);
+const missing = files.filter((file) => index.get(file.url) !== file.sha256);
+for (const [n, { url, sha256 }] of missing.entries()) {
+  console.log(`  ${n + 1}/${missing.length} ${url}`);
+  r2([
+    'put',
+    `${bucket}/${url}`,
+    '--file',
+    join(AUDIO, url),
+    '--content-type',
+    'audio/mpeg',
+    '--cache-control',
+    IMMUTABLE,
+  ]);
+  index.set(url, sha256);
+}
+if (missing.length) writeIndex(index);
 const megabytes = files.reduce((sum, file) => sum + file.bytes, 0) / 1024 / 1024;
-console.log(`✓ ${files.length} piece files (${megabytes.toFixed(1)} MB) are on ${target}`);
+console.log(
+  `✓ ${files.length} piece files (${megabytes.toFixed(1)} MB) in ${bucket}` +
+    (missing.length ? `, ${missing.length} uploaded now` : ', nothing new'),
+);

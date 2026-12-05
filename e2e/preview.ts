@@ -24,6 +24,9 @@ export async function buildForTests(stamp = ''): Promise<void> {
   process.env.AURA_BUILD = stamp;
   // A clone may lack the pieces' audio (never in git): precache only what is on disk.
   process.env.AURA_PIECES_ON_DISK = '1';
+  // ... and from the preview server, never R2: the suites allow no external requests.
+  const piecesBase = process.env.VITE_PIECES_BASE_URL;
+  process.env.VITE_PIECES_BASE_URL = '';
   process.env.AURA_OUT_DIR = E2E_OUT_DIR;
   try {
     await build({ logLevel: 'silent', build: { outDir: E2E_OUT_DIR, emptyOutDir: true } });
@@ -32,6 +35,8 @@ export async function buildForTests(stamp = ''): Promise<void> {
     delete process.env.VITE_AURA_SESSION_GRACE_MS;
     delete process.env.AURA_BUILD;
     delete process.env.AURA_PIECES_ON_DISK;
+    if (piecesBase === undefined) delete process.env.VITE_PIECES_BASE_URL;
+    else process.env.VITE_PIECES_BASE_URL = piecesBase;
     delete process.env.AURA_OUT_DIR;
   }
 }

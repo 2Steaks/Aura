@@ -75,9 +75,9 @@ When the owner wants a piece designed and signed off in `../soundscape-skills` (
    layer gets a slider in Sound controls, named by `piece.labels` (the import suggests them from
    the manifest; offer shorter ones, ≤ 32 characters, how it sounds, no `CLAIM_WORDS`). For a
    blind A/B of AURA's render against soundscape-skills', use that repo's `abtest`.
-6. **Finish** as in step 6 of the loop, and remind the owner that the recordings are uploaded on
-   deploy, never committed: `npm run upload-pieces` before the deploy, `--check` after
-   (`docs/install.md`).
+6. **Finish** as in step 6 of the loop, and remind the owner that the recordings are never
+   committed: they go to Cloudflare R2 with `npm run upload-pieces` before the deploy, `--check`
+   after (`docs/install.md`).
 
 `--draft` imports a piece still in `review`, on previews or over budget, to hear it in development;
 drafts never ship.
