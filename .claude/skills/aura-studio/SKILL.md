@@ -71,7 +71,9 @@ When the owner wants a piece designed and signed off in `../soundscape-skills` (
 4. **Compare** with soundscape-skills' own render: `npm run compare-piece -- <manifest id>` (per layer
    within 0.5 LU and 1 dB). Report its numbers; a miss is a player bug, not a mix choice.
 5. **Listen with the owner**, as for any Soundscape: the piece's balance against the music is the
-   recipe's `piece.gainDb` (the owner's ear; the tool keeps the whole at the Mode's target). For a
+   recipe's `piece.gainDb` (the owner's ear; the tool keeps the whole at the Mode's target). Each
+   layer gets a slider in Sound controls, named by `piece.labels` (the import suggests them from
+   the manifest; offer shorter ones, ≤ 32 characters, how it sounds, no `CLAIM_WORDS`). For a
    blind A/B of AURA's render against soundscape-skills', use that repo's `abtest`.
 6. **Finish** as in step 6 of the loop, and remind the owner that the recordings are uploaded on
    deploy, never committed: `npm run upload-pieces` before the deploy, `--check` after

@@ -52,6 +52,11 @@ export interface UiSettings {
   /** Down a Colour field (0 light, 1 deep), per Preset, by id (soundscape-library ticket 03). */
   readonly depths: Readonly<Record<string, number>>;
   /**
+   * A soundscape-skills piece's layer levels (ADR 0027), 0–1, by piece id then layer id: only
+   * the layers the listener moved. Restored when the piece plays again.
+   */
+  readonly pieceLayers: Readonly<Record<string, Readonly<Record<string, number>>>>;
+  /**
    * The Nature blender (ADR 0021): on or off, where the marker was left (0–1 across and down
    * the grid) and nature's level, kept across Modes like the volume.
    */
@@ -101,6 +106,7 @@ export const DEFAULT_UI_SETTINGS: UiSettings = {
   volume: 0.8,
   colours: {},
   depths: {},
+  pieceLayers: {},
   // Off until the listener turns it on; then it opens on rain.
   nature: { on: false, x: 1, y: 0, level: DEFAULT_NATURE_LEVEL },
   sessionTimerVisible: true,
@@ -188,6 +194,11 @@ export function readSettings(stored: unknown): UiSettings {
     volume: clamp(raw.volume, 0, 1, d.volume),
     colours: perPreset(raw.colours),
     depths: perPreset(raw.depths),
+    pieceLayers: Object.fromEntries(
+      Object.entries(
+        typeof raw.pieceLayers === 'object' && raw.pieceLayers !== null ? raw.pieceLayers : {},
+      ).map(([piece, layers]) => [piece, perPreset(layers)]),
+    ),
     nature: {
       on: typeof nature.on === 'boolean' ? nature.on : d.nature.on,
       x: clamp(nature.x, 0, 1, d.nature.x),

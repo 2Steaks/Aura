@@ -67,6 +67,8 @@ export interface ManifestComponent {
 export interface ManifestLayer {
   readonly id: string;
   readonly behaviour: 'continuous' | 'intermittent';
+  /** What it is, in words ("Canopy wind (recorded)"). */
+  readonly name?: string;
   /** bed, texture, event, …: what the layer is to the scene. */
   readonly role?: string;
   readonly source: ManifestSource;

@@ -315,13 +315,29 @@ def run(args) -> int:
         recipe["iconBrief"] = args.icon_brief
     recipe.update({"id": sid, "category": category, "title": title, "icon": icon, "description": description,
                    "gainDb": recipe.get("gainDb", 0), "bed": recipe.get("bed", {"from": "flagship"}),
-                   "piece": {"id": pid, "gainDb": recipe.get("piece", {}).get("gainDb", 0)}})
+                   "piece": {"id": pid, "gainDb": recipe.get("piece", {}).get("gainDb", 0),
+                             "labels": recipe.get("piece", {}).get("labels") or default_labels(m)}})
     recipe_path.parent.mkdir(parents=True, exist_ok=True)
     write(recipe_path, recipe)
     print(f"  wrote soundscapes/{sid}/recipe.json")
     if not args.no_render:
         return subprocess.run(["npm", "run", "soundscape", "--", f"soundscapes/{sid}"], cwd=ROOT).returncode
     return 0
+
+
+def default_labels(m: dict) -> dict[str, str]:
+    """Each continuous layer's slider label: the manifest's name without its production note
+    ("Canopy wind (recorded)" → "Canopy wind"), at most 32 characters. The owner may shorten them."""
+    out = {}
+    for layer in m["layers"]:
+        if layer["behaviour"] != "continuous":
+            continue
+        name = re.sub(r"\s*\([^)]*\)\s*$", "", layer.get("name", "")).strip() or layer["id"]
+        if len(name) > MAX_TITLE:   # its first clause, else whole words that fit
+            name = name.split(",")[0].strip() if 0 < len(name.split(",")[0]) <= MAX_TITLE \
+                else name[:MAX_TITLE].rsplit(" ", 1)[0]
+        out[layer["id"]] = name
+    return out
 
 
 def write(path: Path, value) -> None:

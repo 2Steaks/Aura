@@ -68,6 +68,8 @@ export interface Piece {
   readonly files?: readonly PieceFile[];
   /** Credit lines its recordings' licences ask for (Settings → Credits). */
   readonly credits?: readonly string[];
+  /** What each layer is called on its slider, by layer id; default the manifest's own name. */
+  readonly labels?: Readonly<Record<string, string>>;
 }
 
 /** One recording of a piece as the import encodes it (ticket 05, ticket 12). */
@@ -127,6 +129,8 @@ export interface PieceLayerSetting {
 
 export interface PieceLayerState extends PieceLayerSetting {
   readonly id: string;
+  /** What the listener sees it called. */
+  readonly label: string;
   readonly role: string;
   /** Segments scheduled so far in this run. */
   readonly segments: number;
@@ -799,6 +803,7 @@ export function createManifestPlayer(
         peakDecodedBytes,
         layers: (piece?.manifest.layers ?? []).map((layer) => ({
           id: layer.id,
+          label: piece?.labels?.[layer.id] ?? layerLabel(layer),
           role: layerRole(layer),
           ...settingOf(layer.id),
           segments: run?.layers.get(layer.id)?.segments ?? 0,
@@ -807,6 +812,15 @@ export function createManifestPlayer(
       };
     },
   };
+}
+
+/**
+ * A layer's name as the manifest gives it, without its production note ("Canopy wind
+ * (recorded)" → "Canopy wind"), else its id.
+ */
+function layerLabel(layer: ManifestLayer): string {
+  const name = layer.name;
+  return name ? name.replace(/\s*\([^)]*\)\s*$/, '').trim() || name : layer.id;
 }
 
 /** A manifest layer's role (bed, texture, event, …); the schema requires one. */

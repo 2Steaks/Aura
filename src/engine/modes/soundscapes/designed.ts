@@ -111,7 +111,13 @@ export function designedPreset(file: DesignedSoundscape, flagship: ModePreset): 
   const texture = file.bed?.texture;
   const recorded = (file.recorded ?? []) as readonly RecordedLane[];
   const imported = file.piece ? PIECES.get(file.piece.id) : undefined;
-  const piece = imported ? { ...imported, gainDb: file.piece?.gainDb ?? 0 } : undefined;
+  const piece = imported
+    ? {
+        ...imported,
+        gainDb: file.piece?.gainDb ?? 0,
+        ...(file.piece?.labels ? { labels: file.piece.labels } : {}),
+      }
+    : undefined;
   return {
     id,
     mode,

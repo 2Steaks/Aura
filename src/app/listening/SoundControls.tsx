@@ -4,7 +4,8 @@
  * sets their value, and sound design decides what each moves in every Mode; remembered per Mode.
  * Colour (Soft Noise) is remembered per Soundscape. The beat (ADR 0019): on or off, its Style,
  * tempo and level, which set the Pulse Layer, remembered per Soundscape. Then the Nature
- * blender. Volume is loudness alone, the same across Modes.
+ * blender, then a soundscape-skills piece's layers (ADR 0027), one level each, remembered per
+ * piece. Volume is loudness alone, the same across Modes.
  */
 import { PULSE_STYLES, type ModeId, type PulseStyle } from '../../engine/index.ts';
 import { Choice } from '../components/Choice.tsx';
@@ -16,6 +17,7 @@ import { ColourField } from './ColourField.tsx';
 import type { PadPosition } from '../components/pad-drag.ts';
 import { shows } from './controls.ts';
 import { NatureBlender } from './NatureBlender.tsx';
+import { setPieceLayerLevel } from './piece-layers.ts';
 import { SleepControls } from './SleepControls.tsx';
 import { useHostState, useServices, useUiSettings } from '../services.ts';
 import styles from './SoundControls.module.css';
@@ -76,6 +78,7 @@ export function SoundControls({ mode, id }: SoundControlsProps) {
   }
 
   const presetId = engine?.preset ?? null;
+  const piece = engine?.piece;
   const colour = shows(soundscape, 'colour') ? colourControlFor(presetId) : null;
 
   function setColour(value: number) {
@@ -161,6 +164,23 @@ export function SoundControls({ mode, id }: SoundControlsProps) {
         </>
       )}
       {shows(soundscape, 'nature') && <NatureBlender />}
+      {piece?.id && (
+        <div className={styles.layers} role="group" aria-label="Layers">
+          {piece.layers
+            .filter((layer) => layer.unsupported === null)
+            .map((layer) => (
+              <Slider
+                key={layer.id}
+                label={layer.label}
+                ends={['Off', 'Full']}
+                value={layer.muted ? 0 : layer.level}
+                onChange={(level) =>
+                  setPieceLayerLevel(audio, settings, piece.id as string, layer.id, level)
+                }
+              />
+            ))}
+        </div>
+      )}
       {/* In every Mode, a timer two taps from the main view (Sleep has its own on the view). */}
       {mode !== 'sleep' && <SleepControls label="Timer" />}
     </section>

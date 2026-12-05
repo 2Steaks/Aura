@@ -19,6 +19,7 @@ import {
   type NatureBlend,
   type OutputLevel,
   type ParameterId,
+  type PieceLayerSetting,
   type PreferenceBias,
   type QualityTier,
 } from '../engine/index.ts';
@@ -120,6 +121,8 @@ export interface EngineHost {
   setVolume(volume: number): void;
   /** The Nature blender (ADR 0021): the marker and level, or null for off. */
   setNature(blend: NatureBlend | null): void;
+  /** A soundscape-skills piece's layer (ADR 0027): its level and mute, by manifest layer id. */
+  setPieceLayer(layerId: string, setting: Partial<PieceLayerSetting>): void;
   setSleepTimer(seconds: number, windDownSeconds?: number): void;
   extendSleepTimer(seconds: number): void;
   cancelSleepTimer(): void;
@@ -286,6 +289,9 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
       }
       each.setVolume(last.volume);
       each.setNature(last.nature.blend);
+      for (const { id, level, muted } of last.piece.layers) {
+        if (level !== 1 || muted) each.setPieceLayer(id, { level, muted });
+      }
       each.setQualityTier(last.qualityTier);
       each.setPreferenceBias(last.preferenceBias);
     };
@@ -397,6 +403,8 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
     setQualityTier: (tier) => call('tier', (each) => each.setQualityTier(tier)),
     setVolume: (volume) => call('volume', (each) => each.setVolume(volume)),
     setNature: (blend) => call('nature', (each) => each.setNature(blend)),
+    setPieceLayer: (layerId, setting) =>
+      call(`piece:${layerId}`, (each) => each.setPieceLayer(layerId, setting)),
     setSleepTimer: (seconds, windDownSeconds) => {
       if (seconds > 0 && Number.isFinite(seconds)) sleepDeadline = now() + seconds * 1000;
       call('sleep', (each) =>

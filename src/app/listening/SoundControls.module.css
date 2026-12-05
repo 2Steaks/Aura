@@ -29,3 +29,8 @@
     padding: var(--space-2) var(--space-4);
   }
 }
+
+/* A piece's layer sliders sit in the panel's own grid, grouped for assistive technology. */
+.layers {
+  display: contents;
+}

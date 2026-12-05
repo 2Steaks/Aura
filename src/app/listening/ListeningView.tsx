@@ -10,6 +10,7 @@ import { useHostState, useServices, useUiSettings } from '../services.ts';
 import { HeartIcon, MenuIcon, SlidersIcon } from '../components/icons.tsx';
 import { suggestedName } from '../favourites/names.ts';
 import { applyRememberedColour } from './colour.ts';
+import { applyRememberedPieceLayers } from './piece-layers.ts';
 import { natureBlend } from './nature.ts';
 import { MenuSheet } from '../menu/MenuSheet.tsx';
 import { PrivacySheet } from '../privacy/PrivacySheet.tsx';
@@ -148,7 +149,9 @@ export function ListeningView() {
   // way it started (chosen, a favourite without one, a new engine).
   const startedAs = engine ? `${engine.preset ?? ''}|${engine.seed}` : null;
   useEffect(() => {
-    if (startedAs !== null) applyRememberedColour(audio, settings);
+    if (startedAs === null) return;
+    applyRememberedColour(audio, settings);
+    applyRememberedPieceLayers(audio, settings);
   }, [startedAs, audio, settings]);
 
   const onMode = useCallback((next: ModeId) => selectMode(next), [selectMode]);

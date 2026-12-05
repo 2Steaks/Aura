@@ -62,6 +62,8 @@ export interface DesignedLane {
 export interface DesignedPiece {
   readonly id: string;
   readonly gainDb?: number;
+  /** What each layer is called on its slider, by manifest layer id (the import suggests them). */
+  readonly labels?: Readonly<Record<string, string>>;
 }
 
 /** A compiled Soundscape file, as the soundscape tool writes it. */
@@ -219,6 +221,16 @@ export function designedProblems(value: unknown): string[] {
     } else {
       if (piece.gainDb !== undefined && !(isFinite(piece.gainDb) && Math.abs(piece.gainDb) <= 24)) {
         problems.push('piece.gainDb is not within ±24');
+      }
+      if (piece.labels !== undefined) {
+        if (!isRecord(piece.labels)) problems.push('piece.labels is not an object');
+        else {
+          for (const [layer, label] of Object.entries(piece.labels)) {
+            if (!text(label, MAX_TITLE_LENGTH)) {
+              problems.push(`piece.labels.${layer} is empty or longer than ${MAX_TITLE_LENGTH}`);
+            }
+          }
+        }
       }
       audible = true;
     }

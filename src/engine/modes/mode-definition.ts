@@ -103,7 +103,8 @@ export interface ModeDefinition {
 /**
  * The controls a Soundscape can show the listener (ADR 0023): the three Listening macros, the
  * Colour control (with `ModePreset.colour`), the beat and the Nature blender. Volume and the
- * timer belong to the app and are always there.
+ * timer belong to the app and are always there, and so are a soundscape-skills piece's layers
+ * when the Soundscape has one (ADR 0027): they are its own by definition.
  */
 export const SOUNDSCAPE_CONTROLS = [
   'intensity',
