@@ -1,20 +1,4 @@
 {
   "$comment": "Written by tools/recorded/ (ADR 0025, ADR 0026). Each set: what it holds, its key where tonal, its files relative to the app's base URL, its licence and any credit it needs.",
-  "sets": {
-    "evening": {
-      "kind": "phrases",
-      "rootHz": 73.42,
-      "files": [
-        "recorded/evening/01.mp3",
-        "recorded/evening/02.mp3",
-        "recorded/evening/03.mp3",
-        "recorded/evening/04.mp3",
-        "recorded/evening/05.mp3",
-        "recorded/evening/06.mp3",
-        "recorded/evening/07.mp3",
-        "recorded/evening/08.mp3"
-      ],
-      "licence": "CC0-1.0"
-    }
-  }
+  "sets": {}
 }

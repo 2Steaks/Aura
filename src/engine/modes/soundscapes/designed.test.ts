@@ -13,6 +13,9 @@ import type { DesignedSoundscape } from './designed-file.ts';
 import { designedPreset, designedPresets, engineProblems } from './designed.ts';
 import warmChords from './warm-chords-birdsong.aura.json';
 
+/** A recorded set of phrases, standing in for whatever ships. */
+const SETS = { phrases: { kind: 'phrases' } } as const;
+
 const IDENTITY = {
   id: 'test-recipe',
   category: 'adhd',
@@ -29,7 +32,7 @@ describe('a recipe', () => {
         nature: 'nature.manifest.json',
         bed: { from: 'flagship', levels: { 'harmonic-pad': 0.4 } },
         pulse: { style: 'minimal', tempoBpm: 120, kit: 'machine', level: 0.6 },
-        recorded: [{ set: 'evening', mode: 'sequence', level: 0.5 }],
+        recorded: [{ set: 'phrases', mode: 'sequence', level: 0.5 }],
       },
       {
         id: 'x',
@@ -49,7 +52,7 @@ describe('a recipe', () => {
       bed: { from: 'flagship' },
       pulse: { tempoBpm: 120 },
       nature: { mix: { rain: 1 } },
-      recorded: [{ set: 'evening' }],
+      recorded: [{ set: 'phrases' }],
     });
   });
 
@@ -105,23 +108,26 @@ describe('a recipe as a Preset', () => {
   });
 
   it('refuses names the engine doesn’t know', () => {
-    const problems = engineProblems({
-      ...IDENTITY,
-      gainDb: 0,
-      bed: { from: 'silent', levels: { strings: 1 } },
-      pulse: { style: 'minimal', tempoBpm: 140, kit: 'cowbells', level: 0.5 },
-      recorded: [
-        { set: 'nowhere', mode: 'sequence', level: 1 },
-        { set: 'evening', mode: 'events', level: 1, perMinute: [1, 2] },
-      ],
-      controls: ['volume-knob'],
-    } as DesignedSoundscape);
+    const problems = engineProblems(
+      {
+        ...IDENTITY,
+        gainDb: 0,
+        bed: { from: 'silent', levels: { strings: 1 } },
+        pulse: { style: 'minimal', tempoBpm: 140, kit: 'cowbells', level: 0.5 },
+        recorded: [
+          { set: 'nowhere', mode: 'sequence', level: 1 },
+          { set: 'phrases', mode: 'events', level: 1, perMinute: [1, 2] },
+        ],
+        controls: ['volume-knob'],
+      } as DesignedSoundscape,
+      SETS,
+    );
     expect(problems).toEqual([
       'bed.levels has an unknown Layer "strings"',
       `pulse.tempoBpm for minimal is ${pulseTempoRange('minimal').min}–${pulseTempoRange('minimal').max}`,
       `pulse.kit is not one of ${BEAT_KITS.join(', ')}`,
       'recorded set "nowhere" is not in recorded-sets.json',
-      'recorded set "evening" holds phrases, not one-shots for an events lane',
+      'recorded set "phrases" holds phrases, not one-shots for an events lane',
       'controls has an unknown control "volume-knob"',
     ]);
   });
@@ -129,16 +135,16 @@ describe('a recipe as a Preset', () => {
   it('plays an imported piece under its bed, and refuses one not imported', () => {
     const { file, problems } = compileRecipe({
       ...IDENTITY,
-      category: 'sleep',
+      category: 'relax',
       bed: { from: 'flagship' },
-      piece: { id: 'rain-on-tent-pine-forest', gainDb: -3 },
+      piece: { id: 'warm-chords-birdsong-endless', gainDb: -3 },
     });
     expect(problems).toEqual([]);
     if (!file) return;
     expect(engineProblems(file)).toEqual([]);
-    const preset = designedPreset(file, flagshipPreset('sleep'));
-    expect(preset.piece).toMatchObject({ id: 'rain-on-tent-pine-forest', gainDb: -3 });
-    expect(preset.piece?.calibrationDb).toBeCloseTo(4.7, 1);
+    const preset = designedPreset(file, flagshipPreset('relax'));
+    expect(preset.piece).toMatchObject({ id: 'warm-chords-birdsong-endless', gainDb: -3 });
+    expect(preset.piece?.calibrationDb).toBeCloseTo(8.1, 1);
     expect(engineProblems({ ...file, piece: { id: 'not-imported' } })).toEqual([
       'piece "not-imported" is not imported (npm run import-piece)',
     ]);
