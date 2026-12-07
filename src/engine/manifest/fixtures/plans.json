@@ -2,7 +2,7 @@
   "$comment": "Written by tools/manifest-player/fixtures.sh from soundscape-skills' `plan` command. Do not edit.",
   "engine_decisions_version": 2,
   "numpy": "2.5.5",
-  "soundscape_skills_commit": "5a2f1b7c38b2be2f4146ef4c4d5f7a3c374319ee",
+  "soundscape_skills_commit": "88315cb281af1afff363ce6668eb17e46587dcd4",
   "plans": [
     "conveyor-garland-20261207-cycle.plan.json",
     "conveyor-garland-20261207.plan.json",
