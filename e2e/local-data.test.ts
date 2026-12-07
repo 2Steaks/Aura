@@ -61,15 +61,14 @@ for (const engine of ENGINES) {
         const page = await context.newPage();
         const checkNetwork = guardNetwork(page, harness.url);
         await page.goto(harness.url);
-        await tap(harness, page.getByRole('button', { name: 'Play' }));
+        await tap(harness, page.getByRole('button', { name: 'Soft Noise' }));
         await until(async () => (await playback(page)) === 'playing');
-        for (const name of ['Sleep', 'Focus', 'Relax']) {
+        for (const name of ['Sleep', 'Relax']) {
           await tap(harness, page.getByRole('radio', { name }));
           await page.waitForTimeout(200);
         }
-        await tap(harness, page.getByRole('button', { name: 'Sound controls' }));
-        await page.getByRole('slider', { name: 'Movement', exact: true }).focus();
-        await page.keyboard.press('Home');
+        await tap(harness, page.getByRole('button', { name: 'Nature' }));
+        await until(async () => (await playback(page)) === 'playing');
         // A favourite in one tap.
         await tap(harness, page.getByRole('button', { name: 'Save as favourite' }));
         await page.getByText(/^Saved to Favourites as/).waitFor();
@@ -118,8 +117,9 @@ for (const engine of ENGINES) {
           .getByText(/was imported/)
           .waitFor();
         await close(harness, page);
-        // Preferences: the Mode and the control.
+        // Preferences: the category and the Soundscape chosen there.
         await page.getByRole('radio', { name: 'Relax', checked: true }).waitFor();
+        await page.getByRole('button', { name: 'Play' }).waitFor();
         // The favourite and the history.
         const favourites = await stored<{ name?: string }>(page, 'favourites');
         assert.match(favourites[0]?.name ?? '', /^Relax, /);

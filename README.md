@@ -25,8 +25,8 @@ npm run preview    # serves dist/ at http://localhost:4173
 ## Using AURA
 
 1. Choose a category at the bottom of the screen: **ADHD**, **Sleep**, **Focus** or **Relax**. Each has its own sound world, not the same sound at a different speed.
-2. Choose a Soundscape from the tiles above them, or keep the category's default.
-3. Tap **Play**. The sound fades in; **Pause** fades it out. Switching while playing cross-fades over a few seconds.
+2. Tap a Soundscape from the tiles above them: it plays, and the category remembers it. Nothing plays until one is chosen, and a category without Soundscapes (Sleep and ADHD for now) shows nothing to play.
+3. **Pause** fades the sound out; **Play** brings it back. Switching category while playing cross-fades to the Soundscape chosen there, or fades out if none is.
 4. Tap **Sound controls** (the sliders beside Play) to shape what's playing. Each Soundscape shows only its own controls:
    - music Soundscapes: **Intensity**, **Texture**, **Movement** and an optional **Beat**;
    - **Soft Noise** (Focus): a **Colour** field, darker to brighter and lighter to deeper;

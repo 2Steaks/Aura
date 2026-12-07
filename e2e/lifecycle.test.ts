@@ -50,7 +50,8 @@ for (const engine of ENGINES) {
           };
         });
         await page.goto(harness.url);
-        await tap(harness, page.getByRole('button', { name: 'Play' }));
+        // Nothing plays until a Soundscape is chosen: Focus opens first, on Soft Noise.
+        await tap(harness, page.getByRole('button', { name: 'Soft Noise' }));
         await until(async () => (await playback(page)) === 'playing');
       });
       after(async () => {

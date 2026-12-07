@@ -33,7 +33,7 @@ describe('updates', () => {
 
     // Something of the listener's to keep through the update: a Mode, and a session.
     await page.getByRole('radio', { name: 'Relax' }).click();
-    await page.getByRole('button', { name: 'Play' }).click();
+    await page.getByRole('button', { name: 'Nature' }).click();
     await page.getByRole('button', { name: 'Pause' }).waitFor();
 
     // A new version is published, and the open app finds it.

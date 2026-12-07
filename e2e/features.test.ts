@@ -1,8 +1,8 @@
 /**
  * Core features end to end (QA, handoff 7, ticket 06), in Chromium, Firefox and WebKit against
- * the e2e build: every Mode can be chosen and the engine plays it; every sound control moves its
- * macro in the direction it says; volume lowers the actual output; the session timer keeps real
- * time over a short stretch. Long timings (a two-hour session, a sleep timer's whole fade) are
+ * the e2e build: every Soundscape offered plays when chosen, and switching to a category with
+ * none chosen fades out; volume lowers the actual output; the session timer keeps real time over a
+ * short stretch. Long timings (a two-hour session, a sleep timer's whole fade) are
  * proven with a controlled clock in the component and engine suites, recorded in the matrix.
  */
 import assert from 'node:assert/strict';
@@ -23,8 +23,8 @@ interface Snapshot {
   readonly playback: string;
   readonly engine: {
     readonly mode: string;
+    readonly preset: string | null;
     readonly playing: boolean;
-    readonly macros: Record<string, number>;
     readonly volume: number;
   } | null;
 }
@@ -57,7 +57,7 @@ for (const engine of ENGINES) {
         page = await harness.browser.newPage();
         checkNetwork = guardNetwork(page, harness.url);
         await page.goto(harness.url);
-        await tap(harness, page.getByRole('button', { name: 'Play' }));
+        await tap(harness, page.getByRole('button', { name: 'Soft Noise' }));
         await until(page, (state) => state.playback === 'playing');
       });
       after(async () => {
@@ -65,37 +65,21 @@ for (const engine of ENGINES) {
         await harness.close();
       });
 
-      it('every Mode can be chosen, and the engine plays it', async () => {
-        for (const [name, id] of [
-          ['Relax', 'relax'],
-          ['Sleep', 'sleep'],
-          ['Focus', 'deep-focus'],
-        ] as const) {
-          await tap(harness, page.getByRole('radio', { name }));
-          const state = await until(page, (each) => each.engine?.mode === id);
-          assert.equal(state.engine?.playing, true, `${name} playing`);
-        }
-      });
-
-      it('every sound control moves its macro the way it says', async () => {
-        await tap(harness, page.getByRole('button', { name: 'Sound controls' }));
-        for (const [label, macro] of [
-          ['Intensity', 'intensity'],
-          ['Texture', 'texture'],
-          ['Movement', 'movement'],
-        ] as const) {
-          const slider = page.getByRole('slider', { name: label, exact: true });
-          await slider.focus();
-          await page.keyboard.press('End');
-          await until(page, (state) => state.engine?.macros[macro] === 1);
-          await page.keyboard.press('Home');
-          await until(page, (state) => state.engine?.macros[macro] === 0);
-          await page.keyboard.press('PageUp');
-          await until(page, (state) => Math.abs((state.engine?.macros[macro] ?? 0) - 0.2) < 1e-9);
-        }
+      it('every Soundscape offered plays when chosen; a category with none chosen fades out', async () => {
+        await tap(harness, page.getByRole('radio', { name: 'Relax' }));
+        await until(page, (each) => each.engine?.playing === false);
+        await tap(harness, page.getByRole('button', { name: 'Nature' }));
+        await until(
+          page,
+          (each) => each.engine?.preset === 'relax.nature' && each.playback === 'playing',
+        );
+        await tap(harness, page.getByRole('radio', { name: 'Focus' }));
+        const state = await until(page, (each) => each.engine?.preset === 'deep-focus.soft-noise');
+        assert.equal(state.engine?.playing, true, 'Soft Noise playing');
       });
 
       it('volume lowers the actual output', async () => {
+        await tap(harness, page.getByRole('button', { name: 'Sound controls' }));
         const volume = page.getByRole('slider', { name: 'Volume', exact: true });
         await volume.focus();
         await page.keyboard.press('End');

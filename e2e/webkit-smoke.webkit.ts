@@ -38,7 +38,7 @@ describe('WebKit smoke', () => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(String(error)));
     await page.goto(url);
-    await tap(page.getByRole('button', { name: 'Play' }));
+    await tap(page.getByRole('button', { name: 'Soft Noise' }));
     await page.getByRole('button', { name: 'Pause' }).waitFor({ timeout: 15_000 });
     for (const screen of [/^Settings/, /^Privacy & data/]) {
       await tap(page.getByRole('button', { name: 'Menu' }));

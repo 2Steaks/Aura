@@ -4,6 +4,7 @@ import {
   PRESETS,
   loadEngineWorklets,
   MODE_DEFINITIONS,
+  SOUNDSCAPES,
 } from '../engine/index.ts';
 import { loadBeatSamples } from './beat-samples.ts';
 import { loadRecorded } from './recorded.ts';
@@ -35,6 +36,8 @@ interface AudioSessionNavigator {
 export function createLiveEngineHost(): EngineHost {
   return createEngineHost<AudioContext>({
     signals: browserSignals(),
+    // The lock screen's play: never a flagship, which nobody chooses (2026-12-07).
+    resumable: (preset) => SOUNDSCAPES.some((each) => each.id === preset),
     // The lock screen: the Soundscape, with the Mode and AURA beneath.
     describe(snapshot) {
       const shown = nowPlaying(snapshot, snapshot.mode);

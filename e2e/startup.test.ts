@@ -1,9 +1,10 @@
 /**
- * Startup, play and pause, and Mode switching (refinement, handoff 8, tickets 09 and 14), in
- * Chromium, Firefox and WebKit against the e2e build: the app is ready with the last-used Mode
- * chosen; the first tap leaves a running context and a playing engine; switching while playing
- * plays the new Mode, switching while paused just chooses it; all of it by keyboard alone too;
- * reduced motion is honoured; and nothing logs an error.
+ * Startup, play and pause, and category switching (refinement, handoff 8, tickets 09 and 14;
+ * choose before play, 2026-12-07), in Chromium, Firefox and WebKit against the e2e build: the app
+ * is ready with the last-used category on screen; nothing can play until a Soundscape is chosen
+ * there, and tapping one plays it with a running context; switching while playing plays the new
+ * category's chosen Soundscape, or fades out where none is chosen; switching while paused just
+ * shows it; all of it by keyboard alone too; reduced motion is honoured; nothing logs an error.
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
@@ -13,7 +14,11 @@ import { ENGINES, installed, startHarness, tap, type Harness } from './preview.t
 interface Hook {
   readonly playback: string;
   readonly contextState: string | null;
-  readonly engine: { readonly mode: string; readonly playing: boolean } | null;
+  readonly engine: {
+    readonly mode: string;
+    readonly preset: string | null;
+    readonly playing: boolean;
+  } | null;
 }
 
 const hook = (page: Page): Promise<Hook> =>
@@ -63,26 +68,39 @@ for (const engine of ENGINES) {
         assert.equal(state.contextState, null);
       });
 
-      it('the first tap leaves a running context and a playing engine', async () => {
-        await tap(harness, page.getByRole('button', { name: 'Play' }));
+      it('offers nothing to play until a Soundscape is chosen; tapping one plays it', async () => {
+        assert.equal(await page.getByRole('button', { name: 'Play' }).count(), 0);
+        await tap(harness, page.getByRole('button', { name: 'Nature' }));
         const state = await until(page, (each) => each.playback === 'playing');
         assert.equal(state.contextState, 'running');
-        assert.equal(state.engine?.mode, 'relax');
+        assert.equal(state.engine?.preset, 'relax.nature');
+        await page.getByRole('button', { name: 'Pause' }).waitFor();
       });
 
-      it('switching while playing plays the new Mode; while paused, just chooses it', async () => {
+      it('switching while playing: the chosen Soundscape plays, or the sound fades where none is', async () => {
         await tap(harness, page.getByRole('radio', { name: 'Focus' }));
-        const playing = await until(page, (each) => each.engine?.mode === 'deep-focus');
-        assert.equal(playing.playback, 'playing');
+        const faded = await until(page, (each) => each.engine?.playing === false);
+        assert.equal(faded.engine?.mode, 'relax');
+        assert.equal(await page.getByRole('button', { name: 'Play' }).count(), 0);
+        await tap(harness, page.getByRole('button', { name: 'Soft Noise' }));
+        await until(
+          page,
+          (each) => each.engine?.preset === 'deep-focus.soft-noise' && each.playback === 'playing',
+        );
+        await tap(harness, page.getByRole('radio', { name: 'Relax' }));
+        await until(
+          page,
+          (each) => each.engine?.preset === 'relax.nature' && each.playback === 'playing',
+        );
         await tap(harness, page.getByRole('button', { name: 'Pause' }));
         await until(page, (each) => each.engine?.playing === false);
-        await tap(harness, page.getByRole('radio', { name: 'Sleep' }));
-        const paused = await until(page, (each) => each.engine?.mode === 'sleep');
+        await tap(harness, page.getByRole('radio', { name: 'Focus' }));
+        const paused = await until(page, (each) => each.engine?.mode === 'deep-focus');
         assert.equal(paused.engine?.playing, false);
         assert.ok(['paused', 'pausing'].includes(paused.playback), paused.playback);
       });
 
-      it('by keyboard alone: space plays and pauses, the number keys choose Modes', async () => {
+      it('by keyboard alone: space plays and pauses a chosen Soundscape, the number keys choose categories', async () => {
         await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
         await page.keyboard.press('Space');
         await until(page, (each) => each.playback === 'playing');
@@ -91,9 +109,14 @@ for (const engine of ENGINES) {
         await until(page, (each) => each.engine?.mode === 'relax' && each.playback === 'playing');
         await page.keyboard.press('Space');
         await until(page, (each) => each.engine?.playing === false);
-        await page.keyboard.press('3');
-        const state = await until(page, (each) => each.engine?.mode === 'deep-focus');
+        // Sleep offers nothing: space does nothing there.
+        await page.keyboard.press('2');
+        await page.getByRole('radio', { name: 'Sleep', checked: true }).waitFor();
+        await page.keyboard.press('Space');
+        await page.waitForTimeout(500);
+        const state = await hook(page);
         assert.equal(state.engine?.playing, false);
+        assert.equal(state.engine?.mode, 'relax');
       });
 
       it('honours reduced motion', async () => {

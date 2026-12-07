@@ -42,7 +42,7 @@ for (const engine of ['firefox', 'webkit'] as const satisfies readonly BrowserEn
       });
       await context.setOffline(true);
       await page.reload();
-      await tap(harness, page.getByRole('button', { name: 'Play' }));
+      await tap(harness, page.getByRole('button', { name: 'Soft Noise' }));
       await page.getByRole('button', { name: 'Pause' }).waitFor({ timeout: 15_000 });
       await page.waitForTimeout(4000);
       assert.ok((await outputRms(page)) > -60, `${engine}: expected sound offline`);

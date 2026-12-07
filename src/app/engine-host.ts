@@ -94,6 +94,11 @@ export interface EngineHostOptions<C extends HostContext> {
   now?: () => number;
   /** What the lock screen shows for a snapshot: a title, and the artist line. */
   describe?: (snapshot: EngineSnapshot) => { title: string; artist: string };
+  /**
+   * Whether the lock screen's play may resume the engine's Preset: only a Soundscape the
+   * listener chose (nothing plays unchosen, 2026-12-07). Default: always.
+   */
+  resumable?: (preset: string | null) => boolean;
 }
 
 /**
@@ -476,7 +481,10 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
       }
     }) ?? (() => {}),
   ];
-  signals.media?.onPlay(() => host.start());
+  // The lock screen's play resumes only a Soundscape the listener chose there.
+  signals.media?.onPlay(() => {
+    if (options.resumable?.(engine?.getState().preset ?? null) ?? true) host.start();
+  });
   signals.media?.onPause(() => host.stop(SIGNALLED_FADE_SECONDS));
 
   return host;

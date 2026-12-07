@@ -31,7 +31,7 @@ describe('Mode selector', () => {
     await page.getByRole('button', { name: 'Play' }).click();
     await until(() => test.engine()?.getState().playing === true);
     await radio('Relax').click();
-    expect(test.engine()?.callsTo('setMode')).toContainEqual(['relax']);
+    expect(test.engine()?.callsTo('setMode')).toContainEqual(['relax', 'relax.flagship']);
     await expect.element(radio('Relax')).toBeChecked();
     await expect.element(radio('Focus')).not.toBeChecked();
     await expect
@@ -78,7 +78,11 @@ describe('desktop shortcuts', () => {
     await userEvent.keyboard('1');
     await expect.element(radio('ADHD')).toBeChecked();
     expect(test.engine()?.callsTo('setMode')).toEqual(
-      expect.arrayContaining([['sleep'], ['relax'], ['adhd']]),
+      expect.arrayContaining([
+        ['sleep', 'sleep.flagship'],
+        ['relax', 'relax.flagship'],
+        ['adhd', 'adhd.flagship'],
+      ]),
     );
   });
 

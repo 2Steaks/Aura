@@ -838,11 +838,6 @@ const SOFT_NOISE = {
 } as const satisfies ModePreset;
 
 /**
- * Every Preset the app offers: each Mode's flagship (its default) first, then the further
- * Soundscapes. `FLAGSHIP_PRESETS` stays one default per Mode.
- */
-
-/**
  * Nature (ADR 0023, soundscape-library ticket 05): the Nature blender as a Soundscape of its own
  * in Relax, in place of an overlay under the music, and the one place the nature sounds play.
  * No music; its scene starts on rain and follows the listener's marker on the grid (the engine's
@@ -871,42 +866,22 @@ function naturePreset(gainDb: number): ModePreset {
 }
 
 /**
- * Evening (Relax, ADR 0025): the first Soundscape with recorded music. Eight short phrases of solo
- * piano in D, composed with the music-production skill (`tools/recorded/`), re-sequenced by a
- * player over a bed of Relax's own: the drone, the foundation and the noise, rooted on D so the
- * piano sits on it. The pad is silent: its chords would move against the piano's. No Scenes: the
- * Mode's would bring the pad back, and the phrases are the movement.
+ * Every Preset the engine knows: each Mode's flagship first, then the Soundscapes. A flagship is
+ * the engine's default for its Mode and the bed other Soundscapes build on; since 2026-12-07 it is
+ * no longer offered to the listener (`SOUNDSCAPES`).
  */
-const RELAX = WRITTEN_FLAGSHIPS[1].soundscape;
-const EVENING = {
-  id: 'relax.evening',
-  mode: 'relax',
-  name: 'Evening',
-  icon: 'dawn',
-  description:
-    'Slow, quiet piano phrases in D, a new order every time, over a low drone and a soft breath of noise.',
-  controls: ['intensity', 'texture', 'movement'],
-  recorded: [{ set: 'evening', mode: 'sequence', level: 0.6 }],
-  scenes: [],
-  soundscape: {
-    ...RELAX,
-    id: 'relax.evening',
-    harmony: { ...RELAX.harmony, rootsHz: [73.42] },
-    layers: {
-      ...RELAX.layers,
-      levels: { ...RELAX.layers.levels, 'harmonic-pad': 0, pulse: 0 },
-    },
-    // Without the pad the bed is quieter than Relax's: levelled up to its target (the piano's
-    // attacks still under −5 dBFS, acceptance.test.ts).
-    output: { gainDb: 3.2 },
-  },
-} as const satisfies ModePreset;
-
 export const PRESETS: readonly ModePreset[] = [
   ...FLAGSHIP_PRESETS,
   SOFT_NOISE,
-  EVENING,
   naturePreset(2),
-  // Designed with the soundscape tool, one file each (ADR 0024); none ship at present.
+  // Designed with the soundscape tool, one file each (ADR 0024).
   ...designedPresets(FLAGSHIP_PRESETS),
 ];
+
+/**
+ * The Soundscapes the listener chooses from, in each category: every Preset but the flagships.
+ * Nothing plays until one is chosen, and a category with none offers nothing to play.
+ */
+export const SOUNDSCAPES: readonly ModePreset[] = PRESETS.filter(
+  (each) => !FLAGSHIP_PRESETS.includes(each),
+);

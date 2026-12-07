@@ -10,6 +10,7 @@ import {
   MODE_IDS,
   MOVED_PRESETS,
   PULSE_STYLES,
+  PRESETS,
   type MacroId,
   type ModeId,
 } from '../engine/index.ts';
@@ -35,6 +36,11 @@ export type ReducedMotionSetting = 'system' | 'on' | 'off';
 export interface UiSettings {
   /** The Mode the listener last chose: the one the app opens in. */
   readonly mode: ModeId;
+  /**
+   * The Soundscape chosen in each category, by Preset id. Nothing plays in a category until one
+   * is chosen there (2026-12-07); the view ignores a choice no longer offered.
+   */
+  readonly soundscapes: Readonly<Partial<Record<ModeId, string>>>;
   /** Last-used macro positions per Mode (0–1), restored on returning to a Mode. */
   readonly macros: Readonly<Partial<Record<ModeId, Partial<Record<MacroId, number>>>>>;
   /**
@@ -101,6 +107,7 @@ export interface NatureSetting {
 
 export const DEFAULT_UI_SETTINGS: UiSettings = {
   mode: 'deep-focus',
+  soundscapes: {},
   macros: {},
   beat: {},
   volume: 0.8,
@@ -108,7 +115,7 @@ export const DEFAULT_UI_SETTINGS: UiSettings = {
   depths: {},
   pieceLayers: {},
   // Off until the listener turns it on; then it opens on rain.
-  nature: { on: false, x: 1, y: 0, level: DEFAULT_NATURE_LEVEL },
+  nature: { on: false, x: 0.5, y: 1, level: DEFAULT_NATURE_LEVEL },
   sessionTimerVisible: true,
   autoHideSeconds: 6,
   visualisation: 'full',
@@ -141,6 +148,18 @@ const pick = <T extends string>(value: unknown, options: readonly T[], fallback:
   options.includes(value as T) ? (value as T) : fallback;
 
 /** Anything stored, made safe: unknown or out-of-range values fall back to the defaults. */
+/** The stored per-category choices, keeping only Presets that still exist in that category. */
+function chosenSoundscapes(stored: unknown): Partial<Record<ModeId, string>> {
+  const chosen: Partial<Record<ModeId, string>> = {};
+  if (typeof stored !== 'object' || stored === null) return chosen;
+  for (const [mode, id] of Object.entries(stored as Record<string, unknown>)) {
+    if (PRESETS.some((each) => each.id === id && each.mode === mode)) {
+      chosen[mode as ModeId] = id as string;
+    }
+  }
+  return chosen;
+}
+
 export function readSettings(stored: unknown): UiSettings {
   const raw = (typeof stored === 'object' && stored !== null ? stored : {}) as Record<
     string,
@@ -189,6 +208,7 @@ export function readSettings(stored: unknown): UiSettings {
   ) as Record<string, unknown>;
   return {
     mode: pick(raw.mode, MODE_IDS, d.mode),
+    soundscapes: chosenSoundscapes(raw.soundscapes),
     macros,
     beat,
     volume: clamp(raw.volume, 0, 1, d.volume),

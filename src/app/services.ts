@@ -4,6 +4,7 @@
  * one; production wiring is in `production.ts`, the tests' in `testing/test-services.ts`.
  */
 import { createContext, useContext, useSyncExternalStore } from 'react';
+import { SOUNDSCAPES, type ModePreset } from '../engine/index.ts';
 import type { EngineHost, HostState } from './engine-host.ts';
 import type { PersonalisationHost } from './personalisation-host.ts';
 import type { SettingsRepository, UiSettings } from './settings.ts';
@@ -19,6 +20,11 @@ export interface AppServices {
   readonly storage: StorageService;
   /** How long a pause may last and still continue the session, ms (default a minute). */
   readonly sessionGraceMs?: number;
+  /**
+   * The Soundscapes offered in each category (default `SOUNDSCAPES`: every Preset but the
+   * flagships). The tests also offer the flagships, so they can drive every control.
+   */
+  readonly soundscapes?: readonly ModePreset[];
 }
 
 export const ServicesContext = createContext<AppServices | null>(null);
@@ -27,6 +33,11 @@ export function useServices(): AppServices {
   const services = useContext(ServicesContext);
   if (!services) throw new Error('The App renders inside ServicesContext.');
   return services;
+}
+
+/** The Soundscapes the listener can choose from. */
+export function useOfferedSoundscapes(): readonly ModePreset[] {
+  return useServices().soundscapes ?? SOUNDSCAPES;
 }
 
 /** The engine host's state: the engine's own snapshot, plus anything in the way of sound. */

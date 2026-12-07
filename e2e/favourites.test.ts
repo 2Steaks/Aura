@@ -1,7 +1,7 @@
 /**
  * Favourites and persistence across a reload (refinement, handoff 8, ticket 13), in Chromium,
- * Firefox and WebKit against the e2e build: a control setting, a favourite saved in one tap and
- * the last-used Mode all survive a reload.
+ * Firefox and WebKit against the e2e build: a favourite saved in one tap, the last-used category
+ * and the Soundscape chosen there all survive a reload.
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
@@ -46,38 +46,28 @@ for (const engine of ENGINES) {
         await harness.close();
       });
 
-      it('a control, a one-tap favourite and the last Mode survive a reload', async () => {
-        await tap(harness, page.getByRole('radio', { name: 'Sleep' }));
-        await tap(harness, page.getByRole('button', { name: 'Play' }));
+      it('a one-tap favourite, the category and its chosen Soundscape survive a reload', async () => {
+        await tap(harness, page.getByRole('button', { name: 'Soft Noise' }));
         await until(page, (state) => state.playback === 'playing');
-        await tap(harness, page.getByRole('button', { name: 'Sound controls' }));
-        await page.getByRole('slider', { name: 'Movement', exact: true }).focus();
-        await page.keyboard.press('Home');
-        await until(page, (state) => state.engine?.macros.movement === 0);
         await tap(harness, page.getByRole('button', { name: 'Save as favourite' }));
         // Polled on a timer: the confirmation lasts only a few seconds.
         await page.waitForFunction(
-          () => document.body.innerText.includes('Saved to Favourites as “Sleep, '),
+          () => document.body.innerText.includes('Saved to Favourites as “Focus, '),
           undefined,
           { polling: 100 },
         );
         await page.waitForTimeout(300);
         await page.reload();
-        await page.getByRole('radio', { name: 'Sleep', checked: true }).waitFor();
-        await tap(harness, page.getByRole('button', { name: 'Sound controls' }));
+        await page.getByRole('radio', { name: 'Focus', checked: true }).waitFor();
         assert.equal(
-          await page
-            .getByRole('slider', { name: 'Movement', exact: true })
-            .getAttribute('aria-valuenow'),
-          '0',
+          await page.getByRole('button', { name: 'Soft Noise' }).getAttribute('aria-current'),
+          'true',
         );
-        const favourites = await stored<{ name?: string; macros: { movement: number } }>(
-          page,
-          'favourites',
-        );
+        await page.getByRole('button', { name: 'Play' }).waitFor();
+        const favourites = await stored<{ name?: string; mode: string }>(page, 'favourites');
         assert.equal(favourites.length, 1);
-        assert.match(favourites[0]?.name ?? '', /^Sleep, /);
-        assert.equal(favourites[0]?.macros.movement, 0);
+        assert.match(favourites[0]?.name ?? '', /^Focus, /);
+        assert.equal(favourites[0]?.mode, 'deep-focus');
       });
     },
   );

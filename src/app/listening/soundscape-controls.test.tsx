@@ -92,8 +92,11 @@ describe('a Soundscape’s own controls', () => {
     await until(() => test.engine()?.getState().macros.intensity === 0.9);
     await playSoftNoise(test);
     await until(() => test.engine()?.getState().macros.intensity === 0.5);
-    await page.getByRole('radio', { name: 'Relax' }).click();
-    await page.getByRole('radio', { name: 'Focus' }).click();
+    await page.getByRole('button', { name: 'Sound controls' }).click();
+    await page
+      .getByRole('list', { name: 'Focus Soundscapes' })
+      .getByRole('button', { name: 'Steady and deep' })
+      .click();
     await until(() => test.engine()?.getState().preset === 'deep-focus.flagship');
     await until(() => test.engine()?.getState().macros.intensity === 0.9);
   });
