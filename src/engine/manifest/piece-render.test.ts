@@ -4,7 +4,8 @@
  * `npm run compare-piece` to hold against soundscape-skills' own render of the same stretch.
  * Writes `renders/piece-<id>.wav`, `renders/piece-<id>--<layer>.wav` and
  * `renders/piece-<id>-render.json`, and holds the whole to the audio assertions that apply to
- * recordings: numerically clean, no rhythmic repetition. Not peaks: as in soundscape-skills,
+ * recordings: numerically clean, no rhythmic repetition (unless it is all composed music, whose bars
+ * repeat by design). Not peaks: as in soundscape-skills,
  * this is before any limiter, and RMS normalisation lifts a quiet take's rare loud drops over full
  * scale (Rainfall's fs-849219, −54 dBFS RMS, +34 dB); the master bus's safety limiter catches
  * them in the app, as the stream player's does there. The true peak is reported. Not clicks
@@ -78,8 +79,12 @@ describe.skipIf(!PIECE)('a piece alone', () => {
     const wholePeakMegabytes = peakMegabytes;
     assertNumericallyClean(whole);
     const peakDbfs = 20 * Math.log10(truePeak(whole));
-    // No audible rhythm in the level from the segment grid (60 s) or a short loop.
-    assertNoPeriodicity(whole, { min: 2, max: 90 }, undefined, { from: 5 });
+    // No audible rhythm in the level from the segment grid (60 s) or a short loop. A piece of composed
+    // music only (ADR 0028) repeats its bars by design, so the check would find the beat, not the
+    // player: its takes' joins are the conformance tests' contiguous wraps.
+    if (!piece.catalogue.every((asset) => asset.origin === 'composed')) {
+      assertNoPeriodicity(whole, { min: 2, max: 90 }, undefined, { from: 5 });
+    }
     await saveRender(whole, `piece-${PIECE}`, { enabled: true });
     for (const layer of layers) {
       await saveRender(await render(layer.id), `piece-${PIECE}--${layer.id}`, { enabled: true });

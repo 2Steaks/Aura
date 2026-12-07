@@ -46,6 +46,8 @@ PIECES=(
   "events-fixed $ROOT/tools/manifest-player/events-fixed.manifest.json 3 0:900: 200:260:-window"
   # a composed take (decisions version 2): its wrap at 240 s is contiguous
   "warm-chords-birdsong examples/warm-chords-birdsong/manifest.json 20261206,7 0:3600: 210:270:-cycle"
+  # three composed takes, each wrapping contiguously at 180 s
+  "conveyor-garland examples/conveyor-garland/manifest.json 20261207,7 0:3600: 150:210:-cycle"
 )
 
 mkdir -p "$OUT"

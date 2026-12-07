@@ -1,0 +1,21 @@
+{
+  "$comment": "Compiled by npm run soundscape from soundscapes/deep-pings/recipe.json. Edit that, not this.",
+  "id": "deep-pings",
+  "category": "focus",
+  "title": "Deep Pings",
+  "icon": "pulse",
+  "description": "A punchy, dark beat: deep kicks with low pings tumbling round them, a warm pad drifting clearer and more muffled, and a quiet synth tune in the background.",
+  "gainDb": -3.2,
+  "bed": {
+    "from": "silent"
+  },
+  "piece": {
+    "id": "conveyor-garland-endless",
+    "gainDb": 0,
+    "labels": {
+      "bed-pad": "Pad and tune",
+      "texture-pings": "Pings",
+      "texture-beat": "Kick"
+    }
+  }
+}

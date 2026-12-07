@@ -1,0 +1,184 @@
+{
+  "format": "soundscape-plan/1",
+  "engine_decisions_version": 2,
+  "manifest_id": "conveyor-garland-endless",
+  "revision": 2,
+  "seed": 20261207,
+  "sample_rate": 48000,
+  "duration": {
+    "mode": "endless",
+    "cycle_s": 180
+  },
+  "window": {
+    "from_s": 150.0,
+    "to_s": 210.0
+  },
+  "constants": {
+    "segment_s": 60.0,
+    "segment_xfade_s": 10.0,
+    "ref_rms": 0.1
+  },
+  "assets": {
+    "conveyor-garland-beat": {
+      "frames": 9120000,
+      "source_sample_rate": 48000,
+      "segments": []
+    },
+    "conveyor-garland-pad": {
+      "frames": 9120000,
+      "source_sample_rate": 48000,
+      "segments": []
+    },
+    "conveyor-garland-pings": {
+      "frames": 9120000,
+      "source_sample_rate": 48000,
+      "segments": []
+    }
+  },
+  "layers": {
+    "bed-pad": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": -15.5,
+        "segments": []
+      },
+      "drift": null,
+      "segments": [
+        {
+          "index": 2,
+          "start_s": 120.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "conveyor-garland-pad",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 1.181809128754752
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "start_s": 180.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "conveyor-garland-pad",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 1.181809128754752
+            }
+          ]
+        }
+      ]
+    },
+    "texture-pings": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": -24.4,
+        "segments": []
+      },
+      "drift": null,
+      "segments": [
+        {
+          "index": 2,
+          "start_s": 120.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "conveyor-garland-pings",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.3214060447003977
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "start_s": 180.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "conveyor-garland-pings",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.3214060447003977
+            }
+          ]
+        }
+      ]
+    },
+    "texture-beat": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": -14.2,
+        "segments": []
+      },
+      "drift": null,
+      "segments": [
+        {
+          "index": 2,
+          "start_s": 120.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "conveyor-garland-beat",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 1.0198348777580837
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "start_s": 180.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "conveyor-garland-beat",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 1.0198348777580837
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

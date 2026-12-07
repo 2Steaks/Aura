@@ -1,0 +1,333 @@
+{
+  "$comment": "Written by tools/manifest-player/import-piece.py. The MP3s are gitignored and uploaded on deploy.",
+  "piece": "conveyor-garland-endless",
+  "draft": true,
+  "bytes": 11774364,
+  "calibration_db": 10.36,
+  "recordings": [
+    {
+      "asset": "conveyor-garland-beat",
+      "start_frame": 0,
+      "end_frame": 9120000,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/conveyor-garland-endless/conveyor-garland-beat-000-db1807ac.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "db1807ac7a402d0f0ad3fd3d11753772e52ffb4f45f7f952c3248d0602b80644"
+        },
+        {
+          "url": "pieces/conveyor-garland-endless/conveyor-garland-beat-001-97cea540.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "97cea54013eb8b6dd6db050e3c946e07c4fbc5c0ec676870a6b5dfb18a4b85ec"
+        },
+        {
+          "url": "pieces/conveyor-garland-endless/conveyor-garland-beat-002-5d482328.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "5d482328106a938bc73a5829c5d20fd93bf5305ac42866c0f02dccad75739f67"
+        },
+        {
+          "url": "pieces/conveyor-garland-endless/conveyor-garland-beat-003-6ee66bd4.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "6ee66bd4db4ccb64d69559f69f46463b1d4ee88ea88701d6ec7d4f5e3811e470"
+        },
+        {
+          "url": "pieces/conveyor-garland-endless/conveyor-garland-beat-004-93a3c097.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "93a3c097d584f686e0e5305abb7da5f8d03625fbcbef1994d27ce6053125607e"
+        },
+        {
+          "url": "pieces/conveyor-garland-endless/conveyor-garland-beat-005-8d47b257.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "8d47b257a18b5a3180cc6214409623902f59a08f18e4c19343235561aa341b4f"
+        },
+        {
+          "url": "pieces/conveyor-garland-endless/conveyor-garland-beat-006-6cf0a0d1.mp3",
+          "start_frame": 8616000,
+          "end_frame": 9120000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 9120000,
+          "bytes": 210764,
+          "sha256": "6cf0a0d180b19d8c4771e484c8d6c528a56a815ce82983ff16bf858c12e1531f"
+        }
+      ],
+      "take_rms": 0.09314823649246018
+    },
+    {
+      "asset": "conveyor-garland-pad",
+      "start_frame": 0,
+      "end_frame": 9120000,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/conveyor-garland-endless/conveyor-garland-pad-000-919d81e4.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "919d81e49c926d6d38ee3a14d1a2f5803dd157a82dd0eadc119d5a37c4ade735"
+        },
+        {
+          "url": "pieces/conveyor-garland-endless/conveyor-garland-pad-001-4607ee97.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "4607ee9792795a33acd07ca3ac736279ac0d068dbf2fd84449e988796b04a551"
+        },
+        {
+          "url": "pieces/conveyor-garland-endless/conveyor-garland-pad-002-7b5e4009.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "7b5e40097e87aebed95eb143c7059b18fad9fef84877ffd9e65f1e06a8378f60"
+        },
+        {
+          "url": "pieces/conveyor-garland-endless/conveyor-garland-pad-003-2d16adac.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "2d16adac1e06223b53801e3947a9483eadb3f663cc836ec54d33bec7ef9e1681"
+        },
+        {
+          "url": "pieces/conveyor-garland-endless/conveyor-garland-pad-004-af85d85d.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "af85d85d478c4b19d05e9662cd2d7fc99e3a18ae81b17e7bbc8fc30afe8f0189"
+        },
+        {
+          "url": "pieces/conveyor-garland-endless/conveyor-garland-pad-005-545999ec.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "545999ecff84c463187b92c83f0c7b89c05162746f6ba067811a0f6b1a64b59c"
+        },
+        {
+          "url": "pieces/conveyor-garland-endless/conveyor-garland-pad-006-75db180b.mp3",
+          "start_frame": 8616000,
+          "end_frame": 9120000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 9120000,
+          "bytes": 210764,
+          "sha256": "75db180b57f3fbe8b32296364a45cd846f9188c1db3ffab93c5f3da450e8f05f"
+        }
+      ],
+      "take_rms": 0.0803827220419915
+    },
+    {
+      "asset": "conveyor-garland-pings",
+      "start_frame": 0,
+      "end_frame": 9120000,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/conveyor-garland-endless/conveyor-garland-pings-000-54c5a8de.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "54c5a8de4b1b5d36ee102586bac27801739536a38347ae15aa594280eefa8ffa"
+        },
+        {
+          "url": "pieces/conveyor-garland-endless/conveyor-garland-pings-001-074d220a.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "074d220a4bdd1915694df72feaa6da5acca7e8e9e8463c5cb3e7694f67f769fd"
+        },
+        {
+          "url": "pieces/conveyor-garland-endless/conveyor-garland-pings-002-453911ca.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "453911ca7bcbe3a45e19c1122d53d339bc874b1eb7dacd46aa9348ac5a70d9d2"
+        },
+        {
+          "url": "pieces/conveyor-garland-endless/conveyor-garland-pings-003-8e456cc2.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "8e456cc25fddceb8af01b0e2b43c5e3fdde683e1edc9a60a6e7b17a34750c702"
+        },
+        {
+          "url": "pieces/conveyor-garland-endless/conveyor-garland-pings-004-6a0334f9.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "6a0334f98a19be681a391a907e034d2d8538ad4d9ba3a32c6ebd59fe741a116e"
+        },
+        {
+          "url": "pieces/conveyor-garland-endless/conveyor-garland-pings-005-2e1616fe.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "2e1616fe4fa39c73e361bb2aaca88f650b55e9f9b3bf85c44c3b74ec1a2e4753"
+        },
+        {
+          "url": "pieces/conveyor-garland-endless/conveyor-garland-pings-006-1a7d7cb1.mp3",
+          "start_frame": 8616000,
+          "end_frame": 9120000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 9120000,
+          "bytes": 210764,
+          "sha256": "1a7d7cb1092d80efa857e6e348bbc9ee8f378b05790aa02826ff10182369bb5e"
+        }
+      ],
+      "take_rms": 0.028601425360466955
+    }
+  ],
+  "files": [
+    {
+      "url": "pieces/conveyor-garland-endless/conveyor-garland-beat-000-db1807ac.mp3",
+      "bytes": 610604,
+      "sha256": "db1807ac7a402d0f0ad3fd3d11753772e52ffb4f45f7f952c3248d0602b80644"
+    },
+    {
+      "url": "pieces/conveyor-garland-endless/conveyor-garland-beat-001-97cea540.mp3",
+      "bytes": 620684,
+      "sha256": "97cea54013eb8b6dd6db050e3c946e07c4fbc5c0ec676870a6b5dfb18a4b85ec"
+    },
+    {
+      "url": "pieces/conveyor-garland-endless/conveyor-garland-beat-002-5d482328.mp3",
+      "bytes": 620684,
+      "sha256": "5d482328106a938bc73a5829c5d20fd93bf5305ac42866c0f02dccad75739f67"
+    },
+    {
+      "url": "pieces/conveyor-garland-endless/conveyor-garland-beat-003-6ee66bd4.mp3",
+      "bytes": 620684,
+      "sha256": "6ee66bd4db4ccb64d69559f69f46463b1d4ee88ea88701d6ec7d4f5e3811e470"
+    },
+    {
+      "url": "pieces/conveyor-garland-endless/conveyor-garland-beat-004-93a3c097.mp3",
+      "bytes": 620684,
+      "sha256": "93a3c097d584f686e0e5305abb7da5f8d03625fbcbef1994d27ce6053125607e"
+    },
+    {
+      "url": "pieces/conveyor-garland-endless/conveyor-garland-beat-005-8d47b257.mp3",
+      "bytes": 620684,
+      "sha256": "8d47b257a18b5a3180cc6214409623902f59a08f18e4c19343235561aa341b4f"
+    },
+    {
+      "url": "pieces/conveyor-garland-endless/conveyor-garland-beat-006-6cf0a0d1.mp3",
+      "bytes": 210764,
+      "sha256": "6cf0a0d180b19d8c4771e484c8d6c528a56a815ce82983ff16bf858c12e1531f"
+    },
+    {
+      "url": "pieces/conveyor-garland-endless/conveyor-garland-pad-000-919d81e4.mp3",
+      "bytes": 610604,
+      "sha256": "919d81e49c926d6d38ee3a14d1a2f5803dd157a82dd0eadc119d5a37c4ade735"
+    },
+    {
+      "url": "pieces/conveyor-garland-endless/conveyor-garland-pad-001-4607ee97.mp3",
+      "bytes": 620684,
+      "sha256": "4607ee9792795a33acd07ca3ac736279ac0d068dbf2fd84449e988796b04a551"
+    },
+    {
+      "url": "pieces/conveyor-garland-endless/conveyor-garland-pad-002-7b5e4009.mp3",
+      "bytes": 620684,
+      "sha256": "7b5e40097e87aebed95eb143c7059b18fad9fef84877ffd9e65f1e06a8378f60"
+    },
+    {
+      "url": "pieces/conveyor-garland-endless/conveyor-garland-pad-003-2d16adac.mp3",
+      "bytes": 620684,
+      "sha256": "2d16adac1e06223b53801e3947a9483eadb3f663cc836ec54d33bec7ef9e1681"
+    },
+    {
+      "url": "pieces/conveyor-garland-endless/conveyor-garland-pad-004-af85d85d.mp3",
+      "bytes": 620684,
+      "sha256": "af85d85d478c4b19d05e9662cd2d7fc99e3a18ae81b17e7bbc8fc30afe8f0189"
+    },
+    {
+      "url": "pieces/conveyor-garland-endless/conveyor-garland-pad-005-545999ec.mp3",
+      "bytes": 620684,
+      "sha256": "545999ecff84c463187b92c83f0c7b89c05162746f6ba067811a0f6b1a64b59c"
+    },
+    {
+      "url": "pieces/conveyor-garland-endless/conveyor-garland-pad-006-75db180b.mp3",
+      "bytes": 210764,
+      "sha256": "75db180b57f3fbe8b32296364a45cd846f9188c1db3ffab93c5f3da450e8f05f"
+    },
+    {
+      "url": "pieces/conveyor-garland-endless/conveyor-garland-pings-000-54c5a8de.mp3",
+      "bytes": 610604,
+      "sha256": "54c5a8de4b1b5d36ee102586bac27801739536a38347ae15aa594280eefa8ffa"
+    },
+    {
+      "url": "pieces/conveyor-garland-endless/conveyor-garland-pings-001-074d220a.mp3",
+      "bytes": 620684,
+      "sha256": "074d220a4bdd1915694df72feaa6da5acca7e8e9e8463c5cb3e7694f67f769fd"
+    },
+    {
+      "url": "pieces/conveyor-garland-endless/conveyor-garland-pings-002-453911ca.mp3",
+      "bytes": 620684,
+      "sha256": "453911ca7bcbe3a45e19c1122d53d339bc874b1eb7dacd46aa9348ac5a70d9d2"
+    },
+    {
+      "url": "pieces/conveyor-garland-endless/conveyor-garland-pings-003-8e456cc2.mp3",
+      "bytes": 620684,
+      "sha256": "8e456cc25fddceb8af01b0e2b43c5e3fdde683e1edc9a60a6e7b17a34750c702"
+    },
+    {
+      "url": "pieces/conveyor-garland-endless/conveyor-garland-pings-004-6a0334f9.mp3",
+      "bytes": 620684,
+      "sha256": "6a0334f98a19be681a391a907e034d2d8538ad4d9ba3a32c6ebd59fe741a116e"
+    },
+    {
+      "url": "pieces/conveyor-garland-endless/conveyor-garland-pings-005-2e1616fe.mp3",
+      "bytes": 620684,
+      "sha256": "2e1616fe4fa39c73e361bb2aaca88f650b55e9f9b3bf85c44c3b74ec1a2e4753"
+    },
+    {
+      "url": "pieces/conveyor-garland-endless/conveyor-garland-pings-006-1a7d7cb1.mp3",
+      "bytes": 210764,
+      "sha256": "1a7d7cb1092d80efa857e6e348bbc9ee8f378b05790aa02826ff10182369bb5e"
+    }
+  ],
+  "credits": []
+}
