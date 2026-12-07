@@ -67,7 +67,8 @@ When the owner wants a piece designed and signed off in `../soundscape-skills` (
      --category sleep --title "…" --description "…" --icon rain --icon-brief "…" [--soundscape <id>]
    ```
    It encodes the recordings into gitignored `public/pieces/`, writes the piece's data and the recipe
-   (`piece` over the category's flagship), and runs `npm run soundscape` (compile, render, level).
+   (`piece` over the category's flagship, or over a silent bed when the piece brings its own composed
+   music, ADR 0028; `--bed` overrides), and runs `npm run soundscape` (compile, render, level).
 4. **Compare** with soundscape-skills' own render: `npm run compare-piece -- <manifest id>` (per layer
    within 0.5 LU and 1 dB). Report its numbers; a miss is a player bug, not a mix choice.
 5. **Listen with the owner**, as for any Soundscape: the piece's balance against the music is the

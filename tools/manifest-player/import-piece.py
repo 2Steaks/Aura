@@ -1,7 +1,7 @@
 """Import an approved soundscape-skills piece into AURA (ADR 0027, manifest-player ticket 05).
 
     npm run import-piece -- <manifest.json> [--category relax --title "..." --description "..."
-                            --icon rain] [--soundscape <id>] [--draft] [--no-render]
+                            --icon rain] [--soundscape <id>] [--bed flagship|silent] [--draft] [--no-render]
 
 1. Validates the manifest with soundscape-skills' own validator and its `aura` profile, and
    refuses, naming the layer and the reason: a status other than `approved`, anything outside the
@@ -19,8 +19,9 @@
    and `files.json` (every MP3's URL, frames, bytes and sha256, the credits CC BY asks for, and
    `calibration_db`: the Python player's constant loudness gain, `stream.calibrate`).
 5. Asks for what isn't given as flags (category, title, description, icon; in a terminal only),
-   writes `soundscapes/<soundscape>/recipe.json` with the piece over the category's flagship, and
-   runs `npm run soundscape` on it (compile, render, level) unless `--no-render`.
+   writes `soundscapes/<soundscape>/recipe.json` with the piece over the category's flagship (over
+   a silent bed if the piece brings its own music, a composed take: ADR 0028), and runs
+   `npm run soundscape` on it (compile, render, level) unless `--no-render`.
 
 `--draft` lets a piece in `review`, still on lossy previews, or over the size budget through, to
 hear and measure it in AURA before sign-off: drafts play in development only, never in a
@@ -154,6 +155,8 @@ def main(argv=None) -> int:
     ap.add_argument("--description")
     ap.add_argument("--icon")
     ap.add_argument("--icon-brief", help="the owner's words for the icon, kept so it can be redrawn")
+    ap.add_argument("--bed", choices=("flagship", "silent"),
+                    help="the music under the piece (default: silent if it plays a composed take, ADR 0028; else flagship)")
     ap.add_argument("--draft", action="store_true", help="allow review status and lossy previews (dev only)")
     ap.add_argument("--no-render", action="store_true", help="write everything but don't run npm run soundscape")
     args = ap.parse_args(argv)
@@ -313,8 +316,13 @@ def run(args) -> int:
                lambda v: None if v in icons else f"one of {', '.join(icons)} (a new icon: ticket 06)")
     if args.icon_brief:
         recipe["iconBrief"] = args.icon_brief
+    composed = sorted(a["id"] for a in used.values() if a.get("origin") == "composed")
+    bed = ({"from": args.bed} if args.bed else recipe.get("bed")
+           or {"from": "silent" if composed else "flagship"})
+    if bed["from"] == "silent" and composed and not args.bed and "bed" not in recipe:
+        print(f"  bed: silent, the piece brings its own music ({', '.join(composed)}; ADR 0028)")
     recipe.update({"id": sid, "category": category, "title": title, "icon": icon, "description": description,
-                   "gainDb": recipe.get("gainDb", 0), "bed": recipe.get("bed", {"from": "flagship"}),
+                   "gainDb": recipe.get("gainDb", 0), "bed": bed,
                    "piece": {"id": pid, "gainDb": recipe.get("piece", {}).get("gainDb", 0),
                              "labels": recipe.get("piece", {}).get("labels") or default_labels(m)}})
     recipe_path.parent.mkdir(parents=True, exist_ok=True)

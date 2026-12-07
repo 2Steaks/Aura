@@ -44,6 +44,8 @@ PIECES=(
   "ocean examples/ocean/manifest.json 7,13 0:300: 100:160:-window"
   "events tests/fixtures/woodland-endless-synthetic.json 20261130,7 0:1800: 870:930:-cycle"
   "events-fixed $ROOT/tools/manifest-player/events-fixed.manifest.json 3 0:900: 200:260:-window"
+  # a composed take (decisions version 2): its wrap at 240 s is contiguous
+  "warm-chords-birdsong examples/warm-chords-birdsong/manifest.json 20261206,7 0:3600: 210:270:-cycle"
 )
 
 mkdir -p "$OUT"

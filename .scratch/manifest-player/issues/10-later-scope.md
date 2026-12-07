@@ -9,7 +9,7 @@ Not needed by any signed-off piece yet. Each when a piece wants it:
 - Reverb sends with the procedural IR (`dsp.synth_ir`), as a `ConvolverNode` with the same IR.
 - Width below 1 (`apply_width`, `pan_static` with ITD and the rear shelf), moving sources.
 - Time-varying low-pass, EQ bands.
-- Fixed-length pieces (play once, or loop by cycle?) and standalone pieces outside the music.
+- Fixed-length pieces (play once, or loop by cycle?). ~~Standalone pieces outside the music~~ (done 2026-12-07, ADR 0028).
 
 ## Comments
 
@@ -18,3 +18,5 @@ Not needed by any signed-off piece yet. Each when a piece wants it:
 The player plays recorded event layers: each phrase cut and peak-normalised as `_cut_phrase` does (mono, 8 ms edges), from chunks like the beds, at the event's pitch and stretch as one playback rate, its own low-pass, its level (gain plus the layer's curve at its onset, less the curve's base), its fade-in, then equal-power pan with the far-ear delay and the rear shelf, or a moving pan. Tested (`player-events.test.ts`): onsets, levels and pans to 0.5 dB, silence between. Against soundscape-skills (a draft of Woodland Endless with three recorded bird layers, one drifting): every layer within 0.05 LU; bands within 0.12 dB except the top band of the robin (−0.7 dB) and wood pigeon (−0.4 dB), within the 1 dB tolerance, probably the browser's playback-rate interpolation against Python's two-step resample.
 
 soundscape-skills' `aura` profile no longer warns about recorded event layers or triggers, so such pieces import. Procedural and hybrid events still don't play (the profile still warns), nor do reverb sends.
+
+**2026-12-07, standalone pieces and composed takes.** soundscape-skills' engine decisions version 2 (its ADR-028): a composed take is its loop plus the loop's first 10 s, so its wrap is a contiguous join, not a crossfade (which swelled the music 3 dB every cycle). Ported in `sequentialContiguous`; fixtures regenerated (every older plan changed only its version number) with Warm Chords and Birdsong added. A piece that plays a composed take is imported over a silent bed (ADR 0028; `--bed` overrides). Warm Chords and Birdsong imported as a draft in Relax: within 0.01 LU of soundscape-skills per layer.

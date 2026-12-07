@@ -1,8 +1,8 @@
 {
   "$comment": "Written by tools/manifest-player/fixtures.sh from soundscape-skills' `plan` command. Do not edit.",
-  "engine_decisions_version": 1,
+  "engine_decisions_version": 2,
   "numpy": "2.5.5",
-  "soundscape_skills_commit": "53781a7e6970c5482d88a6f9c35816cad7727bfa",
+  "soundscape_skills_commit": "7ad41bbb0ac6dc45ae4b1900d1d0c16deadf0a3c",
   "plans": [
     "coverage-11-window.plan.json",
     "coverage-11.plan.json",
@@ -24,6 +24,10 @@
     "rainfall-42.plan.json",
     "rainfall-7-cycle.plan.json",
     "rainfall-7.plan.json",
+    "warm-chords-birdsong-20261206-cycle.plan.json",
+    "warm-chords-birdsong-20261206.plan.json",
+    "warm-chords-birdsong-7-cycle.plan.json",
+    "warm-chords-birdsong-7.plan.json",
     "woodland-endless-20261130-cycle.plan.json",
     "woodland-endless-20261130.plan.json",
     "woodland-endless-20261204-cycle.plan.json",

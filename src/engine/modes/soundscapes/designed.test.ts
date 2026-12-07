@@ -7,10 +7,11 @@
 import { describe, expect, it } from 'vitest';
 import { pulseTempoRange } from '../../layers/pulse.ts';
 import { BEAT_KITS } from '../../pulse/beat-bank.ts';
-import { flagshipPreset } from '../catalogue.ts';
+import { FLAGSHIP_PRESETS, flagshipPreset } from '../catalogue.ts';
 import { compileRecipe } from './compile.ts';
 import type { DesignedSoundscape } from './designed-file.ts';
-import { designedPreset, engineProblems } from './designed.ts';
+import { designedPreset, designedPresets, engineProblems } from './designed.ts';
+import warmChords from './warm-chords-birdsong.aura.json';
 
 const IDENTITY = {
   id: 'test-recipe',
@@ -141,5 +142,19 @@ describe('a recipe as a Preset', () => {
     expect(engineProblems({ ...file, piece: { id: 'not-imported' } })).toEqual([
       'piece "not-imported" is not imported (npm run import-piece)',
     ]);
+  });
+
+  it('plays a piece with its own music without the flagship (ADR 0028)', () => {
+    const [preset] = designedPresets(FLAGSHIP_PRESETS, { './w.aura.json': warmChords }, new Set());
+    expect(preset?.piece?.id).toBe('warm-chords-birdsong-endless');
+    expect(preset?.scenes).toEqual([]);
+    expect(preset?.acceptance).toBe('nature');
+    expect(Object.values(preset?.soundscape.layers?.levels ?? {}).every((v) => v === 0)).toBe(true);
+  });
+
+  it('leaves out a Soundscape whose draft piece the build withholds', () => {
+    const files = { './w.aura.json': warmChords };
+    const withheld = new Set(['warm-chords-birdsong-endless']);
+    expect(designedPresets(FLAGSHIP_PRESETS, files, withheld)).toEqual([]);
   });
 });

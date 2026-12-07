@@ -13,7 +13,7 @@ import { isLayerId, LAYER_IDS, type LayerId } from '../../layers/registry.ts';
 import { PULSE_STYLES, pulseTempoRange, type PulseStyle } from '../../layers/pulse.ts';
 import { BEAT_KITS, type BeatKit } from '../../pulse/beat-bank.ts';
 import { RECORDED_SETS, type RecordedLane } from '../../recorded/recorded-bus.ts';
-import { PIECES } from '../../manifest/pieces.ts';
+import { PIECES, WITHHELD_PIECES } from '../../manifest/pieces.ts';
 import {
   SOUNDSCAPE_CONTROLS,
   type ModePreset,
@@ -153,13 +153,22 @@ const FILES = import.meta.glob<unknown>('./*.aura.json', { eager: true, import: 
 
 /**
  * Every designed Soundscape here as a Preset, in file order. A file with problems fails loudly
- * (it never ships quietly broken: the catalogue tests load this at once).
+ * (it never ships quietly broken: the catalogue tests load this at once). One that plays a draft
+ * piece this build withholds (a production build: drafts are development only) is left out.
  */
-export function designedPresets(flagships: readonly ModePreset[]): ModePreset[] {
-  return Object.keys(FILES)
+export function designedPresets(
+  flagships: readonly ModePreset[],
+  files: Readonly<Record<string, unknown>> = FILES,
+  withheld: ReadonlySet<string> = WITHHELD_PIECES,
+): ModePreset[] {
+  return Object.keys(files)
     .sort()
+    .filter((path) => {
+      const piece = (files[path] as { piece?: { id?: unknown } } | null)?.piece?.id;
+      return !(typeof piece === 'string' && withheld.has(piece));
+    })
     .map((path) => {
-      const value = FILES[path];
+      const value = files[path];
       const problems = designedProblems(value);
       if (problems.length > 0) throw new Error(`${path}: ${problems.join('; ')}`);
       const file = value as DesignedSoundscape;

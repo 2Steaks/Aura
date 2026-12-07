@@ -1,0 +1,298 @@
+{
+  "$comment": "Written by tools/manifest-player/import-piece.py. The MP3s are gitignored and uploaded on deploy.",
+  "piece": "warm-chords-birdsong-endless",
+  "draft": true,
+  "bytes": 11089796,
+  "calibration_db": 8.112,
+  "recordings": [
+    {
+      "asset": "cedar-mill-morning",
+      "start_frame": 0,
+      "end_frame": 12000000,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/warm-chords-birdsong-endless/cedar-mill-morning-000-503e3fd3.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "503e3fd3bd40613d08596adc213276e6191a849dc4f508ce35a50768bbca4a74"
+        },
+        {
+          "url": "pieces/warm-chords-birdsong-endless/cedar-mill-morning-001-b7c88b65.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "b7c88b65d5dd1505db1844f9c6f75ec5274cefaff4e8f0e133ced0b65bb072d5"
+        },
+        {
+          "url": "pieces/warm-chords-birdsong-endless/cedar-mill-morning-002-2214e8b3.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "2214e8b30366a1dd48367dabeeea252f1ac4c2a4a84c5c9fe7c259006fe5232d"
+        },
+        {
+          "url": "pieces/warm-chords-birdsong-endless/cedar-mill-morning-003-970d0d80.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "970d0d803979fd3d501f1ca0e9d396b12f43678e21f4595ed77fac0809a5105d"
+        },
+        {
+          "url": "pieces/warm-chords-birdsong-endless/cedar-mill-morning-004-975c4540.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "975c454090701d5932211a18558725fa0d9e68b13d041953baaf8caeee05f5bf"
+        },
+        {
+          "url": "pieces/warm-chords-birdsong-endless/cedar-mill-morning-005-9ff7b4b6.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "9ff7b4b6177234418e0790a7843538203beab50dc026bbf345ea81357400acb1"
+        },
+        {
+          "url": "pieces/warm-chords-birdsong-endless/cedar-mill-morning-006-d36f7f6e.mp3",
+          "start_frame": 8616000,
+          "end_frame": 10104000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 10080000,
+          "bytes": 620684,
+          "sha256": "d36f7f6e506e964cd1695120eca027eb1fbc21aa5767fdf3891631fe745cb819"
+        },
+        {
+          "url": "pieces/warm-chords-birdsong-endless/cedar-mill-morning-007-1ef11729.mp3",
+          "start_frame": 10056000,
+          "end_frame": 11544000,
+          "core_start_frame": 10080000,
+          "core_end_frame": 11520000,
+          "bytes": 620684,
+          "sha256": "1ef117298d92493a24ef7beea7d334304bf7f61f277631ba826a3a191b81cb44"
+        },
+        {
+          "url": "pieces/warm-chords-birdsong-endless/cedar-mill-morning-008-bcd66d3c.mp3",
+          "start_frame": 11496000,
+          "end_frame": 12000000,
+          "core_start_frame": 11520000,
+          "core_end_frame": 12000000,
+          "bytes": 210764,
+          "sha256": "bcd66d3ced137b1a430beaa36c6619af4291cc427e33e041b00c693120c2b873"
+        }
+      ],
+      "take_rms": 0.09741310262920638
+    },
+    {
+      "asset": "fs-741334",
+      "start_frame": 0,
+      "end_frame": 13768162,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/warm-chords-birdsong-endless/fs-741334-000-5b10d547.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "5b10d54794091ecce61bb988088b7c1aead9c69489e796b3729ca311212163b7"
+        },
+        {
+          "url": "pieces/warm-chords-birdsong-endless/fs-741334-001-e3f0bb1b.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "e3f0bb1b3d1df728121324c19c2a0744e5a3e2636dadab3c5b04ce9b16bc6c22"
+        },
+        {
+          "url": "pieces/warm-chords-birdsong-endless/fs-741334-002-7632e96f.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "7632e96fa11989833b36e34b9c7011e3534e666d0c7de64bcd7ac7f71d2cd798"
+        },
+        {
+          "url": "pieces/warm-chords-birdsong-endless/fs-741334-003-208502cf.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "208502cf0bb09b407dca76c96dbb380ccfe1a8fa41cec47e49f7edf40e2afaf9"
+        },
+        {
+          "url": "pieces/warm-chords-birdsong-endless/fs-741334-004-3f0f4684.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "3f0f4684ad5155ece940ac42d87017c446f1eaba518331da12a33260c94aa922"
+        },
+        {
+          "url": "pieces/warm-chords-birdsong-endless/fs-741334-005-6cb849d5.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "6cb849d5d9118f675e959316a5d46bd6c24c3fa26c5d80917fba4f41b6008e59"
+        },
+        {
+          "url": "pieces/warm-chords-birdsong-endless/fs-741334-006-d5fb0995.mp3",
+          "start_frame": 8616000,
+          "end_frame": 10104000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 10080000,
+          "bytes": 620684,
+          "sha256": "d5fb099539c430abe726e480391ff1bc4269ea29821d51d378b0248bd3f6bd3f"
+        },
+        {
+          "url": "pieces/warm-chords-birdsong-endless/fs-741334-007-ea66399e.mp3",
+          "start_frame": 10056000,
+          "end_frame": 11544000,
+          "core_start_frame": 10080000,
+          "core_end_frame": 11520000,
+          "bytes": 620684,
+          "sha256": "ea66399e2c67b4ff797d02654498660d5abba6903412b50fd542c4bd665f07d2"
+        },
+        {
+          "url": "pieces/warm-chords-birdsong-endless/fs-741334-008-cd10a1a7.mp3",
+          "start_frame": 11496000,
+          "end_frame": 12984000,
+          "core_start_frame": 11520000,
+          "core_end_frame": 12960000,
+          "bytes": 620684,
+          "sha256": "cd10a1a7e9c3ab802e883a9d3cbb5a6b215b454f0e8ef903d8e3d3bb9b7e1c1e"
+        },
+        {
+          "url": "pieces/warm-chords-birdsong-endless/fs-741334-009-bc5a117f.mp3",
+          "start_frame": 12936000,
+          "end_frame": 13768162,
+          "core_start_frame": 12960000,
+          "core_end_frame": 13768162,
+          "bytes": 347564,
+          "sha256": "bc5a117f98f91a6aea9ae0963b895c765a950b5502709bee1f53e397bd6d52c9"
+        }
+      ],
+      "take_rms": 0.018919701642016166
+    }
+  ],
+  "files": [
+    {
+      "url": "pieces/warm-chords-birdsong-endless/cedar-mill-morning-000-503e3fd3.mp3",
+      "bytes": 610604,
+      "sha256": "503e3fd3bd40613d08596adc213276e6191a849dc4f508ce35a50768bbca4a74"
+    },
+    {
+      "url": "pieces/warm-chords-birdsong-endless/cedar-mill-morning-001-b7c88b65.mp3",
+      "bytes": 620684,
+      "sha256": "b7c88b65d5dd1505db1844f9c6f75ec5274cefaff4e8f0e133ced0b65bb072d5"
+    },
+    {
+      "url": "pieces/warm-chords-birdsong-endless/cedar-mill-morning-002-2214e8b3.mp3",
+      "bytes": 620684,
+      "sha256": "2214e8b30366a1dd48367dabeeea252f1ac4c2a4a84c5c9fe7c259006fe5232d"
+    },
+    {
+      "url": "pieces/warm-chords-birdsong-endless/cedar-mill-morning-003-970d0d80.mp3",
+      "bytes": 620684,
+      "sha256": "970d0d803979fd3d501f1ca0e9d396b12f43678e21f4595ed77fac0809a5105d"
+    },
+    {
+      "url": "pieces/warm-chords-birdsong-endless/cedar-mill-morning-004-975c4540.mp3",
+      "bytes": 620684,
+      "sha256": "975c454090701d5932211a18558725fa0d9e68b13d041953baaf8caeee05f5bf"
+    },
+    {
+      "url": "pieces/warm-chords-birdsong-endless/cedar-mill-morning-005-9ff7b4b6.mp3",
+      "bytes": 620684,
+      "sha256": "9ff7b4b6177234418e0790a7843538203beab50dc026bbf345ea81357400acb1"
+    },
+    {
+      "url": "pieces/warm-chords-birdsong-endless/cedar-mill-morning-006-d36f7f6e.mp3",
+      "bytes": 620684,
+      "sha256": "d36f7f6e506e964cd1695120eca027eb1fbc21aa5767fdf3891631fe745cb819"
+    },
+    {
+      "url": "pieces/warm-chords-birdsong-endless/cedar-mill-morning-007-1ef11729.mp3",
+      "bytes": 620684,
+      "sha256": "1ef117298d92493a24ef7beea7d334304bf7f61f277631ba826a3a191b81cb44"
+    },
+    {
+      "url": "pieces/warm-chords-birdsong-endless/cedar-mill-morning-008-bcd66d3c.mp3",
+      "bytes": 210764,
+      "sha256": "bcd66d3ced137b1a430beaa36c6619af4291cc427e33e041b00c693120c2b873"
+    },
+    {
+      "url": "pieces/warm-chords-birdsong-endless/fs-741334-000-5b10d547.mp3",
+      "bytes": 610604,
+      "sha256": "5b10d54794091ecce61bb988088b7c1aead9c69489e796b3729ca311212163b7"
+    },
+    {
+      "url": "pieces/warm-chords-birdsong-endless/fs-741334-001-e3f0bb1b.mp3",
+      "bytes": 620684,
+      "sha256": "e3f0bb1b3d1df728121324c19c2a0744e5a3e2636dadab3c5b04ce9b16bc6c22"
+    },
+    {
+      "url": "pieces/warm-chords-birdsong-endless/fs-741334-002-7632e96f.mp3",
+      "bytes": 620684,
+      "sha256": "7632e96fa11989833b36e34b9c7011e3534e666d0c7de64bcd7ac7f71d2cd798"
+    },
+    {
+      "url": "pieces/warm-chords-birdsong-endless/fs-741334-003-208502cf.mp3",
+      "bytes": 620684,
+      "sha256": "208502cf0bb09b407dca76c96dbb380ccfe1a8fa41cec47e49f7edf40e2afaf9"
+    },
+    {
+      "url": "pieces/warm-chords-birdsong-endless/fs-741334-004-3f0f4684.mp3",
+      "bytes": 620684,
+      "sha256": "3f0f4684ad5155ece940ac42d87017c446f1eaba518331da12a33260c94aa922"
+    },
+    {
+      "url": "pieces/warm-chords-birdsong-endless/fs-741334-005-6cb849d5.mp3",
+      "bytes": 620684,
+      "sha256": "6cb849d5d9118f675e959316a5d46bd6c24c3fa26c5d80917fba4f41b6008e59"
+    },
+    {
+      "url": "pieces/warm-chords-birdsong-endless/fs-741334-006-d5fb0995.mp3",
+      "bytes": 620684,
+      "sha256": "d5fb099539c430abe726e480391ff1bc4269ea29821d51d378b0248bd3f6bd3f"
+    },
+    {
+      "url": "pieces/warm-chords-birdsong-endless/fs-741334-007-ea66399e.mp3",
+      "bytes": 620684,
+      "sha256": "ea66399e2c67b4ff797d02654498660d5abba6903412b50fd542c4bd665f07d2"
+    },
+    {
+      "url": "pieces/warm-chords-birdsong-endless/fs-741334-008-cd10a1a7.mp3",
+      "bytes": 620684,
+      "sha256": "cd10a1a7e9c3ab802e883a9d3cbb5a6b215b454f0e8ef903d8e3d3bb9b7e1c1e"
+    },
+    {
+      "url": "pieces/warm-chords-birdsong-endless/fs-741334-009-bc5a117f.mp3",
+      "bytes": 347564,
+      "sha256": "bc5a117f98f91a6aea9ae0963b895c765a950b5502709bee1f53e397bd6d52c9"
+    }
+  ],
+  "credits": [
+    "Recording fs-741334 by klankbeeld (Freesound), https://freesound.org/s/741334/ (CC BY)."
+  ]
+}

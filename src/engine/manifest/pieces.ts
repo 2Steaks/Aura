@@ -73,3 +73,8 @@ export function importedPieces(
 
 /** Every piece this build plays. */
 export const PIECES: ReadonlyMap<string, ImportedPiece> = importedPieces();
+
+/** Draft pieces this build leaves out (a production build): a Soundscape playing one is left out too. */
+export const WITHHELD_PIECES: ReadonlySet<string> = new Set(
+  [...importedPieces(DATA, true).keys()].filter((id) => !PIECES.has(id)),
+);

@@ -1,0 +1,20 @@
+{
+  "piece": {
+    "id": "warm-chords-birdsong-endless",
+    "gainDb": 0,
+    "labels": {
+      "bed-warm-chords": "Warm chords",
+      "texture-garden-birds": "Garden birds"
+    }
+  },
+  "iconBrief": "a songbird",
+  "id": "warm-chords-birdsong",
+  "category": "relax",
+  "title": "Warm Chords and Birdsong",
+  "icon": "birds",
+  "description": "Warm, slow chords with no drums, and songbirds in a spring garden behind them.",
+  "gainDb": 0,
+  "bed": {
+    "from": "silent"
+  }
+}

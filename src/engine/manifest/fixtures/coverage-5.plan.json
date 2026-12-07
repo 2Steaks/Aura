@@ -1,6 +1,6 @@
 {
   "format": "soundscape-plan/1",
-  "engine_decisions_version": 1,
+  "engine_decisions_version": 2,
   "manifest_id": "manifest-player-coverage",
   "revision": 12,
   "seed": 5,

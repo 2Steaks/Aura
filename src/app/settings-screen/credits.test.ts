@@ -13,11 +13,14 @@ describe('credits', () => {
   });
 
   it('lists a CC BY set beside the courtesy credits, and nothing for CC0 or own recordings', () => {
-    const lines = creditLines({
-      whales: { kind: 'phrases', files: [], licence: 'CC-BY-4.0', credit: 'Whales, by someone' },
-      pops: { kind: 'one-shots', files: [], licence: 'CC0-1.0', credit: 'not needed' },
-      mine: { kind: 'bed', files: [], licence: 'own-recording' },
-    });
+    const lines = creditLines(
+      {
+        whales: { kind: 'phrases', files: [], licence: 'CC-BY-4.0', credit: 'Whales, by someone' },
+        pops: { kind: 'one-shots', files: [], licence: 'CC0-1.0', credit: 'not needed' },
+        mine: { kind: 'bed', files: [], licence: 'own-recording' },
+      },
+      [],
+    );
     expect(lines).toEqual(['Whales, by someone', ...COURTESY_CREDITS]);
   });
 

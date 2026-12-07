@@ -55,8 +55,9 @@ describe('the Mode catalogue', () => {
     for (const preset of PRESETS) {
       expect(preset.controls, preset.id).toBeDefined();
       const controls = preset.controls ?? [];
-      // A designed nature Soundscape has none: only volume and the timer (ADR 0024).
-      if (!preset.nature) expect(controls.length, preset.id).toBeGreaterThan(0);
+      // A designed nature Soundscape has none: only volume and the timer (ADR 0024). A piece
+      // without the Mode's music has its layers' sliders instead (ADR 0028).
+      if (!preset.nature && !preset.piece) expect(controls.length, preset.id).toBeGreaterThan(0);
       expect(new Set(controls).size, preset.id).toBe(controls.length);
       for (const each of controls) expect(SOUNDSCAPE_CONTROLS, preset.id).toContain(each);
       expect(controls.includes('colour'), preset.id).toBe(preset.colour !== undefined);

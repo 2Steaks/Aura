@@ -19,8 +19,8 @@
 import { type NumpyGenerator, rngFor } from './numpy-random.ts';
 import { compileEvents, mean, type PieceEvent, sample } from './timeline.ts';
 
-/** The version of the Python engine's decisions this port implements. */
-export const ENGINE_DECISIONS_VERSION = 1;
+/** The version of the Python engine's decisions this port implements (2: a composed take's wrap is contiguous). */
+export const ENGINE_DECISIONS_VERSION = 2;
 export const PLAN_FORMAT = 'soundscape-plan/1';
 /** Continuous layers play in segments of this length ... */
 export const SEGMENT_S = 60;
@@ -141,6 +141,7 @@ export interface AssetRegion {
  */
 export interface CatalogueAsset {
   readonly id: string;
+  readonly origin?: string;
   readonly tags: readonly string[];
   readonly licence: { readonly type: string };
   readonly technical: {
@@ -488,7 +489,9 @@ export class ManifestDecisions {
   /**
    * `_seq_contiguous(layer, i)`: segment i continues segment i − 1 on the same audio (sequential
    * order, one recording, not the wrap back to its start), so their join is a complementary
-   * fade of identical audio rather than a crossfade.
+   * fade of identical audio rather than a crossfade. A composed take (soundscape-skills ADR-028)
+   * is its loop plus the loop's own first SEGMENT_XFADE_S, so where its last slice ends exactly
+   * at the file's end its wrap is contiguous too.
    */
   sequentialContiguous(layerId: string, i: number): boolean {
     const layer = this.layer(layerId);
@@ -506,8 +509,11 @@ export class ManifestDecisions {
     const length = region
       ? Math.trunc((region.end_s - region.start_s) * this.sampleRate)
       : assetFrames(asset);
-    const steps = this.sequentialSteps(layer, length, this.segmentLength());
-    return steps > 0 && i % steps !== 0;
+    const n = this.segmentLength();
+    const steps = this.sequentialSteps(layer, length, n);
+    if (steps === 0) return false;
+    const wrapsOnItself = asset.origin === 'composed' && (length - n) % this.segmentStep() === 0;
+    return i % steps !== 0 || wrapsOnItself;
   }
 
   /** `_rec_offset(lid, j, span)`: the offset segment j's first draw gives, for avoidance. */

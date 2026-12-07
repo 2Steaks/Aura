@@ -43,7 +43,8 @@ reproduces numpy's generator makes the same decisions at the same time.
 - **The signed-off performance, a new stretch each session.** The manifest's seed is kept (it is what
   was signed off). Variety comes from where playback starts: each session starts at a seeded random
   position on the piece's absolute timeline, which never repeats for an endless piece.
-- **Under the music.** A piece plays in its category's Mode, under that Mode's flagship music, as an
+- **Under the music** (amended by [ADR 0028](./0028-a-piece-with-its-own-music-plays-without-the-modes.md):
+  a piece with its own composed music plays without the Mode's). A piece plays in its category's Mode, under that Mode's flagship music, as an
   element of a recipe (ADR 0026), beside the recorded and Nature buses and through the master bus
   (limiter, volume, wind-down, battery saver). This keeps the 2026-12-01 decision that nature isn't a
   Soundscape by itself; standalone pieces stay possible later. Acceptance is the Mode's profile with
