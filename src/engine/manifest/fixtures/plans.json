@@ -2,7 +2,7 @@
   "$comment": "Written by tools/manifest-player/fixtures.sh from soundscape-skills' `plan` command. Do not edit.",
   "engine_decisions_version": 2,
   "numpy": "2.5.5",
-  "soundscape_skills_commit": "7ad41bbb0ac6dc45ae4b1900d1d0c16deadf0a3c",
+  "soundscape_skills_commit": "5c3afce442468fecb85feb91e81498ee8b2fcd3f",
   "plans": [
     "coverage-11-window.plan.json",
     "coverage-11.plan.json",

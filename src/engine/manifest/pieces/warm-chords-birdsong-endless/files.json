@@ -1,7 +1,7 @@
 {
   "$comment": "Written by tools/manifest-player/import-piece.py. The MP3s are gitignored and uploaded on deploy.",
   "piece": "warm-chords-birdsong-endless",
-  "draft": true,
+  "draft": false,
   "bytes": 11089796,
   "calibration_db": 8.112,
   "recordings": [
@@ -102,97 +102,97 @@
       "encoder_delay_frames": 1105,
       "chunks": [
         {
-          "url": "pieces/warm-chords-birdsong-endless/fs-741334-000-5b10d547.mp3",
+          "url": "pieces/warm-chords-birdsong-endless/fs-741334-000-b2b075d1.mp3",
           "start_frame": 0,
           "end_frame": 1464000,
           "core_start_frame": 0,
           "core_end_frame": 1440000,
           "bytes": 610604,
-          "sha256": "5b10d54794091ecce61bb988088b7c1aead9c69489e796b3729ca311212163b7"
+          "sha256": "b2b075d1e26bca51ab6267d7d4d26e993850b047cdeacc1be1bcdf3275d5dc04"
         },
         {
-          "url": "pieces/warm-chords-birdsong-endless/fs-741334-001-e3f0bb1b.mp3",
+          "url": "pieces/warm-chords-birdsong-endless/fs-741334-001-df5b0150.mp3",
           "start_frame": 1416000,
           "end_frame": 2904000,
           "core_start_frame": 1440000,
           "core_end_frame": 2880000,
           "bytes": 620684,
-          "sha256": "e3f0bb1b3d1df728121324c19c2a0744e5a3e2636dadab3c5b04ce9b16bc6c22"
+          "sha256": "df5b01509774649684b996284d9e8054828262ea84713efc01a3960d41147e91"
         },
         {
-          "url": "pieces/warm-chords-birdsong-endless/fs-741334-002-7632e96f.mp3",
+          "url": "pieces/warm-chords-birdsong-endless/fs-741334-002-fbe8155d.mp3",
           "start_frame": 2856000,
           "end_frame": 4344000,
           "core_start_frame": 2880000,
           "core_end_frame": 4320000,
           "bytes": 620684,
-          "sha256": "7632e96fa11989833b36e34b9c7011e3534e666d0c7de64bcd7ac7f71d2cd798"
+          "sha256": "fbe8155d8a19f6e33c83ccf9b8e9be29a4b0af0b812283180301d621a194b8ee"
         },
         {
-          "url": "pieces/warm-chords-birdsong-endless/fs-741334-003-208502cf.mp3",
+          "url": "pieces/warm-chords-birdsong-endless/fs-741334-003-61deb9d2.mp3",
           "start_frame": 4296000,
           "end_frame": 5784000,
           "core_start_frame": 4320000,
           "core_end_frame": 5760000,
           "bytes": 620684,
-          "sha256": "208502cf0bb09b407dca76c96dbb380ccfe1a8fa41cec47e49f7edf40e2afaf9"
+          "sha256": "61deb9d26b48f85f839437700dd77d2eb0a4d9fc9b83a6096cf954f9c557a37e"
         },
         {
-          "url": "pieces/warm-chords-birdsong-endless/fs-741334-004-3f0f4684.mp3",
+          "url": "pieces/warm-chords-birdsong-endless/fs-741334-004-ee88dcee.mp3",
           "start_frame": 5736000,
           "end_frame": 7224000,
           "core_start_frame": 5760000,
           "core_end_frame": 7200000,
           "bytes": 620684,
-          "sha256": "3f0f4684ad5155ece940ac42d87017c446f1eaba518331da12a33260c94aa922"
+          "sha256": "ee88dceefdb8cba34bd4b4973cfd8d136ce9d2d1c4fe7b9c937bee7f35700f36"
         },
         {
-          "url": "pieces/warm-chords-birdsong-endless/fs-741334-005-6cb849d5.mp3",
+          "url": "pieces/warm-chords-birdsong-endless/fs-741334-005-4ddc9b4b.mp3",
           "start_frame": 7176000,
           "end_frame": 8664000,
           "core_start_frame": 7200000,
           "core_end_frame": 8640000,
           "bytes": 620684,
-          "sha256": "6cb849d5d9118f675e959316a5d46bd6c24c3fa26c5d80917fba4f41b6008e59"
+          "sha256": "4ddc9b4bbdd45d990ece6a31e31ca0547b1e3279f367d8928c850f0d33b283ad"
         },
         {
-          "url": "pieces/warm-chords-birdsong-endless/fs-741334-006-d5fb0995.mp3",
+          "url": "pieces/warm-chords-birdsong-endless/fs-741334-006-aabb08e3.mp3",
           "start_frame": 8616000,
           "end_frame": 10104000,
           "core_start_frame": 8640000,
           "core_end_frame": 10080000,
           "bytes": 620684,
-          "sha256": "d5fb099539c430abe726e480391ff1bc4269ea29821d51d378b0248bd3f6bd3f"
+          "sha256": "aabb08e30bcc02c944adf57eb362226b21447fbf4c23c06c30e572c82cae9452"
         },
         {
-          "url": "pieces/warm-chords-birdsong-endless/fs-741334-007-ea66399e.mp3",
+          "url": "pieces/warm-chords-birdsong-endless/fs-741334-007-5cc1a4dc.mp3",
           "start_frame": 10056000,
           "end_frame": 11544000,
           "core_start_frame": 10080000,
           "core_end_frame": 11520000,
           "bytes": 620684,
-          "sha256": "ea66399e2c67b4ff797d02654498660d5abba6903412b50fd542c4bd665f07d2"
+          "sha256": "5cc1a4dc09416afb4b9a005b0a05ca7ea5ba0a2b4e688983f5263023068f2787"
         },
         {
-          "url": "pieces/warm-chords-birdsong-endless/fs-741334-008-cd10a1a7.mp3",
+          "url": "pieces/warm-chords-birdsong-endless/fs-741334-008-37c87191.mp3",
           "start_frame": 11496000,
           "end_frame": 12984000,
           "core_start_frame": 11520000,
           "core_end_frame": 12960000,
           "bytes": 620684,
-          "sha256": "cd10a1a7e9c3ab802e883a9d3cbb5a6b215b454f0e8ef903d8e3d3bb9b7e1c1e"
+          "sha256": "37c871913bc900088ece88224e6fd8d0934bb10ad76f673875bd8be5a32ae60e"
         },
         {
-          "url": "pieces/warm-chords-birdsong-endless/fs-741334-009-bc5a117f.mp3",
+          "url": "pieces/warm-chords-birdsong-endless/fs-741334-009-ded68f05.mp3",
           "start_frame": 12936000,
           "end_frame": 13768162,
           "core_start_frame": 12960000,
           "core_end_frame": 13768162,
           "bytes": 347564,
-          "sha256": "bc5a117f98f91a6aea9ae0963b895c765a950b5502709bee1f53e397bd6d52c9"
+          "sha256": "ded68f0563883967a08cc9939cb36e5e6fadfd3d22a2e9e48fe57722e65e5b7c"
         }
       ],
-      "take_rms": 0.018919701642016166
+      "take_rms": 0.019517653600150345
     }
   ],
   "files": [
@@ -242,54 +242,54 @@
       "sha256": "bcd66d3ced137b1a430beaa36c6619af4291cc427e33e041b00c693120c2b873"
     },
     {
-      "url": "pieces/warm-chords-birdsong-endless/fs-741334-000-5b10d547.mp3",
+      "url": "pieces/warm-chords-birdsong-endless/fs-741334-000-b2b075d1.mp3",
       "bytes": 610604,
-      "sha256": "5b10d54794091ecce61bb988088b7c1aead9c69489e796b3729ca311212163b7"
+      "sha256": "b2b075d1e26bca51ab6267d7d4d26e993850b047cdeacc1be1bcdf3275d5dc04"
     },
     {
-      "url": "pieces/warm-chords-birdsong-endless/fs-741334-001-e3f0bb1b.mp3",
+      "url": "pieces/warm-chords-birdsong-endless/fs-741334-001-df5b0150.mp3",
       "bytes": 620684,
-      "sha256": "e3f0bb1b3d1df728121324c19c2a0744e5a3e2636dadab3c5b04ce9b16bc6c22"
+      "sha256": "df5b01509774649684b996284d9e8054828262ea84713efc01a3960d41147e91"
     },
     {
-      "url": "pieces/warm-chords-birdsong-endless/fs-741334-002-7632e96f.mp3",
+      "url": "pieces/warm-chords-birdsong-endless/fs-741334-002-fbe8155d.mp3",
       "bytes": 620684,
-      "sha256": "7632e96fa11989833b36e34b9c7011e3534e666d0c7de64bcd7ac7f71d2cd798"
+      "sha256": "fbe8155d8a19f6e33c83ccf9b8e9be29a4b0af0b812283180301d621a194b8ee"
     },
     {
-      "url": "pieces/warm-chords-birdsong-endless/fs-741334-003-208502cf.mp3",
+      "url": "pieces/warm-chords-birdsong-endless/fs-741334-003-61deb9d2.mp3",
       "bytes": 620684,
-      "sha256": "208502cf0bb09b407dca76c96dbb380ccfe1a8fa41cec47e49f7edf40e2afaf9"
+      "sha256": "61deb9d26b48f85f839437700dd77d2eb0a4d9fc9b83a6096cf954f9c557a37e"
     },
     {
-      "url": "pieces/warm-chords-birdsong-endless/fs-741334-004-3f0f4684.mp3",
+      "url": "pieces/warm-chords-birdsong-endless/fs-741334-004-ee88dcee.mp3",
       "bytes": 620684,
-      "sha256": "3f0f4684ad5155ece940ac42d87017c446f1eaba518331da12a33260c94aa922"
+      "sha256": "ee88dceefdb8cba34bd4b4973cfd8d136ce9d2d1c4fe7b9c937bee7f35700f36"
     },
     {
-      "url": "pieces/warm-chords-birdsong-endless/fs-741334-005-6cb849d5.mp3",
+      "url": "pieces/warm-chords-birdsong-endless/fs-741334-005-4ddc9b4b.mp3",
       "bytes": 620684,
-      "sha256": "6cb849d5d9118f675e959316a5d46bd6c24c3fa26c5d80917fba4f41b6008e59"
+      "sha256": "4ddc9b4bbdd45d990ece6a31e31ca0547b1e3279f367d8928c850f0d33b283ad"
     },
     {
-      "url": "pieces/warm-chords-birdsong-endless/fs-741334-006-d5fb0995.mp3",
+      "url": "pieces/warm-chords-birdsong-endless/fs-741334-006-aabb08e3.mp3",
       "bytes": 620684,
-      "sha256": "d5fb099539c430abe726e480391ff1bc4269ea29821d51d378b0248bd3f6bd3f"
+      "sha256": "aabb08e30bcc02c944adf57eb362226b21447fbf4c23c06c30e572c82cae9452"
     },
     {
-      "url": "pieces/warm-chords-birdsong-endless/fs-741334-007-ea66399e.mp3",
+      "url": "pieces/warm-chords-birdsong-endless/fs-741334-007-5cc1a4dc.mp3",
       "bytes": 620684,
-      "sha256": "ea66399e2c67b4ff797d02654498660d5abba6903412b50fd542c4bd665f07d2"
+      "sha256": "5cc1a4dc09416afb4b9a005b0a05ca7ea5ba0a2b4e688983f5263023068f2787"
     },
     {
-      "url": "pieces/warm-chords-birdsong-endless/fs-741334-008-cd10a1a7.mp3",
+      "url": "pieces/warm-chords-birdsong-endless/fs-741334-008-37c87191.mp3",
       "bytes": 620684,
-      "sha256": "cd10a1a7e9c3ab802e883a9d3cbb5a6b215b454f0e8ef903d8e3d3bb9b7e1c1e"
+      "sha256": "37c871913bc900088ece88224e6fd8d0934bb10ad76f673875bd8be5a32ae60e"
     },
     {
-      "url": "pieces/warm-chords-birdsong-endless/fs-741334-009-bc5a117f.mp3",
+      "url": "pieces/warm-chords-birdsong-endless/fs-741334-009-ded68f05.mp3",
       "bytes": 347564,
-      "sha256": "bc5a117f98f91a6aea9ae0963b895c765a950b5502709bee1f53e397bd6d52c9"
+      "sha256": "ded68f0563883967a08cc9939cb36e5e6fadfd3d22a2e9e48fe57722e65e5b7c"
     }
   ],
   "credits": [

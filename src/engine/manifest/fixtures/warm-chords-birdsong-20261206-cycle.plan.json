@@ -107,7 +107,7 @@
               "offset_frames": 8640000,
               "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 5.02681268049317
+              "rms_gain": 4.873116208415697
             }
           ]
         },
@@ -124,7 +124,7 @@
               "offset_frames": 0,
               "contiguous_in": false,
               "contiguous_out": true,
-              "rms_gain": 5.02681268049317
+              "rms_gain": 4.873116208415697
             }
           ]
         }
