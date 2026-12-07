@@ -76,7 +76,7 @@ export type {
   ColourAxis,
 } from './modes/mode-definition.ts';
 export { SOUNDSCAPE_CONTROLS } from './modes/mode-definition.ts';
-export { FLAGSHIP_PRESETS, MODE_DEFINITIONS, PRESETS } from './modes/catalogue.ts';
+export { FLAGSHIP_PRESETS, MODE_DEFINITIONS, PRESETS, SOUNDSCAPES } from './modes/catalogue.ts';
 export { loudnessRange } from './modes/loudness.ts';
 export type { ConductorScene } from './conductor/conductor.ts';
 export { createRandomSource, type RandomSource } from './random/random-source.ts';

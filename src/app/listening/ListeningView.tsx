@@ -3,10 +3,11 @@
  * engine's snapshot through the host; everything done goes through the host's facade calls.
  */
 import { useCallback, useEffect, useMemo, useState, type FocusEvent } from 'react';
-import type { EngineSnapshot, ModeId } from '../../engine/index.ts';
-import { DEVICE_CHANGED_COPY, MODE_COPY, PROBLEM_COPY } from '../copy.ts';
+import { PRESETS, type EngineSnapshot, type ModeId, type ModePreset } from '../../engine/index.ts';
+import type { UiSettings } from '../settings.ts';
+import { DEVICE_CHANGED_COPY, MODE_COPY, PROBLEM_COPY, soundscapeName } from '../copy.ts';
 import { nowPlaying } from '../now-playing.ts';
-import { useHostState, useServices, useUiSettings } from '../services.ts';
+import { useHostState, useOfferedSoundscapes, useServices, useUiSettings } from '../services.ts';
 import { HeartIcon, MenuIcon, SlidersIcon } from '../components/icons.tsx';
 import { suggestedName } from '../favourites/names.ts';
 import { applyRememberedColour } from './colour.ts';
@@ -44,14 +45,47 @@ function overridesOf(engine: EngineSnapshot | null) {
     : undefined;
 }
 
+/** The Soundscape chosen in a category, if it is still offered there. */
+function chosenIn(
+  settings: UiSettings,
+  mode: ModeId,
+  offered: readonly ModePreset[],
+): string | null {
+  const id = settings.soundscapes[mode];
+  return offered.some((each) => each.id === id && each.mode === mode) ? (id ?? null) : null;
+}
+
+/**
+ * What the view names: always the category on screen, and the Soundscape chosen there (its
+ * Scene while it plays, as `nowPlaying` names it), or nothing where none is chosen.
+ */
+function shownFor(engine: EngineSnapshot | null, category: ModeId, choice: string | null) {
+  const named = nowPlaying(engine?.mode === category ? engine : null, category);
+  const preset = PRESETS.find((each) => each.id === choice);
+  return {
+    ...named,
+    soundscape: !preset
+      ? ''
+      : engine?.preset === choice
+        ? named.soundscape
+        : soundscapeName(preset),
+  };
+}
+
 export function ListeningView() {
   const { audio, personalisation, settings, storage, now } = useServices();
   const { engine, problem, starting, playback: heard } = useHostState();
   const [initial] = useState(() => settings.load());
   const [controlsOpen, setControlsOpen] = useState(false);
   const live = useUiSettings();
-  /** The Mode chosen (the stored one): what the engine plays once it exists. */
+  /** The category on screen (the stored Mode). */
   const chosen = live.mode;
+  /**
+   * The Soundscape chosen in that category. Nothing plays until there is one, and a category
+   * offering none shows nothing to play (2026-12-07).
+   */
+  const offered = useOfferedSoundscapes();
+  const choice = chosenIn(live, chosen, offered);
   const overlays = useOverlayStack();
   /** Keyboard focus is on one of the controls: they must not hide under it. */
   const [keyboardInside, setKeyboardInside] = useState(false);
@@ -62,10 +96,12 @@ export function ListeningView() {
   // kept by the host until the engine exists.
   useEffect(() => {
     if (audio.getState().engine) return;
-    audio.setMode(initial.mode);
-    applyRemembered(audio, initial, initial.mode);
+    const opening = chosenIn(initial, initial.mode, offered);
+    if (opening) audio.setMode(initial.mode, opening);
+    else audio.setMode(initial.mode);
+    applyRemembered(audio, initial, initial.mode, opening ?? undefined);
     audio.setVolume(initial.volume);
-  }, [audio, initial]);
+  }, [audio, initial, offered]);
 
   // Nature plays only under a Soundscape that shows the blender (ADR 0023), as the listener
   // left it; a Soundscape without one (Soft Noise) silences it until another brings it back.
@@ -80,33 +116,62 @@ export function ListeningView() {
   // What the listener hears, from the lifecycle's one playback state.
   const sounding = heard === 'playing' || heard === 'starting';
 
-  const toggle = useCallback(() => {
-    if (sounding) {
-      session.stopping();
-      audio.stop();
-    } else {
-      audio.start();
-    }
-  }, [sounding, audio, session]);
-
-  const selectMode = useCallback(
-    (next: ModeId, preset?: string) => {
-      const current = audio.getState().engine;
-      if (next === (current?.mode ?? chosen) && (!preset || preset === current?.preset)) return;
-      // Playing: the engine cross-fades into the new Mode over its transition time.
-      if (preset) audio.setMode(next, preset);
-      else audio.setMode(next);
-      // The controls as the listener left them in that Mode, gliding with the transition.
+  /**
+   * Set the engine on a category's chosen Soundscape (cross-fading if playing), with the
+   * controls as the listener left them, and remember the choice.
+   */
+  const selectSoundscape = useCallback(
+    (next: ModeId, preset: string) => {
       const saved = settings.load();
+      settings.save({
+        ...saved,
+        mode: next,
+        soundscapes: { ...saved.soundscapes, [next]: preset },
+      });
+      const current = audio.getState().engine;
+      if (next === current?.mode && preset === current.preset) return;
+      // Playing: the engine cross-fades into the new Soundscape over its transition time.
+      audio.setMode(next, preset);
       applyRemembered(audio, saved, next, preset);
-      settings.save({ ...saved, mode: next });
       void personalisation.open().then((facade) => facade.recordModeSelected(next));
       // The new Mode's own learned preference, gliding in with the transition.
       if (personalisation.sessionId() !== null) {
         void personalisation.bias(next).then((bias) => audio.setPreferenceBias(bias));
       }
     },
-    [audio, chosen, personalisation, settings],
+    [audio, personalisation, settings],
+  );
+
+  const toggle = useCallback(() => {
+    if (sounding) {
+      session.stopping();
+      audio.stop();
+    } else if (choice) {
+      selectSoundscape(chosen, choice);
+      audio.start();
+    }
+  }, [sounding, audio, session, choice, chosen, selectSoundscape]);
+
+  /**
+   * Show another category. Its chosen Soundscape, if it has one, takes over what plays; without
+   * one, the sound fades out, since nothing plays that wasn't chosen there.
+   */
+  const selectCategory = useCallback(
+    (next: ModeId) => {
+      if (next === chosen) return;
+      const saved = settings.load();
+      const pick = chosenIn(saved, next, offered);
+      if (pick) {
+        selectSoundscape(next, pick);
+        return;
+      }
+      settings.save({ ...saved, mode: next });
+      if (sounding) {
+        session.stopping();
+        audio.stop();
+      }
+    },
+    [audio, chosen, offered, session, settings, sounding, selectSoundscape],
   );
 
   /** The last favourite saved, briefly confirmed. */
@@ -136,14 +201,14 @@ export function ListeningView() {
     );
   }, [audio, personalisation, storage, now]);
 
-  // The stored Mode changed from elsewhere (an import): a running engine follows it, with
-  // that Mode's remembered controls. (Before the engine exists the view already shows it.)
+  // The stored Mode changed from elsewhere (an import): a running engine follows it onto its
+  // chosen Soundscape, with its remembered controls; with none chosen there, it is left alone.
   useEffect(() => {
     const engine = audio.getState().engine;
-    if (!engine || engine.mode === chosen) return;
-    audio.setMode(chosen);
-    applyRemembered(audio, settings.load(), chosen);
-  }, [chosen, audio, settings]);
+    if (!engine || engine.mode === chosen || !choice) return;
+    audio.setMode(chosen, choice);
+    applyRemembered(audio, settings.load(), chosen, choice);
+  }, [chosen, choice, audio, settings]);
 
   // A Soundscape with a Colour control starts with the listener's remembered colour, whichever
   // way it started (chosen, a favourite without one, a new engine).
@@ -154,18 +219,17 @@ export function ListeningView() {
     applyRememberedPieceLayers(audio, settings);
   }, [startedAs, audio, settings]);
 
-  const onMode = useCallback((next: ModeId) => selectMode(next), [selectMode]);
-  useShortcuts({ onToggle: toggle, onMode });
+  useShortcuts({ onToggle: toggle, onMode: selectCategory });
 
   /** Play a Soundscape: its Mode and Preset (cross-fading if playing), starting the sound. */
   const playSoundscape = useCallback(
-    (mode: ModeId, preset?: string) => {
-      selectMode(mode, preset);
+    (mode: ModeId, preset: string) => {
+      selectSoundscape(mode, preset);
       if (!audio.getState().engine?.playing) audio.start();
     },
-    [selectMode, audio],
+    [selectSoundscape, audio],
   );
-  const shown = nowPlaying(engine, chosen);
+  const shown = shownFor(engine, chosen, choice);
   const reducedMotion = useReducedMotion(live.reducedMotion);
   useWakeLock(live.keepAwake && sounding);
   useEffect(() => audio.setDevicePolicy(live.devicePolicy), [audio, live.devicePolicy]);
@@ -230,9 +294,11 @@ export function ListeningView() {
             {live.sessionTimerVisible && session.listened !== null && sounding && (
               <SessionTimer listened={session.listened} />
             )}
-            <p className={styles.description} data-shown={!sounding}>
-              {MODE_COPY[shown.mode].description}
-            </p>
+            {choice && (
+              <p className={styles.description} data-shown={!sounding}>
+                {MODE_COPY[shown.mode].description}
+              </p>
+            )}
           </section>
           <footer className={`${styles.dock} ${styles.chrome}`}>
             <div className={styles.notice} role="status" aria-live="polite">
@@ -242,39 +308,43 @@ export function ListeningView() {
                 </p>
               )}
             </div>
-            {controlsOpen && <SoundControls id="sound-controls" mode={shown.mode} />}
-            {shown.mode === 'sleep' && <SleepControls />}
+            {choice && controlsOpen && <SoundControls id="sound-controls" mode={shown.mode} />}
+            {choice && shown.mode === 'sleep' && <SleepControls />}
             {/* Tuning one Soundscape, the others step aside: the dock must fit a phone. */}
             {!controlsOpen && (
               <SoundscapeRow
                 mode={shown.mode}
-                current={engine?.mode === shown.mode ? engine.preset : null}
+                soundscapes={offered}
+                current={choice}
                 onPlay={(preset) => playSoundscape(preset.mode, preset.id)}
               />
             )}
-            <ModeSelector mode={shown.mode} onSelect={onMode} />
-            <div className={styles.transport}>
-              <button
-                type="button"
-                className={styles.side}
-                aria-label="Sound controls"
-                aria-expanded={controlsOpen}
-                aria-controls="sound-controls"
-                onClick={() => setControlsOpen((open) => !open)}
-              >
-                <SlidersIcon />
-              </button>
-              <PlayButton sounding={sounding} starting={starting} onToggle={toggle} />
-              <button
-                type="button"
-                className={styles.side}
-                aria-label="Save as favourite"
-                disabled={!engine}
-                onClick={saveFavourite}
-              >
-                <HeartIcon />
-              </button>
-            </div>
+            <ModeSelector mode={shown.mode} onSelect={selectCategory} />
+            {/* Nothing to play or tune until a Soundscape is chosen in this category. */}
+            {choice && (
+              <div className={styles.transport}>
+                <button
+                  type="button"
+                  className={styles.side}
+                  aria-label="Sound controls"
+                  aria-expanded={controlsOpen}
+                  aria-controls="sound-controls"
+                  onClick={() => setControlsOpen((open) => !open)}
+                >
+                  <SlidersIcon />
+                </button>
+                <PlayButton sounding={sounding} starting={starting} onToggle={toggle} />
+                <button
+                  type="button"
+                  className={styles.side}
+                  aria-label="Save as favourite"
+                  disabled={!engine}
+                  onClick={saveFavourite}
+                >
+                  <HeartIcon />
+                </button>
+              </div>
+            )}
           </footer>
           {/* For screen readers: playback and Mode changes, announced as they happen. */}
           <p className="visually-hidden" aria-live="polite">

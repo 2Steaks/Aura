@@ -7,6 +7,7 @@ import {
   createPersonalisation,
   type PersonalisationStore,
 } from '../../personalisation/index.ts';
+import { FLAGSHIP_PRESETS, PRESETS, type ModePreset } from '../../engine/index.ts';
 import { createStorageService } from '../storage.ts';
 import { createEngineHost, type HostContext } from '../engine-host.ts';
 import type { PlatformSignals } from '../platform-signals.ts';
@@ -31,6 +32,12 @@ export interface TestServicesOptions {
   readonly signals?: PlatformSignals;
   /** Wall-clock time for the App and personalisation, ms (default: a clock the test moves). */
   readonly clock?: () => number;
+  /**
+   * The Soundscapes offered. Default: every Preset, the flagships too, each category starting
+   * on its flagship, so suites can drive every control (the macros, the Sleep timer) whatever
+   * ships; `SOUNDSCAPES` with no `settings.soundscapes` is the app as it ships.
+   */
+  readonly soundscapes?: readonly ModePreset[];
 }
 
 export interface TestServices {
@@ -124,10 +131,16 @@ export function createTestServices(options: TestServicesOptions = {}): TestServi
       personalisation,
       // The visualisation is off unless a test asks for it: software WebGL in every test page
       // would slow the whole suite, and only the visualisation's own tests look at it.
-      settings: createMemorySettings({ visualisation: 'off', ...options.settings }),
+      // Each category starts on its flagship, chosen, unless a test says otherwise.
+      settings: createMemorySettings({
+        visualisation: 'off',
+        soundscapes: Object.fromEntries(FLAGSHIP_PRESETS.map(({ mode, id }) => [mode, id])),
+        ...options.settings,
+      }),
       now: clock,
       storage: createStorageService(store),
       sessionGraceMs: options.sessionGraceMs ?? 0,
+      soundscapes: options.soundscapes ?? PRESETS,
     },
     advance: (ms) => {
       offset += ms;

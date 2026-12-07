@@ -59,7 +59,7 @@ export interface RecordedSet {
   readonly kind: 'phrases' | 'one-shots' | 'bed';
   /** Tonal material's key, Hz: a Preset playing it roots its harmony here. */
   readonly rootHz?: number;
-  /** Each file, relative to the app's base URL, e.g. `recorded/evening/03.mp3`. */
+  /** Each file, relative to the app's base URL, e.g. `recorded/<set>/03.mp3`. */
   readonly files: readonly string[];
   /** The licence of the material (CC0-1.0, public domain, CC-BY-4.0, ...). */
   readonly licence: string;

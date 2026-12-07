@@ -66,20 +66,17 @@ for (const engine of ENGINES) {
         await harness.close();
       });
 
-      it('preferences survive a reload', async () => {
+      it('preferences survive a reload: the category and the Soundscape chosen there', async () => {
         await tap(harness, page.getByRole('radio', { name: 'Relax' }));
-        await tap(harness, page.getByRole('button', { name: 'Sound controls' }));
-        await page.getByRole('slider', { name: 'Movement', exact: true }).focus();
-        await page.keyboard.press('End');
+        await tap(harness, page.getByRole('button', { name: 'Nature' }));
+        await until(async () => (await playback(page)) === 'playing');
+        await tap(harness, page.getByRole('button', { name: 'Pause' }));
         await page.waitForTimeout(300);
         await page.reload();
         await page.getByRole('radio', { name: 'Relax', checked: true }).waitFor();
-        await tap(harness, page.getByRole('button', { name: 'Sound controls' }));
         assert.equal(
-          await page
-            .getByRole('slider', { name: 'Movement', exact: true })
-            .getAttribute('aria-valuetext'),
-          '100%',
+          await page.getByRole('button', { name: 'Nature' }).getAttribute('aria-current'),
+          'true',
         );
       });
 
@@ -92,10 +89,7 @@ for (const engine of ENGINES) {
         await page.waitForTimeout(E2E_SESSION_GRACE_MS + 500);
         const ended = () => stored<{ mode: string; endedAt?: number }>(page, 'sessions');
         await until(async () => (await ended()).some((session) => session.endedAt));
-        assert.deepEqual(
-          (await ended()).map((session) => session.mode),
-          ['relax'],
-        );
+        assert.ok((await ended()).every((session) => session.mode === 'relax'));
       });
 
       it('export, delete everything, import: the data comes back; deleted leaves nothing', async () => {

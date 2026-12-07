@@ -12,7 +12,7 @@
 import { isLayerId, LAYER_IDS, type LayerId } from '../../layers/registry.ts';
 import { PULSE_STYLES, pulseTempoRange, type PulseStyle } from '../../layers/pulse.ts';
 import { BEAT_KITS, type BeatKit } from '../../pulse/beat-bank.ts';
-import { RECORDED_SETS, type RecordedLane } from '../../recorded/recorded-bus.ts';
+import { RECORDED_SETS, type RecordedLane, type RecordedSet } from '../../recorded/recorded-bus.ts';
 import { PIECES, WITHHELD_PIECES } from '../../manifest/pieces.ts';
 import {
   SOUNDSCAPE_CONTROLS,
@@ -31,8 +31,14 @@ const isKit = (value: string): value is BeatKit => (BEAT_KITS as readonly string
 const isControl = (value: string): value is SoundscapeControl =>
   (SOUNDSCAPE_CONTROLS as readonly string[]).includes(value);
 
-/** What the engine refuses in a file that passed `designedProblems`: names it doesn't know. */
-export function engineProblems(file: DesignedSoundscape): string[] {
+/**
+ * What the engine refuses in a file that passed `designedProblems`: names it doesn't know. `sets`
+ * is the shipped recorded sets (tests pass their own).
+ */
+export function engineProblems(
+  file: DesignedSoundscape,
+  sets: Readonly<Record<string, Pick<RecordedSet, 'kind'>>> = RECORDED_SETS,
+): string[] {
   const problems: string[] = [];
   for (const layer of Object.keys(file.bed?.levels ?? {})) {
     if (!isLayerId(layer)) problems.push(`bed.levels has an unknown Layer "${layer}"`);
@@ -50,7 +56,7 @@ export function engineProblems(file: DesignedSoundscape): string[] {
       problems.push(`pulse.kit is not one of ${BEAT_KITS.join(', ')}`);
   }
   for (const lane of file.recorded ?? []) {
-    const set = RECORDED_SETS[lane.set];
+    const set = sets[lane.set];
     if (!set) problems.push(`recorded set "${lane.set}" is not in recorded-sets.json`);
     else if (lane.mode === 'events' && set.kind !== 'one-shots') {
       problems.push(

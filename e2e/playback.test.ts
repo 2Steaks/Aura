@@ -34,7 +34,7 @@ for (const engine of ENGINES) {
         const page = await harness.browser.newPage();
         const checkNetwork = guardNetwork(page, harness.url);
         await page.goto(harness.url);
-        await tap(harness, page.getByRole('button', { name: 'Play' }));
+        await tap(harness, page.getByRole('button', { name: 'Soft Noise' }));
         await page.getByRole('button', { name: 'Pause' }).waitFor({ timeout: 15_000 });
         await page.waitForFunction(
           () =>
@@ -70,6 +70,17 @@ for (const engine of ENGINES) {
         });
         const checkNetwork = guardNetwork(page, harness.url);
         await page.goto(harness.url);
+        // Play appears once a Soundscape is chosen: choose one, then start from paused.
+        await tap(harness, page.getByRole('button', { name: 'Soft Noise' }));
+        await page.waitForFunction(
+          () =>
+            (window as { __aura?: { state(): { playback: string } } }).__aura?.state().playback ===
+            'playing',
+          null,
+          { timeout: 15_000 },
+        );
+        await tap(harness, page.getByRole('button', { name: 'Pause' }));
+        await page.getByRole('button', { name: 'Play' }).waitFor();
         const button = page
           .locator('button[aria-label="Play"], button[aria-label="Pause"]')
           .first();

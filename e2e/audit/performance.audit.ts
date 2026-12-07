@@ -48,7 +48,7 @@ const frames = () => page.evaluate(() => (window as { __frames?: number }).__fra
 describe('performance (chromium)', () => {
   it('sound within budget of the tap', async () => {
     const started = Date.now();
-    await page.getByRole('button', { name: 'Play' }).click();
+    await page.getByRole('button', { name: 'Soft Noise' }).click();
     for (;;) {
       if ((await outputRms(page)) > -70) break;
       if (Date.now() - started > 10_000) throw new Error('No sound.');
@@ -116,7 +116,10 @@ describe('performance (chromium)', () => {
       const counters = (await cdp.send('Memory.getDOMCounters')) as { jsEventListeners: number };
       return { heap: usedSize / 1e6, listeners: counters.jsEventListeners };
     };
-    const modes = ['Relax', 'Sleep', 'Focus'];
+    // The categories with a Soundscape chosen: Relax's Nature, then Focus's Soft Noise.
+    await page.getByRole('radio', { name: 'Relax' }).click();
+    await page.getByRole('button', { name: 'Nature' }).click();
+    const modes = ['Focus', 'Relax'];
     const cycle = async (i: number) => {
       await page.getByRole('radio', { name: modes[i % modes.length] }).click();
       await page.getByRole('button', { name: 'Pause' }).click();

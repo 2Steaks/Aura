@@ -1,10 +1,12 @@
 /**
  * The chosen category's Soundscapes on the home screen (ADR 0023, soundscape-library ticket
- * 02): a tile each, the playing one marked, a tap plays it; a category with one shows none.
+ * 02): a tile each, the chosen one marked, a tap plays it. Nothing plays until a Soundscape is
+ * chosen in the category, and a category offering none shows nothing to play (2026-12-07),
+ * checked against the Soundscapes as they ship (`SOUNDSCAPES`).
  */
 import { describe, expect, it } from 'vitest';
-import { page } from 'vitest/browser';
-import { PRESETS } from '../../engine/index.ts';
+import { page, userEvent } from 'vitest/browser';
+import { PRESETS, SOUNDSCAPES, type ModeId } from '../../engine/index.ts';
 import { renderApp, until } from '../testing/render-app.tsx';
 
 const row = (name: string) => page.getByRole('list', { name: `${name} Soundscapes` });
@@ -37,17 +39,58 @@ describe('the Soundscape row', () => {
       .not.toHaveAttribute('aria-current');
   });
 
-  it('follows the category, and shows none for a category with one Soundscape', async () => {
-    await renderApp({ settings: { mode: 'deep-focus' } });
-    const single = (['adhd', 'sleep', 'relax'] as const).find(
-      (mode) => PRESETS.filter((each) => each.mode === mode).length === 1,
-    );
-    const names = { adhd: 'ADHD', sleep: 'Sleep', relax: 'Relax' } as const;
-    if (single) {
-      await page.getByRole('radio', { name: names[single] }).click();
-      await expect.element(page.getByRole('radio', { name: names[single] })).toBeChecked();
-      expect(page.getByRole('list', { name: /Soundscapes$/ }).elements()).toHaveLength(0);
+  it('as it ships: nothing to play or tune until a Soundscape is chosen; a tap plays it', async () => {
+    const test = await renderApp({
+      soundscapes: SOUNDSCAPES,
+      settings: { mode: 'deep-focus', soundscapes: {} },
+    });
+    await expect.element(row('Focus')).toBeVisible();
+    for (const name of ['Play', 'Sound controls', 'Save as favourite']) {
+      expect(page.getByRole('button', { name }).elements(), name).toHaveLength(0);
     }
+    // No flagship among the tiles: only what ships as a Soundscape.
+    expect(row('Focus').getByRole('button').elements()).toHaveLength(
+      SOUNDSCAPES.filter((each) => each.mode === 'deep-focus').length,
+    );
+    await row('Focus').getByRole('button', { name: 'Soft Noise' }).click();
+    await until(() => test.engine()?.getState().playing === true);
+    expect(test.engine()?.getState().preset).toBe('deep-focus.soft-noise');
+    expect(test.services.settings.load().soundscapes).toEqual({
+      'deep-focus': 'deep-focus.soft-noise',
+    });
+    await expect.element(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+  });
+
+  it('as it ships: a category offering none shows nothing, and the keyboard can’t play there', async () => {
+    const mode = (['adhd', 'sleep', 'deep-focus', 'relax'] as const).find(
+      (each: ModeId) => !SOUNDSCAPES.some((preset) => preset.mode === each),
+    );
+    if (!mode) return;
+    const names = { adhd: 'ADHD', sleep: 'Sleep', 'deep-focus': 'Focus', relax: 'Relax' } as const;
+    const test = await renderApp({ soundscapes: SOUNDSCAPES, settings: { mode, soundscapes: {} } });
+    await expect.element(page.getByRole('radio', { name: names[mode] })).toBeChecked();
+    expect(page.getByRole('list', { name: /Soundscapes$/ }).elements()).toHaveLength(0);
+    expect(page.getByRole('button', { name: 'Play' }).elements()).toHaveLength(0);
+    expect(document.body.textContent).not.toContain('Sleep timer');
+    (document.activeElement as HTMLElement | null)?.blur();
+    await userEvent.keyboard(' ');
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(test.engine()).toBeNull();
+  });
+
+  it('switching while playing: to a category with its own choice cross-fades, to one without fades out', async () => {
+    const test = await renderApp({
+      soundscapes: SOUNDSCAPES,
+      settings: { mode: 'relax', soundscapes: { 'deep-focus': 'deep-focus.soft-noise' } },
+    });
+    await row('Relax').getByRole('button', { name: 'Nature' }).click();
+    await until(() => test.engine()?.getState().playing === true);
+    await page.getByRole('radio', { name: 'Focus' }).click();
+    await until(() => test.engine()?.getState().preset === 'deep-focus.soft-noise');
+    expect(test.engine()?.getState().playing).toBe(true);
+    await page.getByRole('radio', { name: 'Sleep' }).click();
+    await until(() => test.engine()?.getState().playing === false);
+    expect(test.engine()?.getState().preset).toBe('deep-focus.soft-noise');
   });
 
   it('steps aside while Sound controls are open, so the dock fits a phone', async () => {

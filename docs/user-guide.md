@@ -12,7 +12,9 @@ If the system stops the sound (a phone call, another app taking the audio, the b
 
 ## The categories
 
-The home screen shows four categories, each with its icon: **ADHD, Sleep, Focus and Relax**. Above them sit the chosen category's Soundscapes, a tile each with its own icon and name; the one playing is marked, and a tap plays another. On a computer, the number keys 1–4 choose a category in that order.
+The home screen shows four categories, each with its icon: **ADHD, Sleep, Focus and Relax**. Above them sit the chosen category's Soundscapes, a tile each with its own icon and name. Nothing plays until you choose one: tap a tile and it plays, and the category remembers it. Play, Sound controls and Save as favourite appear once a Soundscape is chosen there. A category with no Soundscapes yet (Sleep and ADHD for now) shows nothing to play. On a computer, the number keys 1–4 choose a category in that order.
+
+Today Focus offers **Soft Noise**, and Relax offers **Nature** and **Warm Chords and Birdsong**. The descriptions below are each category's sound world, which its Soundscapes build on.
 
 Each category (a Mode) is its own sound world, not the same sound at a different speed:
 
@@ -21,7 +23,7 @@ Each category (a Mode) is its own sound world, not the same sound at a different
 - **Sleep**: a quiet low pedal over a soft bed of noise that slowly darkens and settles. The quietest and darkest Mode, by design.
 - **ADHD**: Deep Focus's open harmony over a low drone with more going on: a soft, steady beat from a drum machine (on from the start; turn it off in Sound controls), chords that move more often and small sounds drifting through.
 
-Switching Mode while playing cross-fades into the new one over several seconds. While paused, it just chooses it. The Modes are level-matched, so switching shouldn't need a volume change (Sleep sits a little lower).
+Switching category while playing cross-fades into the Soundscape chosen there over several seconds, or fades out if none is chosen. While paused, it just shows the category. The Modes are level-matched, so switching shouldn't need a volume change (Sleep sits a little lower).
 
 ## Sound controls
 
