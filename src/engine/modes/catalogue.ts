@@ -708,6 +708,8 @@ const SOFT_NOISE = {
   icon: 'noise',
   // Noise and nothing else: only its colour is the listener's (ADR 0023).
   controls: ['colour'],
+  // A rendered bed of this design for phones (ADR 0031): the reduced tier plays it.
+  noiseBed: { asset: 'deep-focus.soft-noise' },
   soundscape: {
     id: 'deep-focus.soft-noise',
     harmony: {

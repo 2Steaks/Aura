@@ -7,6 +7,7 @@ import {
   SOUNDSCAPES,
 } from '../engine/index.ts';
 import { loadBeatSamples } from './beat-samples.ts';
+import { loadNoiseBed } from './noise-bed.ts';
 import { loadRecorded } from './recorded.ts';
 
 /** Where piece recordings are served from: an R2 bucket's public domain, or the app itself. */
@@ -16,6 +17,13 @@ const PIECES_BASE_URL: string = ((base: string) => (base.endsWith('/') ? base : 
 import { createEngineHost, type EngineHost } from './engine-host.ts';
 import { nowPlaying } from './now-playing.ts';
 import { browserSignals } from './platform-signals.ts';
+
+/** One encoded file from the pieces/beds base (R2 in production, `public/` locally). */
+async function fetchPieces(url: string): Promise<ArrayBuffer> {
+  const response = await fetch(`${PIECES_BASE_URL}${url}`);
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  return response.arrayBuffer();
+}
 
 /**
  * The production engine host: one live AudioContext, created inside the first tap.
@@ -52,6 +60,7 @@ export function createLiveEngineHost(): EngineHost {
     prepare: async (context) => {
       await loadEngineWorklets(context);
     },
+    loadNoiseBed: (context, presetId) => loadNoiseBed(context, presetId, fetchPieces),
     createEngine(context, seed) {
       // The designed Modes and their flagship Presets: Deep Focus (the default Mode) plays its
       // flagship Soundscape and evolves through its Scenes.
@@ -72,11 +81,7 @@ export function createLiveEngineHost(): EngineHost {
       }, BEAT_SAMPLES_DELAY_MS);
       // A piece's recordings (ADR 0027): the engine asks for each chunk as it needs it, from
       // Cloudflare R2 (`VITE_PIECES_BASE_URL`, set at build), else from the app's own `public/`.
-      engine.setPieceFetch(async (url) => {
-        const response = await fetch(`${PIECES_BASE_URL}${url}`);
-        if (!response.ok) throw new Error(`${url}: ${response.status}`);
-        return response.arrayBuffer();
-      });
+      engine.setPieceFetch(fetchPieces);
       return engine;
     },
   });

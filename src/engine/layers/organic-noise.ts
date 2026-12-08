@@ -23,6 +23,7 @@
  */
 import type { ModulationRoute, RoutedDepth } from '../modulation/modulation-bank.ts';
 import { connectSummed } from '../mix.ts';
+import { createNoiseBedPlayer, type NoiseBedBank } from '../beds/player.ts';
 import { createNoiseSource, type NoiseStreamSpec } from '../noise/noise-source.ts';
 import type { NoiseColour } from '../noise/colours.ts';
 import { bandpassQ, MAX_SHELVING_Q_DB } from '../params/filter-limits.ts';
@@ -245,6 +246,67 @@ function buildBloom(
   };
 }
 
+/** The bed's post-room brightness: a low-pass whose detune the Colour control moves. */
+const BED_BRIGHTNESS_HZ = 2500;
+
+/**
+ * The bed branch of the noise Layer (ADR 0031): a rendered Coloured noise bed, with its room
+ * already in it, filtered by the listener's Colour control. The Layer's live sends are forced
+ * to zero by the LayerBank while this plays, so the room is not added twice.
+ */
+function buildBedBloom(
+  { context, clock }: LayerContext,
+  initial: Controls,
+  bank: NoiseBedBank,
+  shell: BloomShell,
+  onError: (error: unknown) => void,
+): BloomGraph<NoiseBloomControls> & { readonly kind: 'bed' } {
+  const nodes: AudioNode[] = [];
+  const lowShelf = new BiquadFilterNode(context, {
+    type: 'lowshelf',
+    frequency: 320,
+    gain: 20 * Math.log10(lowBandGain(initial.low)),
+  });
+  const colour = new BiquadFilterNode(context, {
+    type: 'lowpass',
+    frequency: BED_BRIGHTNESS_HZ,
+    detune: brightnessCents(initial.brightness),
+    Q: MAX_SHELVING_Q_DB,
+  });
+  // The bed was rendered at the design low (0.5): keep the same loudness compensation.
+  const levelling = new GainNode(context, {
+    gain: lowLevelling(initial.low) / lowLevelling(0.5),
+  });
+  lowShelf.connect(colour).connect(levelling).connect(shell.envelope.node);
+  nodes.push(lowShelf, colour, levelling);
+  const player = createNoiseBedPlayer(context, clock, lowShelf, bank, onError);
+  player.start(shell.startAt);
+  const standIn = new ConstantSourceNode(context, { offset: 0 });
+  return {
+    kind: 'bed',
+    sources: [standIn],
+    nodes,
+    controls: {
+      setBrightness(brightness, smoothingSeconds) {
+        smoothTo(colour.detune, brightnessCents(brightness), context, smoothingSeconds);
+      },
+      setMovement() {
+        // The bed's movement is baked into the render (ADR 0031).
+      },
+      setLow(low, smoothingSeconds) {
+        smoothTo(lowShelf.gain, 20 * Math.log10(lowBandGain(low)), context, smoothingSeconds);
+        smoothTo(levelling.gain, lowLevelling(low) / lowLevelling(0.5), context, smoothingSeconds);
+      },
+    },
+    onRelease(silentAt) {
+      player.stop(silentAt);
+    },
+    onRevive() {
+      player.start(context.currentTime);
+    },
+  };
+}
+
 function createNoise(layerContext: LayerContext): Layer<NoiseParameter> {
   const output = new GainNode(layerContext.context);
   const controls: Controls = {
@@ -252,15 +314,33 @@ function createNoise(layerContext: LayerContext): Layer<NoiseParameter> {
     movement: PARAMETERS.movement.default,
     low: PARAMETERS.low.default,
   };
-  const blooms = createBloomLifecycle(layerContext.context, output, (shell) =>
-    buildBloom(
+  /** A failed bed falls back to live noise; it stays live until the app supplies a new bed. */
+  let forceLive = false;
+  /** Whether the Bloom sounding now is a bed (the live sends are turned off while it is). */
+  let bedActive = false;
+  const blooms = createBloomLifecycle(layerContext.context, output, (shell) => {
+    const bank =
+      !forceLive && layerContext.quality().preRenderedNoise ? layerContext.noiseBed() : null;
+    if (bank) {
+      const graph = buildBedBloom(layerContext, { ...controls }, bank, shell, (error: unknown) => {
+        forceLive = true;
+        bedActive = false;
+        blooms.crossfade(2);
+        console.warn('AURA: the noise bed failed; back to live noise.', error);
+      });
+      bedActive = true;
+      return graph;
+    }
+    const graph = buildBloom(
       layerContext,
       layerContext.soundscape(),
       { ...controls },
       layerContext.worklets,
       shell,
-    ),
-  );
+    );
+    bedActive = false;
+    return graph;
+  });
 
   return {
     output,
@@ -269,6 +349,18 @@ function createNoise(layerContext: LayerContext): Layer<NoiseParameter> {
     transition: blooms.crossfade,
     dispose: blooms.dispose,
     activity: blooms.activity,
+    qualityChanged(seconds) {
+      const wants =
+        !forceLive && layerContext.quality().preRenderedNoise && layerContext.noiseBed() !== null;
+      if (wants !== bedActive) blooms.crossfade(seconds);
+    },
+    dry() {
+      // The source the current tier and Preset want (not just the last Bloom built), so the
+      // engine-owned sends are right at a load, a transition and the next start.
+      return (
+        !forceLive && layerContext.quality().preRenderedNoise && layerContext.noiseBed() !== null
+      );
+    },
     setParameter(name, value, smoothingSeconds = PARAMETERS[name].smoothingSeconds) {
       controls[name] = value;
       for (const { controls: bloom } of blooms.live) {

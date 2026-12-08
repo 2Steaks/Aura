@@ -94,15 +94,23 @@ describe('offline app shell', () => {
       .map((file) => relative(dist, file))
       // The worker itself and its runtime aren't precached by it.
       .filter((file) => file !== 'sw.js' && !/^workbox-.*\.js$/.test(file));
-    // Nature's recordings (ADR 0029) are cached as they first play, never precached.
-    const nature = files.filter((file) => file.startsWith('pieces/nature-'));
+    // Nature's recordings (ADR 0029) and the rendered noise beds (ADR 0031) are cached as
+    // they first play, never precached.
+    const runtime = files.filter(
+      (file) => file.startsWith('pieces/nature-') || file.startsWith('beds/'),
+    );
     const missing = files
-      .filter((file) => !nature.includes(file))
+      .filter((file) => !runtime.includes(file))
       .filter((file) => !worker.includes(`"${file}"`));
     assert.deepEqual(missing, [], `not precached: ${missing.join(', ')}`);
-    const precachedNature = nature.filter((file) => worker.includes(`"${file}"`));
-    assert.deepEqual(precachedNature, [], `nature precached: ${precachedNature.join(', ')}`);
+    const precachedRuntime = runtime.filter((file) => worker.includes(`"${file}"`));
+    assert.deepEqual(
+      precachedRuntime,
+      [],
+      `runtime assets precached: ${precachedRuntime.join(', ')}`,
+    );
     assert.ok(worker.includes('aura-nature-recordings'), 'nature recordings cached at runtime');
+    assert.ok(worker.includes('aura-noise-beds'), 'noise beds cached at runtime');
     assert.ok(
       files.some((file) => /noise-processor-.*\.js$/.test(file)),
       'worklet module built',
@@ -196,6 +204,40 @@ describe('offline app shell', () => {
       installabilityErrors: { errorId: string }[];
     };
     assert.deepEqual(installabilityErrors, []);
+    await context.close();
+  });
+  it('caches a rendered bed the first time it appears, then serves it offline', async () => {
+    const dist = join(import.meta.dirname, '..', E2E_OUT_DIR);
+    const files = JSON.parse(
+      readFileSync(
+        join(import.meta.dirname, '..', 'src/engine/beds/deep-focus.soft-noise/files.json'),
+        'utf8',
+      ),
+    ) as { files: { url: string }[] };
+    const chunk = files.files
+      .map((file) => file.url)
+      .find((url) => {
+        try {
+          readFileSync(join(dist, url));
+          return true;
+        } catch {
+          return false;
+        }
+      });
+    if (!chunk) return; // a clone without the bed audio: nothing to cache
+    const context = await harness.browser.newContext();
+    const page = await context.newPage();
+    await controlled(page, harness.url);
+    const fetchStatus = (url: string) =>
+      page.evaluate(async (u) => (await fetch(`/${u}`)).status, url);
+    assert.equal(await fetchStatus(chunk), 200, 'online');
+    await context.setOffline(true);
+    assert.equal(await fetchStatus(chunk), 200, 'offline, from the cache');
+    const cached = await page.evaluate(async () => {
+      const cache = await caches.open('aura-noise-beds');
+      return (await cache.keys()).length;
+    });
+    assert.ok(cached >= 1, 'in the noise beds cache');
     await context.close();
   });
 });

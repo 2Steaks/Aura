@@ -32,6 +32,8 @@ export interface SelectedPreset {
   readonly recorded?: readonly RecordedLane[];
   /** The Preset's aura-studio piece (ADR 0027); absent for most. */
   readonly piece?: Piece;
+  /** The Preset's rendered noise bed for phones (ADR 0031); absent for most. */
+  readonly noiseBed?: { readonly asset: string };
   /**
    * The listener's Nature blend moves this Preset's scene (a Nature Soundscape, ticket 05): it
    * carries a scene and shows the Nature control.
@@ -67,6 +69,7 @@ export function createPresetSelection(
       ...(preset.nature ? { nature: preset.nature } : {}),
       ...(preset.recorded ? { recorded: preset.recorded } : {}),
       ...(preset.piece ? { piece: preset.piece } : {}),
+      ...(preset.noiseBed ? { noiseBed: preset.noiseBed } : {}),
       ...(preset.nature && preset.controls?.includes('nature') ? { blendMovesScene: true } : {}),
     });
     byMode.set(preset.mode, existing);

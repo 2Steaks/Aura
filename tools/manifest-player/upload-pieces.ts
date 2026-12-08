@@ -30,6 +30,7 @@ import { join } from 'node:path';
 const ROOT = join(import.meta.dirname, '../..');
 const DESIGNED = join(ROOT, 'src/engine/modes/soundscapes');
 const PIECES = join(ROOT, 'src/engine/manifest/pieces');
+const BEDS = join(ROOT, 'src/engine/beds');
 const AUDIO = join(ROOT, 'public');
 const INDEX = 'pieces/index.json';
 const WRANGLER = ['--yes', 'wrangler@4'];
@@ -63,13 +64,22 @@ export function playedFiles(): PieceFile[] {
         return file.piece ? [file.piece.id] : [];
       }),
   );
-  return [...ids].flatMap((id) => {
+  const pieces = [...ids].flatMap((id) => {
     const list = JSON.parse(readFileSync(join(PIECES, id, 'files.json'), 'utf8')) as {
       draft: boolean;
       files: PieceFile[];
     };
     return list.draft ? [] : list.files;
   });
+  // The rendered noise beds (ADR 0031), on demand like Nature's recordings.
+  const beds = existsSync(BEDS)
+    ? readdirSync(BEDS).flatMap((id) => {
+        const path = join(BEDS, id, 'files.json');
+        if (!existsSync(path)) return [];
+        return (JSON.parse(readFileSync(path, 'utf8')) as { files: PieceFile[] }).files;
+      })
+    : [];
+  return [...pieces, ...beds];
 }
 
 const args = process.argv.slice(2);

@@ -32,6 +32,7 @@ Tap **Sound controls** under the Play button. Each Soundscape shows only its own
 - **Intensity**: from recessive to present.
 - **Texture**: from smooth to grainy.
 - **Movement**: from still to evolving.
+- **Coloured noise on phones:** with Battery saver on (the default on phones and tablets) Coloured noise plays a 15-minute rendered bed of the same sound, so it is light enough to keep playing while the phone is busy. The Colour control and volume still work; the bed repeats every 15 minutes. On the full tier and on desktop the sound is generated live.
 - **Colour** (Coloured noise only): a field with the noise icon on it. Drag it left for darker noise and right for brighter; up for lighter (less of the low rumble) and down for deeper (more of it). The loudness stays the same wherever you put it. The centre is the design's own colour; untouched, the colour drifts slowly, and once set it stays where you put it. With a keyboard or screen reader, the field is two sliders, Colour and Depth.
 - **Volume**.
 - **Beat**: off unless you switch it on. Then choose **Heartbeat** (a muted frame drum, a double thump), **Soft pulse** (marimba notes in the Mode's key) or **Minimal** (a cajon, shaker and claves), its **Tempo** and its **Beat level**. In Deep Focus the drums are a soft drum machine instead. The hits are recordings; the rhythm is AURA's own, steady while each hit varies a little.

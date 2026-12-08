@@ -80,6 +80,8 @@ export function createNoiseBedPlayer(
   let nextIndex = 0;
   let nextStart = 0;
   let first = true;
+  /** A chunk's fetch/decode is in flight; later clock ticks must not schedule it twice. */
+  let preparing = false;
 
   function bufferFor(index: number): Promise<AudioBuffer> {
     const known = loaded.get(index);
@@ -144,7 +146,7 @@ export function createNoiseBedPlayer(
    * the horizon is covered. The clock calls this every 2 s; offline it waits for the decodes.
    */
   function schedule(): Promise<unknown> | undefined {
-    if (!playing || disposed) return undefined;
+    if (!playing || disposed || preparing) return undefined;
     const now = context.currentTime;
     if (nextStart > now + AHEAD_SECONDS) return undefined;
     const index = nextIndex;
@@ -165,8 +167,10 @@ export function createNoiseBedPlayer(
     const fadeIn = wrap ? LOOP_CROSSFADE_SECONDS : JOIN_FADE_SECONDS;
     const fadeOut = index === count - 1 ? LOOP_CROSSFADE_SECONDS : JOIN_FADE_SECONDS;
     first = false;
+    preparing = true;
     return bufferFor(index).then(
       (buffer) => {
+        preparing = false;
         if (!playing || disposed) return;
         play(index, buffer, at, Math.max(0, skip), seconds, fadeIn, fadeOut);
         nextStart = boundary + core;
@@ -174,10 +178,14 @@ export function createNoiseBedPlayer(
         return schedule();
       },
       () => {
+        preparing = false;
         // onError already reported; the caller crossfades back to live.
       },
     );
   }
+
+  // Keep the next chunk ready; no-op while stopped or disposed.
+  clock.every(schedule);
 
   return {
     start(when) {
@@ -205,7 +213,4 @@ export function createNoiseBedPlayer(
       return { playing, chunk: playing ? nextIndex : null, held: loaded.size };
     },
   };
-
-  // Keep the next chunk ready; no-op while stopped or disposed.
-  clock.every(schedule);
 }

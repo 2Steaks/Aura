@@ -41,6 +41,11 @@ export interface QualityLimits {
    * place (true), or share one at its place (false: half the panners, slightly narrower).
    */
   readonly padPairPanning: boolean;
+  /**
+   * Play a rendered noise bed instead of live noise synthesis when one is available (ADR 0031):
+   * the phone tier's Coloured noise, which carries its own room and costs almost nothing live.
+   */
+  readonly preRenderedNoise: boolean;
 }
 
 export const QUALITY_LIMITS: Readonly<Record<QualityTier, QualityLimits>> = {
@@ -53,6 +58,7 @@ export const QUALITY_LIMITS: Readonly<Record<QualityTier, QualityLimits>> = {
     reverbSeconds: 5,
     algorithmicReverb: false,
     padPairPanning: true,
+    preRenderedNoise: false,
   },
   // Six voices hold a six-tone chord (the neutral shape at full density) and still cross-fade
   // through fast releases; half the events. The algorithmic room keeps the Soundscape's full
@@ -65,5 +71,6 @@ export const QUALITY_LIMITS: Readonly<Record<QualityTier, QualityLimits>> = {
     reverbSeconds: 2.5,
     algorithmicReverb: true,
     padPairPanning: false,
+    preRenderedNoise: true,
   },
 };

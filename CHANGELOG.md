@@ -7,6 +7,7 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 ## [Unreleased]
 
 ### Changed
+- **Coloured noise on phones (in development until its phone check):** on the battery-saver tier the sound is a 15-minute bed rendered from the same design, with its room baked in, fetched on demand (about 19 MB) and cached like the Nature recordings. The Colour control and volume still work live; the full tier and desktop keep the live engine. The bed repeats every 15 minutes on phones; every other Mode is unchanged.
 - **Movement can no longer slow the sound beds' beating into a swell, for whoever builds AURA.** The tonal layers' `movement` Parameter still scales the pairs' beat rate, but never below Sleep's calmest (0.15×): below that it only stills the drift, and at 0 the pairs no longer lock in phase and get louder. The listener's Movement control is unchanged.
 - **Changing category closes Sound controls.** The panel belongs to the Soundscape you were tuning, so it closes when you move to another category and that category's tiles are right there, instead of hidden behind it.
 - **Soft Noise is now called Coloured noise.** Same sound and the same Colour control; your saved choices carry over.

@@ -66,6 +66,20 @@ export {
   type PieceState,
 } from './manifest/player.ts';
 export { PIECES, type ImportedPiece } from './manifest/pieces.ts';
+export {
+  NOISE_BEDS,
+  noiseBedFor,
+  type BedChunk,
+  type BedFiles,
+  type NoiseBed,
+} from './beds/beds.ts';
+export {
+  createNoiseBedPlayer,
+  type BedFetch,
+  type NoiseBedBank,
+  type NoiseBedPlayer,
+  type NoiseBedState,
+} from './beds/player.ts';
 export { ENGINE_DECISIONS_VERSION, type CatalogueAsset, type Manifest } from './manifest/plan.ts';
 export type {
   MacroDefaults,

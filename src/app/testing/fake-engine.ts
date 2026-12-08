@@ -73,6 +73,7 @@ export function createFakeEngine(seed = 1): FakeEngine {
     setMacro: record('setMacro'),
     setQualityTier: record('setQualityTier'),
     setBeatSamples: record('setBeatSamples'),
+    setNoiseBed: record('setNoiseBed'),
     setVolume: record('setVolume'),
     setPreferenceBias: record('setPreferenceBias'),
     setNature: record('setNature'),

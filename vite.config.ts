@@ -90,6 +90,24 @@ function naturePieceFiles(): PieceFileEntry[] {
     });
 }
 const natureFiles = naturePieceFiles();
+
+/**
+ * The rendered noise beds (ADR 0031): never precached; the worker caches each chunk as it first
+ * plays (`runtimeCaching` below), like Nature's recordings.
+ */
+function bedFileEntries(): PieceFileEntry[] {
+  const beds = join(root, 'src/engine/beds');
+  if (!existsSync(beds)) return [];
+  return readdirSync(beds)
+    .filter((id) => existsSync(join(beds, id, 'files.json')))
+    .flatMap((id) => {
+      const list = JSON.parse(readFileSync(join(beds, id, 'files.json'), 'utf8')) as {
+        files: PieceFileEntry[];
+      };
+      return list.files;
+    });
+}
+const bedFiles = bedFileEntries();
 /** The bucket's public base URL, ending in `/`, or '' to serve the pieces from the app. */
 const rawPiecesBase = process.env.VITE_PIECES_BASE_URL ?? '';
 const piecesBase =
@@ -106,7 +124,7 @@ const piecesInDist = {
     const out = join(root, process.env.AURA_OUT_DIR ?? 'dist');
     rmSync(join(out, 'pieces'), { recursive: true, force: true });
     if (piecesBase) return;
-    for (const { url } of [...pieceFiles, ...natureFiles]) {
+    for (const { url } of [...pieceFiles, ...natureFiles, ...bedFiles]) {
       const from = join(root, 'public', url);
       if (!existsSync(from)) continue;
       mkdirSync(dirname(join(out, url)), { recursive: true });
@@ -148,7 +166,7 @@ const pwa = VitePWA({
     // at most 5 MB a Soundscape, so both play offline too.
     globPatterns: ['**/*.{js,css,html,woff2,png,svg,webmanifest,mp3}'],
     // A piece's recordings are never in git (ADR 0027): precached from files.json, not dist/.
-    globIgnores: ['pieces/**'],
+    globIgnores: ['pieces/**', 'beds/**'],
     additionalManifestEntries: pieceFiles.map(({ url, sha256 }) => ({
       url: `${piecesBase}${url}`,
       revision: sha256,
@@ -163,6 +181,15 @@ const pwa = VitePWA({
         handler: 'CacheFirst',
         options: {
           cacheName: 'aura-nature-recordings',
+          cacheableResponse: { statuses: [200] },
+        },
+      },
+      // The rendered noise beds (ADR 0031): fetched on demand, never precached.
+      {
+        urlPattern: /\/beds\/[^/]+\/[^/]+\.mp3$/,
+        handler: 'CacheFirst',
+        options: {
+          cacheName: 'aura-noise-beds',
           cacheableResponse: { statuses: [200] },
         },
       },

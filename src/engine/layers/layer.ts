@@ -3,6 +3,7 @@
  * this contract and the registry, never a concrete Layer.
  */
 import type { ControlClock } from '../clock/control-clock.ts';
+import type { NoiseBedBank } from '../beds/player.ts';
 import type { ParameterDefinition } from '../params/parameter.ts';
 import type { Director } from '../director/director.ts';
 import type { HarmonicCentre } from '../harmony/harmonic-centre.ts';
@@ -59,6 +60,11 @@ export interface LayerContext {
    * Pulse synthesises its hits meanwhile). Read at each hit.
    */
   beatSamples(): BeatSampleBank | null;
+  /**
+   * The rendered noise bed for the current Preset once the app has fetched its first chunk
+   * (ADR 0031), or null. Only the reduced tier plays it; the live engine runs otherwise.
+   */
+  noiseBed(): NoiseBedBank | null;
 }
 
 /** A running Layer instance. `P` is the union of its local parameter names. */
@@ -105,6 +111,16 @@ export interface Layer<P extends string = string> {
    * start.
    */
   transition?(seconds: number): void;
+  /**
+   * A tier change (ticket 10): a Layer whose source depends on it (the noise bed, ADR 0031)
+   * cross-fades to the new source now; the rest ignore it.
+   */
+  qualityChanged?(seconds: number): void;
+  /**
+   * True while the Layer's sound already carries its own room (the rendered noise bed), so the
+   * engine must not add its reverb/delay sends on top (ADR 0031). Absent: always use them.
+   */
+  dry?(): boolean;
   /**
    * For Layers made of short-lived events (the texture): how many are sounding and the nodes
    * they hold right now, so a snapshot can show they are released as they end.

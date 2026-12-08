@@ -8,6 +8,14 @@ Last updated: 2026-11-29 (Battery saver reworked for phones, ADR 0020; M7, the Q
 
 **M8: Final refinement (handoff 8)**: every ticket an agent can do is done; what remains needs a person (the listening pass and the device runs, ticket 15). See [Milestone M8](#milestone-m8-final-refinement-handoff-8) below and the [future roadmap](./roadmap.md#after-m8-future-roadmap).
 
+## Coloured noise is a rendered bed on phones (2026-12-08)
+
+Asked for after the 8 Dec idle-layer fix still broke up on the owner's phone; ADR 0031. On the reduced tier (Battery saver, on by default on phones), Coloured noise now plays a **900 s bed rendered by AURA's own engine** at that tier with the room baked in. `npm run render-bed` writes `renders/bed-deep-focus.soft-noise.wav` (900 s, 122 s to render); `npm run encode-bed -- deep-focus.soft-noise` writes 30 MP3 chunks (18.6 MB, about 1.2 MB/min) to `public/beds/` (gitignored, uploaded to R2 like pieces) and the metadata to `src/engine/beds/`. The bed measures −29.2 LUFS pre-master, centroid 470 Hz, bands matching the live 15-minute audition (centroid 457 Hz).
+
+The app fetches and decodes the first chunk (`src/app/noise-bed.ts`), hands the engine a bank, and the `organic-noise` Layer plays the bed inside its Bloom instead of live noise; the engine's reverb/delay sends are forced to zero while it does (the room is baked), the listener's Colour control filters the bed, and intensity/volume stay live. The full tier, desktop and every failure path (no bed, not loaded, offline first play) stay live. The player fetches/decodes 30 s chunks ahead on the control clock and loops with a 0.5 s crossfade; a tier change crossfades live ↔ bed; the snapshot reports `noiseSource`.
+
+Evidence: `src/engine/noise-bed.test.ts` (a synthetic two-chunk bed; the real 900 s bed rendering 910 s with no clicks or silence; leaving the Preset returns to live), the full Vitest suite (1009 passed) and `npm run verify` (typecheck, lint, build and 64 e2e tests in Chromium, Firefox and WebKit). **PENDING:** the phone check under load and the blind live-vs-bed A/B. The bed repeats every 15 minutes on phones, and its room, Scenes and movement are baked; the Colour filter is after the room (ADR 0031's trade-offs).
+
 ## Movement's beat rate is floored (2026-12-08)
 
 Asked for in audio-engine ticket 13, found in ticket 08: the tonal Layers' `movement` Parameter scales both the modulation routes and the pairs' detune, so lower settings beat more slowly and swell more deeply, and at 0 the pairs phase-locked and summed up to 4 dB louder. The Parameter still scales the beat rate, but now never below `BEAT_RATE_FLOOR` (0.15×, Sleep's pad, the calmest shipped rate): below it, lowering movement only stills the routes, and at 0 the pairs keep the floor's detune instead of locking. Every shipped Mode's movement is at or above the floor, so their beat behaviour is unchanged (Sleep's pad sits exactly on it).

@@ -167,6 +167,11 @@ export interface ModePreset {
    */
   readonly piece?: Piece;
   /**
+   * A rendered noise bed for phones (ADR 0031): the folder under `src/engine/beds/<asset>/`.
+   * Only the reduced tier plays it; the full tier and every failure path stay live.
+   */
+  readonly noiseBed?: { readonly asset: string };
+  /**
    * Held to nature's acceptance profile rather than its Mode's (`acceptanceFor`): set for a
    * designed Soundscape without the Mode's music, whose recordings are broadband by nature.
    */

@@ -51,6 +51,7 @@ import { createSpaceStage, reverbWorkletAvailable } from './space/space-stage.ts
 import type { BeatSampleBank } from './pulse/beat-bank.ts';
 import { noiseWorkletAvailable } from './noise/noise-source.ts';
 import { natureWeights, type NatureBlend, type NatureScene } from './nature/grid.ts';
+import type { NoiseBedBank } from './beds/player.ts';
 import { createNatureBus, type NatureState } from './nature/nature-bus.ts';
 import { natureRecordings, type NatureRecordings } from './nature/recordings.ts';
 import {
@@ -107,6 +108,11 @@ export interface EngineOptions {
   natureRecordings?: NatureRecordings;
   /** Starting quality tier (ticket 10); default `full`. Unknown values fall back to it. */
   qualityTier?: QualityTier;
+  /**
+   * The rendered Coloured noise bed for the starting Preset, if the app already has its first
+   * chunk (ADR 0031). The reduced tier plays it; the full tier ignores it.
+   */
+  noiseBed?: NoiseBedBank | null;
 }
 
 /** Read-only, serialisable view of the engine's state. */
@@ -120,6 +126,8 @@ export interface EngineSnapshot {
   readonly reverb: 'convolution' | 'algorithmic';
   /** Whether the Pulse has its recorded hits (ADR 0022) or synthesises them. */
   readonly beatSamples: 'recorded' | 'synthesised';
+  /** Whether the noise Layer plays a rendered bed or live noise (ADR 0031). */
+  readonly noiseSource: 'live' | 'bed';
   /** The stem player (ADR 0025): the set chosen, the phrases scheduled, whether it has any. */
   readonly recorded: RecordedState & { readonly hasBank: boolean };
   /** The Seed of the engine's Random source: with the same calls, the same sound again. */
@@ -321,6 +329,11 @@ export interface Engine {
    */
   setBeatSamples(bank: BeatSampleBank): void;
   /**
+   * Give the engine the current Preset's rendered noise bed, or null to go back to live noise
+   * (ADR 0031). The reduced tier cross-fades to it; the full tier keeps synthesising.
+   */
+  setNoiseBed(bank: NoiseBedBank | null): void;
+  /**
    * Give the recorded lanes their decoded sets (ADR 0025, ADR 0026), from the files
    * aura-studio's `tools/aura/recorded/` makes. A Soundscape's lanes are silent, its bed playing alone, until
    * their sets arrive.
@@ -413,6 +426,7 @@ export function createEngineWithDrive(
     disableWorklets = false,
     natureRecordings: recordedNature = natureRecordings(),
     qualityTier = DEFAULT_QUALITY_TIER,
+    noiseBed: initialNoiseBed = null,
   }: EngineOptions,
   drive: number,
   probe?: AudioNode,
@@ -468,6 +482,10 @@ export function createEngineWithDrive(
     [dry, space.output, nature.output, recorded.output, piece.output],
     windDownGain,
   );
+  // Declared before the LayerBank: a Layer's dry() asks for the tier and the bed while the
+  // bank is built.
+  let tier: QualityTier = isQualityTier(qualityTier) ? qualityTier : DEFAULT_QUALITY_TIER;
+  let noiseBed: NoiseBedBank | null = initialNoiseBed;
   const layers = createLayerBank(
     context,
     random,
@@ -481,6 +499,8 @@ export function createEngineWithDrive(
       worklets,
       quality: () => QUALITY_LIMITS[tier],
       beatSamples: () => beatSamples,
+      // Only the Preset that declares this bed may play it (ADR 0031).
+      noiseBed: () => (selected.noiseBed?.asset === noiseBed?.bed.preset ? noiseBed : null),
     },
     NEUTRAL_MACROS,
   );
@@ -505,7 +525,7 @@ export function createEngineWithDrive(
     director.setDensity(densityFor(soundscape));
     modulation.setDepth(movementFor(soundscape), MACRO.smoothingSeconds);
   }
-  let tier: QualityTier = isQualityTier(qualityTier) ? qualityTier : DEFAULT_QUALITY_TIER;
+  /** The current Preset's rendered noise bed, once the app has its first chunk (ADR 0031). */
   /** The Pulse's recorded hits (ADR 0022), once the app hands them over. */
   let beatSamples: BeatSampleBank | null = null;
   /** Whether the app has handed in decoded recordings (ADR 0025). */
@@ -765,6 +785,12 @@ export function createEngineWithDrive(
       if (disposed) return;
       beatSamples = bank;
     },
+    setNoiseBed(bank) {
+      if (disposed) return;
+      noiseBed = bank;
+      // A bed arriving while playing takes over now; the Layer cross-fades.
+      if (playing) layers.qualityChanged(1);
+    },
     setRecordedBank(bank) {
       if (disposed) return;
       hasRecordedBank = bank.size > 0;
@@ -787,6 +813,7 @@ export function createEngineWithDrive(
       if (disposed || !isQualityTier(next) || next === tier) return;
       tier = next;
       space.setQuality(QUALITY_LIMITS[tier]);
+      layers.qualityChanged(MACRO.smoothingSeconds);
       director.setDensity(densityFor(soundscape));
     },
     setVolume(next) {
@@ -841,6 +868,7 @@ export function createEngineWithDrive(
         qualityTier: tier,
         reverb: space.reverbKind(),
         beatSamples: beatSamples ? 'recorded' : 'synthesised',
+        noiseSource: layers.dry('organic-noise') ? 'bed' : 'live',
         seed: random.seed,
         mode,
         preset: selected.presetId,

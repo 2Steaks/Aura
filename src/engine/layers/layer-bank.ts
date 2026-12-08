@@ -22,6 +22,7 @@ import {
   silentAfter,
   smoothGainTo,
 } from '../params/parameter.ts';
+import type { NoiseBedBank } from '../beds/player.ts';
 import type { BeatSampleBank } from '../pulse/beat-bank.ts';
 import type { QualityLimits } from '../quality.ts';
 import type { RandomSource } from '../random/random-source.ts';
@@ -56,7 +57,11 @@ export interface LayerBank {
   stop(fadeSeconds: number): void;
   /** Fade every Layer out over `fadeSeconds`, then release all Layer nodes. */
   dispose(fadeSeconds: number): void;
+  /** A quality-tier change: Layers whose source depends on it cross-fade now (ADR 0031). */
+  qualityChanged(seconds: number): void;
   setLevel(id: LayerId, level: number, smoothingSeconds?: number): void;
+  /** Whether this Layer carries its own room and bypasses the space sends (ADR 0031). */
+  dry(id: LayerId): boolean;
   setParameter(id: ParameterId, value: number, smoothingSeconds?: number): void;
   /**
    * Make `soundscape` the one Layers read, and glide every Layer level and Parameter to its
@@ -140,6 +145,7 @@ export function createLayerBank(
     readonly worklets: boolean;
     readonly quality: () => QualityLimits;
     readonly beatSamples: () => BeatSampleBank | null;
+    readonly noiseBed: () => NoiseBedBank | null;
   },
   initialMacros: MacroValues,
 ): LayerBank {
@@ -159,13 +165,14 @@ export function createLayerBank(
         worklets: shared.worklets,
         quality: shared.quality,
         beatSamples: shared.beatSamples,
+        noiseBed: shared.noiseBed,
       });
       const macroGain = new GainNode(context, { gain: layerGain(id, macros, initial) });
       const levelGain = new GainNode(context, { gain: levelToGain(initial.layers.levels[id]) });
       layer.output.connect(macroGain).connect(levelGain);
       const send = (name: SendParameter) => {
         const gain = new GainNode(context, {
-          gain: levelToGain(initial.layers.parameters[`${id}.${name}`]),
+          gain: layer.dry?.() ? 0 : levelToGain(initial.layers.parameters[`${id}.${name}`]),
         });
         levelGain.connect(gain);
         return gain;
@@ -289,7 +296,7 @@ export function createLayerBank(
     if (target.send) {
       smoothGainTo(
         entry.sends[target.send].gain,
-        levelToGain(clamped),
+        entry.layer.dry?.() ? 0 : levelToGain(clamped),
         context,
         smoothingSeconds ?? target.definition.smoothingSeconds,
       );
@@ -299,12 +306,30 @@ export function createLayerBank(
   }
 
   return {
+    qualityChanged(seconds) {
+      for (const id of LAYER_IDS) {
+        const entry = entries[id];
+        entry.layer.qualityChanged?.(seconds);
+        const dry = entry.layer.dry?.() ?? false;
+        for (const [send, gain] of Object.entries(entry.sends) as [SendParameter, GainNode][]) {
+          smoothGainTo(gain.gain, dry ? 0 : levelToGain(values[`${id}.${send}`]), context, seconds);
+        }
+      }
+    },
     start() {
       playing = true;
       for (const id of LAYER_IDS) {
         if (levels[id] <= 0 || awake.has(id)) continue;
         awake.add(id);
         entries[id].layer.start();
+      }
+      // A Layer that carries its own room (the bed, ADR 0031) must not also feed the space.
+      for (const id of LAYER_IDS) {
+        const entry = entries[id];
+        if (entry.layer.dry?.() !== true) continue;
+        for (const gain of Object.values(entry.sends)) {
+          gain.gain.setValueAtTime(0, context.currentTime);
+        }
       }
     },
     stop(fadeSeconds) {
@@ -347,7 +372,7 @@ export function createLayerBank(
         setNow(entry.levelGain.gain, levelToGain(levels[id]));
         setNow(entry.macroGain.gain, layerGain(id, macros, soundscape));
         for (const [send, gain] of Object.entries(entry.sends) as [SendParameter, GainNode][]) {
-          setNow(gain.gain, levelToGain(values[`${id}.${send}`]));
+          setNow(gain.gain, entry.layer.dry?.() ? 0 : levelToGain(values[`${id}.${send}`]));
         }
       }
       for (const gain of Object.values(spaceGains))
@@ -364,6 +389,9 @@ export function createLayerBank(
       soundscape = next;
     },
     setLevel,
+    dry(id) {
+      return entries[id].layer.dry?.() ?? false;
+    },
     setParameter,
     setMacros(next) {
       macros = next;

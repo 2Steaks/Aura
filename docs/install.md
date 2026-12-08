@@ -78,6 +78,8 @@ Upload before deploying: the new service worker precaches every piece file, and 
 
 Without `VITE_PIECES_BASE_URL` (development, tests, a build anywhere else), the app serves the pieces from its own `public/pieces/`.
 
+The Coloured noise bed for phones (ADR 0031) is generated the same way but from AURA's own engine: `npm run render-bed` renders 900 s, `npm run encode-bed -- deep-focus.soft-noise` chunks it into `public/beds/` (gitignored) and `src/engine/beds/`. `npm run upload-pieces` uploads and checks the bed's chunks alongside the pieces; the service worker caches them the first time they play, never at install. Regenerate both when the Coloured noise design changes.
+
 ## Install it as an app
 
 Installing puts AURA on your home screen or dock, opens it without browser chrome, and makes iOS much less likely to clear its data. Open AURA once while online first, so it can store itself for offline use.

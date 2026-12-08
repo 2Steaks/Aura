@@ -49,7 +49,7 @@ export function noiseBeds(
 ): ReadonlyMap<string, NoiseBed> {
   const out = new Map<string, NoiseBed>();
   for (const [path, value] of Object.entries(data)) {
-    const match = /beds\/([^/]+)\/bed\.json$/.exec(path);
+    const match = /([^/]+)\/bed\.json$/.exec(path);
     if (!match) continue;
     const [, folder] = match as unknown as [string, string];
     const bed = value as NoiseBed;

@@ -17,6 +17,7 @@ import {
   type MacroId,
   type ModeId,
   type NatureBlend,
+  type NoiseBedBank,
   type OutputLevel,
   type ParameterId,
   type PieceLayerSetting,
@@ -84,6 +85,8 @@ export interface EngineHostOptions<C extends HostContext> {
   prepare(context: C): Promise<void>;
   /** Create an engine on the context; `seed` null draws a fresh one. */
   createEngine(context: C, seed: number | null): Engine;
+  /** Load the current Preset's rendered noise bed for phones (ADR 0031), or null if it has none. */
+  loadNoiseBed?(context: C, presetId: string | undefined): Promise<NoiseBedBank | null>;
   /** A start still not running after this long is reported as blocked. */
   blockedAfterMs?: number;
   /** How often the snapshot is re-read while an engine exists (timers, Scenes, transitions). */
@@ -255,6 +258,27 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
     poll ??= setInterval(refresh, pollMs);
   }
 
+  /**
+   * Fetch the current Preset's rendered noise bed when the reduced tier is in force, or clear
+   * it otherwise. The load is asynchronous; until it lands the live engine plays (ADR 0031).
+   */
+  let bedRequest = 0;
+  function updateNoiseBed(): void {
+    if (!engine || !context || !options.loadNoiseBed) return;
+    const snapshot = engine.getState();
+    const preset = snapshot.preset ?? undefined;
+    const request = ++bedRequest;
+    if (snapshot.qualityTier !== 'reduced' || !preset) {
+      engine.setNoiseBed(null);
+      return;
+    }
+    void options.loadNoiseBed(context, preset).then((bank) => {
+      if (request !== bedRequest || !engine) return;
+      const now = engine.getState();
+      if (now.qualityTier === 'reduced' && now.preset === preset) engine.setNoiseBed(bank);
+    });
+  }
+
   function makeEngine(audio: C): Engine {
     const seed = nextSeed;
     nextSeed = null;
@@ -325,6 +349,7 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
     const audio = context;
     ready ??= options.prepare(audio).then(() => {
       engine = makeEngine(audio);
+      updateNoiseBed();
       startPolling();
     });
     return ready;
@@ -388,10 +413,12 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
       deviceChanged = false;
       refresh();
     },
-    setMode: (mode, presetId) =>
+    setMode: (mode, presetId) => {
       call('mode', (each) =>
         presetId === undefined ? each.setMode(mode) : each.setMode(mode, presetId),
-      ),
+      );
+      updateNoiseBed();
+    },
     setMacro: (id, value) => call(`macro:${id}`, (each) => each.setMacro(id, value)),
     setLayerLevel: (layer, level) =>
       call(`layer:${layer}`, (each) => each.setLayerLevel(layer, level)),
@@ -405,7 +432,10 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
       if (engine) engine.resetOverrides();
       refresh();
     },
-    setQualityTier: (tier) => call('tier', (each) => each.setQualityTier(tier)),
+    setQualityTier: (tier) => {
+      call('tier', (each) => each.setQualityTier(tier));
+      updateNoiseBed();
+    },
     setVolume: (volume) => call('volume', (each) => each.setVolume(volume)),
     setNature: (blend) => call('nature', (each) => each.setNature(blend)),
     setPieceLayer: (layerId, setting) =>
@@ -446,6 +476,7 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
       engine = makeEngine(context);
       configure?.(engine);
       if (wasPlaying) engine.start();
+      updateNoiseBed();
       refresh();
     },
     outputLevel: () => engine?.getOutputLevel() ?? null,
