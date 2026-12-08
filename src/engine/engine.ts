@@ -398,6 +398,10 @@ export function createEngine(options: EngineOptions): Engine {
  * `probe` source connected into the mix bus beside the Layers, so tests can feed the bus
  * signals no Layer makes (proving the sub-sonic high-pass). `createEngine` is this with a
  * drive of 1 and no probe, so tests exercise the one code path the app uses.
+ *
+ * A `tap` node receives the pre-master mix (everything that enters the master bus), for
+ * rendering a bed: with the master volume at 0 its output is silent and the tap is the only
+ * sound. It is used by the bed render only (ADR 0031).
  */
 export function createEngineWithDrive(
   {
@@ -412,6 +416,7 @@ export function createEngineWithDrive(
   }: EngineOptions,
   drive: number,
   probe?: AudioNode,
+  tap?: AudioNode,
 ): Engine {
   const selection = createPresetSelection(presets, soundscapes);
   let mode = DEFAULT_MODE;
@@ -449,6 +454,8 @@ export function createEngineWithDrive(
   // The sleep timer's wind-down gain, after the dry/wet sum (exactly 1 unless winding down).
   const windDownGain = new GainNode(context);
   windDownGain.connect(bus.input);
+  // The bed render's pre-master tap (ADR 0031); the master volume can mute the main output.
+  if (tap) windDownGain.connect(tap);
   // Nature sums in after the room: it has no sends, it is outdoors (ADR 0021).
   // Recorded lanes (ADR 0025, ADR 0026) sum in beside nature: they carry their own room.
   const recorded = createRecordedBus(context, random.fork('stems'), clock);

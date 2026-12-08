@@ -22,7 +22,9 @@
     "soundscape": "node tools/soundscapes/soundscape.ts",
     "import-piece": "tools/manifest-player/import-piece.sh",
     "upload-pieces": "node tools/manifest-player/upload-pieces.ts",
-    "compare-piece": "tools/manifest-player/compare-piece.sh"
+    "compare-piece": "tools/manifest-player/compare-piece.sh",
+    "render-bed": "AURA_WRITE_RENDERS=1 vitest run src/engine/bed-render.test.ts",
+    "encode-bed": "tools/beds/encode-bed.sh"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.0",

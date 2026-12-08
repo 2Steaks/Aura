@@ -1,0 +1,156 @@
+{
+  "bed": "deep-focus.soft-noise",
+  "bytes": 18600360,
+  "files": [
+    {
+      "url": "beds/deep-focus.soft-noise/bed-000-ac601819.mp3",
+      "bytes": 610604,
+      "sha256": "ac6018195ad00335e73600b3cf73f2cd113425676bb9914018ee4ffbf2bb19e9"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-001-90b1548d.mp3",
+      "bytes": 620684,
+      "sha256": "90b1548d43b510b44b5e248977845b46fabb0686826072cfd3065e4f8c2aff1b"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-002-f018037e.mp3",
+      "bytes": 620684,
+      "sha256": "f018037e6f857ef17412b3403da75b7a70b0ea7e4dbe2c2214c676775490a9c5"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-003-31698e84.mp3",
+      "bytes": 620684,
+      "sha256": "31698e849115a03be2ba696ec6996fcf6dd47ddd6adfaaeba01998b1492f001b"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-004-3f6b910f.mp3",
+      "bytes": 620684,
+      "sha256": "3f6b910f48334083656816ef2d2aad43b577321e367bd17161cc5f92ca966b6c"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-005-94b321e4.mp3",
+      "bytes": 620684,
+      "sha256": "94b321e403b95c971f8cf69b8defa32af5e8d4e6371f3ca3ea707f3b0f724715"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-006-cfc46cd1.mp3",
+      "bytes": 620684,
+      "sha256": "cfc46cd18c06e3e64119e89f3f55045315fec6a3bf0337f0c497d6fe2e90ffde"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-007-075501db.mp3",
+      "bytes": 620684,
+      "sha256": "075501dbdb1887abcd41ab503df7cd270cb4d07f2da3fca1a3beaa114d22fab5"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-008-11fcc325.mp3",
+      "bytes": 620684,
+      "sha256": "11fcc325061075e5ecc1f0afb4546aa9275b5fedf00e602ee7213a27cfec7536"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-009-15e65e45.mp3",
+      "bytes": 620684,
+      "sha256": "15e65e45be0130ae4e3d5460b02394e55a457f8bebbbce47d457c7c2c8dc44c3"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-010-61c90772.mp3",
+      "bytes": 620684,
+      "sha256": "61c907720f9d7d7a84165df31c5dd6c8b6a5ee9faaa0042688a388fb52b2ed66"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-011-10e02f35.mp3",
+      "bytes": 620684,
+      "sha256": "10e02f35b4a9dbefbb6fa9343c2216154a02202cfc7c2dea0b1a643354b153a6"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-012-826f5b9d.mp3",
+      "bytes": 620684,
+      "sha256": "826f5b9ded3b3859c3d9e38d495b436f3049a85022131b84db9368de3667f95f"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-013-145bdd7e.mp3",
+      "bytes": 620684,
+      "sha256": "145bdd7e2bbfebb43173e676c33f3a2d1bd66613592260c66b18907a9d1841ed"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-014-31d127d0.mp3",
+      "bytes": 620684,
+      "sha256": "31d127d0894156842d67e4791df16ed56adca8eb45a9d2368cd8f543ba7f2dab"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-015-37b8f15b.mp3",
+      "bytes": 620684,
+      "sha256": "37b8f15beeeb351ed5fa5f44bd0428276d144f760206d6d46327dbebc5006158"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-016-98124381.mp3",
+      "bytes": 620684,
+      "sha256": "9812438171629f6e039aace42d573cbff7d6f06fc5f24f7c420cddc2eba6ac14"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-017-8d0f1306.mp3",
+      "bytes": 620684,
+      "sha256": "8d0f1306e6a4362f3918f91127a912322d90da02e868e1db3a8b3eac9f29e601"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-018-623b57c7.mp3",
+      "bytes": 620684,
+      "sha256": "623b57c72731ec0c738bf0d30db6b6d0498aafbb6de33e42a28f0dd00d83ed0f"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-019-73fdfd8c.mp3",
+      "bytes": 620684,
+      "sha256": "73fdfd8cff33e61a5c8628632ee93acd6e9cf4ea4407b29d3d0fe8cf2699e1d3"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-020-aac25a6f.mp3",
+      "bytes": 620684,
+      "sha256": "aac25a6f21008e6f7c800a1839b89b9c511a43262b0a25e5a0023fabaebea531"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-021-e687bd72.mp3",
+      "bytes": 620684,
+      "sha256": "e687bd72abc77b3beb3959c3bc41b5affa841163919de4a862d4d32be6ab614a"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-022-b45eaf83.mp3",
+      "bytes": 620684,
+      "sha256": "b45eaf83ebd2285f6cf5818f60ab9b354f8e23e6ec05c97660a1c0dced6d3afe"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-023-3205b405.mp3",
+      "bytes": 620684,
+      "sha256": "3205b405e1033880ad93f0e12175a5d35c36df152d6e33f3142f613507a7bfac"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-024-82eaeb2b.mp3",
+      "bytes": 620684,
+      "sha256": "82eaeb2ba2e367c939cf6f0b84013e7744655af5cdbf4c46af907ff53e7fc315"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-025-575cad94.mp3",
+      "bytes": 620684,
+      "sha256": "575cad9409954bc7dfdb18c1a845bd4695f3e87a77aa02e83073a1edce24039b"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-026-a01d3638.mp3",
+      "bytes": 620684,
+      "sha256": "a01d363837b16507cf6f1d9deca9afb17987a7a2342330f81f85c4a318c91f07"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-027-3c08c851.mp3",
+      "bytes": 620684,
+      "sha256": "3c08c85136aeb970e50d1c69ddf5d364e4988bd400ec5f21eca208cd62738408"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-028-8149bc33.mp3",
+      "bytes": 620684,
+      "sha256": "8149bc33309a4594c8cf40cbce0387de8813595d4be02f857ca897a121102ac9"
+    },
+    {
+      "url": "beds/deep-focus.soft-noise/bed-029-ba508773.mp3",
+      "bytes": 610604,
+      "sha256": "ba5087737e1b197cd6fd7983b0ee1bdae250ebd6eb0fb03e968ab6024c8b6653"
+    }
+  ]
+}
