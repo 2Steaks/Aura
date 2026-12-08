@@ -66,6 +66,7 @@ import {
   type PieceLayerSetting,
   type PieceState,
 } from './manifest/player.ts';
+import { createExtraSources } from './extra-sources.ts';
 
 /**
  * The Engine facade's implementation (architecture §4). Other modules import the public
@@ -477,11 +478,9 @@ export function createEngineWithDrive(
   // A aura-studio piece (ADR 0027) sums in beside them: it carries its recordings' room.
   const piece = createManifestPlayer(context, random.fork('piece'), clock);
   piece.setPiece(selected.piece ?? null, 0);
-  const returnNodes = connectSummed(
-    context,
-    [dry, space.output, nature.output, recorded.output, piece.output],
-    windDownGain,
-  );
+  // The three sources beside the dry mix share one lifecycle (architecture, candidate 5).
+  const extras = createExtraSources([nature, recorded, piece]);
+  const returnNodes = connectSummed(context, [dry, space.output, ...extras.outputs], windDownGain);
   // Declared before the LayerBank: a Layer's dry() asks for the tier and the bed while the
   // bank is built.
   let tier: QualityTier = isQualityTier(qualityTier) ? qualityTier : DEFAULT_QUALITY_TIER;
@@ -608,11 +607,10 @@ export function createEngineWithDrive(
     if (!playing) return;
     playing = false;
     silentFrom = context.currentTime + fadeSeconds;
-    layers.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
-    space.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
-    nature.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
-    recorded.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
-    piece.stop(Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS));
+    const busFade = Math.max(0, fadeSeconds - MASTER_BUS_LATENCY_SECONDS);
+    layers.stop(busFade);
+    space.stop(busFade);
+    extras.stop(busFade);
     bus.silenceBy(context.currentTime + fadeSeconds);
   }
 
@@ -627,8 +625,7 @@ export function createEngineWithDrive(
     const progress = sleepTimer.tick(now);
     if (progress === windDown) return;
     windDown = progress;
-    piece.setWindDown(progress);
-    nature.setWindDown(progress);
+    extras.setWindDown(progress);
     const heard = audible(soundscape);
     // Each target glides over about one tick, so the fall is smooth between decisions.
     windDownGain.gain.setTargetAtTime(
@@ -662,9 +659,7 @@ export function createEngineWithDrive(
       bus.open();
       layers.start();
       space.start();
-      nature.start();
-      recorded.start();
-      piece.start();
+      extras.start();
     },
     stop(fadeSeconds) {
       const requested =
@@ -913,9 +908,7 @@ export function createEngineWithDrive(
       layers.dispose(DISPOSE_FADE_SECONDS);
       space.stop(DISPOSE_FADE_SECONDS);
       space.dispose(DISPOSE_FADE_SECONDS);
-      nature.dispose(DISPOSE_FADE_SECONDS);
-      recorded.dispose(DISPOSE_FADE_SECONDS);
-      piece.dispose(DISPOSE_FADE_SECONDS);
+      extras.dispose(DISPOSE_FADE_SECONDS);
       modulation.dispose(DISPOSE_FADE_SECONDS);
       clock.dispose();
       bus.dispose();

@@ -16,6 +16,10 @@ The app fetches and decodes the first chunk (`src/app/noise-bed.ts`), hands the 
 
 Evidence: `src/engine/noise-bed.test.ts` (a synthetic two-chunk bed; the real 900 s bed rendering 910 s with no clicks or silence; leaving the Preset returns to live), the full Vitest suite (1009 passed) and `npm run verify` (typecheck, lint, build and 64 e2e tests in Chromium, Firefox and WebKit). **PENDING:** the phone check under load and the blind live-vs-bed A/B. The bed repeats every 15 minutes on phones, and its room, Scenes and movement are baked; the Colour filter is after the room (ADR 0031's trade-offs).
 
+## One lifecycle for the extra sources (2026-12-08)
+
+Every source beside the dry mix (Nature, the recorded lanes and a piece) was named at eight lifecycle points in `engine.ts`: construct/connect, start, stop with the master latency, wind-down, Mode change, bank/fetch/layer setters, snapshot and dispose. `src/engine/extra-sources.ts` now owns the shared lifecycle — start, stop, dispose and the optional role-aware wind-down — and the engine holds the three as one collection. The recorded-lane path stays for future sets (ADR 0026), as the owner chose. Evidence: `npx vitest run src/engine/extra-sources.test.ts src/engine/noise-bed.test.ts src/app/listening` passes 89 tests; full verify below.
+
 ## One Soundscape catalogue (2026-12-08)
 
 The app resolved the playing Soundscape by searching the global `PRESETS` array in five places, while the engine kept its own validated selection; a different list offered to tests changed only the tile row. `src/app/soundscape-catalogue.ts` now indexes the Preset list the engine was given, and `AppServices.catalogue` carries it to the view, settings, the live engine and the test wiring. `test-services` builds the engine and the UI from the same list; a new test gives both a custom Preset and checks its tile, name, controls and engine selection (`src/app/soundscape-catalogue.test.tsx`). The Sound controls panel also resolves the chosen Soundscape before playback instead of the flagship. Evidence: `npm run verify` (below); `npx vitest run src/app` passes 204 tests.
