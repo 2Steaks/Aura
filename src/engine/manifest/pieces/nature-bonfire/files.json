@@ -1,0 +1,516 @@
+{
+  "$comment": "Written by tools/manifest-player/import-piece.py. The MP3s are gitignored and uploaded on deploy.",
+  "piece": "nature-bonfire",
+  "draft": true,
+  "bytes": 20785016,
+  "calibration_db": 8.736,
+  "recordings": [
+    {
+      "asset": "fs-213804",
+      "start_frame": 0,
+      "end_frame": 20136051,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/nature-bonfire/fs-213804-000-43195abb.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "43195abb5313b0e247ed338054a87119e0b63fac1edc7a9da85f891d0925589c"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-213804-001-c899cb7e.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "c899cb7eebdc931836f0851e99691fc64d70a681a1cc889fa6a3ebc649e702c9"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-213804-002-7a011e8b.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "7a011e8b9abc3d2e49d6938af89b9342a0f52058d3ea015e99ede97884383d7a"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-213804-003-0a651e5c.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "0a651e5c455c3d8629f4a6603bcd3da7e11bc189d054f3d92aca01cacd28f5ed"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-213804-004-fe5411f5.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "fe5411f5e593e6091150b316f6a4c45f54a9b9cd3c224b718cb257a14d7a22d8"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-213804-005-e1983f11.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "e1983f113ac7928cb191d502cb96bb1f78d5755835715d55a6b251a10b084c9c"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-213804-006-88cd15d0.mp3",
+          "start_frame": 8616000,
+          "end_frame": 10104000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 10080000,
+          "bytes": 620684,
+          "sha256": "88cd15d0c64bf9bddcd2cda7a5f342427f81c45714e97e88bb9334d7aa0f53c7"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-213804-007-a344ab1d.mp3",
+          "start_frame": 10056000,
+          "end_frame": 11544000,
+          "core_start_frame": 10080000,
+          "core_end_frame": 11520000,
+          "bytes": 620684,
+          "sha256": "a344ab1d9bf82ae879ee7533d4115cd24a584cb71c046ffc79377b68a4f71ae0"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-213804-008-40a03dc2.mp3",
+          "start_frame": 11496000,
+          "end_frame": 12984000,
+          "core_start_frame": 11520000,
+          "core_end_frame": 12960000,
+          "bytes": 620684,
+          "sha256": "40a03dc2f6ca054a691677bef4530922d75e41144d73901299ecedef1a47e781"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-213804-009-4ac27474.mp3",
+          "start_frame": 12936000,
+          "end_frame": 14424000,
+          "core_start_frame": 12960000,
+          "core_end_frame": 14400000,
+          "bytes": 620684,
+          "sha256": "4ac27474a3d07586af13c83e20b8757b689cfafd71999b59ec43dd00e12580e2"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-213804-010-011f1e7f.mp3",
+          "start_frame": 14376000,
+          "end_frame": 15864000,
+          "core_start_frame": 14400000,
+          "core_end_frame": 15840000,
+          "bytes": 620684,
+          "sha256": "011f1e7ffdf421887be777ed1e45a4e3a02779c9204b9df879350c6fa4138a7a"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-213804-011-ee866023.mp3",
+          "start_frame": 15816000,
+          "end_frame": 17304000,
+          "core_start_frame": 15840000,
+          "core_end_frame": 17280000,
+          "bytes": 620684,
+          "sha256": "ee866023238ff0e2885f5a794c52ba7e406bc5d273e241da0b0f2ff3aefb22a3"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-213804-012-91603359.mp3",
+          "start_frame": 17256000,
+          "end_frame": 18744000,
+          "core_start_frame": 17280000,
+          "core_end_frame": 18720000,
+          "bytes": 620684,
+          "sha256": "91603359c73f5c2300f9ac1beeea21ab1ece91632ae366bf681371ab61727791"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-213804-013-ec8a39c9.mp3",
+          "start_frame": 18696000,
+          "end_frame": 20136051,
+          "core_start_frame": 18720000,
+          "core_end_frame": 20136051,
+          "bytes": 601004,
+          "sha256": "ec8a39c9c07342d9f74e44028977c1588982f07fca4800677117827c9763a2b0"
+        }
+      ],
+      "take_rms": 0.00518019580094061
+    },
+    {
+      "asset": "fs-299272",
+      "start_frame": 0,
+      "end_frame": 14031746,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/nature-bonfire/fs-299272-000-ffc0aafc.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "ffc0aafcd2b713d64abbf110eab8dc23406833dfddf0988209f65935a1bda360"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-299272-001-53789b8c.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "53789b8c7055dcd81b90a4c46e2b087df3341e758e3de27fb9c53280abd48ca0"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-299272-002-e5117e04.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "e5117e04147829f13bef26420fbe1ae47b400b48b614be5c22217135656e1768"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-299272-003-14906577.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "14906577f14cf1730ca7ca248ec088a05bb75d12e98106c73f3bbf07a0c63d93"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-299272-004-0d1339e6.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "0d1339e6e0910a174f873d6babd8f3fe90dee46c9abd58520807b54ef3cf5b90"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-299272-005-198f38be.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "198f38bec32e5f28970e0ae2d0ff4c2c47ec563b10e6b26a499749aeae565fd5"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-299272-006-d18100bb.mp3",
+          "start_frame": 8616000,
+          "end_frame": 10104000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 10080000,
+          "bytes": 620684,
+          "sha256": "d18100bb189f2942e2c78ff5b286790d3a7d340345a88ae61decae0f124eb218"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-299272-007-4fbea0fb.mp3",
+          "start_frame": 10056000,
+          "end_frame": 11544000,
+          "core_start_frame": 10080000,
+          "core_end_frame": 11520000,
+          "bytes": 620684,
+          "sha256": "4fbea0fb0685848db4517752a376b1c2539713cdc083b3665bf0a8b6a96d0f11"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-299272-008-4daf43cb.mp3",
+          "start_frame": 11496000,
+          "end_frame": 12984000,
+          "core_start_frame": 11520000,
+          "core_end_frame": 12960000,
+          "bytes": 620684,
+          "sha256": "4daf43cb96cefc0622b7cf10d01c35911597acaaf138cec994579aa2665fbb5b"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-299272-009-f45bfa83.mp3",
+          "start_frame": 12936000,
+          "end_frame": 14031746,
+          "core_start_frame": 12960000,
+          "core_end_frame": 14031746,
+          "bytes": 457484,
+          "sha256": "f45bfa83837b9b98fe4e56520e2e72c549128d68710bc1ed7a730e54967ac128"
+        }
+      ]
+    },
+    {
+      "asset": "fs-809834",
+      "start_frame": 0,
+      "end_frame": 14171392,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/nature-bonfire/fs-809834-000-be4050e0.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "be4050e0440e5bbe295808ef02dd09b60ede9f9bc652613ea292474e35e2b27f"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-809834-001-f1ec1ea9.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "f1ec1ea948b1c96e3157f46569efe2f52e9802a70e60534ec3a3061c413a3df7"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-809834-002-7497227a.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "7497227a74867a25fd670f8b9c17335aa54cbb62ccea91d6d6651d5d09c200df"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-809834-003-c0650376.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "c0650376d5a81ed69385a8b378e7d183b7af5771de6b6531f1f1ddf78ff84bff"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-809834-004-5c4d3dfc.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "5c4d3dfc88aa27206beeada281057993f0705ae9022a161052dd69a603e8df36"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-809834-005-eec64161.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "eec64161d4d73bb0b9d90583757cafa22fe3d82ad97c535bc02e36f7007946c7"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-809834-006-f5b90ae1.mp3",
+          "start_frame": 8616000,
+          "end_frame": 10104000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 10080000,
+          "bytes": 620684,
+          "sha256": "f5b90ae1858fae8a06250a3d41054427291b11d6bbb4d8cddbe6f84c3b821763"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-809834-007-699798d7.mp3",
+          "start_frame": 10056000,
+          "end_frame": 11544000,
+          "core_start_frame": 10080000,
+          "core_end_frame": 11520000,
+          "bytes": 620684,
+          "sha256": "699798d7aaeb76c2f6644ff5789362ab7e98a2377b3d921632a19795087a244a"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-809834-008-e7fa01c3.mp3",
+          "start_frame": 11496000,
+          "end_frame": 12984000,
+          "core_start_frame": 11520000,
+          "core_end_frame": 12960000,
+          "bytes": 620684,
+          "sha256": "e7fa01c30275f05d9e1de3b4878e16bfec388c4350c4e422cba2480ef2f4feb1"
+        },
+        {
+          "url": "pieces/nature-bonfire/fs-809834-009-cddc0bae.mp3",
+          "start_frame": 12936000,
+          "end_frame": 14171392,
+          "core_start_frame": 12960000,
+          "core_end_frame": 14171392,
+          "bytes": 515564,
+          "sha256": "cddc0baea6cbe95a28e9f9db5caabdca4c109cdc98128056c72aa28834e6cb9f"
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "url": "pieces/nature-bonfire/fs-213804-000-43195abb.mp3",
+      "bytes": 610604,
+      "sha256": "43195abb5313b0e247ed338054a87119e0b63fac1edc7a9da85f891d0925589c"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-213804-001-c899cb7e.mp3",
+      "bytes": 620684,
+      "sha256": "c899cb7eebdc931836f0851e99691fc64d70a681a1cc889fa6a3ebc649e702c9"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-213804-002-7a011e8b.mp3",
+      "bytes": 620684,
+      "sha256": "7a011e8b9abc3d2e49d6938af89b9342a0f52058d3ea015e99ede97884383d7a"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-213804-003-0a651e5c.mp3",
+      "bytes": 620684,
+      "sha256": "0a651e5c455c3d8629f4a6603bcd3da7e11bc189d054f3d92aca01cacd28f5ed"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-213804-004-fe5411f5.mp3",
+      "bytes": 620684,
+      "sha256": "fe5411f5e593e6091150b316f6a4c45f54a9b9cd3c224b718cb257a14d7a22d8"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-213804-005-e1983f11.mp3",
+      "bytes": 620684,
+      "sha256": "e1983f113ac7928cb191d502cb96bb1f78d5755835715d55a6b251a10b084c9c"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-213804-006-88cd15d0.mp3",
+      "bytes": 620684,
+      "sha256": "88cd15d0c64bf9bddcd2cda7a5f342427f81c45714e97e88bb9334d7aa0f53c7"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-213804-007-a344ab1d.mp3",
+      "bytes": 620684,
+      "sha256": "a344ab1d9bf82ae879ee7533d4115cd24a584cb71c046ffc79377b68a4f71ae0"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-213804-008-40a03dc2.mp3",
+      "bytes": 620684,
+      "sha256": "40a03dc2f6ca054a691677bef4530922d75e41144d73901299ecedef1a47e781"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-213804-009-4ac27474.mp3",
+      "bytes": 620684,
+      "sha256": "4ac27474a3d07586af13c83e20b8757b689cfafd71999b59ec43dd00e12580e2"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-213804-010-011f1e7f.mp3",
+      "bytes": 620684,
+      "sha256": "011f1e7ffdf421887be777ed1e45a4e3a02779c9204b9df879350c6fa4138a7a"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-213804-011-ee866023.mp3",
+      "bytes": 620684,
+      "sha256": "ee866023238ff0e2885f5a794c52ba7e406bc5d273e241da0b0f2ff3aefb22a3"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-213804-012-91603359.mp3",
+      "bytes": 620684,
+      "sha256": "91603359c73f5c2300f9ac1beeea21ab1ece91632ae366bf681371ab61727791"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-213804-013-ec8a39c9.mp3",
+      "bytes": 601004,
+      "sha256": "ec8a39c9c07342d9f74e44028977c1588982f07fca4800677117827c9763a2b0"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-299272-000-ffc0aafc.mp3",
+      "bytes": 610604,
+      "sha256": "ffc0aafcd2b713d64abbf110eab8dc23406833dfddf0988209f65935a1bda360"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-299272-001-53789b8c.mp3",
+      "bytes": 620684,
+      "sha256": "53789b8c7055dcd81b90a4c46e2b087df3341e758e3de27fb9c53280abd48ca0"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-299272-002-e5117e04.mp3",
+      "bytes": 620684,
+      "sha256": "e5117e04147829f13bef26420fbe1ae47b400b48b614be5c22217135656e1768"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-299272-003-14906577.mp3",
+      "bytes": 620684,
+      "sha256": "14906577f14cf1730ca7ca248ec088a05bb75d12e98106c73f3bbf07a0c63d93"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-299272-004-0d1339e6.mp3",
+      "bytes": 620684,
+      "sha256": "0d1339e6e0910a174f873d6babd8f3fe90dee46c9abd58520807b54ef3cf5b90"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-299272-005-198f38be.mp3",
+      "bytes": 620684,
+      "sha256": "198f38bec32e5f28970e0ae2d0ff4c2c47ec563b10e6b26a499749aeae565fd5"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-299272-006-d18100bb.mp3",
+      "bytes": 620684,
+      "sha256": "d18100bb189f2942e2c78ff5b286790d3a7d340345a88ae61decae0f124eb218"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-299272-007-4fbea0fb.mp3",
+      "bytes": 620684,
+      "sha256": "4fbea0fb0685848db4517752a376b1c2539713cdc083b3665bf0a8b6a96d0f11"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-299272-008-4daf43cb.mp3",
+      "bytes": 620684,
+      "sha256": "4daf43cb96cefc0622b7cf10d01c35911597acaaf138cec994579aa2665fbb5b"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-299272-009-f45bfa83.mp3",
+      "bytes": 457484,
+      "sha256": "f45bfa83837b9b98fe4e56520e2e72c549128d68710bc1ed7a730e54967ac128"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-809834-000-be4050e0.mp3",
+      "bytes": 610604,
+      "sha256": "be4050e0440e5bbe295808ef02dd09b60ede9f9bc652613ea292474e35e2b27f"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-809834-001-f1ec1ea9.mp3",
+      "bytes": 620684,
+      "sha256": "f1ec1ea948b1c96e3157f46569efe2f52e9802a70e60534ec3a3061c413a3df7"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-809834-002-7497227a.mp3",
+      "bytes": 620684,
+      "sha256": "7497227a74867a25fd670f8b9c17335aa54cbb62ccea91d6d6651d5d09c200df"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-809834-003-c0650376.mp3",
+      "bytes": 620684,
+      "sha256": "c0650376d5a81ed69385a8b378e7d183b7af5771de6b6531f1f1ddf78ff84bff"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-809834-004-5c4d3dfc.mp3",
+      "bytes": 620684,
+      "sha256": "5c4d3dfc88aa27206beeada281057993f0705ae9022a161052dd69a603e8df36"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-809834-005-eec64161.mp3",
+      "bytes": 620684,
+      "sha256": "eec64161d4d73bb0b9d90583757cafa22fe3d82ad97c535bc02e36f7007946c7"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-809834-006-f5b90ae1.mp3",
+      "bytes": 620684,
+      "sha256": "f5b90ae1858fae8a06250a3d41054427291b11d6bbb4d8cddbe6f84c3b821763"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-809834-007-699798d7.mp3",
+      "bytes": 620684,
+      "sha256": "699798d7aaeb76c2f6644ff5789362ab7e98a2377b3d921632a19795087a244a"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-809834-008-e7fa01c3.mp3",
+      "bytes": 620684,
+      "sha256": "e7fa01c30275f05d9e1de3b4878e16bfec388c4350c4e422cba2480ef2f4feb1"
+    },
+    {
+      "url": "pieces/nature-bonfire/fs-809834-009-cddc0bae.mp3",
+      "bytes": 515564,
+      "sha256": "cddc0baea6cbe95a28e9f9db5caabdca4c109cdc98128056c72aa28834e6cb9f"
+    }
+  ],
+  "credits": [
+    "Recording fs-213804 by CRAFTCREST.com (Freesound), https://freesound.org/s/213804/ (CC BY).",
+    "Recording fs-299272 by YleArkisto (Freesound), https://freesound.org/s/299272/ (CC BY)."
+  ]
+}

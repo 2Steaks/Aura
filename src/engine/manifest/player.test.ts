@@ -11,7 +11,7 @@ import { createRandomSource } from '../random/random-source.ts';
 import { assertNoClicks } from '../../testing/audio-assertions.ts';
 import { at } from '../../testing/render-harness.ts';
 import { encodeWav } from '../../testing/wav.ts';
-import { ManifestDecisions, REF_RMS } from './plan.ts';
+import { type CatalogueAsset, ManifestDecisions, REF_RMS } from './plan.ts';
 import { CHUNK_MARGIN_SECONDS, CHUNK_SECONDS, ENCODER_DELAY_FRAMES } from './package-contract.ts';
 import {
   AUTOMATION_STEP_SECONDS,
@@ -306,4 +306,41 @@ describe('manifest player', () => {
       expect(state.peakDecodedBytes).toBeLessThanOrEqual(4 * slice);
     }
   }, 120_000);
+
+  it('plays a long take whose every catalogue region is shorter than a segment', () => {
+    const c = context(1);
+    const p = createManifestPlayer(c, createRandomSource(11), createControlClock(c));
+    // The fire bed's shape: auto-detected (short) events on a long recording. The regions are
+    // passed over and the whole take plays, as in the studio's `_recording_choice`.
+    const catalogue = PIECE.catalogue.map((a) =>
+      a.id === 'take'
+        ? {
+            ...a,
+            segments: [
+              { start_s: 10, end_s: 20 },
+              { start_s: 40, end_s: 50 },
+            ],
+          }
+        : a,
+    );
+    p.setPiece({ ...PIECE, catalogue }, 0);
+    expect(p.state().layers.find((l) => l.id === 'bed')?.unsupported).toBeNull();
+  });
+
+  it('still refuses a take with neither a long region nor a long file', () => {
+    const c = context(1);
+    const p = createManifestPlayer(c, createRandomSource(11), createControlClock(c));
+    const take = PIECE.catalogue.find((a) => a.id === 'take') as CatalogueAsset;
+    const shortTake: CatalogueAsset = {
+      ...take,
+      technical: { ...take.technical, duration_s: 20 },
+      frames: 20 * RATE,
+      segments: [{ start_s: 5, end_s: 10 }],
+    };
+    const catalogue = PIECE.catalogue.map((a) => (a.id === 'take' ? shortTake : a));
+    p.setPiece({ ...PIECE, catalogue }, 0);
+    expect(p.state().layers.find((l) => l.id === 'bed')?.unsupported).toBe(
+      'takes shorter than a segment (looped)',
+    );
+  });
 });

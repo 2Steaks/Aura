@@ -19,6 +19,8 @@ export const NATURE_RECORDING_GAIN_DB: Readonly<Partial<Record<NatureSourceId, n
   rain: -1,
   brook: -2.8,
   leaves: -3.3,
+  birds: -1.8,
+  bonfire: -2.2,
 };
 
 /** The piece a source plays, by its id. */

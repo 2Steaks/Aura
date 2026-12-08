@@ -1,0 +1,565 @@
+{
+  "$comment": "Written by tools/manifest-player/import-piece.py from a aura-studio package. Do not edit.",
+  "sample_rate": 48000,
+  "assets": [
+    {
+      "id": "fs-341635",
+      "path": "field-recording/fs-341635.wav",
+      "sha256": "7a2eec6af56a11a145f50e9367ba7a86b3bafcad6a5c29589639adf04ef10aa8",
+      "origin": "field-recording",
+      "description": "20160325_01.bird.chorus.day.BP4025.wav",
+      "tags": ["freesound", "birds", "chorus", "country", "bed"],
+      "licence": {
+        "type": "CC-BY",
+        "attribution": "dobroide (Freesound)",
+        "source_url": "https://freesound.org/s/341635/"
+      },
+      "technical": {
+        "duration_s": 484.989,
+        "sample_rate": 44100,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -5.69,
+        "noise_floor_dbfs": -38.8,
+        "integrated_lufs": -24.7
+      },
+      "quality": {
+        "issues": []
+      },
+      "frames": 23279461
+    },
+    {
+      "id": "fs-250863",
+      "path": "field-recording/fs-250863.wav",
+      "sha256": "89d6329ebad418504d3fa7f8561c74475392986ad48d781f028ac3407300f834",
+      "origin": "field-recording",
+      "description": "Laulurastas, laulu, kevät / Song thrush singing early in the morning in the spring",
+      "tags": ["freesound", "song-thrush", "turdus-philomelos", "birdsong"],
+      "licence": {
+        "type": "CC-BY",
+        "attribution": "YleArkisto (Freesound)",
+        "source_url": "https://freesound.org/s/250863/"
+      },
+      "technical": {
+        "duration_s": 70.118,
+        "sample_rate": 48000,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -2.3,
+        "noise_floor_dbfs": -58.4,
+        "integrated_lufs": -13.8
+      },
+      "quality": {
+        "issues": []
+      },
+      "segments": [
+        {
+          "start_s": 0.4,
+          "end_s": 1.75
+        },
+        {
+          "start_s": 2.05,
+          "end_s": 3.2
+        },
+        {
+          "start_s": 4.95,
+          "end_s": 7.0
+        },
+        {
+          "start_s": 8.1,
+          "end_s": 9.1
+        },
+        {
+          "start_s": 9.6,
+          "end_s": 10.55
+        },
+        {
+          "start_s": 11.05,
+          "end_s": 12.35
+        },
+        {
+          "start_s": 15.95,
+          "end_s": 17.2
+        },
+        {
+          "start_s": 17.45,
+          "end_s": 18.45
+        },
+        {
+          "start_s": 19.05,
+          "end_s": 20.15
+        },
+        {
+          "start_s": 22.5,
+          "end_s": 23.65
+        },
+        {
+          "start_s": 24.05,
+          "end_s": 26.2
+        },
+        {
+          "start_s": 26.6,
+          "end_s": 27.35
+        },
+        {
+          "start_s": 27.55,
+          "end_s": 28.5
+        },
+        {
+          "start_s": 30.35,
+          "end_s": 31.4
+        },
+        {
+          "start_s": 31.75,
+          "end_s": 32.85
+        },
+        {
+          "start_s": 34.25,
+          "end_s": 36.55
+        },
+        {
+          "start_s": 37.05,
+          "end_s": 39.05
+        },
+        {
+          "start_s": 39.75,
+          "end_s": 41.25
+        },
+        {
+          "start_s": 42.2,
+          "end_s": 43.2
+        },
+        {
+          "start_s": 44.55,
+          "end_s": 45.85
+        },
+        {
+          "start_s": 47.75,
+          "end_s": 49.25
+        },
+        {
+          "start_s": 50.35,
+          "end_s": 51.4
+        },
+        {
+          "start_s": 53.6,
+          "end_s": 54.25
+        },
+        {
+          "start_s": 54.55,
+          "end_s": 57.7
+        },
+        {
+          "start_s": 58.1,
+          "end_s": 59.1
+        },
+        {
+          "start_s": 60.35,
+          "end_s": 61.3
+        },
+        {
+          "start_s": 61.7,
+          "end_s": 62.7
+        },
+        {
+          "start_s": 65.0,
+          "end_s": 65.95
+        },
+        {
+          "start_s": 66.05,
+          "end_s": 68.75
+        }
+      ],
+      "frames": 3365640
+    },
+    {
+      "id": "fs-350594",
+      "path": "field-recording/fs-350594.wav",
+      "sha256": "11a94f55d02bf286644e462e73d72ccee6c9b7f9797e5f102e7eb76b26821d20",
+      "origin": "field-recording",
+      "description": "Punarinta, laulu / Robin, redbreast, clear song, singing in a quiet environment, parabolic mic (Erithacus rubecula)",
+      "tags": ["freesound", "robin", "erithacus-rubecula", "birdsong"],
+      "licence": {
+        "type": "CC-BY",
+        "attribution": "YleArkisto (Freesound)",
+        "source_url": "https://freesound.org/s/350594/"
+      },
+      "technical": {
+        "duration_s": 169.568,
+        "sample_rate": 48000,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -1.35,
+        "noise_floor_dbfs": -63.0,
+        "integrated_lufs": -13.3
+      },
+      "quality": {
+        "issues": []
+      },
+      "segments": [
+        {
+          "start_s": 0.5,
+          "end_s": 2.45
+        },
+        {
+          "start_s": 7.35,
+          "end_s": 10.8
+        },
+        {
+          "start_s": 15.65,
+          "end_s": 18.8
+        },
+        {
+          "start_s": 24.15,
+          "end_s": 27.55
+        },
+        {
+          "start_s": 31.15,
+          "end_s": 35.0
+        },
+        {
+          "start_s": 40.3,
+          "end_s": 43.9
+        },
+        {
+          "start_s": 47.95,
+          "end_s": 52.1
+        },
+        {
+          "start_s": 56.0,
+          "end_s": 58.9
+        },
+        {
+          "start_s": 63.5,
+          "end_s": 66.2
+        },
+        {
+          "start_s": 69.7,
+          "end_s": 72.5
+        },
+        {
+          "start_s": 76.55,
+          "end_s": 80.45
+        },
+        {
+          "start_s": 84.85,
+          "end_s": 86.9
+        },
+        {
+          "start_s": 89.4,
+          "end_s": 91.1
+        },
+        {
+          "start_s": 94.7,
+          "end_s": 97.9
+        },
+        {
+          "start_s": 101.7,
+          "end_s": 104.45
+        },
+        {
+          "start_s": 109.15,
+          "end_s": 112.45
+        },
+        {
+          "start_s": 118.6,
+          "end_s": 121.3
+        },
+        {
+          "start_s": 124.8,
+          "end_s": 127.6
+        },
+        {
+          "start_s": 131.8,
+          "end_s": 135.55
+        },
+        {
+          "start_s": 139.95,
+          "end_s": 142.0
+        },
+        {
+          "start_s": 144.5,
+          "end_s": 146.2
+        },
+        {
+          "start_s": 150.45,
+          "end_s": 153.65
+        },
+        {
+          "start_s": 157.45,
+          "end_s": 160.2
+        },
+        {
+          "start_s": 164.9,
+          "end_s": 168.2
+        }
+      ],
+      "frames": 8139273
+    },
+    {
+      "id": "fs-771263",
+      "path": "field-recording/fs-771263.wav",
+      "sha256": "06299354638ac07ea0563f4238c34b8353ab7002533d66bb267478e74ca07e9c",
+      "origin": "field-recording",
+      "description": "MidsummerBlackbirdHiRateBitDepth",
+      "tags": ["freesound", "blackbird", "turdus-merula", "birdsong"],
+      "licence": {
+        "type": "CC0",
+        "source_url": "https://freesound.org/s/771263/"
+      },
+      "technical": {
+        "duration_s": 104.148,
+        "sample_rate": 48000,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -0.62,
+        "noise_floor_dbfs": -80.7,
+        "integrated_lufs": -14.0
+      },
+      "quality": {
+        "issues": []
+      },
+      "segments": [
+        {
+          "start_s": 0.55,
+          "end_s": 3.9
+        },
+        {
+          "start_s": 7.4,
+          "end_s": 10.25
+        },
+        {
+          "start_s": 13.0,
+          "end_s": 15.5
+        },
+        {
+          "start_s": 19.75,
+          "end_s": 22.55
+        },
+        {
+          "start_s": 28.3,
+          "end_s": 30.9
+        },
+        {
+          "start_s": 35.1,
+          "end_s": 38.05
+        },
+        {
+          "start_s": 42.25,
+          "end_s": 45.35
+        },
+        {
+          "start_s": 49.55,
+          "end_s": 54.75
+        },
+        {
+          "start_s": 59.0,
+          "end_s": 61.55
+        },
+        {
+          "start_s": 64.45,
+          "end_s": 68.4
+        },
+        {
+          "start_s": 70.3,
+          "end_s": 72.95
+        },
+        {
+          "start_s": 79.1,
+          "end_s": 82.5
+        },
+        {
+          "start_s": 89.05,
+          "end_s": 92.2
+        },
+        {
+          "start_s": 97.45,
+          "end_s": 100.55
+        }
+      ],
+      "frames": 4999082
+    },
+    {
+      "id": "wren-first215",
+      "path": "field-recording/wren-first215.wav",
+      "sha256": "ce6bb3867ef4b5abd30d8a4cd34efe95b97f931bf4b653944d270661a2bddc5b",
+      "origin": "field-recording",
+      "description": "Wren in the evening, first 215.2 s: a trim of fs-57059 for AURA's Nature download budget",
+      "tags": ["wren", "troglodytes-troglodytes", "birdsong", "trimmed"],
+      "licence": {
+        "type": "CC-BY",
+        "attribution": "inchadney (Freesound)",
+        "source_url": "https://freesound.org/s/57059/"
+      },
+      "technical": {
+        "duration_s": 215.2,
+        "sample_rate": 44100,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 16,
+        "true_peak_dbtp": -9.32,
+        "noise_floor_dbfs": -55.6,
+        "integrated_lufs": -27.5
+      },
+      "quality": {
+        "issues": []
+      },
+      "species": "Troglodytes troglodytes",
+      "segments": [
+        {
+          "start_s": 3.9,
+          "end_s": 5.65
+        },
+        {
+          "start_s": 9.2,
+          "end_s": 14.8
+        },
+        {
+          "start_s": 25.65,
+          "end_s": 26.45
+        },
+        {
+          "start_s": 29.6,
+          "end_s": 33.7
+        },
+        {
+          "start_s": 36.45,
+          "end_s": 37.1
+        },
+        {
+          "start_s": 43.35,
+          "end_s": 44.65
+        },
+        {
+          "start_s": 44.75,
+          "end_s": 45.5
+        },
+        {
+          "start_s": 46.95,
+          "end_s": 47.7
+        },
+        {
+          "start_s": 50.05,
+          "end_s": 50.75
+        },
+        {
+          "start_s": 52.95,
+          "end_s": 54.65
+        },
+        {
+          "start_s": 54.8,
+          "end_s": 55.7
+        },
+        {
+          "start_s": 72.55,
+          "end_s": 73.2
+        },
+        {
+          "start_s": 80.4,
+          "end_s": 81.7
+        },
+        {
+          "start_s": 88.45,
+          "end_s": 89.75
+        },
+        {
+          "start_s": 92.85,
+          "end_s": 93.95
+        },
+        {
+          "start_s": 104.35,
+          "end_s": 104.95
+        },
+        {
+          "start_s": 105.4,
+          "end_s": 106.15
+        },
+        {
+          "start_s": 115.75,
+          "end_s": 116.6
+        },
+        {
+          "start_s": 116.8,
+          "end_s": 117.65
+        },
+        {
+          "start_s": 118.6,
+          "end_s": 119.65
+        },
+        {
+          "start_s": 120.25,
+          "end_s": 123.05
+        },
+        {
+          "start_s": 125.75,
+          "end_s": 126.4
+        },
+        {
+          "start_s": 134.05,
+          "end_s": 136.05
+        },
+        {
+          "start_s": 141.75,
+          "end_s": 143.25
+        },
+        {
+          "start_s": 144.0,
+          "end_s": 144.6
+        },
+        {
+          "start_s": 145.65,
+          "end_s": 146.4
+        },
+        {
+          "start_s": 147.05,
+          "end_s": 148.55
+        },
+        {
+          "start_s": 173.5,
+          "end_s": 174.1
+        },
+        {
+          "start_s": 175.2,
+          "end_s": 175.95
+        },
+        {
+          "start_s": 176.2,
+          "end_s": 176.85
+        },
+        {
+          "start_s": 179.25,
+          "end_s": 179.9
+        },
+        {
+          "start_s": 180.15,
+          "end_s": 180.95
+        },
+        {
+          "start_s": 181.1,
+          "end_s": 181.8
+        },
+        {
+          "start_s": 182.15,
+          "end_s": 182.8
+        },
+        {
+          "start_s": 183.05,
+          "end_s": 184.05
+        },
+        {
+          "start_s": 186.0,
+          "end_s": 186.6
+        },
+        {
+          "start_s": 213.95,
+          "end_s": 215.2
+        }
+      ],
+      "frames": 10329600
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 The honest state of the project. An area moves to **Verified** only with recorded evidence: named tests, a measurement, or a listening-log entry. "Implemented" means the code exists but hasn't been fully verified yet. The UI existing is never evidence.
 
-Last updated: 2026-11-29 (Battery saver reworked for phones, ADR 0020; M7, the QA audit, done: tickets 01–13; every device and listening check still pending, see `docs/known-limitations.md`).
+Last updated: 2026-12-08 (Nature's birds and bonfire built from recordings and imported as drafts for the owner's blind A/Bs; recorded rain, brook and windy forest shipped; the phone Coloured-noise bed in development until its phone check. Device and listening checks still pending, see `docs/known-limitations.md`).
 
 ## Current milestone
 
@@ -81,8 +81,10 @@ Asked for on 2026-12-07: every Nature source a real, high-quality recording that
 | 06. Brook | **Shipped** (2026-12-07); owner's blind A/B ab-012: recording 4/4 | `nature-brook` rev 1 approved: five small streams; 29.5 MB; three CC BY credits in Settings; synthesis deleted. **Phone listen PENDING.** |
 | 07. Wind | **Stays synthesised** (owner, 2026-12-07) | Recorded draft lost the blind A/B ab-013 (synthesis 3 of 4; recording's comfort lower in all four, "a swarm of bees", likely the fast gust drift added to pass the movement test). See ticket 07. |
 | 08. Leaves → Windy forest | **Shipped** (2026-12-08); owner's blind A/B ab-014: recording 4/4 (5 against 1) | `nature-leaves` rev 3 approved: strong wind in a deciduous wood, played straight through, its own gusts only; 8.4 MB; synthesis deleted; shows as "Windy forest". **Follow-up:** a second long take to even out minute-to-minute loudness (5.4 dB). |
-| 11. Crickets → Night | Designed (2026-12-08), recordings chosen and queued; **waiting on Freesound's daily download limit** | Owls over quiet night air with very faint crickets (owner's choice). See ticket 11. |
-| 05, 09, 10, 12. The other sources | 09 waves and 12 thunder have chosen originals queued; 05 birds and 10 bonfire not screened; **waiting on Freesound's daily download limit** | `.scratch/recorded-nature/screens/download-queue.tsv` (owner's order: thunder, waves, night) and `fetch-next.sh` (downloads and catalogues in turn, stopping cleanly at the limit and continuing after the reset). See tickets 05, 09, 10, 12. |
+| 11. Crickets → Night | Designed (2026-12-08); recordings downloaded and catalogued (2026-12-08) | Owls over quiet night air with very faint crickets (owner's choice). Both beds whole-file and all seven owl takes segmented, in `../aura-studio/assets/originals/` and its catalogue. Next: screen the owl phrases, then build the Night piece in aura-studio. See ticket 11. |
+| 05. Birds | **Built; draft imported** (2026-12-08); owner's blind A/B ab-015 PENDING | `nature-birds` rev 1 (review): one dawn-chorus bed (fs-573080) and four species — blackbird, song thrush, robin and a 215 s wren trim — 21.5 MB; import conformance within every tolerance. A thrush nightingale was built and deferred to rev 2 (MP3 crest drift, 0.6 LU). See ticket 05. |
+| 10. Bonfire | **Built; draft imported** (2026-12-08); owner's blind A/B ab-016 PENDING; **approved import blocked** | `nature-bonfire` rev 1 (review): the CRAFTCREST campfire rear as the bed, crackles from Yle's campfire and fs-809834, 20.8 MB. The whole mix is within import tolerance, but the solo bed's presence/high bands sit ~1.0 dB over the 1.0 dB bar (MP3 encoding plus the continuous-layer render path); a separate settling layer was dropped for the same crest reason. See ticket 10. |
+| 09, 12. Waves and thunder | Chosen originals downloaded and catalogued (2026-12-08) | `.scratch/recorded-nature/screens/download-queue.tsv` (owner's order: thunder, waves, night) completed by `fetch-next.sh`: 19 of 19 in the studio catalogue. Next: screen in full, then build `nature-waves` and `nature-thunder` in aura-studio. See tickets 09 and 12. |
 
 ## aura-studio pieces: planned (2026-12-04)
 

@@ -101,14 +101,21 @@ def encode(audio, sample_rate: int) -> bytes:
     return p.stdout
 
 
-def decoded_rms(folder: Path, chunks: list[dict]) -> float:
-    """RMS over the cores of a recording's chunks as an MP3 decoder gives them (both channels)."""
+def decoded_rms(folder: Path, chunks: list[dict], delay: int = 0) -> float:
+    """RMS over the cores of a recording's chunks as an MP3 decoder gives them (both channels).
+
+    A decoder that leaves the encoder delay in the output shifts every core by it, so the
+    player skips it (`assemble`); this measures the same samples. Skipping it here is what
+    keeps a sequential take's one gain level with the studio's lossless render.
+    """
     total, count = 0.0, 0
     for ch in chunks:
         raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(folder / Path(ch["url"]).name), "-f", "f32le",
                               "-ac", "2", "-"], capture_output=True, check=True).stdout
         x = np.frombuffer(raw, dtype="<f4").reshape(-1, 2).astype(np.float64)
-        lo = ch["core_start_frame"] - ch["start_frame"]
+        expected = ch["end_frame"] - ch["start_frame"]
+        skip = delay if delay > 0 and len(x) >= expected + delay - 1 else 0
+        lo = ch["core_start_frame"] - ch["start_frame"] + skip
         core = x[lo: lo + ch["core_end_frame"] - ch["core_start_frame"]]
         total += float(np.sum(core ** 2))
         count += core.size
@@ -236,7 +243,7 @@ def run(args) -> int:
             # whole: its RMS comes from here. Measured on the decoded MP3 cores, the audio that plays,
             # as the engine measures the take it plays (`_take_rms`): LAME leaves noise-like material
             # about 0.4 dB quieter, so the original's RMS would play the take that much too quiet.
-            recording["take_rms"] = decoded_rms(out_audio, chunks)
+            recording["take_rms"] = decoded_rms(out_audio, chunks, recording["encoder_delay_frames"])
         recordings.append(recording)
         size = sum(ch["bytes"] for ch in chunks)
         print(f"  {aid}: {(end - start) / sr:.1f} s → {len(chunks)} chunks ({size / 1e6:.1f} MB)")

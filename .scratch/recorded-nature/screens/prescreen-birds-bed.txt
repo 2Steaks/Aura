@@ -1,0 +1,75 @@
+37 candidates
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      843606 BY    150s 24b r5.0(7) PLR 14.5/14.8 low  0% corr 0.31 bursts 55 iainmccurdy  Provençal Dawn Chorus - Nightingale
+      118825 BY    516s 24b r5.0(6) PLR 17.5/17.8 low  0% corr 0.51 bursts 50 dobroide     20110423_dawn.chorus.BP4025.flac
+      570317 CC0   200s 24b r5.0(6) PLR 41.7/45.5 low 78% corr 1.00 bursts  4 wil_j_wil    morningcampfire.wav
+      852696 CC0   301s 16b r5.0(5) PLR 19.0/19.4 low  6% corr 0.36 bursts  6 Garuda1982   Dawn Chorus at a Lakeside Marina Germany
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      341635 BY    485s 24b r5.0(4) PLR 18.9/19.0 low  0% corr 0.48 bursts  1 dobroide     20160325_01.bird.chorus.day.BP4025.wav
+      571473 CC0   440s 16b r5.0(4) PLR 14.8/15.2 low  0% corr-0.19 bursts 41 JohnBlackbur Woodland dawn chorus Stereo .flac
+      815394 CC0  2166s 24b r5.0(4) PLR 16.6/17.1 low 92% corr 1.00 bursts 10 frederic.fon 20250611 6h Marata de matí
+      341634 BY    560s 16b r5.0(3) PLR 18.0/18.2 low  1% corr 0.25 bursts 28 dobroide     20160326_02.bird.chorus.day.BP4025.16bit.wav
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      185504 BY    369s 24b r5.0(3) PLR 20.7/20.7 low  0% corr 0.29 bursts 29 dobroide     20130418_dawn.country.house02.flac
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      184797 BY   1348s 24b r4.9(14) PLR 20.6/21.4 low 66% corr-0.03 bursts 20 tim.kahn     Bruneau Dunes State Park Dawn Chorus, June 1
+      745273 CC0   589s 24b r4.9(36) PLR 13.8/14.3 low  3% corr-0.52 bursts  0 SamsterBirdi Bird ambience. Coniferous forest dawn chorus
+      829265 BY    321s 24b r4.9(8) PLR 16.6/16.9 low 14% corr 0.07 bursts  1 iainmccurdy  Alpine River Valley Dawn Chorus - Woodpecker
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      639985 CC0   366s 24b r4.9(15) PLR 15.8/16.7 low 59% corr 0.05 bursts  2 SamsterBirdi Forest birds singing. Dawn chorus
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      578523 CC0   241s 16b r4.9(29) PLR 15.5/15.7 low 19% corr-0.22 bursts  3 SamsterBirdi Birds singing, Dawn chorus
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      209409 BY   2120s 16b r4.8(12) PLR 18.4/18.6 low  5% corr 0.18 bursts 35 kangaroovind Cindy's Dawn Chorus (박혜리의새벽의소리)
+      573080 CC0   531s 16b r4.8(68) PLR 15.8/16.7 low  0% corr-0.02 bursts 46 squashy555   Dawn Chorus Birdsong
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      639984 CC0   614s 24b r4.8(14) PLR 14.9/15.3 low 46% corr 0.43 bursts  0 SamsterBirdi Birds forest singing. Dawn chorus.
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      829266 BY    227s 24b r4.8(16) PLR 17.3/17.7 low 14% corr 0.51 bursts 50 iainmccurdy  Alpine River Valley - Song Thrush
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      118776 CC0   303s 24b r4.8(4) PLR 24.4/25.9 low 87% corr-0.74 bursts  1 odilonmarcen Dawn chorus.WAV
+      851196 BY    151s 24b r4.8(4) PLR 15.4/16.3 low 10% corr 0.47 bursts  5 Funkelfang   The Awakening Forest-Early Morning Birds Sym
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      341675 CC0   291s 16b r4.7(33) PLR 17.4/17.4 low  0% corr-0.27 bursts 60 squashy555   blackbirds at dawn.wav
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      269244 CC0   174s 16b r4.7(28) PLR 13.6/13.6 low  0% corr-0.29 bursts  2 squashy555   dawn chorus.wav
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      570728 CC0   763s 24b r4.7(3) PLR 17.2/17.3 low 69% corr 1.00 bursts  0 wil_j_wil    bythecamp_3.wav
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      622187 BY    581s 24b r5.0(4) PLR 21.4/22.8 low  0% corr 0.23 bursts 14 naturenotesu Stour Wood Late Winter Soundscape
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      120093 BY    174s 24b r4.9(8) PLR 19.3/20.7 low 49% corr-0.75 bursts 20 juskiddink   Birdsong May5.wav
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+       98221 BY    267s 16b r4.9(11) PLR 19.7/20.3 low 29% corr 0.39 bursts 13 echobones    birdcalls-forest.wav
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      523386 CC0   156s 16b r4.8(4) PLR 20.3/20.6 low 18% corr 0.22 bursts  0 Anya_Media   Forest, quiet, birdsong, distant roar of tre
+       66785 BY    818s 24b r4.6(134) PLR 17.1/19.1 low  2% corr-0.10 bursts 19 inchadney    morning in the forest.WAV
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      157536 BY    300s 24b r4.6(41) PLR 17.3/17.9 low  3% corr 0.51 bursts 55 juskiddink   Woodland birdsong June .wav
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      347631 CC0  1499s 16b r4.5(8) PLR 17.2/17.6 low  0% corr 0.80 bursts 24 Rollo145     Dawn Chorus - 11th June 2016.wav
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      396338 CC0   363s 24b r5.0(13) PLR 17.1/17.1 low  4% corr-0.05 bursts 23 keng-wai-cha AMBIANCE_FORET_LANDENNE_00001.wav
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      118777 CC0   247s 24b r5.0(5) PLR 28.7/29.4 low 93% corr-0.74 bursts 20 odilonmarcen Dusk_chorus.WAV
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      440510 CC0   604s 24b r5.0(5) PLR 26.4/28.3 low 96% corr-0.07 bursts 22 SuperStudioB Brazilian Audio Studio Urban Forest Garden.w
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      472804 BY    247s 24b r5.0(4) PLR 20.7/21.6 low 38% corr 0.81 bursts 21 Suso_Ramallo Midday ambiance in a residential development
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      518415 CC0   192s 32b r5.0(4) PLR 11.0/11.3 low  1% corr 0.31 bursts 10 gecop        Belgium Birds 2020
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      736868 BY    299s 24b r5.0(4) PLR 26.2/28.6 low 94% corr 0.33 bursts 15 Garuda1982   atmosphere in the suburban garden
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      387521 BY    182s 16b r5.0(3) PLR 15.3/15.5 low  0% corr 0.36 bursts 34 YleArkisto   Linnunlaulu, lintuja lehdossa / Birdsong, bi

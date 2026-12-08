@@ -292,12 +292,14 @@ export function createManifestPlayer(
     if (used.some((u) => u.component?.band_hz)) return 'band-limited components';
     if (layer.behaviour !== 'continuous') return null;
     const n = decisions?.segmentLength() ?? 0;
+    // As `recordingChoice`: a region shorter than a segment is passed over, and when no region
+    // fits the whole take is used. Only a take with neither is looped, and the player can't loop.
     const short = used.some((u) =>
-      u.resolution.assets.some((a) =>
-        (a.segments?.length ? a.segments : [null]).every(
-          (r) => (decisions?.regionFrames(a, r) ?? 0) < n,
-        ),
-      ),
+      u.resolution.assets.some((a) => {
+        const regions: readonly (AssetRegion | null)[] = a.segments?.length ? a.segments : [null];
+        const fits = regions.some((r) => (decisions?.regionFrames(a, r) ?? 0) >= n);
+        return !fits && (decisions?.regionFrames(a, null) ?? 0) < n;
+      }),
     );
     if (short) return 'takes shorter than a segment (looped)';
     return null;

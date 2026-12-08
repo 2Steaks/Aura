@@ -1,0 +1,5561 @@
+{
+  "format": "soundscape-plan/1",
+  "engine_decisions_version": 2,
+  "manifest_id": "nature-birds",
+  "revision": 1,
+  "seed": 2033,
+  "sample_rate": 48000,
+  "duration": {
+    "mode": "endless",
+    "cycle_s": 1800
+  },
+  "window": {
+    "from_s": 0,
+    "to_s": 3600
+  },
+  "constants": {
+    "segment_s": 60.0,
+    "segment_xfade_s": 10.0,
+    "ref_rms": 0.1
+  },
+  "assets": {
+    "fs-250863": {
+      "frames": 3365640,
+      "source_sample_rate": 48000,
+      "segments": [
+        {
+          "start_s": 0.4,
+          "end_s": 1.75
+        },
+        {
+          "start_s": 2.05,
+          "end_s": 3.2
+        },
+        {
+          "start_s": 4.95,
+          "end_s": 7.0
+        },
+        {
+          "start_s": 8.1,
+          "end_s": 9.1
+        },
+        {
+          "start_s": 9.6,
+          "end_s": 10.55
+        },
+        {
+          "start_s": 11.05,
+          "end_s": 12.35
+        },
+        {
+          "start_s": 15.95,
+          "end_s": 17.2
+        },
+        {
+          "start_s": 17.45,
+          "end_s": 18.45
+        },
+        {
+          "start_s": 19.05,
+          "end_s": 20.15
+        },
+        {
+          "start_s": 22.5,
+          "end_s": 23.65
+        },
+        {
+          "start_s": 24.05,
+          "end_s": 26.2
+        },
+        {
+          "start_s": 26.6,
+          "end_s": 27.35
+        },
+        {
+          "start_s": 27.55,
+          "end_s": 28.5
+        },
+        {
+          "start_s": 30.35,
+          "end_s": 31.4
+        },
+        {
+          "start_s": 31.75,
+          "end_s": 32.85
+        },
+        {
+          "start_s": 34.25,
+          "end_s": 36.55
+        },
+        {
+          "start_s": 37.05,
+          "end_s": 39.05
+        },
+        {
+          "start_s": 39.75,
+          "end_s": 41.25
+        },
+        {
+          "start_s": 42.2,
+          "end_s": 43.2
+        },
+        {
+          "start_s": 44.55,
+          "end_s": 45.85
+        },
+        {
+          "start_s": 47.75,
+          "end_s": 49.25
+        },
+        {
+          "start_s": 50.35,
+          "end_s": 51.4
+        },
+        {
+          "start_s": 53.6,
+          "end_s": 54.25
+        },
+        {
+          "start_s": 54.55,
+          "end_s": 57.7
+        },
+        {
+          "start_s": 58.1,
+          "end_s": 59.1
+        },
+        {
+          "start_s": 60.35,
+          "end_s": 61.3
+        },
+        {
+          "start_s": 61.7,
+          "end_s": 62.7
+        },
+        {
+          "start_s": 65.0,
+          "end_s": 65.95
+        },
+        {
+          "start_s": 66.05,
+          "end_s": 68.75
+        }
+      ]
+    },
+    "fs-341635": {
+      "frames": 23279461,
+      "source_sample_rate": 44100,
+      "segments": []
+    },
+    "fs-350594": {
+      "frames": 8139273,
+      "source_sample_rate": 48000,
+      "segments": [
+        {
+          "start_s": 0.5,
+          "end_s": 2.45
+        },
+        {
+          "start_s": 7.35,
+          "end_s": 10.8
+        },
+        {
+          "start_s": 15.65,
+          "end_s": 18.8
+        },
+        {
+          "start_s": 24.15,
+          "end_s": 27.55
+        },
+        {
+          "start_s": 31.15,
+          "end_s": 35.0
+        },
+        {
+          "start_s": 40.3,
+          "end_s": 43.9
+        },
+        {
+          "start_s": 47.95,
+          "end_s": 52.1
+        },
+        {
+          "start_s": 56.0,
+          "end_s": 58.9
+        },
+        {
+          "start_s": 63.5,
+          "end_s": 66.2
+        },
+        {
+          "start_s": 69.7,
+          "end_s": 72.5
+        },
+        {
+          "start_s": 76.55,
+          "end_s": 80.45
+        },
+        {
+          "start_s": 84.85,
+          "end_s": 86.9
+        },
+        {
+          "start_s": 89.4,
+          "end_s": 91.1
+        },
+        {
+          "start_s": 94.7,
+          "end_s": 97.9
+        },
+        {
+          "start_s": 101.7,
+          "end_s": 104.45
+        },
+        {
+          "start_s": 109.15,
+          "end_s": 112.45
+        },
+        {
+          "start_s": 118.6,
+          "end_s": 121.3
+        },
+        {
+          "start_s": 124.8,
+          "end_s": 127.6
+        },
+        {
+          "start_s": 131.8,
+          "end_s": 135.55
+        },
+        {
+          "start_s": 139.95,
+          "end_s": 142.0
+        },
+        {
+          "start_s": 144.5,
+          "end_s": 146.2
+        },
+        {
+          "start_s": 150.45,
+          "end_s": 153.65
+        },
+        {
+          "start_s": 157.45,
+          "end_s": 160.2
+        },
+        {
+          "start_s": 164.9,
+          "end_s": 168.2
+        }
+      ]
+    },
+    "fs-771263": {
+      "frames": 4999082,
+      "source_sample_rate": 48000,
+      "segments": [
+        {
+          "start_s": 0.55,
+          "end_s": 3.9
+        },
+        {
+          "start_s": 7.4,
+          "end_s": 10.25
+        },
+        {
+          "start_s": 13.0,
+          "end_s": 15.5
+        },
+        {
+          "start_s": 19.75,
+          "end_s": 22.55
+        },
+        {
+          "start_s": 28.3,
+          "end_s": 30.9
+        },
+        {
+          "start_s": 35.1,
+          "end_s": 38.05
+        },
+        {
+          "start_s": 42.25,
+          "end_s": 45.35
+        },
+        {
+          "start_s": 49.55,
+          "end_s": 54.75
+        },
+        {
+          "start_s": 59.0,
+          "end_s": 61.55
+        },
+        {
+          "start_s": 64.45,
+          "end_s": 68.4
+        },
+        {
+          "start_s": 70.3,
+          "end_s": 72.95
+        },
+        {
+          "start_s": 79.1,
+          "end_s": 82.5
+        },
+        {
+          "start_s": 89.05,
+          "end_s": 92.2
+        },
+        {
+          "start_s": 97.45,
+          "end_s": 100.55
+        }
+      ]
+    },
+    "wren-first215": {
+      "frames": 10329600,
+      "source_sample_rate": 44100,
+      "segments": [
+        {
+          "start_s": 3.9,
+          "end_s": 5.65
+        },
+        {
+          "start_s": 9.2,
+          "end_s": 14.8
+        },
+        {
+          "start_s": 25.65,
+          "end_s": 26.45
+        },
+        {
+          "start_s": 29.6,
+          "end_s": 33.7
+        },
+        {
+          "start_s": 36.45,
+          "end_s": 37.1
+        },
+        {
+          "start_s": 43.35,
+          "end_s": 44.65
+        },
+        {
+          "start_s": 44.75,
+          "end_s": 45.5
+        },
+        {
+          "start_s": 46.95,
+          "end_s": 47.7
+        },
+        {
+          "start_s": 50.05,
+          "end_s": 50.75
+        },
+        {
+          "start_s": 52.95,
+          "end_s": 54.65
+        },
+        {
+          "start_s": 54.8,
+          "end_s": 55.7
+        },
+        {
+          "start_s": 72.55,
+          "end_s": 73.2
+        },
+        {
+          "start_s": 80.4,
+          "end_s": 81.7
+        },
+        {
+          "start_s": 88.45,
+          "end_s": 89.75
+        },
+        {
+          "start_s": 92.85,
+          "end_s": 93.95
+        },
+        {
+          "start_s": 104.35,
+          "end_s": 104.95
+        },
+        {
+          "start_s": 105.4,
+          "end_s": 106.15
+        },
+        {
+          "start_s": 115.75,
+          "end_s": 116.6
+        },
+        {
+          "start_s": 116.8,
+          "end_s": 117.65
+        },
+        {
+          "start_s": 118.6,
+          "end_s": 119.65
+        },
+        {
+          "start_s": 120.25,
+          "end_s": 123.05
+        },
+        {
+          "start_s": 125.75,
+          "end_s": 126.4
+        },
+        {
+          "start_s": 134.05,
+          "end_s": 136.05
+        },
+        {
+          "start_s": 141.75,
+          "end_s": 143.25
+        },
+        {
+          "start_s": 144.0,
+          "end_s": 144.6
+        },
+        {
+          "start_s": 145.65,
+          "end_s": 146.4
+        },
+        {
+          "start_s": 147.05,
+          "end_s": 148.55
+        },
+        {
+          "start_s": 173.5,
+          "end_s": 174.1
+        },
+        {
+          "start_s": 175.2,
+          "end_s": 175.95
+        },
+        {
+          "start_s": 176.2,
+          "end_s": 176.85
+        },
+        {
+          "start_s": 179.25,
+          "end_s": 179.9
+        },
+        {
+          "start_s": 180.15,
+          "end_s": 180.95
+        },
+        {
+          "start_s": 181.1,
+          "end_s": 181.8
+        },
+        {
+          "start_s": 182.15,
+          "end_s": 182.8
+        },
+        {
+          "start_s": 183.05,
+          "end_s": 184.05
+        },
+        {
+          "start_s": 186.0,
+          "end_s": 186.6
+        },
+        {
+          "start_s": 213.95,
+          "end_s": 215.2
+        }
+      ]
+    }
+  },
+  "layers": {
+    "bed-chorus": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": -17.0,
+        "segments": []
+      },
+      "drift": {
+        "depth_db": 1,
+        "period_s": 149.09214846742285,
+        "points": [
+          {
+            "k": 0,
+            "value": 0.6424368179610112
+          },
+          {
+            "k": 1,
+            "value": -0.09232327698355136
+          },
+          {
+            "k": 2,
+            "value": 0.24581603633985316
+          },
+          {
+            "k": 3,
+            "value": -0.2801994073536518
+          },
+          {
+            "k": 4,
+            "value": 0.7385102572468467
+          },
+          {
+            "k": 5,
+            "value": 0.36283076508856826
+          },
+          {
+            "k": 6,
+            "value": 0.13185478484360025
+          },
+          {
+            "k": 7,
+            "value": -0.8660817320796581
+          },
+          {
+            "k": 8,
+            "value": -0.5377230776124065
+          },
+          {
+            "k": 9,
+            "value": -0.40223535769224483
+          },
+          {
+            "k": 10,
+            "value": -0.9794690767118617
+          },
+          {
+            "k": 11,
+            "value": 0.4489548944315267
+          },
+          {
+            "k": 12,
+            "value": 0.13007136937169372
+          },
+          {
+            "k": 13,
+            "value": 0.52738814340557
+          },
+          {
+            "k": 14,
+            "value": -0.5982595983420687
+          },
+          {
+            "k": 15,
+            "value": 0.6442306983884409
+          },
+          {
+            "k": 16,
+            "value": 0.9583640723170166
+          },
+          {
+            "k": 17,
+            "value": 0.15399393221175894
+          },
+          {
+            "k": 18,
+            "value": 0.47166132428486285
+          },
+          {
+            "k": 19,
+            "value": 0.4232934405626032
+          },
+          {
+            "k": 20,
+            "value": 0.19403745088535773
+          },
+          {
+            "k": 21,
+            "value": 0.1753486986262116
+          },
+          {
+            "k": 22,
+            "value": -0.21783536126530967
+          },
+          {
+            "k": 23,
+            "value": 0.1757771352754398
+          },
+          {
+            "k": 24,
+            "value": 0.1627790890848313
+          },
+          {
+            "k": 25,
+            "value": -0.28503264001100104
+          }
+        ]
+      },
+      "segments": [
+        {
+          "index": 0,
+          "start_s": 0.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "start_s": 60.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "start_s": 120.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "start_s": 180.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "start_s": 240.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 11520000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "start_s": 300.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 14400000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "start_s": 360.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 17280000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "start_s": 420.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "start_s": 480.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "start_s": 540.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "start_s": 600.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "start_s": 660.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 11520000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "start_s": 720.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 14400000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "start_s": 780.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 17280000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "start_s": 840.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "start_s": 900.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 16,
+          "start_s": 960.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 17,
+          "start_s": 1020.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 18,
+          "start_s": 1080.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 11520000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 19,
+          "start_s": 1140.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 14400000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 20,
+          "start_s": 1200.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 17280000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 21,
+          "start_s": 1260.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 22,
+          "start_s": 1320.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 23,
+          "start_s": 1380.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 24,
+          "start_s": 1440.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 25,
+          "start_s": 1500.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 11520000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 26,
+          "start_s": 1560.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 14400000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 27,
+          "start_s": 1620.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 17280000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 28,
+          "start_s": 1680.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 29,
+          "start_s": 1740.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 30,
+          "start_s": 1800.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 31,
+          "start_s": 1860.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 32,
+          "start_s": 1920.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 11520000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 33,
+          "start_s": 1980.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 14400000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 34,
+          "start_s": 2040.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 17280000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 35,
+          "start_s": 2100.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 36,
+          "start_s": 2160.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 37,
+          "start_s": 2220.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 38,
+          "start_s": 2280.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 39,
+          "start_s": 2340.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 11520000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 40,
+          "start_s": 2400.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 14400000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 41,
+          "start_s": 2460.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 17280000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 42,
+          "start_s": 2520.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 43,
+          "start_s": 2580.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 44,
+          "start_s": 2640.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 45,
+          "start_s": 2700.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 46,
+          "start_s": 2760.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 11520000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 47,
+          "start_s": 2820.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 14400000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 48,
+          "start_s": 2880.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 17280000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 49,
+          "start_s": 2940.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 50,
+          "start_s": 3000.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 51,
+          "start_s": 3060.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 52,
+          "start_s": 3120.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 53,
+          "start_s": 3180.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 11520000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 54,
+          "start_s": 3240.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 14400000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 55,
+          "start_s": 3300.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 17280000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 56,
+          "start_s": 3360.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 57,
+          "start_s": 3420.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 58,
+          "start_s": 3480.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        },
+        {
+          "index": 59,
+          "start_s": 3540.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-341635",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 3.487064359209651
+            }
+          ]
+        }
+      ]
+    },
+    "event-blackbird": {
+      "behaviour": "intermittent",
+      "gain_automation": {
+        "base": -15.0,
+        "segments": []
+      },
+      "events": [
+        {
+          "layer": "event-blackbird",
+          "onset_s": 103.6419,
+          "duration_s": 4.5533,
+          "gain_db": -14.568858006479728,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 23.87944796262687,
+          "distance_m": 16.83525429250287,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 2012780563,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 97.45,
+              "end_s": 100.55
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 114.0429,
+          "duration_s": 4.6982,
+          "gain_db": -18.4133856496307,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 20.568449623970064,
+          "distance_m": 30.72551806130573,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 1153109007,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 7.4,
+              "end_s": 10.25
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 123.6719,
+          "duration_s": 4.8225,
+          "gain_db": -12.473570636135488,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 17.867428174176403,
+          "distance_m": 21.217368995728705,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 261059300,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 79.1,
+              "end_s": 82.5
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 230.5643,
+          "duration_s": 4.3439,
+          "gain_db": -14.613975998184916,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 25.839551705455207,
+          "distance_m": 20.29866688115564,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 3,
+          "seed": 1274780770,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 49.55,
+              "end_s": 54.75
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 238.2002,
+          "duration_s": 2.2017,
+          "gain_db": -20.55673937891609,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 25.5356614933701,
+          "distance_m": 26.32328670609163,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 4,
+          "seed": 840436531,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 13.0,
+              "end_s": 15.5
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 245.626,
+          "duration_s": 4.1057,
+          "gain_db": -18.69931037590861,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 26.95823154874997,
+          "distance_m": 18.031872868037944,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 60261168,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 42.25,
+              "end_s": 45.35
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 330.8383,
+          "duration_s": 2.4895,
+          "gain_db": -14.892858038014536,
+          "azimuth_deg": -70.0,
+          "elevation_deg": 21.172837078346994,
+          "distance_m": 26.103341895704382,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 2,
+          "seed": 1737564142,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 0.55,
+              "end_s": 3.9
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 337.1328,
+          "duration_s": 4.546,
+          "gain_db": -9.917201948954727,
+          "azimuth_deg": -70.0,
+          "elevation_deg": 25.26806433889848,
+          "distance_m": 22.002947180268983,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 594052354,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 19.75,
+              "end_s": 22.55
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 573.1451,
+          "duration_s": 2.6568,
+          "gain_db": -20.164856613371168,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 16.541319329778702,
+          "distance_m": 30.845845116323826,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 1639295367,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 59.0,
+              "end_s": 61.55
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 578.2949,
+          "duration_s": 3.2175,
+          "gain_db": -17.35131740497817,
+          "azimuth_deg": -70.0,
+          "elevation_deg": 24.289597551457007,
+          "distance_m": 24.918991493986077,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 3,
+          "seed": 1070650526,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 97.45,
+              "end_s": 100.55
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 582.4485,
+          "duration_s": 3.6851,
+          "gain_db": -13.081672394264807,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 23.729502345601496,
+          "distance_m": 30.2880801626563,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 1372450242,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 70.3,
+              "end_s": 72.95
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 629.987,
+          "duration_s": 2.2137,
+          "gain_db": -13.46377187476904,
+          "azimuth_deg": -70.0,
+          "elevation_deg": 26.357088758773802,
+          "distance_m": 20.397227938151545,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 4,
+          "seed": 645520035,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 79.1,
+              "end_s": 82.5
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 638.8146,
+          "duration_s": 4.6028,
+          "gain_db": -14.767216980233645,
+          "azimuth_deg": -70.0,
+          "elevation_deg": 15.09130480593012,
+          "distance_m": 20.69757948607097,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 1986786834,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 28.3,
+              "end_s": 30.9
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 650.1493,
+          "duration_s": 4.6698,
+          "gain_db": -15.549299828045335,
+          "azimuth_deg": -70.0,
+          "elevation_deg": 19.61221671423082,
+          "distance_m": 28.987072178653452,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 1262669645,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 7.4,
+              "end_s": 10.25
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 916.3472,
+          "duration_s": 3.0723,
+          "gain_db": -18.950032451799114,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 23.598338052170106,
+          "distance_m": 18.19988770187349,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 2,
+          "seed": 1357770951,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 0.55,
+              "end_s": 3.9
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 924.3589,
+          "duration_s": 4.8359,
+          "gain_db": -16.68817408733044,
+          "azimuth_deg": -70.0,
+          "elevation_deg": 15.673270126206349,
+          "distance_m": 18.17002138647399,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 674939937,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 89.05,
+              "end_s": 92.2
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 932.9156,
+          "duration_s": 3.7814,
+          "gain_db": -14.667758736458588,
+          "azimuth_deg": -70.0,
+          "elevation_deg": 17.24622926812092,
+          "distance_m": 21.6422862044175,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 1754894801,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 13.0,
+              "end_s": 15.5
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 965.9776,
+          "duration_s": 2.0636,
+          "gain_db": -13.561173330575759,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 21.995593353803116,
+          "distance_m": 31.259194645732617,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 1491495254,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 64.45,
+              "end_s": 68.4
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 1195.9654,
+          "duration_s": 2.4354,
+          "gain_db": -14.723914497260889,
+          "azimuth_deg": -70.0,
+          "elevation_deg": 13.68114440022818,
+          "distance_m": 23.18521528168031,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 3,
+          "seed": 2026206495,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 42.25,
+              "end_s": 45.35
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 1202.3315,
+          "duration_s": 4.8201,
+          "gain_db": -17.33515563497048,
+          "azimuth_deg": -70.0,
+          "elevation_deg": 25.041779862386797,
+          "distance_m": 16.800637921524334,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 4,
+          "seed": 927479155,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 19.75,
+              "end_s": 22.55
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 1263.7691,
+          "duration_s": 4.2072,
+          "gain_db": -11.088802384524609,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 17.14610346861587,
+          "distance_m": 27.043784020746596,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 1533391454,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 49.55,
+              "end_s": 54.75
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 1273.4852,
+          "duration_s": 2.0628,
+          "gain_db": -16.55279037699883,
+          "azimuth_deg": -70.0,
+          "elevation_deg": 24.969299042635313,
+          "distance_m": 34.947176184742375,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 1902056053,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 35.1,
+              "end_s": 38.05
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 1379.7317,
+          "duration_s": 3.1321,
+          "gain_db": -9.743269819125315,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 18.23165118698948,
+          "distance_m": 23.092529173971872,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 1419470514,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 0.55,
+              "end_s": 3.9
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 2088.3998,
+          "duration_s": 3.0488,
+          "gain_db": -15.24532736788683,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 17.23704217180682,
+          "distance_m": 20.338055882216246,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 3,
+          "seed": 550332423,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 64.45,
+              "end_s": 68.4
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 2095.8362,
+          "duration_s": 2.9209,
+          "gain_db": -13.91029934499898,
+          "azimuth_deg": -70.0,
+          "elevation_deg": 18.888347908119933,
+          "distance_m": 24.10551942486411,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 2,
+          "seed": 1709625931,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 89.05,
+              "end_s": 92.2
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 2102.1379,
+          "duration_s": 3.1374,
+          "gain_db": -13.2892712705503,
+          "azimuth_deg": -70.0,
+          "elevation_deg": 13.703696557525209,
+          "distance_m": 30.649501812533398,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 1568384740,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 70.3,
+              "end_s": 72.95
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 2162.7007,
+          "duration_s": 4.4687,
+          "gain_db": -13.473775544601384,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 22.668221869625672,
+          "distance_m": 26.642952159476316,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 1614204940,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 97.45,
+              "end_s": 100.55
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 2171.5709,
+          "duration_s": 2.2207,
+          "gain_db": -13.327653066798224,
+          "azimuth_deg": -70.0,
+          "elevation_deg": 25.06033121049076,
+          "distance_m": 19.966333979600797,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 1397019967,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 19.75,
+              "end_s": 22.55
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 2410.8252,
+          "duration_s": 4.4407,
+          "gain_db": -15.747449008857492,
+          "azimuth_deg": -70.0,
+          "elevation_deg": 25.705643269952837,
+          "distance_m": 23.16227980398169,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 888093940,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 49.55,
+              "end_s": 54.75
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 2421.0897999999997,
+          "duration_s": 3.0184,
+          "gain_db": -17.211086350880635,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 25.60043278345072,
+          "distance_m": 32.14682507909764,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 1438566432,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 79.1,
+              "end_s": 82.5
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 2638.3869999999997,
+          "duration_s": 4.2635,
+          "gain_db": -19.643754904568876,
+          "azimuth_deg": -70.0,
+          "elevation_deg": 12.411260082073861,
+          "distance_m": 26.774834327382624,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 3,
+          "seed": 2079834091,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 0.55,
+              "end_s": 3.9
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 2645.6812,
+          "duration_s": 4.1847,
+          "gain_db": -13.122761172645744,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 21.983925977825933,
+          "distance_m": 19.67046296729093,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 2,
+          "seed": 1438237951,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 7.4,
+              "end_s": 10.25
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 2655.9259,
+          "duration_s": 4.3237,
+          "gain_db": -10.828936095293653,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 25.768750964222228,
+          "distance_m": 16.09532164248322,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 229360246,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 89.05,
+              "end_s": 92.2
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 2666.2246,
+          "duration_s": 4.8469,
+          "gain_db": -16.44095652750074,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 26.259010290007677,
+          "distance_m": 24.511534066546695,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 4,
+          "seed": 2030439218,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 59.0,
+              "end_s": 61.55
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 2964.5989,
+          "duration_s": 3.8717,
+          "gain_db": -14.062051682173843,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 16.772802729051023,
+          "distance_m": 22.813591948089712,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 1091909762,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 35.1,
+              "end_s": 38.05
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 3135.051,
+          "duration_s": 4.7138,
+          "gain_db": -11.668932380099994,
+          "azimuth_deg": -70.0,
+          "elevation_deg": 18.29030143062709,
+          "distance_m": 20.123248639826695,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 798519079,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 19.75,
+              "end_s": 22.55
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 3250.4831,
+          "duration_s": 4.9132,
+          "gain_db": -16.433127073005153,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 18.169054240133693,
+          "distance_m": 33.376402364538244,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 1609631803,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 70.3,
+              "end_s": 72.95
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 3341.9473,
+          "duration_s": 3.1101,
+          "gain_db": -20.739531556263195,
+          "azimuth_deg": -70.0,
+          "elevation_deg": 24.43353169490754,
+          "distance_m": 33.53687298765027,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 1835209971,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 97.45,
+              "end_s": 100.55
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 3349.8786,
+          "duration_s": 3.1622,
+          "gain_db": -19.03220035528098,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 12.159721604519973,
+          "distance_m": 31.228119265834703,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 2,
+          "seed": 377123227,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 42.25,
+              "end_s": 45.35
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 3360.081,
+          "duration_s": 2.857,
+          "gain_db": -17.337223526608103,
+          "azimuth_deg": -70.0,
+          "elevation_deg": 26.317234270456172,
+          "distance_m": 21.034551532947706,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 228481345,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 49.55,
+              "end_s": 54.75
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 3369.749,
+          "duration_s": 2.4645,
+          "gain_db": -12.465312261229176,
+          "azimuth_deg": -70.0,
+          "elevation_deg": 27.88606577638631,
+          "distance_m": 15.984684434291944,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 3,
+          "seed": 970040090,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 13.0,
+              "end_s": 15.5
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 3548.9094,
+          "duration_s": 2.1561,
+          "gain_db": -18.615685002820967,
+          "azimuth_deg": -70.0,
+          "elevation_deg": 20.247930468912074,
+          "distance_m": 23.37479726490441,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 2027163106,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 64.45,
+              "end_s": 68.4
+            }
+          ]
+        },
+        {
+          "layer": "event-blackbird",
+          "onset_s": 3556.7637999999997,
+          "duration_s": 4.9403,
+          "gain_db": -12.66245791476974,
+          "azimuth_deg": -35.0,
+          "elevation_deg": 16.366632079105887,
+          "distance_m": 29.778806770840795,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 4,
+          "seed": 34007408,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-771263",
+              "start_s": 89.05,
+              "end_s": 92.2
+            }
+          ]
+        }
+      ]
+    },
+    "event-song-thrush": {
+      "behaviour": "intermittent",
+      "gain_automation": {
+        "base": -8.5,
+        "segments": []
+      },
+      "events": [
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 102.6942,
+          "duration_s": 1.402,
+          "gain_db": -14.320004938737688,
+          "azimuth_deg": -60.0,
+          "elevation_deg": 25.720584391061028,
+          "distance_m": 33.46863189261292,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 3,
+          "seed": 1662353002,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 50.35,
+              "end_s": 51.4
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 108.6217,
+          "duration_s": 1.9976,
+          "gain_db": -3.441115730029831,
+          "azimuth_deg": -20.0,
+          "elevation_deg": 19.439448344343372,
+          "distance_m": 30.417729323153875,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 222303045,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 44.55,
+              "end_s": 45.85
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 247.9436,
+          "duration_s": 0.7866,
+          "gain_db": -9.561142577962709,
+          "azimuth_deg": -20.0,
+          "elevation_deg": 25.627343183777285,
+          "distance_m": 28.461188799167022,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 1810964851,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 26.6,
+              "end_s": 27.35
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 257.5041,
+          "duration_s": 1.2037,
+          "gain_db": -11.836410353984784,
+          "azimuth_deg": -60.0,
+          "elevation_deg": 19.375311473860606,
+          "distance_m": 22.511683880531596,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 2,
+          "seed": 312957637,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 58.1,
+              "end_s": 59.1
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 486.3674,
+          "duration_s": 2.0824,
+          "gain_db": -8.281513608428046,
+          "azimuth_deg": -20.0,
+          "elevation_deg": 23.76647983103603,
+          "distance_m": 20.124986483662365,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 1651607322,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 11.05,
+              "end_s": 12.35
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 659.9233,
+          "duration_s": 1.2953,
+          "gain_db": -11.826524041350595,
+          "azimuth_deg": -60.0,
+          "elevation_deg": 15.622866397242051,
+          "distance_m": 38.200815075907855,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 4,
+          "seed": 1280568192,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 9.6,
+              "end_s": 10.55
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 915.1574,
+          "duration_s": 2.1873,
+          "gain_db": -14.257105690063124,
+          "azimuth_deg": -20.0,
+          "elevation_deg": 23.889077721756102,
+          "distance_m": 30.22753152757253,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 760346329,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 37.05,
+              "end_s": 39.05
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 922.0981,
+          "duration_s": 2.0242,
+          "gain_db": -7.96112885351966,
+          "azimuth_deg": -20.0,
+          "elevation_deg": 29.941651677818705,
+          "distance_m": 31.41570324534501,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 339201012,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 61.7,
+              "end_s": 62.7
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 1316.1709,
+          "duration_s": 1.6936,
+          "gain_db": -9.47623511703927,
+          "azimuth_deg": -20.0,
+          "elevation_deg": 20.040200912155516,
+          "distance_m": 22.942816203016022,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 3,
+          "seed": 511166003,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 22.5,
+              "end_s": 23.65
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 1322.2965,
+          "duration_s": 1.6364,
+          "gain_db": -8.448346777238015,
+          "azimuth_deg": -20.0,
+          "elevation_deg": 23.74637825154103,
+          "distance_m": 27.869772866524908,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 2,
+          "seed": 1846528806,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 39.75,
+              "end_s": 41.25
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 1346.4042,
+          "duration_s": 1.2491,
+          "gain_db": -7.52861002456843,
+          "azimuth_deg": -20.0,
+          "elevation_deg": 28.877001332055915,
+          "distance_m": 22.885214644997088,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 1446193245,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 17.45,
+              "end_s": 18.45
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 1351.757,
+          "duration_s": 1.3595,
+          "gain_db": -11.396091115048193,
+          "azimuth_deg": -20.0,
+          "elevation_deg": 27.53738069911623,
+          "distance_m": 30.702752161383536,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 4,
+          "seed": 673932558,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 4.95,
+              "end_s": 7.0
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 1524.4772,
+          "duration_s": 1.4185,
+          "gain_db": -5.720567706576991,
+          "azimuth_deg": -60.0,
+          "elevation_deg": 20.085131637796508,
+          "distance_m": 30.072899627168873,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 1109232689,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 15.95,
+              "end_s": 17.2
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 1633.9252,
+          "duration_s": 0.7585,
+          "gain_db": -12.26025716020315,
+          "azimuth_deg": -20.0,
+          "elevation_deg": 22.04247817407917,
+          "distance_m": 32.37416369697358,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 1983029638,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 53.6,
+              "end_s": 54.25
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 1713.8013,
+          "duration_s": 1.813,
+          "gain_db": -11.682315859696706,
+          "azimuth_deg": -60.0,
+          "elevation_deg": 23.274537445643478,
+          "distance_m": 31.865715368634312,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 1549042933,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 31.75,
+              "end_s": 32.85
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 1719.9397,
+          "duration_s": 2.1646,
+          "gain_db": -11.887798938118266,
+          "azimuth_deg": -20.0,
+          "elevation_deg": 16.103535785685224,
+          "distance_m": 22.845025997539533,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 260832684,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 47.75,
+              "end_s": 49.25
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 1729.2677,
+          "duration_s": 1.5392,
+          "gain_db": -11.15423931977645,
+          "azimuth_deg": -20.0,
+          "elevation_deg": 18.479616309509524,
+          "distance_m": 36.961706685426805,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 2,
+          "seed": 1712503228,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 54.55,
+              "end_s": 57.7
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 1950.2724,
+          "duration_s": 1.3218,
+          "gain_db": -9.0024008948121,
+          "azimuth_deg": -20.0,
+          "elevation_deg": 16.160926303382684,
+          "distance_m": 28.761027895000385,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 649874334,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 34.25,
+              "end_s": 36.55
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 1957.6579,
+          "duration_s": 0.7416,
+          "gain_db": -6.048727700674803,
+          "azimuth_deg": -60.0,
+          "elevation_deg": 27.09474246152887,
+          "distance_m": 36.36303010503862,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 3,
+          "seed": 287393505,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 31.75,
+              "end_s": 32.85
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 1967.6884,
+          "duration_s": 1.5582,
+          "gain_db": -9.916476029572655,
+          "azimuth_deg": -60.0,
+          "elevation_deg": 15.167256472814707,
+          "distance_m": 27.27543092356177,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 1080083595,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 17.45,
+              "end_s": 18.45
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 2044.0692,
+          "duration_s": 1.9308,
+          "gain_db": -10.792287227952073,
+          "azimuth_deg": -60.0,
+          "elevation_deg": 19.385642191806323,
+          "distance_m": 38.190317665966575,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 256622480,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 9.6,
+              "end_s": 10.55
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 2053.0074,
+          "duration_s": 0.7997,
+          "gain_db": -7.028989227477197,
+          "azimuth_deg": -60.0,
+          "elevation_deg": 27.771985016236517,
+          "distance_m": 28.918169939734042,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 1740138656,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 27.55,
+              "end_s": 28.5
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 2306.7078,
+          "duration_s": 1.3819,
+          "gain_db": -13.156692478405814,
+          "azimuth_deg": -60.0,
+          "elevation_deg": 26.91695027709584,
+          "distance_m": 22.964668876052162,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 232100740,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 0.4,
+              "end_s": 1.75
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 2437.5864,
+          "duration_s": 0.816,
+          "gain_db": -7.9910373884610095,
+          "azimuth_deg": -60.0,
+          "elevation_deg": 24.939346694156765,
+          "distance_m": 28.690712471401568,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 4,
+          "seed": 623390253,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 42.2,
+              "end_s": 43.2
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 2445.0167,
+          "duration_s": 2.1176,
+          "gain_db": -5.082910706784881,
+          "azimuth_deg": -60.0,
+          "elevation_deg": 28.697907449365047,
+          "distance_m": 31.173835658589848,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 353159202,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 61.7,
+              "end_s": 62.7
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 2569.0857,
+          "duration_s": 1.2476,
+          "gain_db": -6.420159581143009,
+          "azimuth_deg": -60.0,
+          "elevation_deg": 15.129227709729895,
+          "distance_m": 28.894519122444013,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 3,
+          "seed": 871673902,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 19.05,
+              "end_s": 20.15
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 2674.0884,
+          "duration_s": 1.7058,
+          "gain_db": -9.11349116294647,
+          "azimuth_deg": -20.0,
+          "elevation_deg": 18.243570514535843,
+          "distance_m": 39.31349330516905,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 2,
+          "seed": 547554646,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 58.1,
+              "end_s": 59.1
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 2683.7258,
+          "duration_s": 0.9931,
+          "gain_db": -11.120638074481825,
+          "azimuth_deg": -20.0,
+          "elevation_deg": 29.376019345250548,
+          "distance_m": 23.99949087753335,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 271230513,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 53.6,
+              "end_s": 54.25
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 2692.2897000000003,
+          "duration_s": 2.0751,
+          "gain_db": -6.270860373901387,
+          "azimuth_deg": -60.0,
+          "elevation_deg": 25.39358781622481,
+          "distance_m": 38.6240947786067,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 1153039076,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 47.75,
+              "end_s": 49.25
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 2958.0744,
+          "duration_s": 1.2304,
+          "gain_db": -15.485650101048837,
+          "azimuth_deg": -20.0,
+          "elevation_deg": 27.11651531090639,
+          "distance_m": 22.382451252796812,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 525484928,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 30.35,
+              "end_s": 31.4
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 2964.1173,
+          "duration_s": 1.444,
+          "gain_db": -8.060029478646221,
+          "azimuth_deg": -60.0,
+          "elevation_deg": 29.7680933644774,
+          "distance_m": 30.46756830490654,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 1693827501,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 44.55,
+              "end_s": 45.85
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 2984.5609999999997,
+          "duration_s": 1.5475,
+          "gain_db": -8.133469220155513,
+          "azimuth_deg": -20.0,
+          "elevation_deg": 27.77239932526346,
+          "distance_m": 21.21928995776252,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 1306928082,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 22.5,
+              "end_s": 23.65
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 2994.527,
+          "duration_s": 1.6631,
+          "gain_db": -8.168099126180149,
+          "azimuth_deg": -60.0,
+          "elevation_deg": 21.379385927825904,
+          "distance_m": 30.639850618322633,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 4,
+          "seed": 542760026,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 37.05,
+              "end_s": 39.05
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 3298.3441000000003,
+          "duration_s": 1.3742,
+          "gain_db": -4.391395010309914,
+          "azimuth_deg": -60.0,
+          "elevation_deg": 19.467608504457022,
+          "distance_m": 30.766708988761295,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 2,
+          "seed": 829224828,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 26.6,
+              "end_s": 27.35
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 3303.9991,
+          "duration_s": 0.7596,
+          "gain_db": -9.673256011311446,
+          "azimuth_deg": -60.0,
+          "elevation_deg": 29.662898402167485,
+          "distance_m": 36.267206729192495,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 400084435,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 8.1,
+              "end_s": 9.1
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 3307.6162,
+          "duration_s": 0.7202,
+          "gain_db": -8.512718416220627,
+          "azimuth_deg": -20.0,
+          "elevation_deg": 23.43180013022311,
+          "distance_m": 20.409008377368703,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 3,
+          "seed": 496108041,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 4.95,
+              "end_s": 7.0
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 3498.48,
+          "duration_s": 1.0179,
+          "gain_db": -12.06565696802863,
+          "azimuth_deg": -20.0,
+          "elevation_deg": 26.351089348256362,
+          "distance_m": 31.77218190518017,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 906300717,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 50.35,
+              "end_s": 51.4
+            }
+          ]
+        },
+        {
+          "layer": "event-song-thrush",
+          "onset_s": 3599.5713,
+          "duration_s": 1.0029,
+          "gain_db": -8.991671632887503,
+          "azimuth_deg": -60.0,
+          "elevation_deg": 15.471975164492621,
+          "distance_m": 30.434681435800442,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 2075874605,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-250863",
+              "start_s": 66.05,
+              "end_s": 68.75
+            }
+          ]
+        }
+      ]
+    },
+    "event-robin": {
+      "behaviour": "intermittent",
+      "gain_automation": {
+        "base": -18.0,
+        "segments": []
+      },
+      "events": [
+        {
+          "layer": "event-robin",
+          "onset_s": 117.9836,
+          "duration_s": 2.1438,
+          "gain_db": -12.93272410707695,
+          "azimuth_deg": 55.0,
+          "elevation_deg": 18.54718249144409,
+          "distance_m": 13.564103614918789,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 3,
+          "seed": 479628741,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 47.95,
+              "end_s": 52.1
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 133.5435,
+          "duration_s": 2.6566,
+          "gain_db": -14.097470037393126,
+          "azimuth_deg": 55.0,
+          "elevation_deg": 10.57870993634338,
+          "distance_m": 13.626386414802884,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 4,
+          "seed": 1550360659,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 76.55,
+              "end_s": 80.45
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 464.4859,
+          "duration_s": 2.3718,
+          "gain_db": -16.574904392584916,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 20.984906128959004,
+          "distance_m": 9.341060719917976,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 1799987053,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 89.4,
+              "end_s": 91.1
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 474.1523,
+          "duration_s": 2.2256,
+          "gain_db": -18.11222105087335,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 9.907702334666197,
+          "distance_m": 9.023834584644714,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 456158450,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 15.65,
+              "end_s": 18.8
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 477.3896,
+          "duration_s": 1.9495,
+          "gain_db": -23.07319889623002,
+          "azimuth_deg": 55.0,
+          "elevation_deg": 10.068653049386223,
+          "distance_m": 7.917075404926595,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 14767832,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 101.7,
+              "end_s": 104.45
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 479.5078,
+          "duration_s": 2.539,
+          "gain_db": -16.34672160691032,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 18.843228376000464,
+          "distance_m": 9.10493914064418,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 2013602174,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 150.45,
+              "end_s": 153.65
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 1050.5923,
+          "duration_s": 2.0273,
+          "gain_db": -22.41684795833573,
+          "azimuth_deg": 55.0,
+          "elevation_deg": 12.532984037772756,
+          "distance_m": 6.110994298763751,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 2,
+          "seed": 1544506038,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 0.5,
+              "end_s": 2.45
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 1220.5287,
+          "duration_s": 1.462,
+          "gain_db": -19.40949579243799,
+          "azimuth_deg": 55.0,
+          "elevation_deg": 17.499497083146466,
+          "distance_m": 12.814117043574004,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 3,
+          "seed": 1983860421,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 84.85,
+              "end_s": 86.9
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 1227.9229,
+          "duration_s": 1.7699,
+          "gain_db": -16.333713437233847,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 15.718209762344113,
+          "distance_m": 13.952236619541655,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 4,
+          "seed": 1232496365,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 63.5,
+              "end_s": 66.2
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 1262.1242,
+          "duration_s": 1.6196,
+          "gain_db": -17.477364090701347,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 12.99984705221881,
+          "distance_m": 12.006548617165794,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 517759019,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 31.15,
+              "end_s": 35.0
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 1268.268,
+          "duration_s": 1.9393,
+          "gain_db": -18.62329393463298,
+          "azimuth_deg": 55.0,
+          "elevation_deg": 21.68578113036183,
+          "distance_m": 13.584711045032643,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 2027119866,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 7.35,
+              "end_s": 10.8
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 1274.1165,
+          "duration_s": 1.6789,
+          "gain_db": -17.77784031923552,
+          "azimuth_deg": 55.0,
+          "elevation_deg": 19.91105952669167,
+          "distance_m": 6.513426378146177,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 1535206878,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 124.8,
+              "end_s": 127.6
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 1280.4231,
+          "duration_s": 1.9395,
+          "gain_db": -12.629668396280152,
+          "azimuth_deg": 55.0,
+          "elevation_deg": 12.791462207188456,
+          "distance_m": 7.084806987188136,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 1338122076,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 109.15,
+              "end_s": 112.45
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 1330.9584,
+          "duration_s": 2.6938,
+          "gain_db": -20.54183846248356,
+          "azimuth_deg": 55.0,
+          "elevation_deg": 18.733778542816953,
+          "distance_m": 7.223643664725111,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 1628847303,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 144.5,
+              "end_s": 146.2
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 1337.741,
+          "duration_s": 2.8311,
+          "gain_db": -19.75365061318677,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 15.280272423397673,
+          "distance_m": 9.789479867349279,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 3,
+          "seed": 223970826,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 131.8,
+              "end_s": 135.55
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 1460.2919,
+          "duration_s": 1.5014,
+          "gain_db": -13.59444721476359,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 20.764403553734944,
+          "distance_m": 7.787701363027476,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 4,
+          "seed": 2041239597,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 89.4,
+              "end_s": 91.1
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 1478.5251,
+          "duration_s": 2.7347,
+          "gain_db": -18.42508238931384,
+          "azimuth_deg": 55.0,
+          "elevation_deg": 10.113245595868255,
+          "distance_m": 13.36853656377434,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 2,
+          "seed": 13265022,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 157.45,
+              "end_s": 160.2
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 1488.3052,
+          "duration_s": 2.6245,
+          "gain_db": -14.259010010098267,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 18.947975665185744,
+          "distance_m": 13.832326696584992,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 144721284,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 24.15,
+              "end_s": 27.55
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 1496.9126,
+          "duration_s": 1.1321,
+          "gain_db": -18.85089950751548,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 10.724431176811912,
+          "distance_m": 13.629449328174395,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 1273683467,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 150.45,
+              "end_s": 153.65
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 1519.7289,
+          "duration_s": 1.795,
+          "gain_db": -23.147789015109986,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 20.056005208372913,
+          "distance_m": 11.659937299772487,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 678067725,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 76.55,
+              "end_s": 80.45
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 1715.5284,
+          "duration_s": 1.578,
+          "gain_db": -20.107506213924353,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 18.815758307943696,
+          "distance_m": 10.576714497288581,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 1208242842,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 0.5,
+              "end_s": 2.45
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 1904.4252,
+          "duration_s": 2.3333,
+          "gain_db": -23.79457550676632,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 13.985009555421037,
+          "distance_m": 7.001750371754229,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 4,
+          "seed": 505063425,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 7.35,
+              "end_s": 10.8
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 1911.8037,
+          "duration_s": 1.4976,
+          "gain_db": -21.226948148156975,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 9.301124877574686,
+          "distance_m": 13.495534888445178,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 3,
+          "seed": 777500775,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 109.15,
+              "end_s": 112.45
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 1918.6602,
+          "duration_s": 2.3761,
+          "gain_db": -22.39194415906019,
+          "azimuth_deg": 55.0,
+          "elevation_deg": 8.660548497250875,
+          "distance_m": 8.10033147250147,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 1618952453,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 84.85,
+              "end_s": 86.9
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 2279.6997,
+          "duration_s": 2.6877,
+          "gain_db": -14.225411440854765,
+          "azimuth_deg": 55.0,
+          "elevation_deg": 14.379513328612484,
+          "distance_m": 10.16468530593633,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 2,
+          "seed": 491609983,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 63.5,
+              "end_s": 66.2
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 2287.7012,
+          "duration_s": 2.5649,
+          "gain_db": -17.971349571561664,
+          "azimuth_deg": 55.0,
+          "elevation_deg": 17.54582380677136,
+          "distance_m": 10.695986466113348,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 118610346,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 76.55,
+              "end_s": 80.45
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 2510.7798000000003,
+          "duration_s": 2.1247,
+          "gain_db": -22.940529520899112,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 8.472432955334371,
+          "distance_m": 9.953527425209149,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 1800389528,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 139.95,
+              "end_s": 142.0
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 2516.4606,
+          "duration_s": 2.915,
+          "gain_db": -21.689901353540066,
+          "azimuth_deg": 55.0,
+          "elevation_deg": 15.96384699954606,
+          "distance_m": 13.631024349672877,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 1894274771,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 131.8,
+              "end_s": 135.55
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 2875.9173,
+          "duration_s": 2.795,
+          "gain_db": -19.64506832730843,
+          "azimuth_deg": 55.0,
+          "elevation_deg": 18.4705281377853,
+          "distance_m": 13.961894889922698,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 529229749,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 47.95,
+              "end_s": 52.1
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 2883.9853000000003,
+          "duration_s": 2.8304,
+          "gain_db": -14.806372596017315,
+          "azimuth_deg": 55.0,
+          "elevation_deg": 12.048290466787055,
+          "distance_m": 12.498241197827884,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 4,
+          "seed": 1363668974,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 101.7,
+              "end_s": 104.45
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 2933.4125,
+          "duration_s": 1.9195,
+          "gain_db": -15.275430791134847,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 11.915949723487913,
+          "distance_m": 7.29302251677189,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 3,
+          "seed": 1903619054,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 150.45,
+              "end_s": 153.65
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 2940.2637,
+          "duration_s": 1.8195,
+          "gain_db": -17.536280534209936,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 9.866466269808909,
+          "distance_m": 13.080177177934555,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 2,
+          "seed": 178750263,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 56.0,
+              "end_s": 58.9
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 2977.5452,
+          "duration_s": 1.754,
+          "gain_db": -12.26742066783644,
+          "azimuth_deg": 55.0,
+          "elevation_deg": 13.776866584683232,
+          "distance_m": 10.836368203430379,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 1315008284,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 40.3,
+              "end_s": 43.9
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 2983.1814999999997,
+          "duration_s": 2.0228,
+          "gain_db": -21.66972885849533,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 8.995879825537932,
+          "distance_m": 11.344031829873504,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 1110987858,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 69.7,
+              "end_s": 72.5
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 3011.7714,
+          "duration_s": 1.3114,
+          "gain_db": -14.449280982039143,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 19.355605521178287,
+          "distance_m": 10.602081995137798,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 742687267,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 0.5,
+              "end_s": 2.45
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 3189.3827,
+          "duration_s": 1.1639,
+          "gain_db": -20.13344922662583,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 20.18674164619808,
+          "distance_m": 10.257671398645922,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 1032250899,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 31.15,
+              "end_s": 35.0
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 3195.8635,
+          "duration_s": 1.1633,
+          "gain_db": -18.58518826607073,
+          "azimuth_deg": 55.0,
+          "elevation_deg": 20.36534049468561,
+          "distance_m": 7.191709422675635,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 520976879,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 109.15,
+              "end_s": 112.45
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 3372.6479,
+          "duration_s": 1.9752,
+          "gain_db": -20.235158160242793,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 20.84095504407105,
+          "distance_m": 8.237979942083143,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 4,
+          "seed": 1512454672,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 63.5,
+              "end_s": 66.2
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 3378.5807,
+          "duration_s": 2.7207,
+          "gain_db": -20.66248509555974,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 20.72246128337404,
+          "distance_m": 8.133371842970476,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 3,
+          "seed": 1954654231,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 144.5,
+              "end_s": 146.2
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 3418.8294,
+          "duration_s": 2.8094,
+          "gain_db": -14.786553019792642,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 10.569207880890144,
+          "distance_m": 6.8766469785295055,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 1329612713,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 164.9,
+              "end_s": 168.2
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 3428.4421,
+          "duration_s": 2.2205,
+          "gain_db": -15.378883623191557,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 17.411277737620548,
+          "distance_m": 6.742056024123959,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 2,
+          "seed": 1863922267,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 89.4,
+              "end_s": 91.1
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 3563.2206,
+          "duration_s": 2.496,
+          "gain_db": -15.937777014502247,
+          "azimuth_deg": 55.0,
+          "elevation_deg": 8.072669371782052,
+          "distance_m": 8.300310477649532,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 440543206,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 131.8,
+              "end_s": 135.55
+            }
+          ]
+        },
+        {
+          "layer": "event-robin",
+          "onset_s": 3571.0951,
+          "duration_s": 2.5727,
+          "gain_db": -15.800529481624704,
+          "azimuth_deg": 10.0,
+          "elevation_deg": 9.296127353935262,
+          "distance_m": 6.937017928041553,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 417700073,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-350594",
+              "start_s": 139.95,
+              "end_s": 142.0
+            }
+          ]
+        }
+      ]
+    },
+    "event-wren": {
+      "behaviour": "intermittent",
+      "gain_automation": {
+        "base": -14.0,
+        "segments": []
+      },
+      "events": [
+        {
+          "layer": "event-wren",
+          "onset_s": 165.4915,
+          "duration_s": 1.5413,
+          "gain_db": -15.18567907598231,
+          "azimuth_deg": -40.0,
+          "elevation_deg": 7.410148277131095,
+          "distance_m": 9.958283274207961,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 3,
+          "seed": 1568527569,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 173.5,
+              "end_s": 174.1
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 281.7224,
+          "duration_s": 0.9323,
+          "gain_db": -15.495049323367477,
+          "azimuth_deg": -75.0,
+          "elevation_deg": -3.888468388045427,
+          "distance_m": 5.702169474097459,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 56561098,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 145.65,
+              "end_s": 146.4
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 473.9989,
+          "duration_s": 1.1904,
+          "gain_db": -10.225106846426375,
+          "azimuth_deg": -75.0,
+          "elevation_deg": 4.017763548348886,
+          "distance_m": 11.522975740799367,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 109852365,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 46.95,
+              "end_s": 47.7
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 478.9993,
+          "duration_s": 1.7139,
+          "gain_db": -16.677348393125406,
+          "azimuth_deg": -40.0,
+          "elevation_deg": 9.099721934366762,
+          "distance_m": 7.466711743544577,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 8,
+          "seed": 365508435,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 181.1,
+              "end_s": 181.8
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 483.305,
+          "duration_s": 1.8281,
+          "gain_db": -14.332777336117298,
+          "azimuth_deg": -75.0,
+          "elevation_deg": 1.7387056567084418,
+          "distance_m": 9.823748087253605,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 1189257557,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 72.55,
+              "end_s": 73.2
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 748.1026,
+          "duration_s": 0.912,
+          "gain_db": -15.02200334879911,
+          "azimuth_deg": -75.0,
+          "elevation_deg": -2.3912840643478384,
+          "distance_m": 6.014000203424977,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 1648663250,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 183.05,
+              "end_s": 184.05
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 750.8275,
+          "duration_s": 1.9535,
+          "gain_db": -13.813678221583867,
+          "azimuth_deg": -40.0,
+          "elevation_deg": -4.69332893491481,
+          "distance_m": 11.738766389451527,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 9,
+          "seed": 581038273,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 213.95,
+              "end_s": 215.2
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 943.8808,
+          "duration_s": 0.6325,
+          "gain_db": -15.415499277588465,
+          "azimuth_deg": -40.0,
+          "elevation_deg": 2.5037952655255276,
+          "distance_m": 7.877297763450662,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 2,
+          "seed": 779871864,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 182.15,
+              "end_s": 182.8
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 1158.6294,
+          "duration_s": 1.7654,
+          "gain_db": -10.139907656857226,
+          "azimuth_deg": -40.0,
+          "elevation_deg": -0.0377304478320073,
+          "distance_m": 4.001225249324726,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 1665388413,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 120.25,
+              "end_s": 123.05
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 1161.4644,
+          "duration_s": 1.402,
+          "gain_db": -13.966242678464493,
+          "azimuth_deg": -40.0,
+          "elevation_deg": 8.178811455641112,
+          "distance_m": 9.538386077809719,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 264664508,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 92.85,
+              "end_s": 93.95
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 1165.1901,
+          "duration_s": 1.5925,
+          "gain_db": -17.822876163010186,
+          "azimuth_deg": -40.0,
+          "elevation_deg": 9.392199710696296,
+          "distance_m": 9.538292972418581,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 4,
+          "seed": 1299134700,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 25.65,
+              "end_s": 26.45
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 1190.0015,
+          "duration_s": 1.3025,
+          "gain_db": -13.302701373136886,
+          "azimuth_deg": -40.0,
+          "elevation_deg": 5.270532438309584,
+          "distance_m": 5.4676318641835815,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 56479594,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 179.25,
+              "end_s": 179.9
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 1193.9931,
+          "duration_s": 1.1139,
+          "gain_db": -14.140801167104843,
+          "azimuth_deg": -75.0,
+          "elevation_deg": 6.948994608775166,
+          "distance_m": 6.842585019369297,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 8,
+          "seed": 2030001440,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 118.6,
+              "end_s": 119.65
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 1249.4325,
+          "duration_s": 0.9614,
+          "gain_db": -12.1760973382651,
+          "azimuth_deg": -75.0,
+          "elevation_deg": 9.687825380046185,
+          "distance_m": 7.140283632937266,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 1065137648,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 104.35,
+              "end_s": 104.95
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 1252.0705,
+          "duration_s": 1.4332,
+          "gain_db": -12.722935691427626,
+          "azimuth_deg": -40.0,
+          "elevation_deg": -1.0478861823199948,
+          "distance_m": 9.070735872545566,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 1670503025,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 134.05,
+              "end_s": 136.05
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 1417.3129,
+          "duration_s": 1.264,
+          "gain_db": -14.676415371699726,
+          "azimuth_deg": -40.0,
+          "elevation_deg": 3.619016853320929,
+          "distance_m": 9.574163912533077,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 911204077,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 52.95,
+              "end_s": 54.65
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 1421.1633,
+          "duration_s": 1.4454,
+          "gain_db": -15.922850716933853,
+          "azimuth_deg": -75.0,
+          "elevation_deg": 8.124832805925926,
+          "distance_m": 10.18081494195857,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 2,
+          "seed": 904163451,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 186.0,
+              "end_s": 186.6
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 1632.2243,
+          "duration_s": 1.406,
+          "gain_db": -13.202217446485474,
+          "azimuth_deg": -40.0,
+          "elevation_deg": -3.7872956830704485,
+          "distance_m": 5.189927330080191,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 577764367,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 88.45,
+              "end_s": 89.75
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 1635.2303,
+          "duration_s": 0.9027,
+          "gain_db": -16.012398226950857,
+          "azimuth_deg": -40.0,
+          "elevation_deg": 4.452985031934851,
+          "distance_m": 11.266081354723582,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 1545313423,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 147.05,
+              "end_s": 148.55
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 2441.3192,
+          "duration_s": 1.0258,
+          "gain_db": -15.6265313205423,
+          "azimuth_deg": -40.0,
+          "elevation_deg": 1.4506837546782558,
+          "distance_m": 9.016045483972349,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 756590567,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 118.6,
+              "end_s": 119.65
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 2444.9135,
+          "duration_s": 0.7716,
+          "gain_db": -14.686751149259782,
+          "azimuth_deg": -75.0,
+          "elevation_deg": -0.12440749510954974,
+          "distance_m": 10.715898828650605,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 4,
+          "seed": 1488653593,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 173.5,
+              "end_s": 174.1
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 2449.1885,
+          "duration_s": 0.8799,
+          "gain_db": -10.423233608115773,
+          "azimuth_deg": -40.0,
+          "elevation_deg": -3.057828963191268,
+          "distance_m": 11.097468903786865,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 8,
+          "seed": 1409663310,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 46.95,
+              "end_s": 47.7
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 2615.6542,
+          "duration_s": 1.5563,
+          "gain_db": -15.285724093951032,
+          "azimuth_deg": -40.0,
+          "elevation_deg": -3.276902593805458,
+          "distance_m": 9.833612055794212,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 460645496,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 52.95,
+              "end_s": 54.65
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 2619.2644,
+          "duration_s": 1.2687,
+          "gain_db": -15.855329653944274,
+          "azimuth_deg": -40.0,
+          "elevation_deg": 4.450014078150575,
+          "distance_m": 10.60151505773009,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 1913295596,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 145.65,
+              "end_s": 146.4
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 2819.8217,
+          "duration_s": 1.4941,
+          "gain_db": -8.596705083205585,
+          "azimuth_deg": -75.0,
+          "elevation_deg": -2.9965523016811186,
+          "distance_m": 11.391151961692543,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 2,
+          "seed": 464085770,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 182.15,
+              "end_s": 182.8
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 2824.1584000000003,
+          "duration_s": 0.9413,
+          "gain_db": -11.47025954443299,
+          "azimuth_deg": -75.0,
+          "elevation_deg": -2.9930123425347737,
+          "distance_m": 9.910537581759263,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 40240016,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 125.75,
+              "end_s": 126.4
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 2827.5361000000003,
+          "duration_s": 1.1757,
+          "gain_db": -16.902030934005232,
+          "azimuth_deg": -75.0,
+          "elevation_deg": -3.8816208315120275,
+          "distance_m": 8.899512392041192,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 999288017,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 54.8,
+              "end_s": 55.7
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 2851.9047,
+          "duration_s": 1.6232,
+          "gain_db": -15.366348009879852,
+          "azimuth_deg": -75.0,
+          "elevation_deg": 4.407405312153128,
+          "distance_m": 4.000363141156062,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 4,
+          "seed": 1950842546,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 179.25,
+              "end_s": 179.9
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 2856.5223,
+          "duration_s": 0.8867,
+          "gain_db": -15.88906193786222,
+          "azimuth_deg": -40.0,
+          "elevation_deg": -2.741398474629678,
+          "distance_m": 8.794737727259518,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 2049973516,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 147.05,
+              "end_s": 148.55
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 2859.1521000000002,
+          "duration_s": 1.8565,
+          "gain_db": -18.00378697705697,
+          "azimuth_deg": -75.0,
+          "elevation_deg": 4.887809960339569,
+          "distance_m": 5.02298808705335,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 311365328,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 25.65,
+              "end_s": 26.45
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 2880.3311000000003,
+          "duration_s": 1.6644,
+          "gain_db": -11.328458848565552,
+          "azimuth_deg": -75.0,
+          "elevation_deg": -1.2238968068549771,
+          "distance_m": 9.165499174406401,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 147294789,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 180.15,
+              "end_s": 180.95
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 2885.7825000000003,
+          "duration_s": 0.5328,
+          "gain_db": -10.772371643350606,
+          "azimuth_deg": -75.0,
+          "elevation_deg": 0.4236267453012499,
+          "distance_m": 10.962895012843344,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 3,
+          "seed": 370103883,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 80.4,
+              "end_s": 81.7
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 2889.3319,
+          "duration_s": 1.5058,
+          "gain_db": -11.698871044876404,
+          "azimuth_deg": -75.0,
+          "elevation_deg": 6.334819003373198,
+          "distance_m": 5.4753528664668965,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 8,
+          "seed": 1844511241,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 144.0,
+              "end_s": 144.6
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 2921.3724,
+          "duration_s": 1.7154,
+          "gain_db": -13.664340506384805,
+          "azimuth_deg": -40.0,
+          "elevation_deg": 7.357101048265794,
+          "distance_m": 6.593981981778294,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 2,
+          "seed": 1078139585,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 43.35,
+              "end_s": 44.65
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 2926.5644,
+          "duration_s": 1.143,
+          "gain_db": -15.380523549565071,
+          "azimuth_deg": -75.0,
+          "elevation_deg": -1.3779863504130985,
+          "distance_m": 11.842244593215186,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 1836359417,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 116.8,
+              "end_s": 117.65
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 3376.6504,
+          "duration_s": 1.3226,
+          "gain_db": -17.25403559682309,
+          "azimuth_deg": -40.0,
+          "elevation_deg": 1.050056013661211,
+          "distance_m": 4.8427562197628955,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 1629492290,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 88.45,
+              "end_s": 89.75
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 3465.3068000000003,
+          "duration_s": 0.9497,
+          "gain_db": -10.820937098705631,
+          "azimuth_deg": -75.0,
+          "elevation_deg": -3.906545725633019,
+          "distance_m": 9.227454836206167,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 9,
+          "seed": 1108179081,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 3.9,
+              "end_s": 5.65
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 3467.7392,
+          "duration_s": 0.6512,
+          "gain_db": -11.4788582285987,
+          "azimuth_deg": -40.0,
+          "elevation_deg": 5.186719682778484,
+          "distance_m": 9.017060794380892,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 772362356,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 175.2,
+              "end_s": 175.95
+            }
+          ]
+        },
+        {
+          "layer": "event-wren",
+          "onset_s": 3568.176,
+          "duration_s": 1.6299,
+          "gain_db": -17.07012176358407,
+          "azimuth_deg": -40.0,
+          "elevation_deg": 6.49588556432094,
+          "distance_m": 7.838421789516005,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 3,
+          "seed": 109250327,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "wren-first215",
+              "start_s": 186.0,
+              "end_s": 186.6
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

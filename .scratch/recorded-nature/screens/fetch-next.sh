@@ -14,6 +14,8 @@ set -u
 screens=${0:A:h}
 cd ~/Sites/aura-studio || { echo "No ~/Sites/aura-studio." >&2; exit 1; }
 set -a; . ./.env; set +a
+# `freesound login > token.sh` writes the 24 h OAuth token there; take it over `.env`'s when present.
+if [[ -s token.sh ]]; then set -a; . ./token.sh; set +a; fi
 if [[ -z ${FREESOUND_API_KEY:-} || -z ${FREESOUND_OAUTH_TOKEN:-} ]]; then
   echo "FREESOUND_API_KEY and FREESOUND_OAUTH_TOKEN must be in ~/Sites/aura-studio/.env." >&2
   exit 1
@@ -31,6 +33,7 @@ PY
 while IFS=$'\t' read -r id tags segments; do
   [[ -z $id || $id == \#* ]] && continue
   files=(assets/originals/fs-$id.*(N))
+  files=(${files:#*.part})   # a killed download leaves .part: never mistake it for the original
   if (( ${#files} > 0 )); then
     echo "= fs-$id already downloaded"
   else
@@ -39,7 +42,8 @@ while IFS=$'\t' read -r id tags segments; do
       python3 -c 'import json,sys; print(json.load(sys.stdin)["type"])') || exit 1
     file=assets/originals/fs-$id.$ext
     echo "+ fs-$id ($tags) downloading…"
-    code=$(curl -sS -L --retry 3 --retry-delay 5 -w '%{http_code}' -o "$file.part" \
+    code=$(curl -sS -L --http1.1 --retry 5 --retry-all-errors --retry-delay 5 \
+      -w '%{http_code}' -o "$file.part" \
       -H "Authorization: Bearer $FREESOUND_OAUTH_TOKEN" \
       "https://freesound.org/apiv2/sounds/$id/download/")
     if [[ $code != 200 ]]; then
