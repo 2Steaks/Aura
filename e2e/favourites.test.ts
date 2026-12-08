@@ -47,7 +47,7 @@ for (const engine of ENGINES) {
       });
 
       it('a one-tap favourite, the category and its chosen Soundscape survive a reload', async () => {
-        await tap(harness, page.getByRole('button', { name: 'Soft Noise' }));
+        await tap(harness, page.getByRole('button', { name: 'Coloured noise' }));
         await until(page, (state) => state.playback === 'playing');
         await tap(harness, page.getByRole('button', { name: 'Save as favourite' }));
         // Polled on a timer: the confirmation lasts only a few seconds.
@@ -60,7 +60,7 @@ for (const engine of ENGINES) {
         await page.reload();
         await page.getByRole('radio', { name: 'Focus', checked: true }).waitFor();
         assert.equal(
-          await page.getByRole('button', { name: 'Soft Noise' }).getAttribute('aria-current'),
+          await page.getByRole('button', { name: 'Coloured noise' }).getAttribute('aria-current'),
           'true',
         );
         await page.getByRole('button', { name: 'Play' }).waitFor();

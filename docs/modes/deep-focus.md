@@ -149,7 +149,7 @@ sound becomes distant.
 - Scene dwell may be too long for the first ten minutes; consider a slightly shorter first
   dwell.
 
-## Soft Noise (second Soundscape, 2026-11-29)
+## Coloured noise (second Soundscape, 2026-11-29)
 
 **Why it exists.** For working inside a steady bed of sound rather than over music: a coloured-noise Soundscape, at the owner's request, balanced between dark and bright (the middle of the colour range is the setting they use). It's the noise-led counterpart to the flagship's held chords, inside the same Mode, limits and restraint.
 
@@ -161,7 +161,7 @@ sound becomes distant.
 - **Its own Scenes** ([ADR 0018](../adr/0018-presets-may-bring-their-own-scenes.md)): Middle (weight 1), Darker (noise brightness 0.4), Lighter (0.58) and Slow swell, on the Mode's 150–360 s dwell and 30–60 s ramps. The colour drifts a little either side of the middle, never far.
 - **Harmony** is present only because the schema requires it; nothing voices it.
 - **Colour control** (Sound controls → Colour, Dark to Bright). The slider's centre is the design's middle (noise brightness 0.5); its ends are 0, deep brown (centroid about 270 Hz), and 0.75, brighter (about 600 Hz). Set, the colour holds against the Scenes; untouched, it drifts. Remembered per Soundscape, and a favourite saved afterwards keeps it.
-- **Its own presence ceiling at the bright end.** The middle measures 2.0–2.6% in 2–5 kHz; the bright end 4–4.6%, past Deep Focus's 3%. Soft Noise's bright end is allowed up to 5% (`SOFT_NOISE_MAX_PRESENCE`), its defaults still within 3%.
+- **Its own presence ceiling at the bright end.** The middle measures 2.0–2.6% in 2–5 kHz; the bright end 4–4.6%, past Deep Focus's 3%. Coloured noise's bright end is allowed up to 5% (`SOFT_NOISE_MAX_PRESENCE`), its defaults still within 3%.
 - **Listening log, colour.** 2026-11-29, owner, comparing 0.25, 0.50, 0.54, 0.65 and 0.75: "0.75 I guess, but that sounded the same." The bright clips were close together (centroid about 480–600 Hz) and the change sits mostly in the lows and low-mids, which laptop and phone speakers barely reproduce; so the range was widened to 0–0.75 (centroid 270–600 Hz) rather than only raised. Worth a check on headphones.
 
 **Listening log.** 2026-11-29, owner: first version (noise over a faint low drone at 41–49 Hz): "the noise sounds great, but I want the undertone removed"; "it should just be organic noise". The drone was removed; the noise is unchanged.
@@ -170,10 +170,10 @@ sound becomes distant.
 
 **Listen for** (`renders/audition-deep-focus.soft-noise-*.wav`): whether the slow colour drift is felt over minutes rather than heard happening; any hiss, whoosh or pumping; fatigue after 15 minutes.
 
-## Soft Noise's Colour field (2026-11-30, soundscape-library ticket 03)
+## Coloured noise's Colour field (2026-11-30, soundscape-library ticket 03)
 
 A square field and one marker (the noise icon) in place of the Colour slider. The ticket
-suggested reusing the Nature grid's cells of noise colours; Soft Noise has only two bands
+suggested reusing the Nature grid's cells of noise colours; Coloured noise has only two bands
 (pink around 900 Hz, brown around 320 Hz), and an air band would break Deep Focus's presence
 limit, so the field is two continuous axes instead, over one marker-drag component shared with
 the Nature blender (`usePadDrag`):
@@ -184,7 +184,7 @@ the Nature blender (`usePadDrag`):
 | Down: Light → Deep | `organic-noise.low` | 0 → 1 (the brown band −18 dB → +6 dB) | 0.5, the design |
 
 `low` holds the loudness as it moves (`lowLevelling`, from a measured 77% loudness share for
-the brown band): across the field Soft Noise measures −19.5 to −20.2 LUFS where it would
+the brown band): across the field Coloured noise measures −19.5 to −20.2 LUFS where it would
 otherwise swing from −26 to −15. Both glide (1–2 s), so a fast drag has no click
 (`soft-noise.test.ts`). With the rumble taken out, the share in 2–5 kHz grows: 17% at the light,
 bright corner, held to its own ceiling (`SOFT_NOISE_LIGHT_MAX_PRESENCE`, 20%). The dark, deep

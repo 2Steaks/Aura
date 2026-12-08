@@ -82,7 +82,7 @@ for (const engine of ENGINES) {
         const faded = await until(page, (each) => each.engine?.playing === false);
         assert.equal(faded.engine?.mode, 'relax');
         assert.equal(await page.getByRole('button', { name: 'Play' }).count(), 0);
-        await tap(harness, page.getByRole('button', { name: 'Soft Noise' }));
+        await tap(harness, page.getByRole('button', { name: 'Coloured noise' }));
         await until(
           page,
           (each) => each.engine?.preset === 'deep-focus.soft-noise' && each.playback === 'playing',

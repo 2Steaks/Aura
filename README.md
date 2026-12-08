@@ -29,7 +29,7 @@ npm run preview    # serves dist/ at http://localhost:4173
 3. **Pause** fades the sound out; **Play** brings it back. Switching category while playing cross-fades to the Soundscape chosen there, or fades out if none is.
 4. Tap **Sound controls** (the sliders beside Play) to shape what's playing. Each Soundscape shows only its own controls:
    - music Soundscapes: **Intensity**, **Texture**, **Movement** and an optional **Beat**;
-   - **Soft Noise** (Focus): a **Colour** field, darker to brighter and lighter to deeper;
+   - **Coloured noise** (Focus): a **Colour** field, darker to brighter and lighter to deeper;
    - **Nature** (Relax): a grid of nine outdoor sounds (birds, brook, rain, leaves, wind, thunder, bonfire, crickets, waves). Drag the marker to blend them.
 
    Volume and a **timer** are always there. Sleep's timer sits on the main screen and winds the sound down gently before it stops.

@@ -7,6 +7,10 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 ## [Unreleased]
 
 ### Changed
+- **Soft Noise is now called Coloured noise.** Same sound and the same Colour control; your saved choices carry over.
+- **Smoother on phones:** music layers a Soundscape isn't using no longer run silently underneath it, and the battery saver's reverb rests when nothing is sent to it. Coloured noise needs about a third less processing (two thirds of what it did with battery saver on), so it should no longer break up when the phone is busy with something else.
+
+### Changed
 - **Pieces arrive from aura-studio as one package** (ADR 0030), for whoever builds AURA: `npm run import-piece -- <piece>.aura.zip` imports, checks, levels, compares and verifies in one step, with the words and icon chosen in the studio. AURA no longer makes sound: the tools that rendered the beat's hits and recorded sets moved to aura-studio, and the `aura-studio` skill is that repo's. Nothing changes for the listener.
 - **Nothing plays until you choose a Soundscape.** Each category shows its Soundscapes as tiles; tap one to play it. Play, Sound controls and Save as favourite appear once a Soundscape is chosen in the category you're looking at, and each category remembers its choice. A category with no Soundscapes (Sleep and ADHD, for now) shows nothing to play. Switching category while playing moves to that category's chosen Soundscape, or fades out if it has none. The lock screen's play resumes only a chosen Soundscape.
 - **Leaves becomes Windy forest:** the synthesised leaves are gone; the cell now plays a real recording of strong wind through a deciduous wood, gusting as it was recorded.

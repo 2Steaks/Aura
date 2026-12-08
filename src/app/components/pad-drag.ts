@@ -1,5 +1,5 @@
 /**
- * Dragging a marker over a 2D pad, shared by the Nature blender and Soft Noise's Colour field:
+ * Dragging a marker over a 2D pad, shared by the Nature blender and Coloured noise's Colour field:
  * the pointer is captured on press, the engine follows at most once a frame while it moves, and
  * the position is committed (told to the engine and remembered) on release. While held, the
  * marker shows where the finger is.

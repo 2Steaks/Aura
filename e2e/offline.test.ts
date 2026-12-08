@@ -59,7 +59,7 @@ describe('offline app shell', () => {
     assert.ok(level > -60, `expected sound offline, measured ${level} dBFS`);
     // And the Listening view itself boots offline.
     await page.goto(harness.url);
-    await page.getByRole('button', { name: 'Soft Noise' }).waitFor();
+    await page.getByRole('button', { name: 'Coloured noise' }).waitFor();
     await context.close();
   });
 
@@ -73,7 +73,7 @@ describe('offline app shell', () => {
       if (url.origin !== harness.url) foreign.push(request.url());
     });
     await page.goto(harness.url);
-    await page.getByRole('button', { name: 'Soft Noise' }).click();
+    await page.getByRole('button', { name: 'Coloured noise' }).click();
     await page.getByRole('button', { name: 'Pause' }).waitFor();
     await page.waitForTimeout(3000);
     await page.getByRole('button', { name: 'Menu' }).click();

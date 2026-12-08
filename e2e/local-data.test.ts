@@ -61,7 +61,7 @@ for (const engine of ENGINES) {
         const page = await context.newPage();
         const checkNetwork = guardNetwork(page, harness.url);
         await page.goto(harness.url);
-        await tap(harness, page.getByRole('button', { name: 'Soft Noise' }));
+        await tap(harness, page.getByRole('button', { name: 'Coloured noise' }));
         await until(async () => (await playback(page)) === 'playing');
         for (const name of ['Sleep', 'Relax']) {
           await tap(harness, page.getByRole('radio', { name }));

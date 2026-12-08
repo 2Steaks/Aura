@@ -2,7 +2,7 @@
  * The playing Soundscape's own controls (ADR 0023), and only those, then volume and the timer,
  * which belong to the app. Intensity, texture and movement are the engine's macros: the UI only
  * sets their value, and sound design decides what each moves in every Mode; remembered per Mode.
- * Colour (Soft Noise) is remembered per Soundscape. The beat (ADR 0019): on or off, its Style,
+ * Colour (Coloured noise) is remembered per Soundscape. The beat (ADR 0019): on or off, its Style,
  * tempo and level, which set the Pulse Layer, remembered per Soundscape. Then the Nature
  * blender, then a aura-studio piece's layers (ADR 0027), one level each, remembered per
  * piece. Volume is loudness alone, the same across Modes.
@@ -88,7 +88,7 @@ export function SoundControls({ mode, id }: SoundControlsProps) {
     settings.save({ ...saved, colours: { ...saved.colours, [presetId]: value } });
   }
 
-  /** Soft Noise's Colour field: both axes to the engine; remembered when it settles. */
+  /** Coloured noise's Colour field: both axes to the engine; remembered when it settles. */
   function moveField({ x, y }: PadPosition) {
     if (!colour?.depth) return;
     audio.setParameter(colour.parameter, toParameter(colour, x));

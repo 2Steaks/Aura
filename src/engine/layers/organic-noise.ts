@@ -40,7 +40,7 @@ const PARAMETERS: Record<NoiseParameter, ParameterDefinition> = {
   movement: { unit: 'ratio', min: 0, max: 1, default: 0.6, smoothingSeconds: 2 },
   /**
    * How much of the low band (the brown `wind` band) is in: 0.5 is as designed, 0 sets it
-   * `LOW_FLOOR_DB` back, 1 brings it `LOW_CEILING_DB` forward (Soft Noise's Colour field).
+   * `LOW_FLOOR_DB` back, 1 brings it `LOW_CEILING_DB` forward (Coloured noise's Colour field).
    */
   low: { unit: 'ratio', min: 0, max: 1, default: 0.5, smoothingSeconds: 1 },
 };
@@ -119,7 +119,7 @@ export function lowBandGain(low: number): number {
 /** The band `low` scales. */
 const LOW_BAND: BandId = 'wind';
 /**
- * The low band's share of the noise's loudness at its design level, measured on Soft Noise
+ * The low band's share of the noise's loudness at its design level, measured on Coloured noise
  * (the one Soundscape that exposes `low`): at `low` 0 and 1 it lands within 0.5 dB of the
  * model. `lowLevelling` holds the loudness as the band moves, so `low` changes the colour, not
  * the level.

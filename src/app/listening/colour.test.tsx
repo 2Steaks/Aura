@@ -1,5 +1,5 @@
 /**
- * The Colour control (Soft Noise) through the whole App: the slider appears only for a
+ * The Colour control (Coloured noise) through the whole App: the slider appears only for a
  * Soundscape that declares one; moving it sets that Soundscape's colour Parameter as an override
  * within its range and remembers it; coming back to the Soundscape later puts it back.
  */
@@ -20,13 +20,13 @@ async function playSoftNoise() {
   await page.getByRole('radio', { name: 'Focus' }).click();
   await page
     .getByRole('list', { name: 'Focus Soundscapes' })
-    .getByRole('button', { name: 'Soft Noise' })
+    .getByRole('button', { name: 'Coloured noise' })
     .click();
   if (open) await controls.click();
 }
 
-describe('Colour (Soft Noise)', () => {
-  it('appears only for Soft Noise, sets its colour within range, and is remembered', async () => {
+describe('Colour (Coloured noise)', () => {
+  it('appears only for Coloured noise, sets its colour within range, and is remembered', async () => {
     const test = await renderApp({ settings: { mode: 'deep-focus' } });
     await page.getByRole('button', { name: 'Play' }).click();
     await until(() => test.engine()?.getState().playing === true);
@@ -73,7 +73,7 @@ describe('Colour (Soft Noise)', () => {
     expect(test.engine()?.getState().overrides.parameters[COLOUR]).toBeUndefined();
   });
 
-  it('is a field for Soft Noise: down it, how much of the low band; both remembered', async () => {
+  it('is a field for Coloured noise: down it, how much of the low band; both remembered', async () => {
     const test = await renderApp({ settings: { mode: 'deep-focus' } });
     await page.getByRole('button', { name: 'Play' }).click();
     await until(() => test.engine()?.getState().playing === true);

@@ -14,7 +14,7 @@ If the system stops the sound (a phone call, another app taking the audio, the b
 
 The home screen shows four categories, each with its icon: **ADHD, Sleep, Focus and Relax**. Above them sit the chosen category's Soundscapes, a tile each with its own icon and name. Nothing plays until you choose one: tap a tile and it plays, and the category remembers it. Play, Sound controls and Save as favourite appear once a Soundscape is chosen there. A category with no Soundscapes yet (Sleep and ADHD for now) shows nothing to play. On a computer, the number keys 1–4 choose a category in that order.
 
-Today Focus offers **Soft Noise**, and Relax offers **Nature** and **Warm Chords and Birdsong**. The descriptions below are each category's sound world, which its Soundscapes build on.
+Today Focus offers **Coloured noise**, and Relax offers **Nature** and **Warm Chords and Birdsong**. The descriptions below are each category's sound world, which its Soundscapes build on.
 
 Each category (a Mode) is its own sound world, not the same sound at a different speed:
 
@@ -27,12 +27,12 @@ Switching category while playing cross-fades into the Soundscape chosen there ov
 
 ## Sound controls
 
-Tap **Sound controls** under the Play button. Each Soundscape shows only its own controls: the music Soundscapes have Intensity, Texture, Movement and the beat; Soft Noise has only its Colour; Nature has only its blender. Volume and the timer are always there.
+Tap **Sound controls** under the Play button. Each Soundscape shows only its own controls: the music Soundscapes have Intensity, Texture, Movement and the beat; Coloured noise has only its Colour; Nature has only its blender. Volume and the timer are always there.
 
 - **Intensity**: from recessive to present.
 - **Texture**: from smooth to grainy.
 - **Movement**: from still to evolving.
-- **Colour** (Soft Noise only): a field with the noise icon on it. Drag it left for darker noise and right for brighter; up for lighter (less of the low rumble) and down for deeper (more of it). The loudness stays the same wherever you put it. The centre is the design's own colour; untouched, the colour drifts slowly, and once set it stays where you put it. With a keyboard or screen reader, the field is two sliders, Colour and Depth.
+- **Colour** (Coloured noise only): a field with the noise icon on it. Drag it left for darker noise and right for brighter; up for lighter (less of the low rumble) and down for deeper (more of it). The loudness stays the same wherever you put it. The centre is the design's own colour; untouched, the colour drifts slowly, and once set it stays where you put it. With a keyboard or screen reader, the field is two sliders, Colour and Depth.
 - **Volume**.
 - **Beat**: off unless you switch it on. Then choose **Heartbeat** (a muted frame drum, a double thump), **Soft pulse** (marimba notes in the Mode's key) or **Minimal** (a cajon, shaker and claves), its **Tempo** and its **Beat level**. In Deep Focus the drums are a soft drum machine instead. The hits are recordings; the rhythm is AURA's own, steady while each hit varies a little.
 - **Nature** (the Nature Soundscape in Relax): outdoor sounds alone, no music. Drag the marker across the grid of nine (birds, brook, crickets; windy forest, wind, thunder; bonfire, rain, waves); the sounds around it blend, up to four at once, and a tap in the middle of a square plays that sound alone. Volume sets how loud it is. Where you leave the marker is remembered. Rain, the brook and the windy forest are real recordings: each downloads the first time you visit its square, then plays offline. The music Soundscapes no longer have nature under them.

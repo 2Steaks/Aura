@@ -57,7 +57,7 @@ for (const engine of ENGINES) {
         page = await harness.browser.newPage();
         checkNetwork = guardNetwork(page, harness.url);
         await page.goto(harness.url);
-        await tap(harness, page.getByRole('button', { name: 'Soft Noise' }));
+        await tap(harness, page.getByRole('button', { name: 'Coloured noise' }));
         await until(page, (state) => state.playback === 'playing');
       });
       after(async () => {
@@ -75,7 +75,7 @@ for (const engine of ENGINES) {
         );
         await tap(harness, page.getByRole('radio', { name: 'Focus' }));
         const state = await until(page, (each) => each.engine?.preset === 'deep-focus.soft-noise');
-        assert.equal(state.engine?.playing, true, 'Soft Noise playing');
+        assert.equal(state.engine?.playing, true, 'Coloured noise playing');
       });
 
       it('volume lowers the actual output', async () => {

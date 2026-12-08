@@ -23,16 +23,16 @@ describe('the Soundscape row', () => {
     await expect
       .element(focus.getByRole('button', { name: 'Steady and deep' }))
       .toHaveAttribute('aria-current', 'true');
-    await expect.element(focus.getByRole('button', { name: 'Soft Noise' })).toBeVisible();
+    await expect.element(focus.getByRole('button', { name: 'Coloured noise' })).toBeVisible();
   });
 
   it('a tap plays that Soundscape and marks it', async () => {
     const test = await renderApp({ settings: { mode: 'deep-focus' } });
-    await row('Focus').getByRole('button', { name: 'Soft Noise' }).click();
+    await row('Focus').getByRole('button', { name: 'Coloured noise' }).click();
     await until(() => test.engine()?.getState().playing === true);
     expect(test.engine()?.getState().preset).toBe('deep-focus.soft-noise');
     await expect
-      .element(row('Focus').getByRole('button', { name: 'Soft Noise' }))
+      .element(row('Focus').getByRole('button', { name: 'Coloured noise' }))
       .toHaveAttribute('aria-current', 'true');
     await expect
       .element(row('Focus').getByRole('button', { name: 'Steady and deep' }))
@@ -52,7 +52,7 @@ describe('the Soundscape row', () => {
     expect(row('Focus').getByRole('button').elements()).toHaveLength(
       SOUNDSCAPES.filter((each) => each.mode === 'deep-focus').length,
     );
-    await row('Focus').getByRole('button', { name: 'Soft Noise' }).click();
+    await row('Focus').getByRole('button', { name: 'Coloured noise' }).click();
     await until(() => test.engine()?.getState().playing === true);
     expect(test.engine()?.getState().preset).toBe('deep-focus.soft-noise');
     expect(test.services.settings.load().soundscapes).toEqual({

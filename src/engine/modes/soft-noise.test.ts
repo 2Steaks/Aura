@@ -1,5 +1,5 @@
 /**
- * Soft Noise (Deep Focus): a coloured-noise bed alone, moving through its own Scenes
+ * Coloured noise (Deep Focus): a coloured-noise bed alone, moving through its own Scenes
  * (ADR 0018). Over ten minutes the conductor changes Scene, yet no tonal Layer ever sounds, and the noise colour stays within its drift either side of the middle. The Mode's
  * flagship still moves through the Mode's own Scenes. Its loudness, envelope, safety and
  * absence of loops are checked with every Preset in acceptance.test.ts and character.test.ts.
@@ -55,7 +55,7 @@ async function follow(presetId: string) {
   return samples;
 }
 
-describe('Soft Noise', () => {
+describe('Coloured noise', () => {
   it('moves through its own Scenes, nothing tonal ever sounding, the colour near the middle', async () => {
     const samples = await follow('deep-focus.soft-noise');
     const scenes = new Set(samples.map((each) => each.scene));
@@ -80,12 +80,12 @@ describe('Soft Noise', () => {
   }, 600_000);
 });
 
-describe('Soft Noise colour field', () => {
+describe('Coloured noise colour field', () => {
   it('at every corner of the Colour field, on its loudness and within its limits', async () => {
     const preset = PRESETS.find((each) => each.id === 'deep-focus.soft-noise');
     const control = preset?.colour;
     const depth = control?.depth;
-    if (!control || !depth) throw new Error('Soft Noise has no Colour field.');
+    if (!control || !depth) throw new Error('Coloured noise has no Colour field.');
     const { envelope, loudnessLufs, maxTruePeakDbfs, maxHighShare } = ACCEPTANCE['deep-focus'];
     for (const seed of [1, 2, 3])
       for (const value of [control.min, control.max])
@@ -107,7 +107,7 @@ describe('Soft Noise colour field', () => {
             const span = { from: 8 };
             const label = `seed ${seed} colour ${value} low ${low} intensity ${intensity}`;
             const bands = bandProfile(rendered, LISTENING_BANDS, span);
-            // The dark, deep quarter keeps the Mode's presence limit; brighter, Soft Noise's
+            // The dark, deep quarter keeps the Mode's presence limit; brighter, Coloured noise's
             // own; lighter (the low band back), the field's.
             const presenceLimit =
               low < depth.centre

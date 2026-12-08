@@ -104,7 +104,7 @@ export function ListeningView() {
   }, [audio, initial, offered]);
 
   // Nature plays only under a Soundscape that shows the blender (ADR 0023), as the listener
-  // left it; a Soundscape without one (Soft Noise) silences it until another brings it back.
+  // left it; a Soundscape without one (Coloured noise) silences it until another brings it back.
   const soundscape = soundscapeOf(engine, chosen);
   useEffect(() => {
     // Only a Nature Soundscape plays the blend (ticket 05): there, it is always on.

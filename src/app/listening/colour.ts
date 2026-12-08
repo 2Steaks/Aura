@@ -1,5 +1,5 @@
 /**
- * The Colour control (Soft Noise): a Preset that declares `colour` gets a slider in Sound
+ * The Colour control (Coloured noise): a Preset that declares `colour` gets a slider in Sound
  * controls, 0–1, mapped onto one of its Parameters within a checked range. The value is
  * remembered per Preset, and applied as an override whenever that Preset starts.
  */

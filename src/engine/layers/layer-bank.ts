@@ -15,7 +15,13 @@ import {
   spaceGain,
   type MacroValues,
 } from '../macros/macros.ts';
-import { clampToRange, LAYER_LEVEL, levelToGain, smoothGainTo } from '../params/parameter.ts';
+import {
+  clampToRange,
+  LAYER_LEVEL,
+  levelToGain,
+  silentAfter,
+  smoothGainTo,
+} from '../params/parameter.ts';
 import type { BeatSampleBank } from '../pulse/beat-bank.ts';
 import type { QualityLimits } from '../quality.ts';
 import type { RandomSource } from '../random/random-source.ts';
@@ -33,6 +39,16 @@ import {
   type LayerId,
   type ParameterId,
 } from './registry.ts';
+
+/**
+ * A Layer at level 0 rests: its sources stop, so it costs no processing, and it starts again
+ * when its level rises (its own fade-in under the level's glide). A silent Layer otherwise
+ * computes as much as a heard one: on a phone, Coloured noise spent most of its time on the five
+ * silent Layers under its noise, and broke up when the phone was busy (2026-12-08). It stops
+ * once the level's glide has reached exact silence, over this short fade (inaudible: the level
+ * is already 0).
+ */
+const REST_FADE_SECONDS = 0.5;
 
 export interface LayerBank {
   start(): void;
@@ -167,6 +183,11 @@ export function createLayerBank(
   );
   /** The clamped targets the snapshot reports. */
   const levels = { ...initial.layers.levels };
+  /** Whether the bank is playing, and which Layers are started (the rest are resting). */
+  let playing = false;
+  const awake = new Set<LayerId>();
+  /** Each Layer's latest level change, so a rest scheduled before it is dropped. */
+  const changes: Record<string, number> = {};
   const values = { ...initial.layers.parameters };
   // Layers begin at their definitions' defaults; bring each to the Soundscape's starting
   // value before anything sounds (no Bloom is live yet, so nothing glides audibly).
@@ -235,12 +256,28 @@ export function createLayerBank(
     levels[layer] = clamped;
     entries[layer].layer.levelChanged?.(clamped);
     const { gain } = entries[layer].levelGain;
-    smoothGainTo(
-      gain,
-      levelToGain(clamped),
-      context,
-      smoothingSeconds ?? LAYER_LEVEL.smoothingSeconds,
-    );
+    const seconds = smoothingSeconds ?? LAYER_LEVEL.smoothingSeconds;
+    smoothGainTo(gain, levelToGain(clamped), context, seconds);
+    rest(layer, seconds);
+  }
+
+  /** Wake a Layer whose level is above 0; let one at 0 rest once its glide is silent. */
+  function rest(id: LayerId, glideSeconds: number): void {
+    const change = (changes[id] = (changes[id] ?? 0) + 1);
+    if (!playing) return;
+    if (levels[id] > 0) {
+      if (!awake.has(id)) {
+        awake.add(id);
+        entries[id].layer.start();
+      }
+      return;
+    }
+    if (!awake.has(id)) return;
+    afterAudioTime(context, Math.max(0, silentAfter(Math.max(0, glideSeconds))), () => {
+      if (!playing || changes[id] !== change || levels[id] > 0 || !awake.has(id)) return;
+      awake.delete(id);
+      entries[id].layer.stop(REST_FADE_SECONDS);
+    });
   }
 
   function setParameter(id: ParameterId, value: number, smoothingSeconds?: number): void {
@@ -263,12 +300,21 @@ export function createLayerBank(
 
   return {
     start() {
-      for (const { layer } of all) layer.start();
+      playing = true;
+      for (const id of LAYER_IDS) {
+        if (levels[id] <= 0 || awake.has(id)) continue;
+        awake.add(id);
+        entries[id].layer.start();
+      }
     },
     stop(fadeSeconds) {
-      for (const { layer } of all) layer.stop(fadeSeconds);
+      playing = false;
+      for (const id of awake) entries[id].layer.stop(fadeSeconds);
+      awake.clear();
     },
     dispose(fadeSeconds) {
+      playing = false;
+      awake.clear();
       for (const { layer } of all) {
         layer.stop(fadeSeconds);
         layer.dispose();

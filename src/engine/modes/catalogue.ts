@@ -674,11 +674,11 @@ export const FLAGSHIP_SOUNDSCAPES: Readonly<Partial<Record<ModeId, ModePreset['s
   Object.fromEntries(FLAGSHIP_PRESETS.map(({ mode, soundscape }) => [mode, soundscape]));
 
 /**
- * Soft Noise (Deep Focus): a coloured-noise bed, balanced between dark and bright, and nothing
+ * Coloured noise (Deep Focus): a coloured-noise bed, balanced between dark and bright, and nothing
  * else: no drone, no chords, no texture events. The noise is the sound, and it moves only in
  * colour and in slow swells, like weather a long way off. (A faint drone under it was tried
  * first; the owner's listening, 2026-11-29: the noise great, the undertone removed.) Design:
- * docs/modes/deep-focus.md, "Soft Noise".
+ * docs/modes/deep-focus.md, "Coloured noise".
  *
  * Colour is the noise Layer's two wide bands (brown "wind" around 320 Hz, pink "rain" around
  * 900 Hz, each about two octaves wide) and its brightness, which slides both up or down an
@@ -688,13 +688,13 @@ export const FLAGSHIP_SOUNDSCAPES: Readonly<Partial<Record<ModeId, ModePreset['s
  * back (ADR 0018).
  */
 /**
- * Soft Noise's own presence ceiling (share of energy in 2–5 kHz) at the bright end of its Colour
+ * Coloured noise's own presence ceiling (share of energy in 2–5 kHz) at the bright end of its Colour
  * control, in place of Deep Focus's 3%: the owner listened at 0.75 and chose it. Its defaults
  * still meet the Mode's limit.
  */
 export const SOFT_NOISE_MAX_PRESENCE = 0.05;
 /**
- * In the light half of Soft Noise's Colour field (less of the low band), the presence ceiling:
+ * In the light half of Coloured noise's Colour field (less of the low band), the presence ceiling:
  * with the rumble taken out, what is left is the pink band, so the share above 2 kHz grows
  * though the level holds (organic-noise `lowLevelling`). Measured 17% at the light, bright
  * corner (2026-11-30); not yet listened to.
@@ -704,7 +704,7 @@ export const SOFT_NOISE_LIGHT_MAX_PRESENCE = 0.2;
 const SOFT_NOISE = {
   id: 'deep-focus.soft-noise',
   mode: 'deep-focus',
-  name: 'Soft Noise',
+  name: 'Coloured noise',
   icon: 'noise',
   // Noise and nothing else: only its colour is the listener's (ADR 0023).
   controls: ['colour'],

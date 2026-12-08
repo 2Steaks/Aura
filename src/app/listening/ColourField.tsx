@@ -1,5 +1,5 @@
 /**
- * Soft Noise's Colour field (soundscape-library ticket 03): drag the noise icon across a 2D field
+ * Coloured noise's Colour field (soundscape-library ticket 03): drag the noise icon across a 2D field
  * to choose which noise frequencies play. Across, dark to bright: every band moves down or up.
  * Down, light to deep: how much of the low band is in. The engine glides both and holds the
  * level, so the UI only reports where the marker is (at most once a frame while dragging).

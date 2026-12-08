@@ -29,7 +29,7 @@ async function playSoftNoise(test: TestServices) {
   await page.getByRole('radio', { name: 'Focus' }).click();
   await page
     .getByRole('list', { name: 'Focus Soundscapes' })
-    .getByRole('button', { name: 'Soft Noise' })
+    .getByRole('button', { name: 'Coloured noise' })
     .click();
   if (open) await controls.click();
   await until(() => test.engine()?.getState().preset === 'deep-focus.soft-noise');
@@ -54,7 +54,7 @@ describe('a Soundscape’s own controls', () => {
     expect(has('slider', 'Colour')).toBe(false);
   });
 
-  it('Soft Noise shows only its Colour, with volume', async () => {
+  it('Coloured noise shows only its Colour, with volume', async () => {
     const test = await playFlagship();
     await playSoftNoise(test);
     await expect.element(page.getByRole('slider', { name: 'Colour' })).toBeVisible();
