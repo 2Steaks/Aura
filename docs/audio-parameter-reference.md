@@ -42,19 +42,19 @@ Creation options:
 
 Five Layers: `atmospheric-foundation`, `deep-drone`, `harmonic-pad`, `organic-noise`, `environmental-texture`. Each Layer's level is set with `setLayerLevel`: 0–1 (`level`), default 1, smoothed over 0.3 s.
 
-The brightness macro adds an offset to every `brightness`. Movement scales the modulation routes, not these Parameters (§3).
+The brightness macro adds an offset to every `brightness`. Movement (the macro) scales the modulation routes, not these Parameters (§3); the tonal Layers' own `movement` Parameters scale their routes at the design level, and their pairs' beat rate scales with movement too, never below 0.15× (ticket 13).
 
 | Parameter | Unit | Range | Default | Neutral | Smoothing | Audible effect |
 | --- | --- | --- | --- | --- | --- | --- |
 | `atmospheric-foundation.brightness` | ratio | 0–1 | 0.4 | 0.4 | 2 s | The bed's low-pass, 180–2400 Hz, exponentially (capped at the high-cut). Darker or more open. |
-| `atmospheric-foundation.movement` | ratio | 0–1 | 0.6 | 0.6 | 2 s | Depth of its drifts and its pairs' beat rate. ⚠ Lower values beat more slowly and swell more deeply, and 0 phase-locks the pairs (up to +2.6 dB). See development status, Open investigation. |
+| `atmospheric-foundation.movement` | ratio | 0–1 | 0.6 | 0.6 | 2 s | Depth of its slow drifts: 0 stills every route. The pairs' beat rate scales with movement, never below 0.15× its designed rate (Sleep's own), so a low setting can never slow it into a deep swell or make it louder (ticket 13). |
 | `atmospheric-foundation.width` | ratio | 0–1 | 0.8 | 0.8 | 2 s | Stereo spread of the bed and its movement: 0 is mono. |
 | `deep-drone.sub` | level | 0–1 | 0.75 | 0.75 | 1.5 s | The mono sub sine against the harmonic body. |
 | `deep-drone.fifth` | level | 0–1 | 0.6 | 0.6 | 2 s | The fifth above the drone root: 0 leaves a bare root. |
 | `deep-drone.brightness` | ratio | 0–1 | 0.55 | 0.55 | 2 s | The body's low-pass, 220–1400 Hz: how much of the bass carries on small speakers. |
-| `deep-drone.movement` | ratio | 0–1 | 0.6 | 0.6 | 2 s | Depth of its small movement and its pair's beat rate (same caveat as the foundation). |
+| `deep-drone.movement` | ratio | 0–1 | 0.6 | 0.6 | 2 s | Depth of its small drift: 0 stills every route. The body pair's beat rate scales with movement, never below 0.15× its designed rate (Sleep's own), so a low setting is never louder (ticket 13). |
 | `harmonic-pad.brightness` | ratio | 0–1 | 0.5 | 0.5 | 1.5 s | The pads' low-pass, 200–4000 Hz (capped at the high-cut). |
-| `harmonic-pad.movement` | ratio | 0–1 | 0.6 | 0.6 | 2 s | Depth of level, pan, pitch and filter drift, and the voices' beat rate (same caveat: 0 is up to +4 dB louder). |
+| `harmonic-pad.movement` | ratio | 0–1 | 0.6 | 0.6 | 2 s | Depth of level, pan, pitch and filter drift: 0 stills every route. Each voice's beat rate scales with movement, never below 0.15× its designed rate (Sleep's own), so a low setting can never slow it into a deep swell or make it louder (ticket 13). |
 | `organic-noise.brightness` | ratio | 0–1 | 0.5 | 0.5 | 2 s | Moves every noise band together, ±1 octave at the ends. |
 | `organic-noise.movement` | ratio | 0–1 | 0.6 | 0.6 | 2 s | Depth of the weather: swells, gusts and filter motion. 0 holds the noise steady. |
 | `organic-noise.low` | ratio | 0–1 | 0.5 | 0.5 | 1 s | How much of the low (brown) band is in: 0.5 as designed, −18 dB at 0, +6 dB at 1 (Coloured noise's Colour field). |

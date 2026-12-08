@@ -7,6 +7,8 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 ## [Unreleased]
 
 ### Changed
+- **Movement can no longer slow the sound beds' beating into a swell, for whoever builds AURA.** The tonal layers' `movement` Parameter still scales the pairs' beat rate, but never below Sleep's calmest (0.15×): below that it only stills the drift, and at 0 the pairs no longer lock in phase and get louder. The listener's Movement control is unchanged.
+- **Changing category closes Sound controls.** The panel belongs to the Soundscape you were tuning, so it closes when you move to another category and that category's tiles are right there, instead of hidden behind it.
 - **Soft Noise is now called Coloured noise.** Same sound and the same Colour control; your saved choices carry over.
 - **Smoother on phones:** music layers a Soundscape isn't using no longer run silently underneath it, and the battery saver's reverb rests when nothing is sent to it. Coloured noise needs about a third less processing (two thirds of what it did with battery saver on), so it should no longer break up when the phone is busy with something else.
 
@@ -30,6 +32,7 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 - **Battery saver is lighter, closer to the full sound, and on by default on phones and tablets** (ADR 0020). It now swaps the reverb for an algorithmic room built for low cost, so the room keeps its full length instead of being cut to 2.5 s, and pans each pad voice once instead of twice. Measured on a desktop, the engine does about 28% less work than at full quality (it was 15%). If you already turned Battery saver off, AURA keeps your choice. Why the sound could break up on a phone, and how other soundscape apps handle it: `docs/research/mobile-audio-processing.md`.
 
 ### Added
+- **The next Nature recordings are queued, for whoever builds AURA:** `.scratch/recorded-nature/screens/download-queue.tsv` holds the chosen thunder takes, then waves and night (the owner's order), and `fetch-next.sh` downloads and catalogues them in turn, stopping cleanly at Freesound's daily limit and continuing after the reset.
 - **Deep Pings** (Deep Focus), in development only until its owner signs it off: a punchy, dark beat, deep kicks with short low pings tumbling round them, a warm pad drifting clearer and more muffled, and a quiet synth tune in the background, from aura-studio's Conveyor Garland. A slider each for the pad and tune, the pings and the kick; it plays its own music (ADR 0028). Its recordings come to 11.2 MB.
 - **Warm Chords and Birdsong** (Relax): warm, slow chords with no drums and songbirds in a spring garden behind them, from aura-studio, with a slider each for the chords and the birds. It plays its own music, without Relax's (ADR 0028). Signed off by its owner in aura-studio (on a preview of the birds; it now plays their original recording, which measures the same); not yet listened to in AURA. Its recordings (10.6 MB) are kept for offline use.
 - **A aura-studio piece can bring its own music** (ADR 0028): a piece built around a composed music loop plays without the Mode's music under it, and its loop joins seamlessly every time it comes round (the port now follows aura-studio's engine decisions version 2).

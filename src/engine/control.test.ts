@@ -172,24 +172,26 @@ describe('parameters', () => {
     expect(midSweep).toBeLessThan(await upperShareAt(0.75));
   });
 
-  it('movement 0 holds the sound still; more movement makes it drift', async () => {
+  it('keeps the pair’s shimmer at movement 0, never phase-locked louder', async () => {
     const levelSpread = (rendered: AudioBuffer) => {
       const levels = levelOverTime(rendered, 2, { from: SETTLED }).map(({ rms }) => rms);
       return Math.max(...levels) / Math.min(...levels);
     };
+    const loudness = (rendered: AudioBuffer) => assertRmsWithin(rendered, {}, { from: SETTLED });
     const movement = (value: number) =>
       render(SETTLED + 8, (engine) => {
         dryPad(engine);
         engine.setParameter('harmonic-pad.movement', value);
       });
 
-    const still = levelSpread(await movement(0));
-    const moving = levelSpread(await movement(1));
-    const over = levelSpread(await movement(5));
+    const still = await movement(0);
+    const calm = await movement(0.15);
 
-    expect(still).toBeLessThan(1.01); // within 0.1 dB: nothing drifts
-    expect(moving).toBeGreaterThan(1.05);
-    expect(over).toBeCloseTo(moving, 6);
+    // The pair still beats at the floor rate at 0 (it is not stilled), …
+    expect(levelSpread(still)).toBeGreaterThan(1.05);
+    // …and it is no louder than Sleep's designed 0.15: the old pair locked in phase there and
+    // summed up to 4 dB louder. Ticket 13.
+    expect(20 * Math.log10(loudness(still) / loudness(calm))).toBeLessThan(1);
   });
 
   it.each(['harmonic-pad.brightness', 'harmonic-pad.movement'] as const)(

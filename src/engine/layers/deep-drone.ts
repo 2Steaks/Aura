@@ -22,8 +22,9 @@
  *
  * The high-pass at `frequency.lowCutHz` keeps inaudible energy from eating headroom. Movement
  * is deliberately small: the body's filter breathes on `lfo-medium`, the body's level drifts
- * on `drift-a`, and the whole drone swells with everything else. No pitch drift: the drone is
- * the still point the other Layers move around.
+ * on `drift-a`, and the whole drone swells with everything else; the body pair's shimmer slows
+ * with movement down to its floor. No pitch drift: the drone is the still point the other
+ * Layers move around.
  *
  * Cost per Bloom: 4 sounding oscillators, no LFOs of its own, 15 nodes including its envelope.
  */
@@ -33,7 +34,7 @@ import type { RandomSource } from '../random/random-source.ts';
 import type { Range } from '../range.ts';
 import type { Soundscape } from '../soundscape/soundscape.ts';
 import { createBloomLifecycle, type BloomGraph, type BloomShell } from './bloom.ts';
-import type { Layer, LayerContext, LayerDefinition } from './layer.ts';
+import { beatRateMovement, type Layer, type LayerContext, type LayerDefinition } from './layer.ts';
 
 export type DroneParameter = 'sub' | 'fifth' | 'brightness' | 'movement';
 
@@ -44,7 +45,8 @@ const PARAMETERS: Record<DroneParameter, ParameterDefinition> = {
   fifth: { unit: 'level', min: 0, max: 1, default: 0.6, smoothingSeconds: 2 },
   /** The body's low-pass, 0–1 mapped exponentially onto `CUTOFF_RANGE_HZ`. */
   brightness: { unit: 'ratio', min: 0, max: 1, default: 0.55, smoothingSeconds: 2 },
-  /** Depth of the drone's (small) movement: 0 = still. */
+  /** Depth of the drone's (small) movement and of its pair's beat rate, never below the
+   *  floor. */
   movement: { unit: 'ratio', min: 0, max: 1, default: 0.6, smoothingSeconds: 2 },
 };
 
@@ -60,6 +62,8 @@ const BODY_HARMONICS = { first: 2, last: 10, rolloff: 0.9 } as const;
 /**
  * The body pair's beat rate at movement 1, Hz, on the fundamental. Detune is proportional, so
  * harmonic n beats n times faster: even the 8th stays under 0.4 Hz at the default movement.
+ * The movement Parameter scales it down to `BEAT_RATE_FLOOR`, so it can never slow into a deep
+ * swell or reach 0 (phase-locked, louder).
  */
 const BEAT_RATE_HZ: Range = { min: 0.03, max: 0.08 };
 /** Level of the body pair's second oscillator: unequal, so the beating never cancels fully. */
@@ -177,7 +181,7 @@ function buildBloom(
       periodicWave: pairIndex === 0 ? wave : quietWave,
     });
     const perUnitMovement = 1200 * Math.log2((fundamental + offsetHz) / fundamental);
-    oscillator.detune.value = perUnitMovement * initial.movement;
+    oscillator.detune.value = perUnitMovement * beatRateMovement(initial.movement);
     detunes.push({ param: oscillator.detune, perUnitMovement });
     const panner = new StereoPannerNode(context, {
       pan: (pairIndex === 0 ? side : -side) * BODY_PAN * stereoWidth,
@@ -212,7 +216,7 @@ function buildBloom(
             smoothTo(gain.gain, depth * value, context, smoothingSeconds);
           }
           for (const { param, perUnitMovement } of detunes) {
-            smoothTo(param, perUnitMovement * value, context, smoothingSeconds);
+            smoothTo(param, perUnitMovement * beatRateMovement(value), context, smoothingSeconds);
           }
         }
       },

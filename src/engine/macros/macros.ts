@@ -18,10 +18,10 @@
  * modulation sources' depth), so whatever else sets those (a listener, the conductor) is
  * never fought.
  *
- * Movement deliberately leaves the Layers' own movement Parameters alone: in the tonal Layers
- * that Parameter also sets the pairs' beat rate, and lowering it slows the beating into deep,
- * minute-long swells (and at 0 phase-locks the pairs, louder). Scaling the routes instead
- * makes the macro monotonic: 0 stills every drift and keeps the shimmer.
+ * Movement scales the depth of every modulation route, and the tonal Layers' own movement
+ * Parameters also scale the pairs' beat rate, never below a floor (ticket 13). So lowering
+ * either can't slow the beating into deep, minute-long swells or lock the pairs in phase
+ * (louder): 0 stills every drift and keeps the shimmer at the floor's rate.
  */
 import type { LayerId } from '../layers/registry.ts';
 import type { ParameterDefinition } from '../params/parameter.ts';

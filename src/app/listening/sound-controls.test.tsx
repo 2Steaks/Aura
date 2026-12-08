@@ -137,14 +137,17 @@ describe('sound controls', () => {
     await userEvent.keyboard('{End}');
     expect(test.engine()?.getState().macros.intensity).toBe(1);
 
+    // Changing category closes the controls; opened again, they show that Mode's own values.
     await page.getByRole('radio', { name: 'Focus' }).click();
     expect(test.engine()?.getState().macros.intensity).toBe(0.5);
+    await openControls();
     await expect
       .element(page.getByRole('slider', { name: 'Intensity' }))
       .toHaveAttribute('aria-valuetext', '50%');
 
     await page.getByRole('radio', { name: 'Relax' }).click();
     expect(test.engine()?.getState().macros.intensity).toBe(1);
+    await openControls();
     await expect
       .element(page.getByRole('slider', { name: 'Intensity' }))
       .toHaveAttribute('aria-valuetext', '100%');
@@ -233,7 +236,9 @@ describe('beat controls', () => {
     await page.getByRole('switch', { name: 'Beat' }).click();
     await page.getByRole('radio', { name: 'Soft pulse' }).click();
 
+    // Changing category closes the controls; opened again, they show that Mode's own beat.
     await page.getByRole('radio', { name: 'Focus' }).click();
+    await openControls();
     await expect
       .element(page.getByRole('switch', { name: 'Beat' }))
       .toHaveAttribute('aria-checked', 'false');
@@ -246,6 +251,7 @@ describe('beat controls', () => {
     expect(engine.callsTo('setLayerLevel').length).toBeGreaterThan(before);
     expect(pulseLevel(engine)).toBe(0.8);
     expect(pulseParameter(engine, 'style')).toBe(1);
+    await openControls();
     await expect
       .element(page.getByRole('radio', { name: 'Soft pulse' }))
       .toHaveAttribute('aria-checked', 'true');

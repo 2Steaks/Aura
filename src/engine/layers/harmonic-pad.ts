@@ -23,7 +23,9 @@
  * All slow movement comes from the shared modulation bank (no LFOs of its own): pitch, pan
  * and level drift on shared signals assigned by slot, so voices never move in lockstep; the
  * filter on the brightness walk plus two slow sources; the whole pad on the shared swell.
- * Movement scales every route and the pairs' beating (0 holds a still chord).
+ * Movement scales every route and the pairs' beat rate, never below a floor: turning it down
+ * holds the drifts still, and the shimmer slows no further than the floor, never into a deep
+ * swell or a phase-locked, louder one (ticket 13).
  */
 import type { Chord } from '../director/director.ts';
 import type { ModulationRoute, RoutedDepth } from '../modulation/modulation-bank.ts';
@@ -33,14 +35,15 @@ import type { RandomSource } from '../random/random-source.ts';
 import type { Range } from '../range.ts';
 import type { Soundscape } from '../soundscape/soundscape.ts';
 import { neverFrom, createBloomLifecycle, type BloomGraph, type BloomShell } from './bloom.ts';
-import type { Layer, LayerContext, LayerDefinition } from './layer.ts';
+import { beatRateMovement, type Layer, type LayerContext, type LayerDefinition } from './layer.ts';
 
 export type HarmonicPadParameter = 'brightness' | 'movement';
 
 const PARAMETERS: Record<HarmonicPadParameter, ParameterDefinition> = {
   /** Low-pass cutoff, 0–1 mapped exponentially onto `CUTOFF_RANGE_HZ`. */
   brightness: { unit: 'ratio', min: 0, max: 1, default: 0.5, smoothingSeconds: 1.5 },
-  /** Depth of every slow drift (level, pan, pitch, filter, beating), 0 = still, 1 = widest. */
+  /** Depth of every slow drift (level, pan, pitch, filter) and of the pairs' beat rate,
+   *  never below its floor. */
   movement: { unit: 'ratio', min: 0, max: 1, default: 0.6, smoothingSeconds: 2 },
 };
 
@@ -64,7 +67,8 @@ const WAVE_ROLLOFF = 1.6;
 const PAIR_SECOND_LEVEL = 0.3;
 /**
  * A voice's pair beats at this rate at movement 1, Hz (periods of 8–30 s at the default):
- * a gentle breathing, never a chorus wobble.
+ * a gentle breathing, never a chorus wobble. The movement Parameter scales it down to
+ * `BEAT_RATE_FLOOR`, so it can never slow into a deep swell or reach 0 (phase-locked, louder).
  */
 const BEAT_RATE_HZ: Range = { min: 0.055, max: 0.2 };
 /** Each oscillator of a pair sits this far either side of the voice's centre (× width). */
@@ -174,7 +178,7 @@ interface Voice {
   endsAt: number;
   readonly envelope: GainNode;
   readonly oscillators: readonly OscillatorNode[];
-  /** Detune at movement 1 for each oscillator (the pair's beating). */
+  /** Detune at movement 1 for each oscillator (the pair's beating, floored). */
   readonly pairDetunes: readonly number[];
 }
 
@@ -268,7 +272,7 @@ function buildBloom(
         periodicWave: wave,
       });
       const perUnitMovement = 1200 * Math.log2((frequencyHz + offsetHz) / frequencyHz);
-      oscillator.detune.value = perUnitMovement * movement;
+      oscillator.detune.value = perUnitMovement * beatRateMovement(movement);
       pairDetunes.push(perUnitMovement);
       pitchSignals[slot % pitchSignals.length]?.connect(oscillator.detune);
       if (shared) oscillator.connect(shared);
@@ -452,7 +456,7 @@ function buildBloom(
           for (const [i, oscillator] of voice.oscillators.entries()) {
             smoothTo(
               oscillator.detune,
-              (voice.pairDetunes[i] ?? 0) * next,
+              (voice.pairDetunes[i] ?? 0) * beatRateMovement(next),
               context,
               smoothingSeconds,
             );

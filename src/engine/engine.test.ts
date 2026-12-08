@@ -14,6 +14,7 @@ import {
   createRandomSource,
   FADE_IN_SECONDS,
   FADE_OUT_SECONDS,
+  LAYER_IDS,
   PARAMETERS,
   OUTPUT_METER_FRAMES,
   type Engine,
@@ -30,10 +31,12 @@ const PEAK_CEILING = 0.5;
 const SEED = 1;
 
 /**
- * Envelope tests judge the start/stop fades, not the sound, so they set every Layer's
- * movement to 0: no drift and no pair beating, a still sound.
+ * Envelope tests judge the start/stop fades, not the sound. The tonal Layers' pairs keep a
+ * shimmer even at movement 0 (ticket 13's beat-rate floor), so the still reference is the
+ * noise Layer alone: no beating, and its own slow drifts stilled.
  */
 function still(engine: Engine): Engine {
+  for (const id of LAYER_IDS) engine.setLayerLevel(id, id === 'organic-noise' ? 1 : 0);
   for (const { id, name } of PARAMETERS) if (name === 'movement') engine.setParameter(id, 0);
   return engine;
 }
@@ -196,8 +199,16 @@ describe('engine', () => {
     const engine = still(createEngine({ context, random: createRandomSource(SEED) }));
 
     engine.start();
+    let chordBefore = -1;
+    let chordAfter = -1;
+    at(context, stopAt - AROUND_STOP_SECONDS, () => {
+      chordBefore = engine.getState().harmony.chord.index;
+    });
     at(context, stopAt, () => engine.stop());
     at(context, restartAt, () => engine.start());
+    at(context, restartAt + FADE_IN_SECONDS + 0.5, () => {
+      chordAfter = engine.getState().harmony.chord.index;
+    });
     const rendered = await context.startRendering();
     await saveRender(rendered, 'engine-restart-reverses-fade');
 
@@ -221,12 +232,14 @@ describe('engine', () => {
     expect(afterRestart).toBeLessThan(beforeRestart * 1.3);
     // The fade-out's stop was cancelled: still sounding long after it would have ended...
     assertNoSilence(rendered, { from: stopAt });
-    // ...and back at the same steady level as before the stop: the same chord, not a new one.
+    // ...and back at the same steady level as before the stop.
     assertRmsWithin(
       rendered,
       { min: steady * 0.97, max: steady * 1.03 },
       { from: restartAt + FADE_IN_SECONDS, to: restartAt + FADE_IN_SECONDS + 0.5 },
     );
+    // The same chord is sounding: the fade reversed, no new Bloom started.
+    expect(chordAfter).toBe(chordBefore);
   });
 
   it('starts afresh, without overlap, when restarted in the last moments of a fade-out', async () => {

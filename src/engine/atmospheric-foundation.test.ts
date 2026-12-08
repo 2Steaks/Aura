@@ -11,6 +11,7 @@ import {
   assertNoSilence,
   assertNumericallyClean,
   assertPeakBelow,
+  assertRmsWithin,
   assertSpectralBalance,
   assertStereoMovement,
   bandShare,
@@ -162,19 +163,28 @@ describe('atmospheric foundation controls', () => {
     assertPeakBelow(rendered, 10 ** (-120 / 20), { from: silentFrom + 0.5 });
   });
 
-  it('holds still at movement 0, and drifts with movement', { timeout: 60_000 }, async () => {
-    const spread = (rendered: AudioBuffer) => {
-      const series = centroids(rendered);
-      return Math.max(...series) / Math.min(...series);
-    };
-    const movement = (value: number) =>
-      render(STEADY_FROM + 60, (engine) => {
-        foundationOnly(engine);
-        engine.setParameter('atmospheric-foundation.movement', value);
-      });
-    expect(spread(await movement(0))).toBeLessThan(1.01);
-    expect(spread(await movement(1))).toBeGreaterThan(1.1);
-  });
+  it(
+    'keeps its shimmer at movement 0, never phase-locked louder',
+    { timeout: 120_000 },
+    async () => {
+      const loudness = (rendered: AudioBuffer) =>
+        assertRmsWithin(rendered, {}, { from: STEADY_FROM });
+      const movement = (value: number) =>
+        render(STEADY_FROM + 120, (engine) => {
+          foundationOnly(engine);
+          engine.setParameter('atmospheric-foundation.movement', value);
+        });
+      const still = await movement(0);
+      const calm = await movement(0.15);
+      // The pairs beat at the floor rate, not stopped: with the routes stilled, short windows
+      // see the shimmer (ticket 13).
+      const shimmer = levelOverTime(still, 6, { from: STEADY_FROM }).map(({ rms }) => rms);
+      expect(Math.max(...shimmer) / Math.min(...shimmer)).toBeGreaterThan(1.05);
+      // No phase lock: 0 is no louder than Sleep's designed 0.15, where the old pairs locked
+      // and summed 2.6 dB louder. The routes alone differ.
+      expect(20 * Math.log10(loudness(still) / loudness(calm))).toBeLessThan(1);
+    },
+  );
 
   it('opens up with brightness and narrows with width', async () => {
     const window = { from: STEADY_FROM, to: STEADY_FROM + 4 };

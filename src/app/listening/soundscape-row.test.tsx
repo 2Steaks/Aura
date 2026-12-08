@@ -101,4 +101,15 @@ describe('the Soundscape row', () => {
     await page.getByRole('button', { name: 'Sound controls' }).click();
     await expect.element(row('Focus')).toBeVisible();
   });
+
+  it('changing category closes Sound controls, so the new category’s tiles show', async () => {
+    await renderApp({ settings: { mode: 'deep-focus' } });
+    await page.getByRole('button', { name: 'Sound controls' }).click();
+    expect(row('Focus').elements()).toHaveLength(0);
+    await page.getByRole('radio', { name: 'Relax' }).click();
+    await expect.element(row('Relax')).toBeVisible();
+    await expect
+      .element(page.getByRole('button', { name: 'Sound controls' }))
+      .toHaveAttribute('aria-expanded', 'false');
+  });
 });

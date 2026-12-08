@@ -159,6 +159,10 @@ export function ListeningView() {
   const selectCategory = useCallback(
     (next: ModeId) => {
       if (next === chosen) return;
+      // The controls belong to the category they were opened in: changing category closes them,
+      // so the new category's Soundscapes show rather than staying hidden behind the panel
+      // (2026-12-08).
+      setControlsOpen(false);
       const saved = settings.load();
       const pick = chosenIn(saved, next, offered);
       if (pick) {

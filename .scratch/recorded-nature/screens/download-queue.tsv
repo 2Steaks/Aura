@@ -1,0 +1,30 @@
+# Chosen Freesound originals, in the owner's order (2026-12-08): thunder, waves, night.
+# One row per download: <id> <catalogue tags> <segments: auto | ->.
+# The ids come from the prescreens in this directory and the tickets; licences are CC0 or CC BY
+# (fs_add.sh refuses anything else). Birds and bonfire are not screened yet, so they are not
+# here: screen them once the daily download limit allows, then append their rows.
+
+# Thunder (ticket 12): dry/distant rolls for the event layer, and long low takes for the bed.
+796529	thunder,rolls,dry,storm	auto
+858322	thunder,rolls,distant	auto
+361401	thunder,rolls,distant	auto
+573669	thunder,rolls,distant,dry	auto
+238534	thunder,bed,night	-
+462339	thunder,bed,night	-
+
+# Waves (ticket 09): the four takes chosen on 2026-12-07.
+174763	waves,shore,pacific	-
+511009	waves,shore,gulf	-
+352058	waves,shore,night	-
+667010	waves,shore,baltic	-
+
+# Night (ticket 11): quiet night beds, then the owl calls as intermittent events.
+832221	night,bed,owl,insects	-
+203598	night,bed,crickets,owl	-
+243806	owl,call	auto
+80318	owl,call	auto
+72060	owl,call	auto
+64544	owl,call	auto
+116663	owl,call	auto
+688869	owl,call	auto
+867131	owl,call	auto

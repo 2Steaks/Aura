@@ -12,6 +12,17 @@ import type { QualityLimits } from '../quality.ts';
 import type { RandomSource } from '../random/random-source.ts';
 import type { Soundscape } from '../soundscape/soundscape.ts';
 
+/**
+ * The lowest share of its designed beat rate a tonal Layer's movement Parameter can reach
+ * (audio-engine ticket 13). Below it, the pairs' beats slow into deep, minute-long swells,
+ * and at 0 they phase-lock and sum louder; the routes still scale all the way to 0. The floor
+ * is Sleep's designed pad rate, the calmest shimmer any Mode uses, so no shipped sound changes.
+ */
+export const BEAT_RATE_FLOOR = 0.15;
+
+/** The movement Parameter as the pairs' beat rate sees it: never below the floor. */
+export const beatRateMovement = (movement: number): number => Math.max(movement, BEAT_RATE_FLOOR);
+
 /** What the engine hands a Layer when it creates it. */
 export interface LayerContext {
   readonly context: BaseAudioContext;

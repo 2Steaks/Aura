@@ -15,8 +15,9 @@
  * filter follows the brightness walk plus two slow sources; the whole bed swells with the
  * swell walk; each tone's level and each oscillator's position wander on their own sources
  * and signs, so the bed breathes and shifts without any part moving in lockstep. Movement
- * scales every route (0 holds it still, apart from the pairs' slow beating, which also
- * scales with it).
+ * scales every route and the pairs' beat rate, never below a floor: turning it down calms the
+ * drift and the shimmer, but can never slow the beating into deep minute-long swells or lock
+ * the pairs in phase (ticket 13).
  *
  * Tones come from the engine's harmonic centre, so the foundation is always in the pad's key.
  *
@@ -30,14 +31,14 @@ import type { RandomSource } from '../random/random-source.ts';
 import type { Range } from '../range.ts';
 import type { Soundscape } from '../soundscape/soundscape.ts';
 import { createBloomLifecycle, type BloomGraph, type BloomShell } from './bloom.ts';
-import type { Layer, LayerContext, LayerDefinition } from './layer.ts';
+import { beatRateMovement, type Layer, type LayerContext, type LayerDefinition } from './layer.ts';
 
 export type FoundationParameter = 'brightness' | 'movement' | 'width';
 
 const PARAMETERS: Record<FoundationParameter, ParameterDefinition> = {
   /** Low-pass cutoff, 0–1 mapped exponentially onto `CUTOFF_RANGE_HZ`. */
   brightness: { unit: 'ratio', min: 0, max: 1, default: 0.4, smoothingSeconds: 2 },
-  /** Depth of every route and of the pairs' beating: 0 = still, 1 = widest. */
+  /** Depth of every route and of the pairs' beat rate, never below its floor. */
   movement: { unit: 'ratio', min: 0, max: 1, default: 0.6, smoothingSeconds: 2 },
   /** Stereo spread of the bed and of its movement: 0 = mono, 1 = widest. */
   width: { unit: 'ratio', min: 0, max: 1, default: 0.8, smoothingSeconds: 2 },
@@ -66,7 +67,8 @@ const WAVE_ROLLOFF = 1.1;
 const PAIR_SECOND_LEVEL = 0.6;
 /**
  * The pair's beat rate at movement 1, Hz: slow shimmer, never a wobble (well under 1 Hz on
- * every tone, the spec's limit for sustained tones).
+ * every tone, the spec's limit for sustained tones). The movement Parameter scales it down to
+ * `BEAT_RATE_FLOOR`, so it can never slow into a deep swell or reach 0 (phase-locked, louder).
  */
 const BEAT_RATE_HZ: Range = { min: 0.08, max: 0.3 };
 /** Where each oscillator sits, either side of centre (× width; the root sits narrower). */
@@ -157,7 +159,7 @@ function buildBloom(
     nodes.push(...routeNodes);
     for (const routed of depths) moving.push({ routed, perWidth });
   };
-  /** Pair detunes, which also scale with movement. */
+  /** Pair detunes, which scale with movement down to its beat-rate floor. */
   const detunes: { param: AudioParam; perUnitMovement: number }[] = [];
   /** Static pan positions per oscillator, at width 1. */
   const pans: { param: AudioParam; perUnitWidth: number }[] = [];
@@ -210,7 +212,7 @@ function buildBloom(
       const offsetHz = pairIndex === 0 ? -beat / 2 : beat / 2;
       const oscillator = new OscillatorNode(context, { frequency, periodicWave: wave });
       const perUnitMovement = 1200 * Math.log2((frequency + offsetHz) / frequency);
-      oscillator.detune.value = perUnitMovement * initial.movement;
+      oscillator.detune.value = perUnitMovement * beatRateMovement(initial.movement);
       detunes.push({ param: oscillator.detune, perUnitMovement });
       const position =
         (pairIndex === 0 ? side : -side) * random.range(PAN_SPREAD.min, PAN_SPREAD.max) * panScale;
@@ -242,7 +244,7 @@ function buildBloom(
         initial = { ...initial, movement };
         retarget(smoothingSeconds);
         for (const { param, perUnitMovement } of detunes) {
-          smoothTo(param, perUnitMovement * movement, context, smoothingSeconds);
+          smoothTo(param, perUnitMovement * beatRateMovement(movement), context, smoothingSeconds);
         }
       },
       setWidth(width, smoothingSeconds) {
