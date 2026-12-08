@@ -3,6 +3,8 @@ Status: accepted
 ---
 
 > Amended by [ADR 0030](./0030-aura-only-imports-sound.md): designing happens in aura-studio; AURA compiles recipes only and no longer takes a nature designer manifest.
+>
+> Amended by [ADR 0032](./0032-recipes-are-the-source.md): the app reads recipes directly; no compiled file ships.
 
 # Designed Soundscapes, compiled from a manifest and heard through AURA's own engine
 
