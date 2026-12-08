@@ -7,6 +7,7 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 ## [Unreleased]
 
 ### Changed
+- **One Soundscape catalogue, for whoever builds AURA.** The engine, the listening view, settings and tests now read the same Preset list: names, controls, colours and stored choices resolve through one catalogue instead of each searching the global array, so a test or build that gives the engine a different list sees that list everywhere. The Sound controls panel also shows the chosen Soundscape's own controls before playback starts, rather than the Mode's flagship's. Nothing changes for the listener.
 - **Movement can no longer slow the sound beds' beating into a swell, for whoever builds AURA.** The tonal layers' `movement` Parameter still scales the pairs' beat rate, but never below Sleep's calmest (0.15×): below that it only stills the drift, and at 0 the pairs no longer lock in phase and get louder. The listener's Movement control is unchanged.
 - **Changing category closes Sound controls.** The panel belongs to the Soundscape you were tuning, so it closes when you move to another category and that category's tiles are right there, instead of hidden behind it.
 - **Soft Noise is now called Coloured noise.** Same sound and the same Colour control; your saved choices carry over.

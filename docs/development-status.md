@@ -8,6 +8,10 @@ Last updated: 2026-11-29 (Battery saver reworked for phones, ADR 0020; M7, the Q
 
 **M8: Final refinement (handoff 8)**: every ticket an agent can do is done; what remains needs a person (the listening pass and the device runs, ticket 15). See [Milestone M8](#milestone-m8-final-refinement-handoff-8) below and the [future roadmap](./roadmap.md#after-m8-future-roadmap).
 
+## One Soundscape catalogue (2026-12-08)
+
+The app resolved the playing Soundscape by searching the global `PRESETS` array in five places, while the engine kept its own validated selection; a different list offered to tests changed only the tile row. `src/app/soundscape-catalogue.ts` now indexes the Preset list the engine was given, and `AppServices.catalogue` carries it to the view, settings, the live engine and the test wiring. `test-services` builds the engine and the UI from the same list; a new test gives both a custom Preset and checks its tile, name, controls and engine selection (`src/app/soundscape-catalogue.test.tsx`). The Sound controls panel also resolves the chosen Soundscape before playback instead of the flagship. Evidence: `npm run verify` (below); `npx vitest run src/app` passes 204 tests.
+
 ## Movement's beat rate is floored (2026-12-08)
 
 Asked for in audio-engine ticket 13, found in ticket 08: the tonal Layers' `movement` Parameter scales both the modulation routes and the pairs' detune, so lower settings beat more slowly and swell more deeply, and at 0 the pairs phase-locked and summed up to 4 dB louder. The Parameter still scales the beat rate, but now never below `BEAT_RATE_FLOOR` (0.15×, Sleep's pad, the calmest shipped rate): below it, lowering movement only stills the routes, and at 0 the pairs keep the floor's detune instead of locking. Every shipped Mode's movement is at or above the floor, so their beat behaviour is unchanged (Sleep's pad sits exactly on it).

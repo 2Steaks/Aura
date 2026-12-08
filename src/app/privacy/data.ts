@@ -28,11 +28,14 @@ export async function exportAll({ personalisation, settings }: AppServices): Pro
 export type FullCheck = ImportCheck & { readonly interfaceSettings?: UiSettings };
 
 /** Check a file without changing anything; the interface settings, if any, made safe. */
-export async function checkAll({ personalisation }: AppServices, text: string): Promise<FullCheck> {
+export async function checkAll(
+  { personalisation, catalogue }: AppServices,
+  text: string,
+): Promise<FullCheck> {
   const check = await personalisation.checkImport(text);
   if (!check.ok) return check;
   const raw = (JSON.parse(text) as { interfaceSettings?: unknown }).interfaceSettings;
-  return raw === undefined ? check : { ...check, interfaceSettings: readSettings(raw) };
+  return raw === undefined ? check : { ...check, interfaceSettings: readSettings(raw, catalogue) };
 }
 
 /** Replace everything with the file's, after the listener confirmed. */

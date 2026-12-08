@@ -4,10 +4,11 @@
  * one; production wiring is in `production.ts`, the tests' in `testing/test-services.ts`.
  */
 import { createContext, useContext, useSyncExternalStore } from 'react';
-import { SOUNDSCAPES, type ModePreset } from '../engine/index.ts';
+import type { ModePreset } from '../engine/index.ts';
 import type { EngineHost, HostState } from './engine-host.ts';
 import type { PersonalisationHost } from './personalisation-host.ts';
 import type { SettingsRepository, UiSettings } from './settings.ts';
+import type { SoundscapeCatalogue } from './soundscape-catalogue.ts';
 import type { StorageService } from './storage.ts';
 
 export interface AppServices {
@@ -18,13 +19,13 @@ export interface AppServices {
   readonly now: () => number;
   /** The Local Store's status and problems. */
   readonly storage: StorageService;
+  /**
+   * The Presets the engine was given and the Soundscapes the listener is offered. One catalogue
+   * for the app, so names, controls and choices agree with what the engine plays.
+   */
+  readonly catalogue: SoundscapeCatalogue;
   /** How long a pause may last and still continue the session, ms (default a minute). */
   readonly sessionGraceMs?: number;
-  /**
-   * The Soundscapes offered in each category (default `SOUNDSCAPES`: every Preset but the
-   * flagships). The tests also offer the flagships, so they can drive every control.
-   */
-  readonly soundscapes?: readonly ModePreset[];
 }
 
 export const ServicesContext = createContext<AppServices | null>(null);
@@ -35,9 +36,14 @@ export function useServices(): AppServices {
   return services;
 }
 
+/** The Soundscape catalogue the app was built with. */
+export function useCatalogue(): SoundscapeCatalogue {
+  return useServices().catalogue;
+}
+
 /** The Soundscapes the listener can choose from. */
 export function useOfferedSoundscapes(): readonly ModePreset[] {
-  return useServices().soundscapes ?? SOUNDSCAPES;
+  return useCatalogue().offered;
 }
 
 /** The engine host's state: the engine's own snapshot, plus anything in the way of sound. */

@@ -14,6 +14,7 @@ import type { PlatformSignals } from '../platform-signals.ts';
 import { createPersonalisationHost } from '../personalisation-host.ts';
 import type { AppServices } from '../services.ts';
 import { createMemorySettings, type UiSettings } from '../settings.ts';
+import { createSoundscapeCatalogue } from '../soundscape-catalogue.ts';
 import { createFakeEngine, type FakeEngine } from './fake-engine.ts';
 
 export interface TestServicesOptions {
@@ -32,6 +33,8 @@ export interface TestServicesOptions {
   readonly signals?: PlatformSignals;
   /** Wall-clock time for the App and personalisation, ms (default: a clock the test moves). */
   readonly clock?: () => number;
+  /** The Presets the engine is built with (default `PRESETS`). */
+  readonly presets?: readonly ModePreset[];
   /**
    * The Soundscapes offered. Default: every Preset, the flagships too, each category starting
    * on its flagship, so suites can drive every control (the macros, the Sleep timer) whatever
@@ -66,6 +69,8 @@ export const TEST_POLL_MS = 20;
 export const TEST_BLOCKED_AFTER_MS = 150;
 
 export function createTestServices(options: TestServicesOptions = {}): TestServices {
+  const presets = options.presets ?? PRESETS;
+  const catalogue = createSoundscapeCatalogue(presets, options.soundscapes ?? presets);
   const engines: FakeEngine[] = [];
   /** Every stand-in context opened; a closed one is replaced by a fresh one, as in a browser. */
   const contexts: StandInContext[] = [];
@@ -99,7 +104,7 @@ export function createTestServices(options: TestServicesOptions = {}): TestServi
     prepare: () =>
       options.failPrepare ? Promise.reject(new Error('module failed')) : Promise.resolve(),
     createEngine(_context, seed) {
-      const engine = createFakeEngine(seed ?? 1);
+      const engine = createFakeEngine(seed ?? 1, catalogue.presets);
       engines.push(engine);
       return engine;
     },
@@ -132,15 +137,18 @@ export function createTestServices(options: TestServicesOptions = {}): TestServi
       // The visualisation is off unless a test asks for it: software WebGL in every test page
       // would slow the whole suite, and only the visualisation's own tests look at it.
       // Each category starts on its flagship, chosen, unless a test says otherwise.
-      settings: createMemorySettings({
-        visualisation: 'off',
-        soundscapes: Object.fromEntries(FLAGSHIP_PRESETS.map(({ mode, id }) => [mode, id])),
-        ...options.settings,
-      }),
+      settings: createMemorySettings(
+        {
+          visualisation: 'off',
+          soundscapes: Object.fromEntries(FLAGSHIP_PRESETS.map(({ mode, id }) => [mode, id])),
+          ...options.settings,
+        },
+        catalogue,
+      ),
       now: clock,
       storage: createStorageService(store),
       sessionGraceMs: options.sessionGraceMs ?? 0,
-      soundscapes: options.soundscapes ?? PRESETS,
+      catalogue,
     },
     advance: (ms) => {
       offset += ms;

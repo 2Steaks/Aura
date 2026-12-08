@@ -7,6 +7,7 @@ import { APP_VERSION } from './app-version.ts';
 import { createLiveEngineHost } from './liveEngine.ts';
 import { createPersonalisationHost } from './personalisation-host.ts';
 import type { AppServices } from './services.ts';
+import { SOUNDSCAPE_CATALOGUE } from './soundscape-catalogue.ts';
 import { createStorageService, createStoreSettings } from './storage.ts';
 
 export async function createProductionServices(): Promise<AppServices> {
@@ -18,11 +19,12 @@ export async function createProductionServices(): Promise<AppServices> {
     appVersion: APP_VERSION,
   });
   return {
-    audio: createLiveEngineHost(),
+    audio: createLiveEngineHost(SOUNDSCAPE_CATALOGUE),
     personalisation: createPersonalisationHost(() => Promise.resolve(personalisation)),
-    settings: await createStoreSettings(store, storage),
+    settings: await createStoreSettings(store, storage, undefined, SOUNDSCAPE_CATALOGUE),
     now: () => Date.now(),
     storage,
+    catalogue: SOUNDSCAPE_CATALOGUE,
     // The e2e build shortens the pause grace so suites needn't wait a minute; the app keeps it.
     ...(import.meta.env.VITE_AURA_SESSION_GRACE_MS
       ? { sessionGraceMs: Number(import.meta.env.VITE_AURA_SESSION_GRACE_MS) }

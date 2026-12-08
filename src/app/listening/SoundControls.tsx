@@ -19,7 +19,7 @@ import { shows } from './controls.ts';
 import { NatureBlender } from './NatureBlender.tsx';
 import { setPieceLayerLevel } from './piece-layers.ts';
 import { SleepControls } from './SleepControls.tsx';
-import { useHostState, useServices, useUiSettings } from '../services.ts';
+import { useHostState, useCatalogue, useServices, useUiSettings } from '../services.ts';
 import styles from './SoundControls.module.css';
 import {
   applyBeat,
@@ -52,10 +52,13 @@ const STYLE_OPTIONS = PULSE_STYLES.map((style, index) => ({
 interface SoundControlsProps {
   readonly mode: ModeId;
   readonly id?: string;
+  /** The Soundscape chosen in the category, for the panel before anything has started. */
+  readonly preset?: string | null;
 }
 
-export function SoundControls({ mode, id }: SoundControlsProps) {
+export function SoundControls({ mode, id, preset }: SoundControlsProps) {
   const { audio, personalisation, settings } = useServices();
+  const catalogue = useCatalogue();
   const { engine } = useHostState();
   const remembered = rememberedMacros(settings.load(), mode);
   const volume = engine?.volume ?? settings.load().volume;
@@ -68,18 +71,24 @@ export function SoundControls({ mode, id }: SoundControlsProps) {
     if (audio.getState().engine?.playing) personalisation.noteMacro(mode, macro, from, value);
   }
 
-  // The beat as stored for this Mode; the engine has it as overrides, set from these.
-  const soundscape = soundscapeOf(engine, mode);
-  const beat = shownBeat(useUiSettings(), soundscape, engine);
+  // The beat as stored for this Soundscape; the engine has it as overrides, set from these.
+  const soundscape = soundscapeOf(engine, mode, catalogue, preset ?? null);
+  const soundscapeId = soundscape?.id ?? null;
+  const beat = shownBeat(useUiSettings(), soundscapeId, engine);
   function setBeat(change: Partial<BeatSetting>) {
-    const next = { ...shownBeat(settings.load(), soundscape, audio.getState().engine), ...change };
+    if (!soundscapeId) return;
+    const next = {
+      ...shownBeat(settings.load(), soundscapeId, audio.getState().engine),
+      ...change,
+    };
     applyBeat(audio, next);
-    rememberBeat(settings, soundscape, next);
+    rememberBeat(settings, soundscapeId, next);
   }
 
-  const presetId = engine?.preset ?? null;
+  // The chosen Preset answers before the engine exists; the engine's own id once it does.
+  const presetId = engine?.preset ?? preset ?? null;
   const piece = engine?.piece;
-  const colour = shows(soundscape, 'colour') ? colourControlFor(presetId) : null;
+  const colour = shows(soundscape, 'colour') ? colourControlFor(soundscape) : null;
 
   function setColour(value: number) {
     if (!colour || !presetId) return;

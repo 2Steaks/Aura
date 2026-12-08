@@ -1,11 +1,12 @@
 /** The Listening view's sound controls remembered per Mode (ticket 03), in the UI settings. */
 import {
-  FLAGSHIP_PRESETS,
   MACRO_IDS,
   type EngineSnapshot,
   type MacroId,
   type ModeId,
+  type ModePreset,
 } from '../../engine/index.ts';
+import { SOUNDSCAPE_CATALOGUE, type SoundscapeCatalogue } from '../soundscape-catalogue.ts';
 import type { EngineHost } from '../engine-host.ts';
 import { shows } from './controls.ts';
 import {
@@ -48,16 +49,24 @@ export function rememberMacro(
 }
 
 /**
- * The Soundscape a beat is remembered for: the one playing, or the Mode's flagship before
+ * The Soundscape a control is remembered for: the one playing, or the Mode's flagship before
  * anything plays (the app opens a Mode on its flagship).
  */
-export function soundscapeOf(engine: EngineSnapshot | null, mode: ModeId): string {
-  return engine?.preset ?? FLAGSHIP_PRESETS.find((each) => each.mode === mode)?.id ?? mode;
+export function soundscapeOf(
+  engine: EngineSnapshot | null,
+  mode: ModeId,
+  catalogue: SoundscapeCatalogue = SOUNDSCAPE_CATALOGUE,
+  chosen: string | null = null,
+): ModePreset | null {
+  return catalogue.byId(engine?.preset) ?? catalogue.byId(chosen) ?? catalogue.flagship(mode);
 }
 
 /** A Soundscape's beat as last set, or null where the listener never set one (its own plays). */
-export function rememberedBeat(settings: UiSettings, soundscape: string): BeatSetting | null {
-  return settings.beat[soundscape] ?? null;
+export function rememberedBeat(
+  settings: UiSettings,
+  soundscape: string | null,
+): BeatSetting | null {
+  return soundscape === null ? null : (settings.beat[soundscape] ?? null);
 }
 
 /**
@@ -66,12 +75,12 @@ export function rememberedBeat(settings: UiSettings, soundscape: string): BeatSe
  */
 export function shownBeat(
   settings: UiSettings,
-  soundscape: string,
+  soundscape: string | null,
   engine: EngineSnapshot | null,
 ): BeatSetting {
   const remembered = rememberedBeat(settings, soundscape);
   if (remembered) return remembered;
-  if (engine?.preset !== soundscape) return DEFAULT_BEAT;
+  if (soundscape === null || engine?.preset !== soundscape) return DEFAULT_BEAT;
   const level = engine.layerLevels.pulse;
   return {
     on: level > 0,
@@ -111,7 +120,7 @@ export function applyRemembered(
   audio: Pick<EngineHost, 'setMacro' | 'setLayerLevel' | 'setParameter'>,
   settings: UiSettings,
   mode: ModeId,
-  soundscape: string = soundscapeOf(null, mode),
+  soundscape: ModePreset | null = soundscapeOf(null, mode),
 ): void {
   for (const [id, value] of Object.entries(rememberedMacros(settings, mode))) {
     const hidden =
@@ -119,6 +128,7 @@ export function applyRemembered(
       !shows(soundscape, id as ListeningMacro);
     audio.setMacro(id as MacroId, hidden ? DESIGNED : value);
   }
-  const beat = shows(soundscape, 'beat') ? rememberedBeat(settings, soundscape) : null;
+  const beat =
+    soundscape && shows(soundscape, 'beat') ? rememberedBeat(settings, soundscape.id) : null;
   if (beat) applyBeat(audio, beat);
 }

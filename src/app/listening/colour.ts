@@ -3,13 +3,9 @@
  * controls, 0–1, mapped onto one of its Parameters within a checked range. The value is
  * remembered per Preset, and applied as an override whenever that Preset starts.
  */
-import {
-  PRESETS,
-  type ColourAxis,
-  type EngineSnapshot,
-  type ModePreset,
-} from '../../engine/index.ts';
+import type { ColourAxis, EngineSnapshot, ModePreset } from '../../engine/index.ts';
 import type { EngineHost } from '../engine-host.ts';
+import { SOUNDSCAPE_CATALOGUE, type SoundscapeCatalogue } from '../soundscape-catalogue.ts';
 import type { SettingsRepository } from '../settings.ts';
 
 export type ColourControl = NonNullable<ModePreset['colour']>;
@@ -17,9 +13,10 @@ export type ColourControl = NonNullable<ModePreset['colour']>;
 /** The slider's centre: the design's own colour. */
 export const DESIGNED_COLOUR = 0.5;
 
-export function colourControlFor(presetId: string | null | undefined): ColourControl | null {
-  if (!presetId) return null;
-  return PRESETS.find((each) => each.id === presetId)?.colour ?? null;
+export function colourControlFor(
+  soundscape: Pick<ModePreset, 'colour'> | null | undefined,
+): ColourControl | null {
+  return soundscape?.colour ?? null;
 }
 
 /** Slider to Parameter, linear in each half: its centre is the design's own value. */
@@ -68,9 +65,14 @@ export function depthOf(
  * one (a favourite brings its own). The design's centre isn't applied: untouched, the colour
  * keeps its slow drift.
  */
-export function applyRememberedColour(audio: EngineHost, settings: SettingsRepository): void {
+export function applyRememberedColour(
+  audio: EngineHost,
+  settings: SettingsRepository,
+  catalogue: SoundscapeCatalogue = SOUNDSCAPE_CATALOGUE,
+): void {
   const engine = audio.getState().engine;
-  const control = colourControlFor(engine?.preset);
+  const soundscape = catalogue.byId(engine?.preset);
+  const control = colourControlFor(soundscape);
   if (!engine?.preset || !control) return;
   if (engine.overrides.parameters[control.parameter] !== undefined) return;
   const saved = settings.load();

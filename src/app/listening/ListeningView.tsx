@@ -3,11 +3,18 @@
  * engine's snapshot through the host; everything done goes through the host's facade calls.
  */
 import { useCallback, useEffect, useMemo, useState, type FocusEvent } from 'react';
-import { PRESETS, type EngineSnapshot, type ModeId, type ModePreset } from '../../engine/index.ts';
+import type { EngineSnapshot, ModeId } from '../../engine/index.ts';
 import type { UiSettings } from '../settings.ts';
-import { DEVICE_CHANGED_COPY, MODE_COPY, PROBLEM_COPY, soundscapeName } from '../copy.ts';
+import { DEVICE_CHANGED_COPY, MODE_COPY, PROBLEM_COPY } from '../copy.ts';
 import { nowPlaying } from '../now-playing.ts';
-import { useHostState, useOfferedSoundscapes, useServices, useUiSettings } from '../services.ts';
+import {
+  useHostState,
+  useCatalogue,
+  useOfferedSoundscapes,
+  useServices,
+  useUiSettings,
+} from '../services.ts';
+import type { SoundscapeCatalogue } from '../soundscape-catalogue.ts';
 import { HeartIcon, MenuIcon, SlidersIcon } from '../components/icons.tsx';
 import { suggestedName } from '../favourites/names.ts';
 import { applyRememberedColour } from './colour.ts';
@@ -49,31 +56,38 @@ function overridesOf(engine: EngineSnapshot | null) {
 function chosenIn(
   settings: UiSettings,
   mode: ModeId,
-  offered: readonly ModePreset[],
+  catalogue: SoundscapeCatalogue,
 ): string | null {
   const id = settings.soundscapes[mode];
-  return offered.some((each) => each.id === id && each.mode === mode) ? (id ?? null) : null;
+  const preset = catalogue.byId(id);
+  return preset && preset.mode === mode && catalogue.isOffered(preset.id) ? preset.id : null;
 }
 
 /**
  * What the view names: always the category on screen, and the Soundscape chosen there (its
  * Scene while it plays, as `nowPlaying` names it), or nothing where none is chosen.
  */
-function shownFor(engine: EngineSnapshot | null, category: ModeId, choice: string | null) {
-  const named = nowPlaying(engine?.mode === category ? engine : null, category);
-  const preset = PRESETS.find((each) => each.id === choice);
+function shownFor(
+  engine: EngineSnapshot | null,
+  category: ModeId,
+  choice: string | null,
+  catalogue: SoundscapeCatalogue,
+) {
+  const named = nowPlaying(engine?.mode === category ? engine : null, category, catalogue);
+  const preset = catalogue.byId(choice);
   return {
     ...named,
     soundscape: !preset
       ? ''
       : engine?.preset === choice
         ? named.soundscape
-        : soundscapeName(preset),
+        : catalogue.nameOf(preset),
   };
 }
 
 export function ListeningView() {
   const { audio, personalisation, settings, storage, now } = useServices();
+  const catalogue = useCatalogue();
   const { engine, problem, starting, playback: heard } = useHostState();
   const [initial] = useState(() => settings.load());
   const [controlsOpen, setControlsOpen] = useState(false);
@@ -85,7 +99,7 @@ export function ListeningView() {
    * offering none shows nothing to play (2026-12-07).
    */
   const offered = useOfferedSoundscapes();
-  const choice = chosenIn(live, chosen, offered);
+  const choice = chosenIn(live, chosen, catalogue);
   const overlays = useOverlayStack();
   /** Keyboard focus is on one of the controls: they must not hide under it. */
   const [keyboardInside, setKeyboardInside] = useState(false);
@@ -96,16 +110,21 @@ export function ListeningView() {
   // kept by the host until the engine exists.
   useEffect(() => {
     if (audio.getState().engine) return;
-    const opening = chosenIn(initial, initial.mode, offered);
+    const opening = chosenIn(initial, initial.mode, catalogue);
     if (opening) audio.setMode(initial.mode, opening);
     else audio.setMode(initial.mode);
-    applyRemembered(audio, initial, initial.mode, opening ?? undefined);
+    applyRemembered(
+      audio,
+      initial,
+      initial.mode,
+      opening ? catalogue.byId(opening) : catalogue.flagship(initial.mode),
+    );
     audio.setVolume(initial.volume);
-  }, [audio, initial, offered]);
+  }, [audio, catalogue, initial]);
 
   // Nature plays only under a Soundscape that shows the blender (ADR 0023), as the listener
   // left it; a Soundscape without one (Coloured noise) silences it until another brings it back.
-  const soundscape = soundscapeOf(engine, chosen);
+  const soundscape = soundscapeOf(engine, chosen, catalogue, choice);
   useEffect(() => {
     // Only a Nature Soundscape plays the blend (ticket 05): there, it is always on.
     audio.setNature(
@@ -132,14 +151,14 @@ export function ListeningView() {
       if (next === current?.mode && preset === current.preset) return;
       // Playing: the engine cross-fades into the new Soundscape over its transition time.
       audio.setMode(next, preset);
-      applyRemembered(audio, saved, next, preset);
+      applyRemembered(audio, saved, next, catalogue.byId(preset));
       void personalisation.open().then((facade) => facade.recordModeSelected(next));
       // The new Mode's own learned preference, gliding in with the transition.
       if (personalisation.sessionId() !== null) {
         void personalisation.bias(next).then((bias) => audio.setPreferenceBias(bias));
       }
     },
-    [audio, personalisation, settings],
+    [audio, catalogue, personalisation, settings],
   );
 
   const toggle = useCallback(() => {
@@ -164,7 +183,7 @@ export function ListeningView() {
       // (2026-12-08).
       setControlsOpen(false);
       const saved = settings.load();
-      const pick = chosenIn(saved, next, offered);
+      const pick = chosenIn(saved, next, catalogue);
       if (pick) {
         selectSoundscape(next, pick);
         return;
@@ -175,7 +194,7 @@ export function ListeningView() {
         audio.stop();
       }
     },
-    [audio, chosen, offered, session, settings, sounding, selectSoundscape],
+    [audio, catalogue, chosen, session, settings, sounding, selectSoundscape],
   );
 
   /** The last favourite saved, briefly confirmed. */
@@ -211,17 +230,17 @@ export function ListeningView() {
     const engine = audio.getState().engine;
     if (!engine || engine.mode === chosen || !choice) return;
     audio.setMode(chosen, choice);
-    applyRemembered(audio, settings.load(), chosen, choice);
-  }, [chosen, choice, audio, settings]);
+    applyRemembered(audio, settings.load(), chosen, catalogue.byId(choice));
+  }, [catalogue, chosen, choice, audio, settings]);
 
   // A Soundscape with a Colour control starts with the listener's remembered colour, whichever
   // way it started (chosen, a favourite without one, a new engine).
   const startedAs = engine ? `${engine.preset ?? ''}|${engine.seed}` : null;
   useEffect(() => {
     if (startedAs === null) return;
-    applyRememberedColour(audio, settings);
+    applyRememberedColour(audio, settings, catalogue);
     applyRememberedPieceLayers(audio, settings);
-  }, [startedAs, audio, settings]);
+  }, [catalogue, startedAs, audio, settings]);
 
   useShortcuts({ onToggle: toggle, onMode: selectCategory });
 
@@ -233,7 +252,7 @@ export function ListeningView() {
     },
     [selectSoundscape, audio],
   );
-  const shown = shownFor(engine, chosen, choice);
+  const shown = shownFor(engine, chosen, choice, catalogue);
   const reducedMotion = useReducedMotion(live.reducedMotion);
   useWakeLock(live.keepAwake && sounding);
   useEffect(() => audio.setDevicePolicy(live.devicePolicy), [audio, live.devicePolicy]);
@@ -312,7 +331,9 @@ export function ListeningView() {
                 </p>
               )}
             </div>
-            {choice && controlsOpen && <SoundControls id="sound-controls" mode={shown.mode} />}
+            {choice && controlsOpen && (
+              <SoundControls id="sound-controls" mode={shown.mode} preset={choice} />
+            )}
             {choice && shown.mode === 'sleep' && <SleepControls />}
             {/* Tuning one Soundscape, the others step aside: the dock must fit a phone. */}
             {!controlsOpen && (
