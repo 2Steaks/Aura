@@ -71,6 +71,25 @@ function playedPieceFiles(): PieceFileEntry[] {
   });
 }
 const pieceFiles = playedPieceFiles();
+
+/**
+ * Nature's sources (ADR 0029): each grid source's piece, `nature-<source>`, is not precached. The
+ * worker caches each chunk the first time it plays (`runtimeCaching` below), so a source the
+ * listener has visited plays offline and one they haven't costs nothing to install.
+ */
+function naturePieceFiles(): PieceFileEntry[] {
+  const pieces = join(root, 'src/engine/manifest/pieces');
+  return readdirSync(pieces)
+    .filter((id) => id.startsWith('nature-') && existsSync(join(pieces, id, 'files.json')))
+    .flatMap((id) => {
+      const list = JSON.parse(readFileSync(join(pieces, id, 'files.json'), 'utf8')) as {
+        draft: boolean;
+        files: PieceFileEntry[];
+      };
+      return list.draft ? [] : list.files;
+    });
+}
+const natureFiles = naturePieceFiles();
 /** The bucket's public base URL, ending in `/`, or '' to serve the pieces from the app. */
 const rawPiecesBase = process.env.VITE_PIECES_BASE_URL ?? '';
 const piecesBase =
@@ -87,7 +106,7 @@ const piecesInDist = {
     const out = join(root, process.env.AURA_OUT_DIR ?? 'dist');
     rmSync(join(out, 'pieces'), { recursive: true, force: true });
     if (piecesBase) return;
-    for (const { url } of pieceFiles) {
+    for (const { url } of [...pieceFiles, ...natureFiles]) {
       const from = join(root, 'public', url);
       if (!existsSync(from)) continue;
       mkdirSync(dirname(join(out, url)), { recursive: true });
@@ -136,6 +155,18 @@ const pwa = VitePWA({
     })),
     // A piece's recordings are a few MB each (budget 15 MB a piece).
     maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,
+    // Nature's recordings, cached as they first play (ADR 0029). Names carry the content hash, so a
+    // cached chunk is never stale; nothing expires, as a precached piece doesn't.
+    runtimeCaching: [
+      {
+        urlPattern: /\/pieces\/nature-[a-z]+\/[^/]+\.mp3$/,
+        handler: 'CacheFirst',
+        options: {
+          cacheName: 'aura-nature-recordings',
+          cacheableResponse: { statuses: [200] },
+        },
+      },
+    ],
     cleanupOutdatedCaches: true,
     skipWaiting: false,
     clientsClaim: false,
@@ -168,6 +199,7 @@ export default defineConfig(({ command, mode }) => ({
       previewSeconds: Number(process.env.AURA_PREVIEW_SECONDS ?? 120),
       // A piece rendered alone for the comparison with soundscape-skills (`npm run compare-piece`).
       pieceCompare: process.env.AURA_PIECE_COMPARE ?? '',
+      natureAb: process.env.AURA_NATURE_AB ?? '',
       pieceSeconds: Number(process.env.AURA_PIECE_SECONDS ?? 600),
       pieceStart: Number(process.env.AURA_PIECE_START ?? 1000),
     },

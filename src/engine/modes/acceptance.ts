@@ -9,6 +9,7 @@
  * speaker), high above 4 kHz. Limiter engagement is the share of readings with the safety
  * limiter pulling more than half a dB: gain staging, not the limiter, keeps levels safe.
  */
+import { natureRecordings, type NatureRecordings } from '../nature/recordings.ts';
 import { loudnessRange } from './loudness.ts';
 import type { ModePreset } from './mode-definition.ts';
 import type { ModeId } from './mode.ts';
@@ -89,15 +90,42 @@ const NATURE: Omit<AcceptanceProfile, 'loudnessLufs'> = {
 };
 
 /**
+ * Nature played from recordings (ADR 0029, the owner's call 2026-12-07): real rain, fire, surf and
+ * thunder peak 18–40 dB over their own loudness (a big drop by the mic), so at the defaults they
+ * may peak up to AURA's ceiling, as commercial nature audio is mastered, and not 4 dB under it.
+ * Everything else holds: loudness, spectrum, and the limiter idle at the defaults.
+ */
+const RECORDED_NATURE: Omit<AcceptanceProfile, 'loudnessLufs'> = {
+  ...NATURE,
+  defaultTruePeakDbfs: COMMON.maxTruePeakDbfs,
+};
+
+/**
+ * Whether a nature scene can sound a recorded source: any, where the listener's marker moves the
+ * scene (a Preset showing the Nature control), else one its own mix plays.
+ */
+export function playsRecordedNature(
+  preset: Pick<ModePreset, 'nature' | 'controls'>,
+  recorded: NatureRecordings = natureRecordings(),
+): boolean {
+  if (!preset.nature) return false;
+  const ids = Object.keys(recorded);
+  if (preset.controls?.includes('nature')) return ids.length > 0;
+  return ids.some((id) => (preset.nature?.mix[id as keyof typeof recorded] ?? 0) > 0);
+}
+
+/**
  * The profile a Preset is held to: its Mode's, or nature's for a designed nature Soundscape. A
  * soundscape-skills piece under the Mode's music (ADR 0027) keeps the Mode's profile but nature's
  * high and presence ceilings: its recordings are as broadband as nature's.
  */
 export function acceptanceFor(
-  preset: Pick<ModePreset, 'mode' | 'nature' | 'acceptance' | 'piece'>,
+  preset: Pick<ModePreset, 'mode' | 'nature' | 'acceptance' | 'piece' | 'controls'>,
+  recorded: NatureRecordings = natureRecordings(),
 ): AcceptanceProfile {
   if (preset.nature || preset.acceptance === 'nature') {
-    return { ...NATURE, loudnessLufs: loudnessRange(preset.mode) };
+    const profile = playsRecordedNature(preset, recorded) ? RECORDED_NATURE : NATURE;
+    return { ...profile, loudnessLufs: loudnessRange(preset.mode) };
   }
   const own = ACCEPTANCE[preset.mode];
   if (!preset.piece) return own;

@@ -52,6 +52,7 @@ import type { BeatSampleBank } from './pulse/beat-bank.ts';
 import { noiseWorkletAvailable } from './noise/noise-source.ts';
 import { natureWeights, type NatureBlend, type NatureScene } from './nature/grid.ts';
 import { createNatureBus, type NatureState } from './nature/nature-bus.ts';
+import { natureRecordings, type NatureRecordings } from './nature/recordings.ts';
 import {
   createRecordedBus,
   type RecordedBank,
@@ -98,6 +99,12 @@ export interface EngineOptions {
    * them on this context (ADR 0008).
    */
   disableWorklets?: boolean;
+  /**
+   * The Nature sources that play a recording, and their pieces (ADR 0029). Default: every imported
+   * `nature-<source>` piece (`natureRecordings`); `{}` keeps every source synthesised (tests of the
+   * bus's own behaviour, which synthesis renders deterministically).
+   */
+  natureRecordings?: NatureRecordings;
   /** Starting quality tier (ticket 10); default `full`. Unknown values fall back to it. */
   qualityTier?: QualityTier;
 }
@@ -400,6 +407,7 @@ export function createEngineWithDrive(
     presets = [],
     modes = {},
     disableWorklets = false,
+    natureRecordings: recordedNature = natureRecordings(),
     qualityTier = DEFAULT_QUALITY_TIER,
   }: EngineOptions,
   drive: number,
@@ -423,7 +431,7 @@ export function createEngineWithDrive(
     soundscape.space,
     !disableWorklets && reverbWorkletAvailable(context),
   );
-  const nature = createNatureBus(context, random.fork('nature'), clock, worklets);
+  const nature = createNatureBus(context, random.fork('nature'), clock, worklets, recordedNature);
   nature.setTrims(modes[mode]?.natureTrimDb ?? {}, 0);
   /**
    * The scene the selected Preset plays: its own, or, for a Nature Soundscape (ticket 05), the
@@ -593,6 +601,7 @@ export function createEngineWithDrive(
     if (progress === windDown) return;
     windDown = progress;
     piece.setWindDown(progress);
+    nature.setWindDown(progress);
     const heard = audible(soundscape);
     // Each target glides over about one tick, so the fall is smooth between decisions.
     windDownGain.gain.setTargetAtTime(
@@ -761,6 +770,7 @@ export function createEngineWithDrive(
     setPieceFetch(fetch) {
       if (disposed) return;
       piece.setFetch(fetch);
+      nature.setFetch(fetch);
     },
     setPieceLayer(layerId, setting) {
       if (disposed) return;

@@ -97,7 +97,7 @@ describe('the Nature blender', () => {
     const sent = blends(engine).slice(before);
     expect(sent.length).toBeGreaterThan(3);
     expect(sent.length).toBeLessThanOrEqual(22);
-    // From rain to brook along the top row.
+    // From crickets to brook along the top row.
     const end = sent.at(-1);
     expect(end?.x).toBeCloseTo(0.5, 2);
     expect(end?.y).toBeCloseTo(0, 2);
@@ -121,13 +121,13 @@ describe('the Nature blender', () => {
     }
     await expect
       .element(page.getByRole('group', { name: 'Nature blend' }))
-      .toHaveAccessibleDescription('Rain 50%, Thunder 50%');
+      .toHaveAccessibleDescription('Crickets 50%, Thunder 50%');
   });
 
   it('a source taken off the grid (one that failed its listening check) is named as such', () => {
     const withoutThunder = new Set(NATURE_SOURCES.filter((id) => id !== 'thunder'));
     expect(describeBlend(1, 0.25, withoutThunder)).toBe(
-      'Rain 50%, Thunder 50% (not yet available)',
+      'Crickets 50%, Thunder 50% (not yet available)',
     );
   });
 

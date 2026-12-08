@@ -1,0 +1,128 @@
+{
+  "$comment": "Written by tools/manifest-player/import-piece.py from soundscape-skills' catalogue. Do not edit.",
+  "sample_rate": 48000,
+  "assets": [
+    {
+      "id": "fs-870823",
+      "path": "field-recording/fs-870823.wav",
+      "sha256": "4a28336b050ef4d709233536ac4ddc54543d82b180267bf6b354d801c4b54669",
+      "origin": "field-recording",
+      "description": "Rain, Heavy in Woods",
+      "tags": ["freesound", "rain", "forest", "heavy", "nature-rain"],
+      "licence": {
+        "type": "CC0",
+        "source_url": "https://freesound.org/s/870823/"
+      },
+      "technical": {
+        "duration_s": 187.643,
+        "sample_rate": 48000,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -0.49,
+        "noise_floor_dbfs": -20.2,
+        "integrated_lufs": -13.4
+      },
+      "quality": {
+        "issues": [],
+        "notes": "Freesound original (24-bit WAV), downloaded 2026-12-07 for nature-rain: the heavier intensity. Steady within 1.2 dB, L/R 0.56-0.60, <150 Hz 8-22%, >6 kHz 7-9%."
+      },
+      "frames": 9006876
+    },
+    {
+      "id": "fs-673949",
+      "path": "field-recording/fs-673949.wav",
+      "sha256": "df511d970cd6b128e529e57143e238f24e967aa05cadc096f1810d9896e8b0a1",
+      "origin": "field-recording",
+      "description": "Rain under a tree in the forest with drops on foliage and ground recorded in Amazon rainforest",
+      "tags": ["freesound", "rain", "forest", "rainforest", "amazon", "nature-rain"],
+      "licence": {
+        "type": "CC0",
+        "source_url": "https://freesound.org/s/673949/"
+      },
+      "technical": {
+        "duration_s": 169.873,
+        "sample_rate": 48000,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -11.87,
+        "noise_floor_dbfs": -36.2,
+        "integrated_lufs": -28.9
+      },
+      "quality": {
+        "issues": [],
+        "notes": "Freesound original (24-bit WAV, Sennheiser MKH50+MKH30 MS, Amazon rainforest), downloaded 2026-12-07 for nature-rain rev 5. Whole take: PLR (4x true peak over integrated LUFS) 16.4-16.9 dB per 70 s slice, level within 1 dB, L/R 0.30, no bursts."
+      },
+      "frames": 8153894
+    },
+    {
+      "id": "fs-673950",
+      "path": "field-recording/fs-673950.wav",
+      "sha256": "bfdbdf3c2fd7fac9e7efbc1e62b0d29977b2cffff5e40090d640a31b81bf63c8",
+      "origin": "field-recording",
+      "description": "Rain under a tree in the forest with drops on foliage and ground in Amazon rainforest",
+      "tags": ["freesound", "rain", "forest", "rainforest", "amazon", "nature-rain"],
+      "licence": {
+        "type": "CC0",
+        "source_url": "https://freesound.org/s/673950/"
+      },
+      "technical": {
+        "duration_s": 159.457,
+        "sample_rate": 48000,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -8.67,
+        "noise_floor_dbfs": -35.7,
+        "integrated_lufs": -28.6
+      },
+      "quality": {
+        "issues": [],
+        "notes": "Freesound original (24-bit WAV, Sennheiser MKH50+MKH30 MS, Amazon rainforest), downloaded 2026-12-07 for nature-rain rev 5. 0-98 s only: from 100 s drops near the mic reach 19-20 dB over the take's loudness (AURA's nature peaks allow about 18)."
+      },
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 98.0,
+          "label": "calm-drops"
+        }
+      ],
+      "frames": 7653913
+    },
+    {
+      "id": "fs-673947",
+      "path": "field-recording/fs-673947.wav",
+      "sha256": "d4b890a8d834aaceedb4b09451e17e6963109857a76be55600b22970a1898dfe",
+      "origin": "field-recording",
+      "description": "Rain under a tree at the edge of the forest, with drops on foliage and the ground recorded in Amazon rainforest",
+      "tags": ["freesound", "rain", "forest", "rainforest", "amazon", "nature-rain"],
+      "licence": {
+        "type": "CC0",
+        "source_url": "https://freesound.org/s/673947/"
+      },
+      "technical": {
+        "duration_s": 169.753,
+        "sample_rate": 48000,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -8.43,
+        "noise_floor_dbfs": -36.5,
+        "integrated_lufs": -29.2
+      },
+      "quality": {
+        "issues": [],
+        "notes": "Freesound original (24-bit WAV, Sennheiser MKH50+MKH30 MS, Amazon rainforest), downloaded 2026-12-07 for nature-rain rev 5. 60-170 s only: drops near the mic in 0-15 s and around 55 s reach 19-20 dB over the take's loudness."
+      },
+      "segments": [
+        {
+          "start_s": 60.0,
+          "end_s": 170.0,
+          "label": "calm-drops"
+        }
+      ],
+      "frames": 8148129
+    }
+  ]
+}

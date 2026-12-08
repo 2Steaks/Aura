@@ -20,6 +20,7 @@ describe('credits', () => {
         mine: { kind: 'bed', files: [], licence: 'own-recording' },
       },
       [],
+      {},
     );
     expect(lines).toEqual(['Whales, by someone', ...COURTESY_CREDITS]);
   });
@@ -31,8 +32,21 @@ describe('credits', () => {
       catalogue: [],
       credits,
     });
-    expect(creditLines({}, [{ piece: piece(['Rain, by someone (CC BY).']) }, {}])).toEqual([
+    expect(creditLines({}, [{ piece: piece(['Rain, by someone (CC BY).']) }, {}], {})).toEqual([
       'Rain, by someone (CC BY).',
+      ...COURTESY_CREDITS,
+    ]);
+  });
+
+  it('credits the recordings of each recorded Nature source (ADR 0029)', () => {
+    const piece = (credits: string[]) => ({
+      id: 'nature-brook',
+      manifest: {} as never,
+      catalogue: [],
+      credits,
+    });
+    expect(creditLines({}, [], { brook: piece(['A creek, by someone (CC BY).']) })).toEqual([
+      'A creek, by someone (CC BY).',
       ...COURTESY_CREDITS,
     ]);
   });

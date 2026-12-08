@@ -1,0 +1,45 @@
+22 candidates
+      590087 CC0   176s 24b r5.0(11) PLR 17.8/18.2 low 71% corr 0.82 bursts  1 richwise     Windy day in Beaulieu Gardens - midday bells
+      714265 CC0   265s 24b r5.0(25) PLR 19.3/19.9 low 15% corr 0.17 bursts 39 bruno.auzet  gusts in a tree
+      454373 CC0   506s 24b r4.9(17) PLR 18.3/19.6 low 28% corr 0.65 bursts  3 kyles        wind strong winter through big maple trees w
+      520183 CC0   361s 16b r4.8(5) PLR 14.4/16.3 low  1% corr 1.00 bursts  5 bone666138   Wind in Trees
+      127596 BY    608s 24b r4.8(21) PLR 17.9/18.3 low  9% corr 0.26 bursts 20 juskiddink   Wind in birch trees,a passing sheep.wav
+      253535 CC0   227s 32b r4.8(20) PLR 27.6/27.9 low 89% corr 1.00 bursts 19 kvgarlic     WindblownLeavesSkitteringAcrossAsphaltOct31s
+      131032 BY    160s 24b r4.6(72) PLR 15.1/15.3 low 59% corr 0.83 bursts  0 klankbeeld   wind in tree  white birch 01.wav
+      159606 CC0   162s 16b r4.4(32) PLR 25.8/26.2 low  0% corr 0.02 bursts  0 klangfabrik  windinleaves.wav
+      381717 CC0   182s 16b r4.5(17) PLR 17.7/18.3 low  0% corr 0.38 bursts  9 urupin       Noise of wind in tree foliage.
+      403764 CC0   220s 24b r4.7(34) PLR 16.9/17.0 low  0% corr 0.48 bursts  0 straget      Autumn wind grabbs the trees.wav
+       69528 BY    387s 24b r4.1(23) PLR 16.1/18.0 low 35% corr 0.39 bursts  1 inchadney    wind in the spring forest.WAV
+      442824 CC0   215s 16b r4.7(18) PLR 15.8/16.2 low  0% corr 0.51 bursts  7 naturenotesu Wind Blowing Leaves in Tree
+      686045 CC0   214s 24b r4.7(17) PLR 14.8/14.9 low 57% corr 0.59 bursts  1 felixdembins Altered 78rpm wind sound 4
+      846980 CC0   292s 24b r5.0(2) PLR 16.0/16.3 low 25% corr 0.66 bursts  0 SMKoski02    Rahnsdorf_ForestAmb_3_clnd
+      846978 CC0   233s 24b r5.0(1) PLR 19.4/25.5 low 29% corr 0.51 bursts  2 SMKoski02    Rahnsdorf_ForestAmb_2_clnd
+      376536 CC0   168s 24b r5.0(1) PLR 19.6/20.6 low 67% corr 0.60 bursts  1 keirofinch   Hazzard Wagon alarm with big atmosphere
+      846981 CC0   315s 24b r3.0(1) PLR 15.8/17.4 low 36% corr 0.55 bursts  7 SMKoski02    Rahnsdorf_ForestAmb_4_clnd
+      618922 CC0   214s 24b r0.0(0) PLR 19.7/21.0 low 26% corr 0.56 bursts  3 szelestamas  Suburb Ambience 01 (Wind).wav
+      628610 BY    863s 24b r4.8(5) PLR 22.4/23.7 low 80% corr 0.82 bursts 26 tim.kahn     AMBRurl_wind in aspen trees_TK_SASSMKH8020.f
+      351714 BY   1028s 24b r4.3(3) PLR 15.0/15.2 low 16% corr 0.59 bursts  3 MrAuralizati Windy Ambience
+      613960 CC0   170s 24b r4.2(10) PLR 22.5/23.7 low 95% corr 0.61 bursts  1 Garuda1982   strong wind on field with rustling reeds
+      628609 BY   1572s 24b r5.0(2) PLR 21.2/21.9 low 72% corr 0.79 bursts  0 tim.kahn     AMBRurl_wind in clacky trees_TK_SASSMKH8020.
+14 candidates
+      590087 CC0   176s 24b r5.0(11) PLR 17.8/18.2 low 71% corr 0.82 bursts  1 richwise     Windy day in Beaulieu Gardens - midday bells
+      653594 CC0  1166s 16b r4.9(11) PLR 32.4/34.5 low100% corr-0.06 bursts 12 kvgarlic     Autumn Winds through Hickory OCTOBER 14 2022
+      520183 CC0   361s 16b r4.8(5) PLR 14.4/16.3 low  1% corr 1.00 bursts  5 bone666138   Wind in Trees
+      627239 CC0   280s 24b r4.8(4) PLR 32.5/34.2 low 90% corr-0.00 bursts 19 ilmari_frees 2022-04-09-bamboo-jrf-hydrophone-001.wav
+      381717 CC0   182s 16b r4.5(17) PLR 17.7/18.3 low  0% corr 0.38 bursts  9 urupin       Noise of wind in tree foliage.
+      403764 CC0   220s 24b r4.7(34) PLR 16.9/17.0 low  0% corr 0.48 bursts  0 straget      Autumn wind grabbs the trees.wav
+       69528 BY    387s 24b r4.1(23) PLR 16.1/18.0 low 35% corr 0.39 bursts  1 inchadney    wind in the spring forest.WAV
+      686045 CC0   214s 24b r4.7(17) PLR 14.8/14.9 low 57% corr 0.59 bursts  1 felixdembins Altered 78rpm wind sound 4
+      798277 CC0   236s 32b r4.2(5) PLR 26.0/28.7 low 34% corr 0.51 bursts  6 Walking.With Spring birch forest without leaves in the wi
+      846980 CC0   292s 24b r5.0(2) PLR 16.0/16.3 low 25% corr 0.66 bursts  0 SMKoski02    Rahnsdorf_ForestAmb_3_clnd
+      776094 CC0   173s 24b r5.0(2) PLR 29.6/33.3 low  4% corr 0.89 bursts 16 soundandmelo AMB-Forest,Wind,Leaves,DistantHighway-8Nov20
+      846978 CC0   233s 24b r5.0(1) PLR 19.4/25.5 low 29% corr 0.51 bursts  2 SMKoski02    Rahnsdorf_ForestAmb_2_clnd
+      846981 CC0   315s 24b r3.0(1) PLR 15.8/17.4 low 36% corr 0.55 bursts  7 SMKoski02    Rahnsdorf_ForestAmb_4_clnd
+      351714 BY   1028s 24b r4.3(3) PLR 15.0/15.2 low 16% corr 0.59 bursts  3 MrAuralizati Windy Ambience
+0 candidates
+1 candidates
+      381717 CC0   182s 16b r4.5(17) PLR 17.7/18.3 low  0% corr 0.38 bursts  9 urupin       Noise of wind in tree foliage.
+0 candidates
+2 candidates
+      714265 CC0   265s 24b r5.0(25) PLR 19.3/19.9 low 15% corr 0.17 bursts 39 bruno.auzet  gusts in a tree
+      381717 CC0   182s 16b r4.5(17) PLR 17.7/18.3 low  0% corr 0.38 bursts  9 urupin       Noise of wind in tree foliage.

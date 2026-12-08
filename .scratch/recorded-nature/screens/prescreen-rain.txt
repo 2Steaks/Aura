@@ -1,0 +1,18 @@
+17 candidates
+      185455 BY    241s 24b r5.0(14) PLR 26.7/26.8 low 85% corr 0.55 bursts 16 jakobthiesen Rain Wind Chimes.WAV
+      688197 CC0  1150s 24b r5.0(11) PLR 19.6/20.2 low 50% corr 0.32 bursts  0 saorenjoyer  Rain in Venice
+      721114 BY    478s 24b r5.0(9) PLR 23.8/23.8 low 45% corr 0.46 bursts  2 Levent666    Rainy and windy boat ambiance
+      556038 CC0  1287s 24b r5.0(8) PLR 24.0/24.0 low  2% corr 0.02 bursts  1 naturenotesu Rain with singing European robin
+      457190 CC0   358s 24b r5.0(8) PLR 23.1/24.4 low 34% corr 0.77 bursts 20 neilraouf    Stormy rainy ambaince (48khz/24bit)
+      827092 CC0   190s 16b r5.0(3) PLR 22.3/23.5 low  7% corr 1.00 bursts  1 Mihacappy    heavyrain.wav
+      670303 CC0   233s 24b r4.8(25) PLR 26.1/26.1 low 49% corr 0.29 bursts  0 bruno.auzet  forest drop rain.wav
+      508987 CC0   241s 24b r4.8(33) PLR 11.4/11.4 low  0% corr-0.05 bursts  0 felix.blume  Zogzog monkey yelling in the Amazonian Rainf
+      559136 CC0   233s 24b r4.8(4) PLR 28.7/28.7 low 82% corr 0.56 bursts  4 saralana     Small stream at night in the interior of Min
+      871623 CC0   369s 16b r4.8(4) PLR 27.4/30.6 low  4% corr 0.23 bursts 24 Clément_Baud Morning at Nouragues science campsite (Amazo
+      643742 CC0   342s 24b r4.8(4) PLR 24.2/28.7 low 69% corr 0.12 bursts 41 AbsynthFacto Before the storm..rain....wav
+      277466 BY    286s 24b r4.7(51) PLR 20.7/25.7 low  2% corr 0.34 bursts 55 CRAFTCREST.c the sound of a forest after rain / drops fal
+      815675 CC0   224s 24b r5.0(3) PLR 16.9/17.7 low  6% corr 0.41 bursts  0 soundandmelo AMB-Rainfall at a corn field, Kathmandu, Nep
+      816581 BY    262s 24b r5.0(3) PLR 29.5/31.5 low  0% corr-0.31 bursts 42 naturenotesu Wood Pigeon in the Rain
+      612634 CC0   181s 24b r4.9(15) PLR 24.7/24.7 low  9% corr 0.47 bursts  0 daniel463    Light Rainfall.WAV
+      577887 CC0   246s 24b r5.0(6) PLR 18.5/18.8 low  3% corr-0.24 bursts  0 Leonard.B.Bl Rain on Carport 24bit/48kHz
+      698674 CC0   336s 24b r5.0(5) PLR 20.1/24.9 low 72% corr 0.45 bursts  0 EllipsenPark The Sound of a Creek and the Rain, According

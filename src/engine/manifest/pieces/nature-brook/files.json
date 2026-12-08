@@ -1,0 +1,798 @@
+{
+  "$comment": "Written by tools/manifest-player/import-piece.py. The MP3s are gitignored and uploaded on deploy.",
+  "piece": "nature-brook",
+  "draft": false,
+  "bytes": 30890812,
+  "calibration_db": 4.727,
+  "recordings": [
+    {
+      "asset": "fs-164894",
+      "start_frame": 0,
+      "end_frame": 14524800,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/nature-brook/fs-164894-000-0fd10c37.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "0fd10c3796f404909d7d7ff3ef4cd37ba4d366f8e57bf0ae963b1d829e0fe5ad"
+        },
+        {
+          "url": "pieces/nature-brook/fs-164894-001-392afdd5.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "392afdd58789744b94320f5cfc1c2221b16b1e5ab6d03ef9cd65597ce88d8325"
+        },
+        {
+          "url": "pieces/nature-brook/fs-164894-002-04785e11.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "04785e114d77c8d9ade71b362726100c1efa8dd17f3b9a5c0a30f8939e0e10ec"
+        },
+        {
+          "url": "pieces/nature-brook/fs-164894-003-db64261b.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "db64261b06f823a3183be13ac8d9adf04dbd3b2630e9e923f4faebd040aa396e"
+        },
+        {
+          "url": "pieces/nature-brook/fs-164894-004-67bf796b.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "67bf796b850f1d909d6ec71e0e13b1bf6246960c06c56749b6fdbc24cea4bbd1"
+        },
+        {
+          "url": "pieces/nature-brook/fs-164894-005-1b6fcb8c.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "1b6fcb8c08eed554131a9ea26947fc6fcf47e7884ae940e96a4de22314461ae0"
+        },
+        {
+          "url": "pieces/nature-brook/fs-164894-006-4bb038bf.mp3",
+          "start_frame": 8616000,
+          "end_frame": 10104000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 10080000,
+          "bytes": 620684,
+          "sha256": "4bb038bf6bc2a160060e55e877a549a63a8d80441f4fbabaf5dccce31231ce57"
+        },
+        {
+          "url": "pieces/nature-brook/fs-164894-007-08a462e9.mp3",
+          "start_frame": 10056000,
+          "end_frame": 11544000,
+          "core_start_frame": 10080000,
+          "core_end_frame": 11520000,
+          "bytes": 620684,
+          "sha256": "08a462e9433b55b53d964b5705008aef90fd9aaff67734733c15246cd3bcaad5"
+        },
+        {
+          "url": "pieces/nature-brook/fs-164894-008-d9e3870b.mp3",
+          "start_frame": 11496000,
+          "end_frame": 12984000,
+          "core_start_frame": 11520000,
+          "core_end_frame": 12960000,
+          "bytes": 620684,
+          "sha256": "d9e3870bf4354e24b67b2edbf718cd9dc626786731089d061848533a534d8a90"
+        },
+        {
+          "url": "pieces/nature-brook/fs-164894-009-955a19a8.mp3",
+          "start_frame": 12936000,
+          "end_frame": 14424000,
+          "core_start_frame": 12960000,
+          "core_end_frame": 14400000,
+          "bytes": 620684,
+          "sha256": "955a19a8ac6463085849a8f19cfef3b0fddf5f9b415b8d25d1dfa6953ae0f657"
+        },
+        {
+          "url": "pieces/nature-brook/fs-164894-010-7fc2b239.mp3",
+          "start_frame": 14376000,
+          "end_frame": 14524800,
+          "core_start_frame": 14400000,
+          "core_end_frame": 14524800,
+          "bytes": 62924,
+          "sha256": "7fc2b23907736d3aeac34c68eb01bfd717eada6ef90de979a8aceceade38e8f3"
+        }
+      ]
+    },
+    {
+      "asset": "fs-504690",
+      "start_frame": 0,
+      "end_frame": 14417920,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/nature-brook/fs-504690-000-021b285b.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "021b285b72a8c5ea10032961ee257354e43554f2191e9f0f89e0aa7e0fc5137c"
+        },
+        {
+          "url": "pieces/nature-brook/fs-504690-001-25a8cfdb.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "25a8cfdb1d088900f35748be89ba7a0645a83e2b8da179f18d3d1830b9c8282a"
+        },
+        {
+          "url": "pieces/nature-brook/fs-504690-002-4487c5ad.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "4487c5ad11de67a3c12496a07745006fd220798c149881c63fdc75f1d24bb8b4"
+        },
+        {
+          "url": "pieces/nature-brook/fs-504690-003-09000428.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "09000428549ecefde5463265778a2515d22822062fa629ccbfbec8ff1dcb0d3d"
+        },
+        {
+          "url": "pieces/nature-brook/fs-504690-004-802ee0fc.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "802ee0fcbede84efdc84b075fdfcbab6b3e9b2ebb2ce4246da27990792ec7913"
+        },
+        {
+          "url": "pieces/nature-brook/fs-504690-005-434d2ba9.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "434d2ba91924a48c53c32639d20c02524be731563215a653ee854009118b00a7"
+        },
+        {
+          "url": "pieces/nature-brook/fs-504690-006-747aca38.mp3",
+          "start_frame": 8616000,
+          "end_frame": 10104000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 10080000,
+          "bytes": 620684,
+          "sha256": "747aca3853a961c133112c28f727674cc3f16deeaf8cf22c119596713db4e831"
+        },
+        {
+          "url": "pieces/nature-brook/fs-504690-007-c81bc420.mp3",
+          "start_frame": 10056000,
+          "end_frame": 11544000,
+          "core_start_frame": 10080000,
+          "core_end_frame": 11520000,
+          "bytes": 620684,
+          "sha256": "c81bc420e5744f95eeb491b9ff1f5c7f53ce90c11b1320a1bea4b6f5da0d5873"
+        },
+        {
+          "url": "pieces/nature-brook/fs-504690-008-3249dfc8.mp3",
+          "start_frame": 11496000,
+          "end_frame": 12984000,
+          "core_start_frame": 11520000,
+          "core_end_frame": 12960000,
+          "bytes": 620684,
+          "sha256": "3249dfc8480c40f24cda0b015777f0fec6238b339ec30c092f95e9828945d787"
+        },
+        {
+          "url": "pieces/nature-brook/fs-504690-009-4a1b814c.mp3",
+          "start_frame": 12936000,
+          "end_frame": 14417920,
+          "core_start_frame": 12960000,
+          "core_end_frame": 14400000,
+          "bytes": 618284,
+          "sha256": "4a1b814c9a1c2906e5ed9e382e7a621f6d394945188deb40db5e2d5189fcecaf"
+        },
+        {
+          "url": "pieces/nature-brook/fs-504690-010-66cf369f.mp3",
+          "start_frame": 14376000,
+          "end_frame": 14417920,
+          "core_start_frame": 14400000,
+          "core_end_frame": 14417920,
+          "bytes": 18284,
+          "sha256": "66cf369f5f9ae07633e347c9dea553e1c77c77d373cce5c5dff113c824643095"
+        }
+      ]
+    },
+    {
+      "asset": "fs-556841",
+      "start_frame": 0,
+      "end_frame": 15438938,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/nature-brook/fs-556841-000-00dfde09.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "00dfde091e49d4dcc945c1769cf9ea177096d50357ad819f670cbca9e684e532"
+        },
+        {
+          "url": "pieces/nature-brook/fs-556841-001-f3f3b47c.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "f3f3b47c56d9b0f7403866dde1519eb85e9080f4c282ab85b99fe2994ec45b8b"
+        },
+        {
+          "url": "pieces/nature-brook/fs-556841-002-742933da.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "742933da5783e466cb3baee860080b7beeff81becd24b03e8368a692372db315"
+        },
+        {
+          "url": "pieces/nature-brook/fs-556841-003-8a54449a.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "8a54449aa62e6e9a0452795413dc77418baa44733c4e67a4bcac1a814bbd9993"
+        },
+        {
+          "url": "pieces/nature-brook/fs-556841-004-1b63e781.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "1b63e7818e5cb984db24ed283ba83e2ddb1af335959329a29824f23fd9b4edab"
+        },
+        {
+          "url": "pieces/nature-brook/fs-556841-005-93a881ff.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "93a881ff62d43b646dd9d977cf50f9be872035fe3dd3b73bc11f137eb2af34dd"
+        },
+        {
+          "url": "pieces/nature-brook/fs-556841-006-54a7962f.mp3",
+          "start_frame": 8616000,
+          "end_frame": 10104000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 10080000,
+          "bytes": 620684,
+          "sha256": "54a7962ff296e1593cb481cb77c45cdc605b807f63029fc8157a795b30750a5a"
+        },
+        {
+          "url": "pieces/nature-brook/fs-556841-007-9b12b6ea.mp3",
+          "start_frame": 10056000,
+          "end_frame": 11544000,
+          "core_start_frame": 10080000,
+          "core_end_frame": 11520000,
+          "bytes": 620684,
+          "sha256": "9b12b6eaca4679e0d72f3b3ace4f391975d64503a5d2321d9222a46522a2f564"
+        },
+        {
+          "url": "pieces/nature-brook/fs-556841-008-5d13aa9c.mp3",
+          "start_frame": 11496000,
+          "end_frame": 12984000,
+          "core_start_frame": 11520000,
+          "core_end_frame": 12960000,
+          "bytes": 620684,
+          "sha256": "5d13aa9ce599d5d9f3b0182ecbb9b6ce044189bec3e15e24a89892ade35c7ca9"
+        },
+        {
+          "url": "pieces/nature-brook/fs-556841-009-eba52866.mp3",
+          "start_frame": 12936000,
+          "end_frame": 14424000,
+          "core_start_frame": 12960000,
+          "core_end_frame": 14400000,
+          "bytes": 620684,
+          "sha256": "eba528665e0e26c45c7d3e8e1b406f53fca4775474161d96ab4c80439e608291"
+        },
+        {
+          "url": "pieces/nature-brook/fs-556841-010-b2b6a877.mp3",
+          "start_frame": 14376000,
+          "end_frame": 15438938,
+          "core_start_frame": 14400000,
+          "core_end_frame": 15438938,
+          "bytes": 443564,
+          "sha256": "b2b6a87780e36f036db6742ba5f79a97f1afa92b18ee45aa9df3eb1f886496a0"
+        }
+      ]
+    },
+    {
+      "asset": "fs-833141",
+      "start_frame": 0,
+      "end_frame": 15682456,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/nature-brook/fs-833141-000-3b14946e.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "3b14946efecd1dd7836dbb57e1fdf80834c4c056f844112d25cb4a5b6691bca8"
+        },
+        {
+          "url": "pieces/nature-brook/fs-833141-001-3ce90355.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "3ce90355761a1c0dc5712e5382de51e3bfebe805792434b5214d0b1e69528cc1"
+        },
+        {
+          "url": "pieces/nature-brook/fs-833141-002-65d3f025.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "65d3f025b00e204dc11e92d22576a40c1058f5323b4beb75e1eea5ae6be5a54c"
+        },
+        {
+          "url": "pieces/nature-brook/fs-833141-003-bab2dba8.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "bab2dba8f4409b73b4a08f941e57a46c8d8b785bd54400c9f5d4785742da2a86"
+        },
+        {
+          "url": "pieces/nature-brook/fs-833141-004-5df55d79.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "5df55d79851ad0b70cf90711ab42cf919d7e8e59dadb7497162ffac10de9b83c"
+        },
+        {
+          "url": "pieces/nature-brook/fs-833141-005-6dd072d2.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "6dd072d24a1db8e9b7ee08cb0ccb9ef9670895190c89e39d42336c465c5a9d63"
+        },
+        {
+          "url": "pieces/nature-brook/fs-833141-006-8d8759b1.mp3",
+          "start_frame": 8616000,
+          "end_frame": 10104000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 10080000,
+          "bytes": 620684,
+          "sha256": "8d8759b1dfd4f3d7b883cee8ec137fcd054196d8ab08020f99fa7a0ca01762f4"
+        },
+        {
+          "url": "pieces/nature-brook/fs-833141-007-dad2b4a4.mp3",
+          "start_frame": 10056000,
+          "end_frame": 11544000,
+          "core_start_frame": 10080000,
+          "core_end_frame": 11520000,
+          "bytes": 620684,
+          "sha256": "dad2b4a457501afd2cee9268035d1cd95f6d44a9c17603b1f9ab4ae1adea5b10"
+        },
+        {
+          "url": "pieces/nature-brook/fs-833141-008-8328baea.mp3",
+          "start_frame": 11496000,
+          "end_frame": 12984000,
+          "core_start_frame": 11520000,
+          "core_end_frame": 12960000,
+          "bytes": 620684,
+          "sha256": "8328baea232a4ddfed1949e1b102423330587e622b0af4d71ad1a8fc5dcb9da2"
+        },
+        {
+          "url": "pieces/nature-brook/fs-833141-009-6f7c98e0.mp3",
+          "start_frame": 12936000,
+          "end_frame": 14424000,
+          "core_start_frame": 12960000,
+          "core_end_frame": 14400000,
+          "bytes": 620684,
+          "sha256": "6f7c98e093cf4cc04eed053d3e20b95d55081f246bdbe2f067ce4c6b3814805b"
+        },
+        {
+          "url": "pieces/nature-brook/fs-833141-010-59f2bbdc.mp3",
+          "start_frame": 14376000,
+          "end_frame": 15682456,
+          "core_start_frame": 14400000,
+          "core_end_frame": 15682456,
+          "bytes": 545324,
+          "sha256": "59f2bbdc241b73e5214956ec51f9c771565c3dd267a13d6e2a9e335a9315af64"
+        }
+      ]
+    },
+    {
+      "asset": "fs-857799",
+      "start_frame": 0,
+      "end_frame": 11688000,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/nature-brook/fs-857799-000-7ad5a247.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "7ad5a2476681ad8a6ab1f6b9683232e936ecfd282d3acbb1ae8f840fccf65ac0"
+        },
+        {
+          "url": "pieces/nature-brook/fs-857799-001-62124b89.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "62124b8969b189f421284c09ca528a21696d9520a0f28e30af40853c856fab72"
+        },
+        {
+          "url": "pieces/nature-brook/fs-857799-002-ac0dd39e.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "ac0dd39e780b956ff4c1906ee01f53e2077851d40b1d51724ec261fa8d3c84b3"
+        },
+        {
+          "url": "pieces/nature-brook/fs-857799-003-746ced21.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "746ced2144ff0374763732b30dce417681507a01897a0d4e8ec26268adb1c615"
+        },
+        {
+          "url": "pieces/nature-brook/fs-857799-004-62123b6c.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "62123b6cdd2deb80c139dd10a2299b38aa3dd72182c5322390f6919d21546cdb"
+        },
+        {
+          "url": "pieces/nature-brook/fs-857799-005-4df6547c.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "4df6547c903873a29e18104989cda9de9824861dbbc6029350fc788c961c9bd6"
+        },
+        {
+          "url": "pieces/nature-brook/fs-857799-006-fdb73757.mp3",
+          "start_frame": 8616000,
+          "end_frame": 10104000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 10080000,
+          "bytes": 620684,
+          "sha256": "fdb737577bcff3198262034c31a0c75164c013f037101caa3ef545b39e8fea19"
+        },
+        {
+          "url": "pieces/nature-brook/fs-857799-007-69cfa1a2.mp3",
+          "start_frame": 10056000,
+          "end_frame": 11544000,
+          "core_start_frame": 10080000,
+          "core_end_frame": 11520000,
+          "bytes": 620684,
+          "sha256": "69cfa1a2deb3843333167bda667999c94feb93292a07881a10ff84eb1f112465"
+        },
+        {
+          "url": "pieces/nature-brook/fs-857799-008-ccf1032e.mp3",
+          "start_frame": 11496000,
+          "end_frame": 11688000,
+          "core_start_frame": 11520000,
+          "core_end_frame": 11688000,
+          "bytes": 80684,
+          "sha256": "ccf1032e937ce3c713a5f38bfecef677fc4a097c1b7fe18277f781501583b271"
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "url": "pieces/nature-brook/fs-164894-000-0fd10c37.mp3",
+      "bytes": 610604,
+      "sha256": "0fd10c3796f404909d7d7ff3ef4cd37ba4d366f8e57bf0ae963b1d829e0fe5ad"
+    },
+    {
+      "url": "pieces/nature-brook/fs-164894-001-392afdd5.mp3",
+      "bytes": 620684,
+      "sha256": "392afdd58789744b94320f5cfc1c2221b16b1e5ab6d03ef9cd65597ce88d8325"
+    },
+    {
+      "url": "pieces/nature-brook/fs-164894-002-04785e11.mp3",
+      "bytes": 620684,
+      "sha256": "04785e114d77c8d9ade71b362726100c1efa8dd17f3b9a5c0a30f8939e0e10ec"
+    },
+    {
+      "url": "pieces/nature-brook/fs-164894-003-db64261b.mp3",
+      "bytes": 620684,
+      "sha256": "db64261b06f823a3183be13ac8d9adf04dbd3b2630e9e923f4faebd040aa396e"
+    },
+    {
+      "url": "pieces/nature-brook/fs-164894-004-67bf796b.mp3",
+      "bytes": 620684,
+      "sha256": "67bf796b850f1d909d6ec71e0e13b1bf6246960c06c56749b6fdbc24cea4bbd1"
+    },
+    {
+      "url": "pieces/nature-brook/fs-164894-005-1b6fcb8c.mp3",
+      "bytes": 620684,
+      "sha256": "1b6fcb8c08eed554131a9ea26947fc6fcf47e7884ae940e96a4de22314461ae0"
+    },
+    {
+      "url": "pieces/nature-brook/fs-164894-006-4bb038bf.mp3",
+      "bytes": 620684,
+      "sha256": "4bb038bf6bc2a160060e55e877a549a63a8d80441f4fbabaf5dccce31231ce57"
+    },
+    {
+      "url": "pieces/nature-brook/fs-164894-007-08a462e9.mp3",
+      "bytes": 620684,
+      "sha256": "08a462e9433b55b53d964b5705008aef90fd9aaff67734733c15246cd3bcaad5"
+    },
+    {
+      "url": "pieces/nature-brook/fs-164894-008-d9e3870b.mp3",
+      "bytes": 620684,
+      "sha256": "d9e3870bf4354e24b67b2edbf718cd9dc626786731089d061848533a534d8a90"
+    },
+    {
+      "url": "pieces/nature-brook/fs-164894-009-955a19a8.mp3",
+      "bytes": 620684,
+      "sha256": "955a19a8ac6463085849a8f19cfef3b0fddf5f9b415b8d25d1dfa6953ae0f657"
+    },
+    {
+      "url": "pieces/nature-brook/fs-164894-010-7fc2b239.mp3",
+      "bytes": 62924,
+      "sha256": "7fc2b23907736d3aeac34c68eb01bfd717eada6ef90de979a8aceceade38e8f3"
+    },
+    {
+      "url": "pieces/nature-brook/fs-504690-000-021b285b.mp3",
+      "bytes": 610604,
+      "sha256": "021b285b72a8c5ea10032961ee257354e43554f2191e9f0f89e0aa7e0fc5137c"
+    },
+    {
+      "url": "pieces/nature-brook/fs-504690-001-25a8cfdb.mp3",
+      "bytes": 620684,
+      "sha256": "25a8cfdb1d088900f35748be89ba7a0645a83e2b8da179f18d3d1830b9c8282a"
+    },
+    {
+      "url": "pieces/nature-brook/fs-504690-002-4487c5ad.mp3",
+      "bytes": 620684,
+      "sha256": "4487c5ad11de67a3c12496a07745006fd220798c149881c63fdc75f1d24bb8b4"
+    },
+    {
+      "url": "pieces/nature-brook/fs-504690-003-09000428.mp3",
+      "bytes": 620684,
+      "sha256": "09000428549ecefde5463265778a2515d22822062fa629ccbfbec8ff1dcb0d3d"
+    },
+    {
+      "url": "pieces/nature-brook/fs-504690-004-802ee0fc.mp3",
+      "bytes": 620684,
+      "sha256": "802ee0fcbede84efdc84b075fdfcbab6b3e9b2ebb2ce4246da27990792ec7913"
+    },
+    {
+      "url": "pieces/nature-brook/fs-504690-005-434d2ba9.mp3",
+      "bytes": 620684,
+      "sha256": "434d2ba91924a48c53c32639d20c02524be731563215a653ee854009118b00a7"
+    },
+    {
+      "url": "pieces/nature-brook/fs-504690-006-747aca38.mp3",
+      "bytes": 620684,
+      "sha256": "747aca3853a961c133112c28f727674cc3f16deeaf8cf22c119596713db4e831"
+    },
+    {
+      "url": "pieces/nature-brook/fs-504690-007-c81bc420.mp3",
+      "bytes": 620684,
+      "sha256": "c81bc420e5744f95eeb491b9ff1f5c7f53ce90c11b1320a1bea4b6f5da0d5873"
+    },
+    {
+      "url": "pieces/nature-brook/fs-504690-008-3249dfc8.mp3",
+      "bytes": 620684,
+      "sha256": "3249dfc8480c40f24cda0b015777f0fec6238b339ec30c092f95e9828945d787"
+    },
+    {
+      "url": "pieces/nature-brook/fs-504690-009-4a1b814c.mp3",
+      "bytes": 618284,
+      "sha256": "4a1b814c9a1c2906e5ed9e382e7a621f6d394945188deb40db5e2d5189fcecaf"
+    },
+    {
+      "url": "pieces/nature-brook/fs-504690-010-66cf369f.mp3",
+      "bytes": 18284,
+      "sha256": "66cf369f5f9ae07633e347c9dea553e1c77c77d373cce5c5dff113c824643095"
+    },
+    {
+      "url": "pieces/nature-brook/fs-556841-000-00dfde09.mp3",
+      "bytes": 610604,
+      "sha256": "00dfde091e49d4dcc945c1769cf9ea177096d50357ad819f670cbca9e684e532"
+    },
+    {
+      "url": "pieces/nature-brook/fs-556841-001-f3f3b47c.mp3",
+      "bytes": 620684,
+      "sha256": "f3f3b47c56d9b0f7403866dde1519eb85e9080f4c282ab85b99fe2994ec45b8b"
+    },
+    {
+      "url": "pieces/nature-brook/fs-556841-002-742933da.mp3",
+      "bytes": 620684,
+      "sha256": "742933da5783e466cb3baee860080b7beeff81becd24b03e8368a692372db315"
+    },
+    {
+      "url": "pieces/nature-brook/fs-556841-003-8a54449a.mp3",
+      "bytes": 620684,
+      "sha256": "8a54449aa62e6e9a0452795413dc77418baa44733c4e67a4bcac1a814bbd9993"
+    },
+    {
+      "url": "pieces/nature-brook/fs-556841-004-1b63e781.mp3",
+      "bytes": 620684,
+      "sha256": "1b63e7818e5cb984db24ed283ba83e2ddb1af335959329a29824f23fd9b4edab"
+    },
+    {
+      "url": "pieces/nature-brook/fs-556841-005-93a881ff.mp3",
+      "bytes": 620684,
+      "sha256": "93a881ff62d43b646dd9d977cf50f9be872035fe3dd3b73bc11f137eb2af34dd"
+    },
+    {
+      "url": "pieces/nature-brook/fs-556841-006-54a7962f.mp3",
+      "bytes": 620684,
+      "sha256": "54a7962ff296e1593cb481cb77c45cdc605b807f63029fc8157a795b30750a5a"
+    },
+    {
+      "url": "pieces/nature-brook/fs-556841-007-9b12b6ea.mp3",
+      "bytes": 620684,
+      "sha256": "9b12b6eaca4679e0d72f3b3ace4f391975d64503a5d2321d9222a46522a2f564"
+    },
+    {
+      "url": "pieces/nature-brook/fs-556841-008-5d13aa9c.mp3",
+      "bytes": 620684,
+      "sha256": "5d13aa9ce599d5d9f3b0182ecbb9b6ce044189bec3e15e24a89892ade35c7ca9"
+    },
+    {
+      "url": "pieces/nature-brook/fs-556841-009-eba52866.mp3",
+      "bytes": 620684,
+      "sha256": "eba528665e0e26c45c7d3e8e1b406f53fca4775474161d96ab4c80439e608291"
+    },
+    {
+      "url": "pieces/nature-brook/fs-556841-010-b2b6a877.mp3",
+      "bytes": 443564,
+      "sha256": "b2b6a87780e36f036db6742ba5f79a97f1afa92b18ee45aa9df3eb1f886496a0"
+    },
+    {
+      "url": "pieces/nature-brook/fs-833141-000-3b14946e.mp3",
+      "bytes": 610604,
+      "sha256": "3b14946efecd1dd7836dbb57e1fdf80834c4c056f844112d25cb4a5b6691bca8"
+    },
+    {
+      "url": "pieces/nature-brook/fs-833141-001-3ce90355.mp3",
+      "bytes": 620684,
+      "sha256": "3ce90355761a1c0dc5712e5382de51e3bfebe805792434b5214d0b1e69528cc1"
+    },
+    {
+      "url": "pieces/nature-brook/fs-833141-002-65d3f025.mp3",
+      "bytes": 620684,
+      "sha256": "65d3f025b00e204dc11e92d22576a40c1058f5323b4beb75e1eea5ae6be5a54c"
+    },
+    {
+      "url": "pieces/nature-brook/fs-833141-003-bab2dba8.mp3",
+      "bytes": 620684,
+      "sha256": "bab2dba8f4409b73b4a08f941e57a46c8d8b785bd54400c9f5d4785742da2a86"
+    },
+    {
+      "url": "pieces/nature-brook/fs-833141-004-5df55d79.mp3",
+      "bytes": 620684,
+      "sha256": "5df55d79851ad0b70cf90711ab42cf919d7e8e59dadb7497162ffac10de9b83c"
+    },
+    {
+      "url": "pieces/nature-brook/fs-833141-005-6dd072d2.mp3",
+      "bytes": 620684,
+      "sha256": "6dd072d24a1db8e9b7ee08cb0ccb9ef9670895190c89e39d42336c465c5a9d63"
+    },
+    {
+      "url": "pieces/nature-brook/fs-833141-006-8d8759b1.mp3",
+      "bytes": 620684,
+      "sha256": "8d8759b1dfd4f3d7b883cee8ec137fcd054196d8ab08020f99fa7a0ca01762f4"
+    },
+    {
+      "url": "pieces/nature-brook/fs-833141-007-dad2b4a4.mp3",
+      "bytes": 620684,
+      "sha256": "dad2b4a457501afd2cee9268035d1cd95f6d44a9c17603b1f9ab4ae1adea5b10"
+    },
+    {
+      "url": "pieces/nature-brook/fs-833141-008-8328baea.mp3",
+      "bytes": 620684,
+      "sha256": "8328baea232a4ddfed1949e1b102423330587e622b0af4d71ad1a8fc5dcb9da2"
+    },
+    {
+      "url": "pieces/nature-brook/fs-833141-009-6f7c98e0.mp3",
+      "bytes": 620684,
+      "sha256": "6f7c98e093cf4cc04eed053d3e20b95d55081f246bdbe2f067ce4c6b3814805b"
+    },
+    {
+      "url": "pieces/nature-brook/fs-833141-010-59f2bbdc.mp3",
+      "bytes": 545324,
+      "sha256": "59f2bbdc241b73e5214956ec51f9c771565c3dd267a13d6e2a9e335a9315af64"
+    },
+    {
+      "url": "pieces/nature-brook/fs-857799-000-7ad5a247.mp3",
+      "bytes": 610604,
+      "sha256": "7ad5a2476681ad8a6ab1f6b9683232e936ecfd282d3acbb1ae8f840fccf65ac0"
+    },
+    {
+      "url": "pieces/nature-brook/fs-857799-001-62124b89.mp3",
+      "bytes": 620684,
+      "sha256": "62124b8969b189f421284c09ca528a21696d9520a0f28e30af40853c856fab72"
+    },
+    {
+      "url": "pieces/nature-brook/fs-857799-002-ac0dd39e.mp3",
+      "bytes": 620684,
+      "sha256": "ac0dd39e780b956ff4c1906ee01f53e2077851d40b1d51724ec261fa8d3c84b3"
+    },
+    {
+      "url": "pieces/nature-brook/fs-857799-003-746ced21.mp3",
+      "bytes": 620684,
+      "sha256": "746ced2144ff0374763732b30dce417681507a01897a0d4e8ec26268adb1c615"
+    },
+    {
+      "url": "pieces/nature-brook/fs-857799-004-62123b6c.mp3",
+      "bytes": 620684,
+      "sha256": "62123b6cdd2deb80c139dd10a2299b38aa3dd72182c5322390f6919d21546cdb"
+    },
+    {
+      "url": "pieces/nature-brook/fs-857799-005-4df6547c.mp3",
+      "bytes": 620684,
+      "sha256": "4df6547c903873a29e18104989cda9de9824861dbbc6029350fc788c961c9bd6"
+    },
+    {
+      "url": "pieces/nature-brook/fs-857799-006-fdb73757.mp3",
+      "bytes": 620684,
+      "sha256": "fdb737577bcff3198262034c31a0c75164c013f037101caa3ef545b39e8fea19"
+    },
+    {
+      "url": "pieces/nature-brook/fs-857799-007-69cfa1a2.mp3",
+      "bytes": 620684,
+      "sha256": "69cfa1a2deb3843333167bda667999c94feb93292a07881a10ff84eb1f112465"
+    },
+    {
+      "url": "pieces/nature-brook/fs-857799-008-ccf1032e.mp3",
+      "bytes": 80684,
+      "sha256": "ccf1032e937ce3c713a5f38bfecef677fc4a097c1b7fe18277f781501583b271"
+    }
+  ],
+  "credits": [
+    "Recording fs-164894 by tim.kahn (Freesound), https://freesound.org/s/164894/ (CC BY).",
+    "Recording fs-833141 by gregwht (Freesound), https://freesound.org/s/833141/ (CC BY).",
+    "Recording fs-857799 by tosha73 (Freesound), https://freesound.org/s/857799/ (CC BY)."
+  ]
+}

@@ -10,8 +10,10 @@
  * The high-pass (`INFRASONIC_CUT_HZ`) takes out what no speaker plays and every Mode keeps out of
  * its Layers: wind gusts and the fire's roar carry energy below 25 Hz.
  *
- * A source is built only while it is heard: the engine is playing, nature is on, and the
- * marker gives it weight. Moving the marker off a source keeps it alive for a few seconds, so
+ * A source is either synthesised or recorded (ADR 0029). A synthesised source is a Bloom, built
+ * only while it is heard: the engine is playing, nature is on, and the marker gives it weight. A
+ * recorded source is a manifest player for its imported piece (`recordings.ts`), made with the bus
+ * and started and stopped at the same moments, so it resumes where it stopped. Moving the marker off a source keeps it alive for a few seconds, so
  * dragging back and forth across a boundary doesn't rebuild it each time, then releases it
  * (its weight gain is already at 0, so the release is silent). A source that newly gains
  * weight while playing fades in as any Bloom does.
@@ -19,7 +21,13 @@
 import { CONTROL_TICK_SECONDS, type ControlClock } from '../clock/control-clock.ts';
 import { afterAudioTime } from '../audio-clock.ts';
 import { FADE_OUT_SECONDS } from '../fade-envelope.ts';
-import { createBloomLifecycle, type BloomLifecycle } from '../layers/bloom.ts';
+import { createBloomLifecycle } from '../layers/bloom.ts';
+import {
+  createManifestPlayer,
+  type Piece,
+  type PieceBank,
+  type PieceFetch,
+} from '../manifest/player.ts';
 import { connectSummed } from '../mix.ts';
 import { MAX_SHELVING_Q_DB } from '../params/filter-limits.ts';
 import { levelToGain, smoothGainTo } from '../params/parameter.ts';
@@ -38,26 +46,27 @@ import {
 } from './grid.ts';
 import { buildBirds } from './birds.ts';
 import { buildBonfire } from './bonfire.ts';
-import { buildLeaves } from './leaves.ts';
-import { buildBrook } from './brook.ts';
 import { buildCrickets } from './crickets.ts';
-import { buildRain } from './rain.ts';
+import { natureRecordings, type NatureRecordings } from './recordings.ts';
 import type { NatureControls, NatureSourceBuilder } from './source.ts';
 import { buildThunder } from './thunder.ts';
 import { buildWaves } from './waves.ts';
 import { buildWind } from './wind.ts';
 
+/** The synthesised sources; rain, the brook and the windy forest play recordings only (ADR 0029). */
 const BUILDERS: Partial<Record<NatureSourceId, NatureSourceBuilder>> = {
   birds: buildBirds,
-  brook: buildBrook,
-  leaves: buildLeaves,
-  rain: buildRain,
   wind: buildWind,
   thunder: buildThunder,
   bonfire: buildBonfire,
   crickets: buildCrickets,
   waves: buildWaves,
 };
+
+/** The sources the engine synthesises; every other one on the grid needs a recording. */
+export const SYNTHESISED_NATURE_SOURCES: ReadonlySet<NatureSourceId> = new Set(
+  Object.keys(BUILDERS) as NatureSourceId[],
+);
 
 /** Weights glide over this long: the blend follows a drag closely but never steps. */
 const WEIGHT_SMOOTHING_SECONDS = 0.25;
@@ -80,8 +89,10 @@ export interface NatureState {
   readonly scene: NatureScene | null;
   /** Each source's weight from the marker (all 0 when off), as the target, not mid-glide. */
   readonly weights: NatureWeights;
-  /** Sources with a live Bloom (sounding, fading, or held without weight). */
+  /** Sources with a live voice (sounding, fading, or held without weight). */
   readonly sounding: readonly NatureSourceId[];
+  /** Sources that play a recording rather than their synthesis. */
+  readonly recorded: readonly NatureSourceId[];
 }
 
 export interface NatureBus {
@@ -102,6 +113,12 @@ export interface NatureBus {
    * to 0–1; the blend is kept meanwhile.
    */
   setScene(scene: NatureScene | null, seconds: number): void;
+  /** How recorded sources fetch their chunks (the app's piece fetch); silent until there is one. */
+  setFetch(fetch: PieceFetch | null): void;
+  /** Whole decoded recordings by asset id, for recorded sources without chunks (tests). */
+  setBank(bank: PieceBank): void;
+  /** The sleep timer's wind-down, 0–1: recorded events and textures recede before their beds. */
+  setWindDown(progress: number): void;
   start(): void;
   stop(fadeSeconds: number): void;
   dispose(fadeSeconds: number): void;
@@ -113,11 +130,23 @@ export type NatureTrims = Readonly<Partial<Record<NatureSourceId, number>>>;
 /** The deepest a Mode may temper a source, dB. */
 const MAX_TRIM_DB = 24;
 
+/** What a source sounds through: a synthesised Bloom lifecycle or a recorded piece's player. */
+interface Voice {
+  start(): void;
+  stop(fadeSeconds: number): void;
+  /** Schedule ahead to `until` (synthesis only: a player schedules itself). */
+  schedule(until: number): void;
+  /** Whether it is sounding, fading or held. */
+  live(): boolean;
+  dispose(fadeSeconds: number): void;
+}
+
 interface Source {
   readonly id: NatureSourceId;
   readonly weight: GainNode;
   readonly trim: GainNode;
-  readonly lifecycle: BloomLifecycle<NatureControls>;
+  readonly voice: Voice;
+  readonly piece: Piece | null;
   /** Whether its lifecycle is started (it may be fading in, sounding, or held). */
   started: boolean;
   /** Context time it lost its weight, while started without weight; null otherwise. */
@@ -129,6 +158,7 @@ export function createNatureBus(
   random: RandomSource,
   clock: ControlClock,
   worklets: boolean,
+  recordings: NatureRecordings = natureRecordings(),
 ): NatureBus {
   const output = new GainNode(context, { gain: 0 });
   const highpass = new BiquadFilterNode(context, {
@@ -146,18 +176,59 @@ export function createNatureBus(
   /** Blooms built so far, so each draws its own sub-stream in a fixed order. */
   let blooms = 0;
 
-  const sources: Source[] = NATURE_SOURCES.flatMap((id) => {
-    const build = BUILDERS[id];
-    if (!build || !AVAILABLE_NATURE_SOURCES.has(id)) return [];
-    const weight = new GainNode(context, { gain: 0 });
-    const trim = new GainNode(context);
-    weight.connect(trim);
+  const players: ReturnType<typeof createManifestPlayer>[] = [];
+
+  function bloomVoice(id: NatureSourceId, build: NatureSourceBuilder, weight: GainNode): Voice {
     const lifecycle = createBloomLifecycle<NatureControls>(context, weight, (shell) => {
       const graph = build(context, random.fork(`${id}-${++blooms}`), shell, worklets);
       graph.controls.schedule(shell.startAt + LOOKAHEAD_SECONDS);
       return graph;
     });
-    return [{ id, weight, trim, lifecycle, started: false, idleSince: null }];
+    return {
+      start: () => lifecycle.start(),
+      stop: (fadeSeconds) => lifecycle.stop(fadeSeconds),
+      schedule(until) {
+        for (const bloom of lifecycle.live) bloom.controls.schedule(until);
+      },
+      live: () => lifecycle.live.size > 0,
+      dispose: () => lifecycle.dispose(),
+    };
+  }
+
+  function pieceVoice(id: NatureSourceId, piece: Piece, weight: GainNode): Voice {
+    const player = createManifestPlayer(context, random.fork(`${id}-recorded`), clock);
+    player.setPiece(piece, 0);
+    player.output.connect(weight);
+    players.push(player);
+    /** Context time the last stop's fade ends; Infinity while started. */
+    let liveUntil = 0;
+    return {
+      start() {
+        liveUntil = Infinity;
+        player.start();
+      },
+      stop(fadeSeconds) {
+        liveUntil = Math.min(liveUntil, context.currentTime + Math.max(0, fadeSeconds));
+        player.stop(fadeSeconds);
+      },
+      schedule() {},
+      live: () => context.currentTime < liveUntil,
+      dispose: (fadeSeconds) => player.dispose(fadeSeconds),
+    };
+  }
+
+  const sources: Source[] = NATURE_SOURCES.flatMap((id) => {
+    if (!AVAILABLE_NATURE_SOURCES.has(id)) return [];
+    const piece = recordings[id] ?? null;
+    const build = BUILDERS[id];
+    if (!piece && !build) return [];
+    const weight = new GainNode(context, { gain: 0 });
+    const trim = new GainNode(context);
+    weight.connect(trim);
+    const voice = piece
+      ? pieceVoice(id, piece, weight)
+      : bloomVoice(id, build as NatureSourceBuilder, weight);
+    return [{ id, weight, trim, voice, piece, started: false, idleSince: null }];
   });
   const summing = connectSummed(
     context,
@@ -191,7 +262,7 @@ export function createNatureBus(
         source.idleSince = null;
         if (!source.started) {
           source.started = true;
-          source.lifecycle.start();
+          source.voice.start();
         }
       } else if (source.started && source.idleSince === null) {
         source.idleSince = now;
@@ -206,7 +277,7 @@ export function createNatureBus(
       if (!source.started) continue;
       source.started = false;
       source.idleSince = null;
-      source.lifecycle.stop(fadeSeconds);
+      source.voice.stop(fadeSeconds);
     }
   }
 
@@ -221,9 +292,9 @@ export function createNatureBus(
       ) {
         source.started = false;
         source.idleSince = null;
-        source.lifecycle.stop(FADE_OUT_SECONDS);
+        source.voice.stop(FADE_OUT_SECONDS);
       }
-      for (const bloom of source.lifecycle.live) bloom.controls.schedule(now + LOOKAHEAD_SECONDS);
+      source.voice.schedule(now + LOOKAHEAD_SECONDS);
     }
   });
 
@@ -255,6 +326,18 @@ export function createNatureBus(
       const glide = Number.isFinite(seconds) ? Math.max(0, seconds) : 0;
       apply(glide, glide);
     },
+    setFetch(fetch) {
+      if (disposed) return;
+      for (const player of players) player.setFetch(fetch);
+    },
+    setBank(bank) {
+      if (disposed) return;
+      for (const player of players) player.setBank(bank);
+    },
+    setWindDown(progress) {
+      if (disposed) return;
+      for (const player of players) player.setWindDown(progress);
+    },
     start() {
       if (disposed || playing) return;
       playing = true;
@@ -265,7 +348,7 @@ export function createNatureBus(
       if (disposed) return;
       stop(fadeSeconds);
       disposed = true;
-      for (const source of sources) source.lifecycle.dispose();
+      for (const source of sources) source.voice.dispose(fadeSeconds);
       afterAudioTime(context, fadeSeconds, () => {
         for (const node of [output, highpass, ...summing, ...sources.map(({ trim }) => trim)]) {
           node.disconnect();
@@ -277,7 +360,8 @@ export function createNatureBus(
         blend,
         scene,
         weights,
-        sounding: sources.filter((source) => source.lifecycle.live.size > 0).map(({ id }) => id),
+        sounding: sources.filter((source) => source.voice.live()).map(({ id }) => id),
+        recorded: sources.filter((source) => source.piece).map(({ id }) => id),
       };
     },
   };

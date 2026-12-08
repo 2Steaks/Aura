@@ -6,25 +6,25 @@
  *
  * The layout is designed so that each 2×2 cell is a believable place:
  *
- *   Birds     Brook     Rain        top left:     daytime woodland
- *   Leaves    Wind      Thunder     top right:    a storm over the stream
- *   Bonfire   Crickets  Waves       bottom left:  a night camp in the trees
- *                                   bottom right: a night coast, a storm far off
+ *   Birds     Brook     Crickets    top left:     daytime woodland
+ *   Leaves    Wind      Thunder     top right:    a summer night by the stream, a storm far off
+ *   Bonfire   Rain      Waves       bottom left:  a camp in the rain
+ *                                   bottom right: a coast in a storm
  *
  * Wind sits in the centre because it blends with everything and belongs to all four cells.
- * Going down the rows moves from day, through weather, to night.
+ * Rain and crickets swapped places on 2026-12-07 (the owner's call).
  */
 import type { Range } from '../range.ts';
 
 export const NATURE_SOURCES = [
   'birds',
   'brook',
-  'rain',
+  'crickets',
   'leaves',
   'wind',
   'thunder',
   'bonfire',
-  'crickets',
+  'rain',
   'waves',
 ] as const;
 
@@ -32,15 +32,16 @@ export type NatureSourceId = (typeof NATURE_SOURCES)[number];
 
 /** The grid in rows, top to bottom; `NATURE_SOURCES` is the same order read row by row. */
 export const NATURE_GRID: readonly (readonly NatureSourceId[])[] = [
-  ['birds', 'brook', 'rain'],
+  ['birds', 'brook', 'crickets'],
   ['leaves', 'wind', 'thunder'],
-  ['bonfire', 'crickets', 'waves'],
+  ['bonfire', 'rain', 'waves'],
 ];
 
 /**
- * The sources the engine can synthesise so far; the others have a place on the grid but stay
- * silent. A source's listening check is tracked in the development status, and one that fails
- * it leaves this set until it is reworked (ADR 0021).
+ * The sources on offer: each synthesised (ADR 0021) or played from a signed-off recording (ADR
+ * 0029); `recorded-source.test.ts` holds every one to having one or the other. A source's listening
+ * check is tracked in the development status, and one that fails it leaves this set until it is
+ * reworked.
  */
 export const AVAILABLE_NATURE_SOURCES: ReadonlySet<NatureSourceId> = new Set([
   'birds',

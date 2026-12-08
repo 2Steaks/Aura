@@ -1,0 +1,95 @@
+94 candidates
+      796529 CC0   229s 24b r5.0(15) PLR 23.5/23.9 low 71% corr 0.80 bursts 36 fran_marenco Dry storm thunders
+      736889 BY   1371s 24b r5.0(12) PLR 23.1/23.1 low  2% corr 0.52 bursts  0 BobVoldar    Morning Thunderstorm-1
+      817640 CC0   504s 32b r5.0(12) PLR 25.5/29.9 low 55% corr 0.34 bursts 31 iscence      Thunder & rain
+      572432 CC0   234s 24b r5.0(11) PLR 26.2/30.3 low 41% corr 1.00 bursts 53 TRP          180727 Thunder, med rolling, rain, mono STRA
+      553229 CC0   222s 16b r5.0(11) PLR 29.8/29.8 low 71% corr 0.20 bursts 39 t-man95      Storm 1.wav
+      238534 CC0  1182s 24b r5.0(10) PLR 32.5/33.8 low 99% corr 0.97 bursts 29 darth_oezzi  Rain and Thunder at night
+      264582 BY    217s 24b r5.0(10) PLR 20.4/23.2 low 63% corr 0.87 bursts 42 cdrk         Thunder - Guangzhou - China - Quiet
+      689185 CC0   298s 24b r5.0(9) PLR 24.8/25.1 low 55% corr 0.67 bursts 16 AppleCorey   Gently-falling rain and thunder Johor Bahru 
+      241291 BY    171s 24b r5.0(8) PLR 23.6/27.4 low 18% corr 0.93 bursts 35 MrAuralizati Rain and thunder 1
+      817285 BY   2019s 24b r5.0(8) PLR 25.0/27.4 low  1% corr 0.69 bursts  8 BobVoldar    33 Minute Thunderstorm
+      457190 CC0   358s 24b r5.0(8) PLR 23.1/24.4 low 34% corr 0.77 bursts 20 neilraouf    Stormy rainy ambaince (48khz/24bit)
+      826993 BY    896s 24b r5.0(8) PLR 19.1/19.3 low 65% corr 0.23 bursts 40 DiscordantSc Spring Thunderstorm Field Recording April 20
+      805195 CC0   307s 16b r5.0(7) PLR 23.4/24.7 low 39% corr 0.79 bursts 31 mrspivey     Thunderstorm
+      699794 CC0  1275s 24b r5.0(7) PLR 15.4/15.5 low 53% corr 0.93 bursts 28 GirlWithSoun Nighttime Garden: Thunderstorm, Rain, Wind, 
+      320388 BY    160s 24b r5.0(7) PLR 28.6/28.6 low 19% corr 0.52 bursts  5 yadronoff    Rain & Thunder.wav
+      690321 CC0   509s 32b r5.0(6) PLR 20.4/29.6 low 60% corr 0.99 bursts 21 freemaster2  Thunderstorm
+      858322 BY    312s 24b r5.0(6) PLR 23.9/24.2 low 96% corr 0.78 bursts 51 Robo9418     Distant Thunder Ambiance
+      436067 CC0   165s 24b r5.0(5) PLR 20.8/21.5 low 33% corr 0.52 bursts 23 RutgerMuller Korea_Seoul_Rain_Thunder_Firealarm_2.wav
+        2523 BY    210s 16b r4.5(6225) PLR 20.4/20.8 low 47% corr 0.83 bursts 58 RHumphries   rbh thunder storm.wav
+PASS  243628 BY    157s 32b r4.0(185) PLR 14.0/14.6 low 10% corr 1.00 bursts  0 lebaston100  Heavy Rain
+       23222 BY    194s 16b r4.3(569) PLR 20.6/21.3 low 59% corr 0.43 bursts 50 Erdie        thunderstorm2.flac
+      332116 BY    180s 24b r4.7(145) PLR 22.0/22.5 low 39% corr 0.56 bursts 20 rambler52    Rain_Storm.wav
+      157001 CC0   600s 24b r3.8(59) PLR 17.0/18.9 low 66% corr 0.39 bursts  5 chrscrwfrd18 Thunderstorm Ambience.wav
+      136284 BY    169s 16b r4.6(41) PLR 19.1/19.2 low 70% corr 0.66 bursts 10 swoods800    thunder3.wav
+      856405 CC0   360s 24b r4.7(145) PLR 22.3/22.6 low 45% corr 0.72 bursts 26 kijjaz       20260531 Raining in Bangkok 01
+      319446 BY    176s 24b r4.8(48) PLR 24.4/26.9 low 46% corr 0.95 bursts 38 magedu       ambience_forest_austria_w4tel_thunder_light_
+      169159 BY    177s 24b r4.8(54) PLR 20.8/21.7 low 68% corr 0.62 bursts 57 JoniHeinonen WEATHER-THUNDER, DRIPS-Thunder, medium rain,
+      141251 CC0   555s 16b r4.9(36) PLR 25.5/25.6 low 36% corr 0.52 bursts 41 OroborosNZ   Thunder storm
+       16673 BY    300s 16b r4.2(83) PLR 23.7/24.3 low 42% corr 1.00 bursts 28 reinsamba    thunderstorm and rain.wav
+      319566 CC0   180s 16b r4.6(21) PLR 25.6/26.5 low 87% corr 0.90 bursts  7 Soojay       distant storm 3.WAV
+      102806 BY    239s 16b r4.9(26) PLR 26.0/27.0 low 40% corr-0.00 bursts 16 juskiddink   Thunder and rain.wav
+      188101 CC0  1200s 16b r4.8(40) PLR 21.1/21.1 low 50% corr 0.61 bursts 12 esh9419      Rainstorm V2
+      361401 CC0   427s 16b r4.7(31) PLR 23.2/26.3 low 97% corr 0.99 bursts 37 richwise     Distant Thunder
+      319568 CC0   178s 16b r4.7(41) PLR 22.3/22.9 low 85% corr 0.98 bursts 17 Soojay       distant storm 1.WAV
+      278866 CC0   951s 16b r4.2(20) PLR 25.8/26.4 low 89% corr 0.90 bursts 23 Sandermotion Thunderstorm 2.WAV
+      167881 CC0   356s 24b r5.0(47) PLR 21.8/22.1 low 50% corr 0.61 bursts 23 Bradovic     Dark background sounds
+      241294 BY    291s 24b r4.4(27) PLR 23.9/24.0 low 87% corr 0.98 bursts 41 MrAuralizati Thunder
+      278865 CC0   332s 16b r4.8(26) PLR 17.8/18.8 low 40% corr 0.81 bursts 43 Sandermotion Thunderstorm 3.WAV
+      612285 CC0   188s 16b r5.0(5) PLR 18.3/18.8 low 69% corr 1.00 bursts 64 Dave Welsh   OWB-KY-Thunder-Dec-10-21-96k16b
+      862961 BY    494s 24b r5.0(5) PLR 24.9/25.7 low 53% corr 0.29 bursts 48 Robo9418     Ambient Thunderstorm SFX
+      861083 CC0  1467s 24b r5.0(5) PLR 30.2/30.2 low  3% corr 0.78 bursts  4 pblzr        AMBIENCE-EXTERIOR-STORM-RAIN-HOUSE-ENTRANCE-
+      387131 CC0   819s 16b r5.0(4) PLR 18.9/19.0 low 25% corr 0.59 bursts 15 csengeri     5th April 2017 thunderstorm from cyclone par
+      685399 CC0   394s 24b r5.0(4) PLR 14.0/14.0 low 65% corr 0.95 bursts 26 hopperphil   Iowa_Rain_Thunder.WAV
+      124600 BY    275s 24b r5.0(3) PLR 28.2/31.5 low 93% corr 0.96 bursts 19 inchadney    Thunderstorm.WAV
+      577365 CC0   400s 24b r5.0(3) PLR 26.1/26.1 low 82% corr 0.86 bursts 10 naturenotesu Rain and Thunder
+      719101 CC0   454s 24b r5.0(3) PLR 24.6/28.0 low 88% corr 0.56 bursts 28 agelkon      rain with distant thunders
+      237242 CC0   360s 24b r4.8(32) PLR 18.8/18.8 low 48% corr 0.34 bursts 44 felix.blume  Thunderstorm and rain in a field in Illinois
+      135821 CC0  1190s 24b r4.8(39) PLR 30.6/32.9 low  2% corr 0.48 bursts  5 cybergenic   Amazon soft to harder rain with some thunder
+      400988 CC0   476s 16b r4.6(40) PLR 19.6/22.4 low 67% corr 0.82 bursts 20 Techienanna  Rain with thunder.wav
+      571360 CC0   152s 24b r4.5(27) PLR 13.6/13.7 low 88% corr-0.04 bursts  1 szegvari     Night in Castle.wav
+      234340 CC0  1200s 16b r4.8(33) PLR 20.9/20.9 low 80% corr 0.57 bursts 10 esh9419      Rainstorm V3
+      167812 CC0   177s 32b r4.7(18) PLR 21.4/23.1 low 58% corr 0.64 bursts 21 Bradovic     Dark background ambience
+      107518 CC0   151s 16b r4.7(18) PLR 22.2/24.2 low 65% corr 0.88 bursts 12 moxobna      102610_distant_thunder_01.wav
+      378051 CC0   260s 24b r4.5(22) PLR 16.7/21.8 low 16% corr 0.58 bursts  1 bajko        sfx_rain_heavy_thunder-02.wav
+      483910 BY    328s 16b r4.7(29) PLR 25.1/25.3 low 34% corr 0.72 bursts 51 Mick Gibbs   Seattle Thunder Storm 9-7-2019 #1.wav
+      319567 CC0   178s 16b r4.3(20) PLR 26.7/26.7 low 94% corr 0.98 bursts 20 Soojay       distant storm 2.WAV
+      383392 BY    170s 16b r3.8(16) PLR 18.6/18.6 low 28% corr 0.97 bursts  4 deleted_user Rainstorm
+      462339 CC0  1800s 24b r4.5(26) PLR 18.0/18.6 low 72% corr 0.94 bursts 25 felix.blume  Rain and thunder during the night, in Brazil
+      136294 BY    993s 32b r4.9(8) PLR 31.7/31.7 low 81% corr 0.64 bursts 10 Kyster       Dull rain and rumble 2011-08-26.wav
+      469280 CC0   333s 24b r4.8(24) PLR 22.1/22.4 low 82% corr 0.71 bursts  4 rucisko      windy forest 01
+      489572 BY    989s 24b r4.9(34) PLR 24.1/24.7 low  4% corr 0.40 bursts  3 leonseptavau raining_outside_thunder_ambience_1.wav
+      577568 BY    408s 24b r5.0(3) PLR 20.2/21.2 low 23% corr 0.01 bursts 41 djtiii       Water falling from forest trees after intens
+      530416 CC0   875s 16b r5.0(3) PLR 23.0/23.4 low 95% corr 0.95 bursts 19 andysm       DistantThunderAndWind001b.wav
+      581232 CC0   230s 24b r4.9(15) PLR 23.8/24.4 low 97% corr 0.98 bursts 17 richwise     Distant Thunder at dawn
+      581233 CC0   575s 24b r4.9(14) PLR 25.3/26.0 low 45% corr 0.98 bursts 35 richwise     Thunder and rain at night
+      647422 CC0   178s 16b r4.8(6) PLR 17.2/18.2 low 60% corr 0.73 bursts 43 Bansemer     thunder.WAV
+      573669 CC0   267s 16b r4.8(6) PLR 24.0/24.8 low 58% corr 0.96 bursts 72 TRP          Thunder, distant rolling, med, noisy, 01.wav
+      121533 CC0   312s 24b r4.4(6) PLR 25.5/27.9 low 78% corr 0.92 bursts 33 thaighaudio  05292011 Light rain thunderstorm.flac
+      400382 CC0  1580s 24b r4.6(17) PLR 18.3/19.0 low 70% corr 0.21 bursts  4 Wildhorseman Distant Thunder and Windchimes
+      577317 CC0   155s 24b r4.3(11) PLR 22.8/23.9 low 59% corr 0.99 bursts 60 TRP          Thunder, dry distant rolling, field, NOTL, 2
+       39650 BY    222s 24b r4.2(6) PLR 19.2/19.4 low 52% corr 0.80 bursts  7 volivieri    070819_thunderstorm_C.wav
+       66988 BY    175s 16b r4.7(11) PLR 23.1/26.6 low 52% corr 0.77 bursts 41 digifishmusi Distant thunder 5 am.wav
+      567746 CC0   150s 24b r4.8(5) PLR 23.5/25.2 low 71% corr 0.81 bursts 34 TRP          200708 Thunders various, big, med, distant, 
+      797593 BY   2001s 24b r4.8(4) PLR 24.0/28.5 low 26% corr 0.86 bursts 30 BobVoldar    Late Evening Thunderstorm 4625
+       39649 BY    196s 24b r4.8(4) PLR 20.2/24.7 low 59% corr 0.79 bursts 10 volivieri    070819_thunderstorm_B.wav
+      573211 CC0   488s 24b r4.8(4) PLR 24.0/25.3 low 82% corr 0.76 bursts 34 TRP          Wind distant roll booming thunder rain start
+      577316 CC0   406s 24b r4.7(3) PLR 22.5/23.3 low 90% corr 0.99 bursts 10 TRP          Thunder, series of rolling, distant, phasey,
+      519573 CC0   603s 24b r4.6(5) PLR 22.0/22.4 low 54% corr 0.55 bursts 11 DynamicAlgor Central Texas Spring Hard Rain Mild Thunder 
+      530133 CC0   171s 16b r4.6(7) PLR 24.9/25.4 low 69% corr 1.00 bursts 48 Beetlemuse   Distant Thunder
+      317481 CC0   246s 16b r3.4(5) PLR 16.8/17.2 low 10% corr 0.34 bursts  3 hairpin79    rainstorm with distant thunder.wav
+      572444 CC0   268s 24b r4.4(9) PLR 21.3/21.3 low 50% corr 0.84 bursts 39 TRP          180727 Thunder, rolling med distant constant
+       90012 BY    239s 16b r5.0(2) PLR 29.1/31.8 low 60% corr 0.28 bursts 17 thfc140491   distant thunder and rain 2.wav
+      132979 BY    567s 32b r4.9(18) PLR 24.6/29.5 low 96% corr 0.91 bursts 27 Kyster       Thunder and rain 09-11 2011.wav
+      580976 CC0   299s 16b r4.9(7) PLR 22.5/22.5 low  7% corr 0.58 bursts  1 toumas       Summer Rainstorm
+      593620 CC0   152s 24b r4.8(12) PLR 20.8/22.2 low 49% corr 1.00 bursts 46 Rehanjo      Thunder Storm Ambience.wav
+      747301 BY    533s 24b r4.8(17) PLR 20.7/22.1 low 42% corr 0.91 bursts 51 tim.kahn     THUN_urban afternoon thunderstorm_Tim Kahn_M
+      700464 BY   1912s 16b r4.8(4) PLR 22.1/23.4 low 17% corr 0.42 bursts  5 Ambient-X    Hard Rain Gust Rumbling Thunder 8-24-23 .wav
+PASS  743658 CC0   430s 16b r4.7(6) PLR 13.1/13.6 low  3% corr 0.49 bursts  0 GirlWithSoun Heavy Rain & Thunder
+      613277 CC0   352s 24b r4.7(3) PLR 26.2/30.2 low 48% corr 0.92 bursts  9 benmerrill32 Summer2021_Recorded THunderstorm.wav
+      574368 CC0   331s 24b r4.7(3) PLR 15.1/15.9 low 36% corr 0.74 bursts 10 Hoizy        rain+thunder@grimbergen.wav
+      632731 CC0   323s 16b r4.7(3) PLR 15.6/16.1 low  5% corr 0.66 bursts  0 younoise     Selfmade Rainfall.wav
+      678612 CC0   173s 24b r3.8(5) PLR 15.4/15.7 low 22% corr 0.48 bursts  0 Music128bar  AMBIENT RAIN.wav
+       25379 BY    201s 16b r4.2(10) PLR 24.9/25.7 low 40% corr-0.01 bursts 39 FreqMan      Thunder-1989-b (rumbles).wav
+      188725 BY    480s 24b r5.0(1) PLR 23.7/25.8 low 81% corr 0.48 bursts 10 recordinghop Thunder and Rain 1

@@ -1,0 +1,331 @@
+158 candidates
+      711207 CC0   306s 16b r5.0(17) PLR 16.6/16.7 low 22% corr 0.03 bursts 39 edmondsr     Nature_Ambient_Night_5 Min
+      588403 CC0   901s 32b r5.0(14) PLR 16.1/16.8 low  0% corr 0.91 bursts  0 GirlWithSoun JADWIŻANKA
+      869104 CC0   419s 32b r5.0(14) PLR 20.9/20.9 low  3% corr 0.77 bursts  3 bassimat     Mountain Stream Flowing Past from the Riverb
+      722875 CC0   366s 24b r5.0(12) PLR 17.1/18.5 low  0% corr 0.87 bursts  0 IceVFX       Relaxing River Sound
+      855817 BY   1284s 24b r5.0(10) PLR 32.7/32.7 low  1% corr 0.20 bursts  3 tim.kahn     GEOMisc_The Beginning of a Hot Water River_T
+      690326 CC0   186s 32b r5.0(9) PLR 26.4/26.4 low  3% corr 0.09 bursts  0 bruno.auzet  Kervijen babbling creek travelling.wav
+      833140 BY    391s 24b r5.0(8) PLR 16.7/17.6 low 15% corr 0.39 bursts  0 gregwht      Gentle Snowy Babbling Brook
+      689893 CC0   226s 32b r5.0(7) PLR 16.7/16.8 low 10% corr-0.02 bursts  0 Raphael.Malf Water dripping down rocks at the edge of the
+      730152 CC0   192s 24b r5.0(6) PLR 22.1/22.1 low  0% corr 0.61 bursts  0 bruno.auzet  Saliouse river murmur 20
+      458628 BY    160s 24b r5.0(6) PLR 27.2/27.2 low  1% corr 0.42 bursts  3 leonseptavau frozen_stream_water_drop_1.wav
+      567730 CC0   241s 24b r5.0(6) PLR 17.7/17.8 low  1% corr 0.47 bursts  0 TRP          200620 Brook, Stream, flowing water, close, 
+      730147 CC0   156s 24b r5.0(5) PLR 25.0/25.0 low  0% corr 0.38 bursts  0 bruno.auzet  saliouse river murmur 15
+      730153 CC0   195s 24b r5.0(5) PLR 19.2/20.0 low  1% corr 0.35 bursts  0 bruno.auzet  Saliouse river murmur 21
+      810232 CC0   245s 24b r5.0(5) PLR 19.6/19.7 low  1% corr 0.33 bursts  0 JW_Audio     WATRFlow_Outdoor, Lake District, Cumbria, Ri
+      639095 BY    155s 24b r5.0(5) PLR 19.2/19.2 low  0% corr 0.16 bursts  0 Robert.Crosl Canyon Creek 220531-T005.wav
+      730146 CC0   186s 24b r5.0(4) PLR 23.4/23.4 low  0% corr 0.71 bursts  0 bruno.auzet  saliouse river murmur 14
+      330279 BY    167s 24b r5.0(4) PLR 20.8/21.0 low  6% corr 0.48 bursts  1 al_sub       al_sub_sparkling_river2.wav
+      170261 BY    163s 24b r5.0(4) PLR 16.3/16.4 low  1% corr 0.42 bursts  0 matucha      river_small_close_01.wav
+      161870 BY    212s 24b r5.0(4) PLR 22.3/22.3 low  5% corr 0.64 bursts  0 dobroide     20120718_babling.02.wav
+      730148 CC0   183s 24b r5.0(4) PLR 21.7/21.7 low  1% corr 0.25 bursts  0 bruno.auzet  saliouse river murmur 16
+PASS  635018 BY    304s 24b r5.0(4) PLR 13.1/13.1 low  0% corr 0.16 bursts  0 Robert.Crosl Berland River 210821-T003.wav
+      635017 BY    311s 24b r5.0(4) PLR 18.0/18.0 low  0% corr 0.47 bursts  0 Robert.Crosl Berland River 210818-T012.wav
+PASS  275415 BY    153s 24b r5.0(4) PLR 14.0/14.4 low  3% corr 0.12 bursts  0 YleArkisto   Joki, koski, vesi solisee ja kohisee / River
+      469009 CC0   300s 16b r4.6(369) PLR 18.3/18.3 low  5% corr 0.40 bursts  0 INNORECORDS  Relaxing, Mountains, Rivers, Streams, Runnin
+       38391 BY    179s 24b r4.5(149) PLR 25.7/25.7 low  0% corr 0.89 bursts  4 volivieri    water_flows_over_rock.wav
+      333987 CC0   156s 16b r4.8(91) PLR 23.5/23.5 low 16% corr 0.29 bursts  0 gluckose     stream2.wav
+      204904 BY    390s 16b r4.9(24) PLR 22.6/22.6 low  4% corr 0.77 bursts  0 CRAFTCREST.c small-forest-stream-in-mountains-surround-so
+      105293 BY    206s 24b r4.1(18) PLR 16.1/16.6 low 34% corr 0.88 bursts  0 Anton        water_pump_sewer_water_stream.wav
+      251486 CC0   153s 16b r4.8(25) PLR 24.7/26.4 low 35% corr 0.22 bursts 13 Andy_Gardner Woodland water tank
+      204903 BY    390s 16b r4.5(14) PLR 20.3/20.4 low  1% corr 0.89 bursts  0 CRAFTCREST.c small-forest-stream-in-mountains-surround-so
+PASS  179607 BY    457s 16b r4.5(23) PLR 11.6/12.2 low  1% corr 0.48 bursts  0 RTB45        Jaguar Creek Belize.wav
+      220528 CC0   390s 16b r4.3(34) PLR 22.1/22.1 low  0% corr-0.21 bursts  0 turbostream  Stream Wyre forest 8.1.14.flac
+PASS  376202 CC0   356s 16b r4.7(30) PLR 13.4/14.7 low  2% corr 0.80 bursts  0 askeseverin  River in Icelandic nature (ambience, 5 minut
+      204905 BY    425s 16b r4.7(11) PLR 15.2/15.2 low  1% corr 0.87 bursts  0 CRAFTCREST.c large-mountain-stream-surround-sound-rear
+      204906 BY    425s 16b r4.2(10) PLR 15.4/18.1 low  6% corr 0.15 bursts  0 CRAFTCREST.c large-mountain-stream-surround-sound-front
+      547136 CC0   636s 24b r4.9(33) PLR 22.8/22.9 low  4% corr 0.77 bursts  0 klau78       The sound of small river stream partially fr
+      425315 CC0   222s 16b r4.4(18) PLR 34.9/36.0 low 99% corr 0.52 bursts 23 chris_dagorn UK Deciduous Wood in early Spring with Cucko
+      253955 CC0   667s 16b r4.4(16) PLR 30.8/30.8 low 83% corr 0.73 bursts  0 weallthinkwe Bubbling Water sounds on the edge of a lake
+PASS  394097 CC0   333s 32b r4.8(17) PLR 14.3/14.4 low  0% corr 0.79 bursts  0 Bini_trns    River with small rapids
+      577837 CC0   182s 24b r4.9(36) PLR 17.9/18.7 low 24% corr 0.11 bursts 13 Garuda1982   small river in the forest very close sound e
+      578068 CC0   467s 24b r4.8(25) PLR 26.3/26.3 low  0% corr 0.70 bursts  0 BurghRecords Calm Stream In Forest.wav
+      733224 CC0   180s 16b r5.0(4) PLR 25.6/25.6 low 26% corr 0.44 bursts  0 hargissssoun Stream near Beach in NJ
+PASS  779934 CC0   180s 24b r5.0(4) PLR 11.3/11.4 low  2% corr 0.69 bursts  0 felix.blume  River stream from 60 meters, at right, durin
+      730134 CC0   200s 24b r5.0(4) PLR 26.1/26.1 low  1% corr 0.27 bursts  0 bruno.auzet  Saliouse river murmur 2
+      683949 CC0   578s 24b r5.0(4) PLR 20.2/20.2 low  0% corr-0.09 bursts  0 eqavox       Rolling River
+      779943 CC0   181s 24b r5.0(4) PLR 17.3/17.3 low  0% corr 0.74 bursts  0 felix.blume  River stream from 1 meter
+      730144 CC0   181s 24b r5.0(3) PLR 25.1/25.1 low  1% corr 0.52 bursts  0 bruno.auzet  saliouse river murmur 12
+      730138 CC0   192s 24b r5.0(3) PLR 24.0/24.0 low  1% corr 0.53 bursts  0 bruno.auzet  Saliouse river murmur 6
+      234451 BY    150s 24b r5.0(3) PLR 11.6/11.6 low 38% corr 0.46 bursts  0 dobroide     20140418_canyon.wav
+      779942 CC0   181s 24b r5.0(3) PLR 37.6/37.6 low  4% corr 0.84 bursts 24 felix.blume  Slight river stream close, slight wind and s
+      741993 BY    201s 24b r5.0(3) PLR 16.3/16.4 low  2% corr-0.59 bursts  0 Robert.Crosl Small tributary of Jumpingpound Creek record
+PASS  322624 BY    151s 16b r5.0(3) PLR 14.9/15.0 low  1% corr 0.46 bursts  0 YleArkisto   Joki, vesi solisee ja kohisee / River, strea
+      528083 CC0   151s 16b r5.0(3) PLR 22.7/22.7 low  2% corr 0.29 bursts  0 bruno.auzet  pyrenean stream.wav
+      680652 CC0   187s 24b r5.0(3) PLR 25.0/25.0 low  1% corr 0.66 bursts  0 anskun       spring brook in beech tree forest.wav
+PASS  556807 CC0   395s 24b r5.0(3) PLR 13.1/13.2 low  6% corr 0.82 bursts  0 klau78       Sounds off a small river stream
+      528429 CC0   153s 24b r5.0(3) PLR 15.8/15.8 low  7% corr 0.06 bursts  0 richwise     Stream 1
+      510722 CC0   181s 24b r5.0(21) PLR 21.5/21.5 low  1% corr 0.05 bursts  3 felix.blume  Close recording of small waves on the beach,
+      343684 CC0   183s 24b r4.9(16) PLR 18.3/18.3 low 52% corr 0.83 bursts  0 claretcanelo Small River.wav
+PASS  557170 CC0   417s 24b r4.4(14) PLR 14.0/14.5 low  4% corr 0.78 bursts  0 klau78       River water stream with high flow
+      362809 BY    254s 16b r3.9(7) PLR 22.3/22.3 low  3% corr 0.64 bursts  5 trouby       forest water
+      614675 BY    602s 24b r4.7(17) PLR 19.1/20.9 low 85% corr 0.98 bursts  2 xkeril       Drum in the forest
+      450626 CC0   210s 24b r4.7(9) PLR 27.8/27.8 low  0% corr 0.73 bursts  0 kyles        river or stream thick soft flow bubbly1.flac
+      537680 CC0   240s 16b r4.7(22) PLR 17.2/17.8 low  0% corr 1.00 bursts  1 Garuda1982   flowing rippling gurgling bubbling water sou
+      546804 CC0   341s 24b r4.7(16) PLR 15.6/15.7 low  1% corr 0.79 bursts  0 klau78       Small river stream
+      100391 BY    184s 16b r4.4(8) PLR 17.2/17.2 low  1% corr-0.02 bursts  0 dobroide     20100627.creek.wav
+      268570 CC0   599s 24b r4.8(11) PLR 16.0/16.0 low  9% corr 0.78 bursts  0 yurkobb      River under bridge.flac
+      131254 BY    374s 24b r4.6(5) PLR 20.3/20.5 low 35% corr 0.14 bursts  5 be-steele    Stowe Brook 3/Footsteps in Dry Leaves
+      730154 CC0   164s 24b r4.6(22) PLR 19.4/19.4 low  2% corr 0.67 bursts  0 bruno.auzet  Saliouse river murmur 1
+PASS  473571 BY    471s 16b r4.6(11) PLR 13.8/14.3 low  2% corr 0.21 bursts  0 RTB45        Inca Trail Cloud Forest
+      367424 CC0   161s 16b r4.7(17) PLR 24.6/24.6 low  0% corr 0.05 bursts  0 kiefspoon    Water Stream From Roman Bath In Spain 31-10-
+      260100 BY    744s 16b r4.6(13) PLR 22.4/22.4 low  2% corr 0.21 bursts  0 SDLx         Fern Grotto Near Wentworth Falls
+      332878 CC0   155s 16b r4.9(7) PLR 17.3/17.3 low  5% corr 0.58 bursts  0 silentseason River Drone
+      458631 BY    353s 24b r4.9(10) PLR 25.0/25.0 low  2% corr 0.80 bursts  3 leonseptavau frozen_stream_stereo_1.wav
+      638855 BY    178s 24b r4.9(9) PLR 26.3/26.3 low  0% corr 0.41 bursts  0 Robert.Crosl Elbow River Rivulet 220602-T017.wav
+      799525 CC0   224s 24b r4.9(9) PLR 18.2/18.9 low 14% corr 0.46 bursts  0 Throndronis  Forest creek
+      440746 CC0   180s 24b r4.8(13) PLR 14.9/15.1 low  3% corr 0.84 bursts  0 roumahum     Khasaut river
+      730140 CC0   188s 24b r4.8(6) PLR 24.3/24.3 low  1% corr 0.60 bursts  0 bruno.auzet  saliouse river murmur 8
+      730139 CC0   188s 24b r4.8(6) PLR 28.4/28.4 low  1% corr 0.47 bursts  0 bruno.auzet  Saliouse river murmur 7
+      100387 BY    671s 16b r4.8(6) PLR 15.9/15.9 low  1% corr-0.08 bursts  0 dobroide     20100627.creek.closeup.flac
+      638856 BY    184s 24b r4.8(6) PLR 23.4/23.4 low  1% corr 0.35 bursts  0 Robert.Crosl Elbow River Rivulet 220602-T020.wav
+      414906 CC0   162s 24b r4.8(6) PLR 21.2/21.2 low  0% corr 0.79 bursts  0 DanGasior    Rapid Mountain River Close.wav
+      795676 CC0   301s 24b r4.8(11) PLR 17.1/17.1 low 14% corr 0.59 bursts  0 spaghettiSFX Water Stream - White Noise Vibe
+      840079 CC0   153s 16b r4.8(5) PLR 18.2/19.6 low  0% corr 0.83 bursts  0 thaighaudio  WATRFlow_Little Dale Beck stream river close
+      450001 CC0   262s 24b r4.8(9) PLR 20.8/22.8 low  2% corr 0.87 bursts  0 Worldsday    Babbling Brook #01
+      244148 BY    300s 32b r4.5(4) PLR 16.2/17.7 low  1% corr 0.86 bursts  0 Metzik       Five water gratings.wav
+      383538 CC0   392s 16b r5.0(2) PLR 17.3/19.2 low 19% corr 0.59 bursts  0 softwalls    Little dam
+      165342 BY    304s 24b r4.5(8) PLR 15.4/15.4 low  3% corr 0.41 bursts  0 tim.kahn     above chocolate falls.WAV
+PASS  476455 CC0   155s 24b r3.2(4) PLR 14.6/14.7 low  1% corr 0.33 bursts  0 hargissssoun Burbling River
+      341810 CC0   295s 24b r4.6(5) PLR 14.1/15.3 low  2% corr 0.79 bursts  0 alesonica    04 Roma, Fontana di Trevi , water, crowd_Sel
+PASS  556841 CC0   322s 24b r4.4(7) PLR 13.5/13.6 low  1% corr 0.71 bursts  0 klau78       Small river water stream
+      112488 BY    266s 16b r4.3(11) PLR 24.5/24.5 low 63% corr-0.55 bursts  1 juskiddink   Stream of melting snow.wav
+      233267 CC0   274s 24b r4.8(4) PLR 26.9/31.1 low  0% corr 0.67 bursts  8 JarredGibb   Ambience - Country Stream - Day - 96kHzdsdf.
+      592995 CC0   581s 16b r4.6(10) PLR 17.0/17.7 low 31% corr 0.69 bursts  0 Petrosilia   splashing and burbling of water down a small
+      646189 BY    381s 24b r4.8(12) PLR 23.3/23.3 low  1% corr 0.64 bursts 26 tim.kahn     WATRMisc_glacier melting and trickling throu
+      743785 CC0   508s 24b r4.8(16) PLR 16.1/16.2 low  1% corr 0.79 bursts  0 superchanggo River flowing Close Up - Río fluyendo cercan
+      857693 CC0   296s 24b r4.8(12) PLR 16.4/18.7 low 21% corr 0.58 bursts  0 laymiko      Forest Mountain Stream - Intense Flow in the
+      730141 CC0   177s 24b r4.8(4) PLR 21.9/23.5 low  7% corr 0.93 bursts  0 bruno.auzet  Saliouse river murmur 9
+      322623 BY    178s 24b r4.8(4) PLR 15.8/15.8 low  2% corr 0.57 bursts  0 YleArkisto   Joki, vesi solisee ja kohisee / River, strea
+PASS  164894 BY    303s 24b r4.8(4) PLR 14.3/14.5 low  3% corr 0.57 bursts  0 tim.kahn     trapper creek.flac
+      559136 CC0   233s 24b r4.8(4) PLR 28.7/28.7 low 82% corr 0.56 bursts  4 saralana     Small stream at night in the interior of Min
+      677164 BY    177s 24b r4.8(4) PLR 15.6/15.6 low  3% corr-0.08 bursts  0 lakewoodsoun TuckerCreek_SmallerUpperRapids.flac
+      116269 BY    293s 16b r4.8(4) PLR 22.3/22.8 low  0% corr 0.09 bursts  3 Benboncan    Riverside Walk.wav
+      568638 CC0   666s 24b r4.8(4) PLR 20.3/20.3 low 47% corr 0.34 bursts  0 Greensand_So Flitwick Moor & Folly Wood
+      693851 CC0   168s 24b r4.8(4) PLR 20.3/21.0 low  0% corr 0.78 bursts  0 bumbdoident  Creek Ambience.wav
+      872035 BY   1125s 32b r4.8(4) PLR 19.9/19.9 low  4% corr 0.62 bursts  6 leoguiyang   Gentle River Sounds
+      677397 CC0   156s 24b r4.7(11) PLR 15.1/16.1 low 15% corr 0.75 bursts  0 AugustSandbe River
+PASS  504690 CC0   300s 24b r4.7(6) PLR 11.8/12.1 low 14% corr 0.70 bursts  0 felix.blume  Stream of water in a small river
+      349038 BY    305s 24b r5.0(2) PLR 23.0/23.0 low 61% corr-0.59 bursts  1 CRAFTCREST.c small spring stream in the woods - rear
+      391179 CC0   203s 24b r4.5(4) PLR 22.6/27.0 low 27% corr 0.64 bursts  4 haciendoaudi arroyo
+      347270 CC0   473s 24b r4.2(4) PLR 17.1/17.1 low 90% corr 0.75 bursts  0 Wildhorseman Amb HRTF.wav
+      216477 CC0   181s 24b r4.6(11) PLR 16.1/16.2 low  0% corr 0.92 bursts  0 felix.blume  River under a brook recorded in New Mexico, 
+      529456 CC0   218s 16b r4.7(3) PLR 22.8/23.5 low 31% corr 0.57 bursts 43 Garuda1982   squeaky jetty and water splash sound effect
+      752248 CC0   508s 24b r3.7(3) PLR 19.5/26.9 low  1% corr 0.86 bursts  0 pblzr        AMBIENCE-EXTERIOR-EVENING-FRIAS_EBRO_RIVER-M
+      170260 BY    175s 24b r5.0(2) PLR 19.1/21.0 low  2% corr 0.48 bursts  0 matucha      river_small_far_01.wav
+      833142 BY    354s 24b r4.7(10) PLR 21.6/21.6 low  9% corr 0.60 bursts  0 gregwht      Clean cold babbling brook
+      615248 CC0   196s 16b r4.7(6) PLR 16.9/17.6 low  1% corr 0.94 bursts  0 Fenodyrie    strong river gurgling.wav
+      690325 CC0   295s 32b r4.7(6) PLR 25.3/25.3 low  4% corr 0.11 bursts  0 bruno.auzet  Kervijen babbling creek .wav
+      862054 BY   1239s 32b r4.7(3) PLR 19.6/20.0 low 41% corr 0.71 bursts  0 Valerie-Vive 260709-10h17 - Sart Tilman - Parson's brook
+      573774 BY    186s 24b r3.5(4) PLR 21.8/21.8 low  0% corr 0.19 bursts  0 _MC5_        Brook 1
+PASS  324208 CC0   174s 16b r3.3(3) PLR 12.8/13.0 low  1% corr 0.15 bursts  0 Sclolex      StreamDistantSclolex.wav
+      741692 BY    171s 24b r5.0(2) PLR 12.1/12.1 low  1% corr-0.85 bursts  0 Robert.Crosl Small tributary of Jumpingpound Creek from b
+      741551 BY    189s 24b r5.0(2) PLR 13.6/13.6 low  1% corr-0.12 bursts  0 Robert.Crosl Small tributary of Jumpingpound Creek, Kanan
+      475507 CC0   156s 24b r4.0(1) PLR 17.9/18.2 low 13% corr 0.78 bursts  1 o_ciz        Brook_2(water).wav
+      205980 CC0   175s 16b r4.5(2) PLR 18.6/18.6 low  1% corr 0.57 bursts  0 emptysound   small_creek.wav
+      457893 BY    682s 16b r4.5(2) PLR 19.7/21.1 low  5% corr 0.65 bursts  0 redwoodword  Sonidos del rio | Sounds of the river | Sant
+      324207 CC0   151s 16b r5.0(2) PLR 15.9/16.4 low  2% corr 0.25 bursts  0 Sclolex      StreamCloseSclolex.wav
+      638857 BY    171s 24b r5.0(2) PLR 21.7/21.7 low  0% corr 0.19 bursts  0 Robert.Crosl Elbow River Rivulet 220602-T018.wav
+      126281 BY    217s 24b r5.0(1) PLR 22.2/22.2 low  0% corr 0.03 bursts  0 dobroide     20110804_river.distant.19.flac
+      475512 CC0   164s 24b r5.0(2) PLR 23.7/23.7 low  1% corr 0.60 bursts  0 o_ciz        Brook_3(water).wav
+PASS  833141 BY    327s 24b r5.0(2) PLR 14.5/14.7 low 10% corr 0.81 bursts  0 gregwht      Harsher Cold Babbling Brook
+      741686 BY    175s 24b r5.0(1) PLR 21.9/21.9 low  0% corr-0.59 bursts  0 Robert.Crosl Small tributary of Jumpingpound Creek near J
+      810231 CC0   224s 24b r5.0(1) PLR 22.1/22.1 low  2% corr 0.25 bursts  0 JW_Audio     WATRFlow_Outdoor, Lake District, Cumbria, Ri
+PASS  741963 BY    179s 24b r0.0(0) PLR 13.5/13.5 low  6% corr 0.44 bursts  0 Robert.Crosl Tributary of Jumpingpound Creek 30 meters ab
+      728358 BY    432s 24b r0.0(0) PLR 15.4/15.4 low  0% corr-0.47 bursts  0 Robert.Crosl Baker Creek above Highway 1A in winter.  Mar
+      728357 BY    299s 24b r0.0(0) PLR 15.3/15.3 low  0% corr-0.45 bursts  0 Robert.Crosl Baker Creek above Highway 1A, Banff National
+      698469 BY    686s 16b r0.0(0) PLR 13.9/14.2 low 11% corr-0.17 bursts  0 cian.ltdt    SightSeeingReanaDelRojale-SideB.wav
+      516710 BY    234s 24b r0.0(0) PLR 15.6/15.9 low  3% corr-0.18 bursts  0 mitchellsoun EXT_small_stream_3POV_MS.wav
+      516709 BY    234s 24b r0.0(0) PLR 15.6/15.7 low  0% corr 0.91 bursts  0 mitchellsoun EXT_small_stream_3POV_XY.wav
+      728359 BY    518s 24b r0.0(0) PLR 15.4/15.5 low  0% corr-0.73 bursts  0 Robert.Crosl Baker Creek above Highway 1A in winter.  Mar
+      803672 CC0   225s 32b r0.0(0) PLR 29.8/29.8 low  7% corr 0.45 bursts  2 CVLTIV8R     Fern Canyon Babbling Brook in the Redwoods 2
+      672254 BY    195s 24b r0.0(0) PLR 17.0/17.2 low 18% corr 0.90 bursts 12 Robert.Crosl Seasonality Beaver Flats Brook.wav
+      680471 BY    219s 24b r4.2(4) PLR 27.0/27.0 low  0% corr 0.30 bursts  1 EarJuice     Water flowing in creek and playing with it t
+       95692 BY    283s 16b r5.0(1) PLR 17.2/17.2 low  0% corr 0.02 bursts  0 dobroide     20100423.river.02.wav
+      512224 CC0   322s 16b r0.0(0) PLR 25.3/25.3 low  1% corr 1.00 bursts  0 ProdMultimed Light Water creek sound at spring.wav
+      635026 BY    302s 24b r4.5(2) PLR 15.9/16.5 low  0% corr 0.12 bursts  0 Robert.Crosl Canyon Creek  210908-T008.wav
+      326000 BY    527s 16b r4.5(2) PLR 33.3/33.3 low 95% corr 0.00 bursts 16 the Winkler  Creek04 15 2015.wav
+PASS  710396 BY    658s 16b r5.0(2) PLR 12.3/12.5 low  9% corr 0.80 bursts  0 cian.ltdt    SightSeeingTaipana-RioGorgons-SideB
+      317433 BY    180s 24b r3.0(2) PLR 15.9/16.2 low  0% corr 0.03 bursts  0 dobroide     20150722_stream.wav
+      637284 BY    169s 16b r5.0(2) PLR 20.7/21.6 low  0% corr-0.01 bursts 41 cian.ltdt    ruscello_ii.wav
+      245803 BY    180s 24b r0.0(0) PLR 15.2/15.2 low  0% corr 0.77 bursts  0 dobroide     20140809_cruzul.river.wav
+      234453 BY    150s 24b r4.0(1) PLR 15.4/15.4 low  0% corr 0.21 bursts  0 dobroide     20140418_Arazas.river.wav
+      416036 BY    185s 24b r0.0(0) PLR 23.1/23.1 low  3% corr 0.03 bursts  0 Diegolar     Stream flows into the Caulin sea
+PASS  677163 BY    180s 24b r5.0(1) PLR 12.8/12.8 low  4% corr 0.09 bursts  0 lakewoodsoun Tucker Creek Larger Upper Rapids
+PASS  857799 BY    244s 24b r5.0(1) PLR 13.0/13.0 low  1% corr 0.17 bursts  0 tosha73      Forest river. Creek. Water flow.
+      840078 CC0   162s 16b r5.0(1) PLR 16.0/16.0 low  0% corr 0.78 bursts  0 thaighaudio  WATRFlow_Little Dale Beck stream river mediu
+PASS  635025 BY    302s 24b r0.0(0) PLR 14.9/14.9 low  0% corr 0.41 bursts  0 Robert.Crosl Canyon Creek 210908-T009.wav
+      635024 BY    302s 24b r0.0(0) PLR 16.4/16.4 low  0% corr 0.37 bursts  0 Robert.Crosl Canyon Creek 210908-T007.wav
+      681587 CC0   314s 16b r0.0(0) PLR 27.7/27.7 low 67% corr 0.51 bursts  8 Androxen     VandLayers.wav
+105 candidates
+      690326 CC0   186s 32b r5.0(9) PLR 26.4/26.4 low  3% corr 0.09 bursts  0 bruno.auzet  Kervijen babbling creek travelling.wav
+      833140 BY    391s 24b r5.0(8) PLR 16.7/17.6 low 15% corr 0.39 bursts  0 gregwht      Gentle Snowy Babbling Brook
+      689893 CC0   226s 32b r5.0(7) PLR 16.7/16.8 low 10% corr-0.02 bursts  0 Raphael.Malf Water dripping down rocks at the edge of the
+      567730 CC0   241s 24b r5.0(6) PLR 17.7/17.8 low  1% corr 0.47 bursts  0 TRP          200620 Brook, Stream, flowing water, close, 
+      639095 BY    155s 24b r5.0(5) PLR 19.2/19.2 low  0% corr 0.16 bursts  0 Robert.Crosl Canyon Creek 220531-T005.wav
+      741993 BY    201s 24b r5.0(3) PLR 16.3/16.4 low  2% corr-0.59 bursts  0 Robert.Crosl Small tributary of Jumpingpound Creek record
+PASS  556807 CC0   395s 24b r5.0(3) PLR 13.1/13.2 low  6% corr 0.82 bursts  0 klau78       Sounds off a small river stream
+      528429 CC0   153s 24b r5.0(3) PLR 15.8/15.8 low  7% corr 0.06 bursts  0 richwise     Stream 1
+      577837 CC0   182s 24b r4.9(36) PLR 17.9/18.7 low 24% corr 0.11 bursts 13 Garuda1982   small river in the forest very close sound e
+      638855 BY    178s 24b r4.9(9) PLR 26.3/26.3 low  0% corr 0.41 bursts  0 Robert.Crosl Elbow River Rivulet 220602-T017.wav
+      799525 CC0   224s 24b r4.9(9) PLR 18.2/18.9 low 14% corr 0.46 bursts  0 Throndronis  Forest creek
+      547136 CC0   636s 24b r4.9(33) PLR 22.8/22.9 low  4% corr 0.77 bursts  0 klau78       The sound of small river stream partially fr
+      184731 BY    302s 24b r4.9(14) PLR 15.8/15.9 low 86% corr 0.81 bursts  0 tim.kahn     2013-04-12 falls creek falls.WAV
+      440746 CC0   180s 24b r4.8(13) PLR 14.9/15.1 low  3% corr 0.84 bursts  0 roumahum     Khasaut river
+      100387 BY    671s 16b r4.8(6) PLR 15.9/15.9 low  1% corr-0.08 bursts  0 dobroide     20100627.creek.closeup.flac
+      638856 BY    184s 24b r4.8(6) PLR 23.4/23.4 low  1% corr 0.35 bursts  0 Robert.Crosl Elbow River Rivulet 220602-T020.wav
+      414906 CC0   162s 24b r4.8(6) PLR 21.2/21.2 low  0% corr 0.79 bursts  0 DanGasior    Rapid Mountain River Close.wav
+      578068 CC0   467s 24b r4.8(25) PLR 26.3/26.3 low  0% corr 0.70 bursts  0 BurghRecords Calm Stream In Forest.wav
+      840079 CC0   153s 16b r4.8(5) PLR 18.2/19.6 low  0% corr 0.83 bursts  0 thaighaudio  WATRFlow_Little Dale Beck stream river close
+      450001 CC0   262s 24b r4.8(9) PLR 20.8/22.8 low  2% corr 0.87 bursts  0 Worldsday    Babbling Brook #01
+      743785 CC0   508s 24b r4.8(16) PLR 16.1/16.2 low  1% corr 0.79 bursts  0 superchanggo River flowing Close Up - Río fluyendo cercan
+       38391 BY    179s 24b r4.5(149) PLR 25.7/25.7 low  0% corr 0.89 bursts  4 volivieri    water_flows_over_rock.wav
+PASS  179607 BY    457s 16b r4.5(23) PLR 11.6/12.2 low  1% corr 0.48 bursts  0 RTB45        Jaguar Creek Belize.wav
+      220528 CC0   390s 16b r4.3(34) PLR 22.1/22.1 low  0% corr-0.21 bursts  0 turbostream  Stream Wyre forest 8.1.14.flac
+PASS  376202 CC0   356s 16b r4.7(30) PLR 13.4/14.7 low  2% corr 0.80 bursts  0 askeseverin  River in Icelandic nature (ambience, 5 minut
+       38392 BY    189s 24b r4.6(25) PLR 21.6/21.6 low  2% corr 0.96 bursts  0 volivieri    water_flows_through_crack_in_rocks.wav
+PASS  557170 CC0   417s 24b r4.4(14) PLR 14.0/14.5 low  4% corr 0.78 bursts  0 klau78       River water stream with high flow
+      546804 CC0   341s 24b r4.7(16) PLR 15.6/15.7 low  1% corr 0.79 bursts  0 klau78       Small river stream
+      100391 BY    184s 16b r4.4(8) PLR 17.2/17.2 low  1% corr-0.02 bursts  0 dobroide     20100627.creek.wav
+      260100 BY    744s 16b r4.6(13) PLR 22.4/22.4 low  2% corr 0.21 bursts  0 SDLx         Fern Grotto Near Wentworth Falls
+      165342 BY    304s 24b r4.5(8) PLR 15.4/15.4 low  3% corr 0.41 bursts  0 tim.kahn     above chocolate falls.WAV
+PASS  556841 CC0   322s 24b r4.4(7) PLR 13.5/13.6 low  1% corr 0.71 bursts  0 klau78       Small river water stream
+PASS  164894 BY    303s 24b r4.8(4) PLR 14.3/14.5 low  3% corr 0.57 bursts  0 tim.kahn     trapper creek.flac
+      677164 BY    177s 24b r4.8(4) PLR 15.6/15.6 low  3% corr-0.08 bursts  0 lakewoodsoun TuckerCreek_SmallerUpperRapids.flac
+      693851 CC0   168s 24b r4.8(4) PLR 20.3/21.0 low  0% corr 0.78 bursts  0 bumbdoident  Creek Ambience.wav
+      677397 CC0   156s 24b r4.7(11) PLR 15.1/16.1 low 15% corr 0.75 bursts  0 AugustSandbe River
+      833142 BY    354s 24b r4.7(10) PLR 21.6/21.6 low  9% corr 0.60 bursts  0 gregwht      Clean cold babbling brook
+      864286 CC0   381s 32b r4.7(6) PLR 24.7/24.7 low  2% corr 0.51 bursts  0 sammerz_     Water Stream 03
+      615248 CC0   196s 16b r4.7(6) PLR 16.9/17.6 low  1% corr 0.94 bursts  0 Fenodyrie    strong river gurgling.wav
+      690325 CC0   295s 32b r4.7(6) PLR 25.3/25.3 low  4% corr 0.11 bursts  0 bruno.auzet  Kervijen babbling creek .wav
+      862054 BY   1239s 32b r4.7(3) PLR 19.6/20.0 low 41% corr 0.71 bursts  0 Valerie-Vive 260709-10h17 - Sart Tilman - Parson's brook
+      216477 CC0   181s 24b r4.6(11) PLR 16.1/16.2 low  0% corr 0.92 bursts  0 felix.blume  River under a brook recorded in New Mexico, 
+      592995 CC0   581s 16b r4.6(10) PLR 17.0/17.7 low 31% corr 0.69 bursts  0 Petrosilia   splashing and burbling of water down a small
+      573774 BY    186s 24b r3.5(4) PLR 21.8/21.8 low  0% corr 0.19 bursts  0 _MC5_        Brook 1
+      680471 BY    219s 24b r4.2(4) PLR 27.0/27.0 low  0% corr 0.30 bursts  1 EarJuice     Water flowing in creek and playing with it t
+      360695 BY    164s 16b r5.0(1) PLR 28.2/30.4 low  1% corr 0.00 bursts  7 postworkflow wading.wav
+       95692 BY    283s 16b r5.0(1) PLR 17.2/17.2 low  0% corr 0.02 bursts  0 dobroide     20100423.river.02.wav
+      512224 CC0   322s 16b r0.0(0) PLR 25.3/25.3 low  1% corr 1.00 bursts  0 ProdMultimed Light Water creek sound at spring.wav
+      741692 BY    171s 24b r5.0(2) PLR 12.1/12.1 low  1% corr-0.85 bursts  0 Robert.Crosl Small tributary of Jumpingpound Creek from b
+      741551 BY    189s 24b r5.0(2) PLR 13.6/13.6 low  1% corr-0.12 bursts  0 Robert.Crosl Small tributary of Jumpingpound Creek, Kanan
+      638857 BY    171s 24b r5.0(2) PLR 21.7/21.7 low  0% corr 0.19 bursts  0 Robert.Crosl Elbow River Rivulet 220602-T018.wav
+      205980 CC0   175s 16b r4.5(2) PLR 18.6/18.6 low  1% corr 0.57 bursts  0 emptysound   small_creek.wav
+      326000 BY    527s 16b r4.5(2) PLR 33.3/33.3 low 95% corr 0.00 bursts 16 the Winkler  Creek04 15 2015.wav
+PASS  710396 BY    658s 16b r5.0(2) PLR 12.3/12.5 low  9% corr 0.80 bursts  0 cian.ltdt    SightSeeingTaipana-RioGorgons-SideB
+      317433 BY    180s 24b r3.0(2) PLR 15.9/16.2 low  0% corr 0.03 bursts  0 dobroide     20150722_stream.wav
+      637284 BY    169s 16b r5.0(2) PLR 20.7/21.6 low  0% corr-0.01 bursts 41 cian.ltdt    ruscello_ii.wav
+      457893 BY    682s 16b r4.5(2) PLR 19.7/21.1 low  5% corr 0.65 bursts  0 redwoodword  Sonidos del rio | Sounds of the river | Sant
+      324207 CC0   151s 16b r5.0(2) PLR 15.9/16.4 low  2% corr 0.25 bursts  0 Sclolex      StreamCloseSclolex.wav
+PASS  833141 BY    327s 24b r5.0(2) PLR 14.5/14.7 low 10% corr 0.81 bursts  0 gregwht      Harsher Cold Babbling Brook
+      741686 BY    175s 24b r5.0(1) PLR 21.9/21.9 low  0% corr-0.59 bursts  0 Robert.Crosl Small tributary of Jumpingpound Creek near J
+      126281 BY    217s 24b r5.0(1) PLR 22.2/22.2 low  0% corr 0.03 bursts  0 dobroide     20110804_river.distant.19.flac
+      245803 BY    180s 24b r0.0(0) PLR 15.2/15.2 low  0% corr 0.77 bursts  0 dobroide     20140809_cruzul.river.wav
+      234453 BY    150s 24b r4.0(1) PLR 15.4/15.4 low  0% corr 0.21 bursts  0 dobroide     20140418_Arazas.river.wav
+PASS  677163 BY    180s 24b r5.0(1) PLR 12.8/12.8 low  4% corr 0.09 bursts  0 lakewoodsoun Tucker Creek Larger Upper Rapids
+      864284 CC0   231s 32b r4.0(1) PLR 16.4/16.7 low  0% corr 0.73 bursts  0 sammerz_     Water Stream 02
+PASS  857799 BY    244s 24b r5.0(1) PLR 13.0/13.0 low  1% corr 0.17 bursts  0 tosha73      Forest river. Creek. Water flow.
+      840078 CC0   162s 16b r5.0(1) PLR 16.0/16.0 low  0% corr 0.78 bursts  0 thaighaudio  WATRFlow_Little Dale Beck stream river mediu
+      864283 CC0   193s 32b r5.0(1) PLR 25.3/25.3 low  1% corr 0.74 bursts  0 sammerz_     Water Stream 01
+PASS  741963 BY    179s 24b r0.0(0) PLR 13.5/13.5 low  6% corr 0.44 bursts  0 Robert.Crosl Tributary of Jumpingpound Creek 30 meters ab
+      728358 BY    432s 24b r0.0(0) PLR 15.4/15.4 low  0% corr-0.47 bursts  0 Robert.Crosl Baker Creek above Highway 1A in winter.  Mar
+      728357 BY    299s 24b r0.0(0) PLR 15.3/15.3 low  0% corr-0.45 bursts  0 Robert.Crosl Baker Creek above Highway 1A, Banff National
+      698469 BY    686s 16b r0.0(0) PLR 13.9/14.2 low 11% corr-0.17 bursts  0 cian.ltdt    SightSeeingReanaDelRojale-SideB.wav
+      516710 BY    234s 24b r0.0(0) PLR 15.6/15.9 low  3% corr-0.18 bursts  0 mitchellsoun EXT_small_stream_3POV_MS.wav
+      516709 BY    234s 24b r0.0(0) PLR 15.6/15.7 low  0% corr 0.91 bursts  0 mitchellsoun EXT_small_stream_3POV_XY.wav
+      728359 BY    518s 24b r0.0(0) PLR 15.4/15.5 low  0% corr-0.73 bursts  0 Robert.Crosl Baker Creek above Highway 1A in winter.  Mar
+      681587 CC0   314s 16b r0.0(0) PLR 27.7/27.7 low 67% corr 0.51 bursts  8 Androxen     VandLayers.wav
+      672254 BY    195s 24b r0.0(0) PLR 17.0/17.2 low 18% corr 0.90 bursts 12 Robert.Crosl Seasonality Beaver Flats Brook.wav
+      385954 CC0   554s 32b r5.0(4) PLR 19.0/19.2 low  0% corr 0.48 bursts  1 neoplastics  Boulder Creek Path, Scott Carpenter Park. Bo
+      503842 CC0   218s 24b r5.0(3) PLR 13.9/16.7 low  2% corr 0.37 bursts  0 mshahen      Trail_Near_Creek_Amb_Ext.wav
+      383394 CC0   164s 24b r4.9(14) PLR 14.6/14.7 low 56% corr 0.13 bursts  0 emanuele.car Sunset Woods (Frossasco, Italy)
+      191362 CC0   213s 24b r4.9(9) PLR 21.5/25.8 low 11% corr 0.30 bursts  0 Hitrison     Water over a Tree Limb
+      191360 CC0   206s 24b r4.7(45) PLR 15.7/15.7 low  7% corr 0.43 bursts  0 Hitrison     Small Rocks in a Creek
+      478256 BY   1691s 24b r4.5(28) PLR 16.8/16.8 low  0% corr-0.11 bursts 64 catlover1970 Forest creek
+      271092 BY    210s 24b r4.8(5) PLR 18.6/19.2 low  4% corr 0.78 bursts  0 oldskoola    creek_babbling.wav
+      642960 CC0   934s 16b r4.8(4) PLR 34.3/34.4 low 89% corr-0.22 bursts 12 Seth_Makes_S Walk By The Creek
+      191361 CC0   421s 24b r4.0(2) PLR 15.6/15.8 low  2% corr 0.63 bursts  0 Hitrison     Small Rocks in a Creek 2
+PASS  191364 CC0   252s 24b r4.5(2) PLR 12.4/12.8 low  6% corr 0.81 bursts  0 Hitrison     Up close to rapids.flac
+      580793 CC0   374s 16b r5.0(2) PLR 28.9/29.0 low 16% corr 0.60 bursts  1 jasonm911    At the creek - 1
+      149074 CC0   287s 16b r5.0(1) PLR 23.6/24.4 low 41% corr 0.85 bursts 10 al.barbosa   Barbacue In Hac Sa Beach
+      198535 BY    304s 16b r4.5(2) PLR 31.5/31.5 low 30% corr 0.02 bursts 32 mirvamaaria  Walkingbythecreek.wav
+PASS  742218 CC0   330s 24b r4.3(3) PLR 12.5/12.7 low 17% corr 0.52 bursts  0 jaime_enriqu Guadual Pereira
+      164630 BY    337s 24b r5.0(2) PLR 24.6/26.0 low  2% corr 0.84 bursts 18 schafferdavi sea2.wav
+      164629 BY    286s 24b r5.0(2) PLR 21.8/22.0 low  4% corr 0.84 bursts  2 schafferdavi sea3.wav
+      580794 CC0   264s 16b r4.0(1) PLR 16.2/22.0 low 86% corr 0.93 bursts  0 jasonm911    At the creek - 2
+      706436 BY    776s 16b r5.0(2) PLR 15.6/16.0 low  1% corr 0.34 bursts  0 cian.ltdt    SightSeeingValRauna-SideA.wav
+      580795 CC0   373s 16b r1.5(2) PLR 22.4/27.9 low 86% corr-0.40 bursts 19 jasonm911    At the creek - 3 (w/ rave music)
+      406370 CC0   373s 24b r5.0(2) PLR 19.2/19.3 low  7% corr 0.03 bursts  0 Refrain      AGROAL.wav
+      658518 BY    272s 24b r2.0(1) PLR 19.8/19.8 low 15% corr 0.87 bursts 47 .tilde.yann  Petite grotte st-jean cap ferrat.wav
+      164628 BY    266s 24b r0.0(0) PLR 23.9/25.4 low  6% corr 0.78 bursts 12 schafferdavi sea4.wav
+      580796 CC0   241s 16b r5.0(1) PLR 21.7/22.2 low  7% corr 0.65 bursts  0 jasonm911    Wispy creek - 1
+      165746 CC0   172s 16b r5.0(1) PLR 19.7/19.7 low  8% corr-1.00 bursts  3 cobe54       CooksvilleCreek_01.WAV
+       94872 CC0   214s 16b r0.0(0) PLR 28.2/28.7 low 96% corr-0.00 bursts 42 vancer       creek+footbridge-SRR.wav
+       94871 CC0   214s 16b r0.0(0) PLR 30.5/33.3 low 98% corr 0.11 bursts 49 vancer       creek+footbridge-SRF.wav
+PASS  191363 CC0   392s 24b r0.0(0) PLR 13.7/14.5 low  7% corr 0.16 bursts  0 Hitrison     Between Two Rapids.flac
+      635892 CC0   377s 16b r0.0(0) PLR 18.1/22.9 low 32% corr 0.89 bursts  8 addy1969     wald, bach, gezwitscher, flugzeug lange, sch
+65 candidates
+      588403 CC0   901s 32b r5.0(14) PLR 16.1/16.8 low  0% corr 0.91 bursts  0 GirlWithSoun JADWIŻANKA
+      690326 CC0   186s 32b r5.0(9) PLR 26.4/26.4 low  3% corr 0.09 bursts  0 bruno.auzet  Kervijen babbling creek travelling.wav
+      833140 BY    391s 24b r5.0(8) PLR 16.7/17.6 low 15% corr 0.39 bursts  0 gregwht      Gentle Snowy Babbling Brook
+      567730 CC0   241s 24b r5.0(6) PLR 17.7/17.8 low  1% corr 0.47 bursts  0 TRP          200620 Brook, Stream, flowing water, close, 
+      810232 CC0   245s 24b r5.0(5) PLR 19.6/19.7 low  1% corr 0.33 bursts  0 JW_Audio     WATRFlow_Outdoor, Lake District, Cumbria, Ri
+      733224 CC0   180s 16b r5.0(4) PLR 25.6/25.6 low 26% corr 0.44 bursts  0 hargissssoun Stream near Beach in NJ
+      741993 BY    201s 24b r5.0(3) PLR 16.3/16.4 low  2% corr-0.59 bursts  0 Robert.Crosl Small tributary of Jumpingpound Creek record
+      680652 CC0   187s 24b r5.0(3) PLR 25.0/25.0 low  1% corr 0.66 bursts  0 anskun       spring brook in beech tree forest.wav
+PASS  556807 CC0   395s 24b r5.0(3) PLR 13.1/13.2 low  6% corr 0.82 bursts  0 klau78       Sounds off a small river stream
+      528429 CC0   153s 24b r5.0(3) PLR 15.8/15.8 low  7% corr 0.06 bursts  0 richwise     Stream 1
+      577837 CC0   182s 24b r4.9(36) PLR 17.9/18.7 low 24% corr 0.11 bursts 13 Garuda1982   small river in the forest very close sound e
+      547136 CC0   636s 24b r4.9(33) PLR 22.8/22.9 low  4% corr 0.77 bursts  0 klau78       The sound of small river stream partially fr
+      100387 BY    671s 16b r4.8(6) PLR 15.9/15.9 low  1% corr-0.08 bursts  0 dobroide     20100627.creek.closeup.flac
+      638856 BY    184s 24b r4.8(6) PLR 23.4/23.4 low  1% corr 0.35 bursts  0 Robert.Crosl Elbow River Rivulet 220602-T020.wav
+      450001 CC0   262s 24b r4.8(9) PLR 20.8/22.8 low  2% corr 0.87 bursts  0 Worldsday    Babbling Brook #01
+      677397 CC0   156s 24b r4.7(11) PLR 15.1/16.1 low 15% corr 0.75 bursts  0 AugustSandbe River
+PASS  376202 CC0   356s 16b r4.7(30) PLR 13.4/14.7 low  2% corr 0.80 bursts  0 askeseverin  River in Icelandic nature (ambience, 5 minut
+      220528 CC0   390s 16b r4.3(34) PLR 22.1/22.1 low  0% corr-0.21 bursts  0 turbostream  Stream Wyre forest 8.1.14.flac
+PASS  557170 CC0   417s 24b r4.4(14) PLR 14.0/14.5 low  4% corr 0.78 bursts  0 klau78       River water stream with high flow
+      546804 CC0   341s 24b r4.7(16) PLR 15.6/15.7 low  1% corr 0.79 bursts  0 klau78       Small river stream
+      521893 CC0   308s 16b r4.4(12) PLR 17.9/17.9 low 17% corr 0.68 bursts  0 D.jones      Rivers And Streams, Brook
+      100391 BY    184s 16b r4.4(8) PLR 17.2/17.2 low  1% corr-0.02 bursts  0 dobroide     20100627.creek.wav
+      131254 BY    374s 24b r4.6(5) PLR 20.3/20.5 low 35% corr 0.14 bursts  5 be-steele    Stowe Brook 3/Footsteps in Dry Leaves
+      260100 BY    744s 16b r4.6(13) PLR 22.4/22.4 low  2% corr 0.21 bursts  0 SDLx         Fern Grotto Near Wentworth Falls
+PASS  476455 CC0   155s 24b r3.2(4) PLR 14.6/14.7 low  1% corr 0.33 bursts  0 hargissssoun Burbling River
+      592995 CC0   581s 16b r4.6(10) PLR 17.0/17.7 low 31% corr 0.69 bursts  0 Petrosilia   splashing and burbling of water down a small
+      216477 CC0   181s 24b r4.6(11) PLR 16.1/16.2 low  0% corr 0.92 bursts  0 felix.blume  River under a brook recorded in New Mexico, 
+      529456 CC0   218s 16b r4.7(3) PLR 22.8/23.5 low 31% corr 0.57 bursts 43 Garuda1982   squeaky jetty and water splash sound effect
+      833142 BY    354s 24b r4.7(10) PLR 21.6/21.6 low  9% corr 0.60 bursts  0 gregwht      Clean cold babbling brook
+      864286 CC0   381s 32b r4.7(6) PLR 24.7/24.7 low  2% corr 0.51 bursts  0 sammerz_     Water Stream 03
+      615248 CC0   196s 16b r4.7(6) PLR 16.9/17.6 low  1% corr 0.94 bursts  0 Fenodyrie    strong river gurgling.wav
+      690325 CC0   295s 32b r4.7(6) PLR 25.3/25.3 low  4% corr 0.11 bursts  0 bruno.auzet  Kervijen babbling creek .wav
+      862054 BY   1239s 32b r4.7(3) PLR 19.6/20.0 low 41% corr 0.71 bursts  0 Valerie-Vive 260709-10h17 - Sart Tilman - Parson's brook
+      573774 BY    186s 24b r3.5(4) PLR 21.8/21.8 low  0% corr 0.19 bursts  0 _MC5_        Brook 1
+PASS  324208 CC0   174s 16b r3.3(3) PLR 12.8/13.0 low  1% corr 0.15 bursts  0 Sclolex      StreamDistantSclolex.wav
+      741692 BY    171s 24b r5.0(2) PLR 12.1/12.1 low  1% corr-0.85 bursts  0 Robert.Crosl Small tributary of Jumpingpound Creek from b
+      741551 BY    189s 24b r5.0(2) PLR 13.6/13.6 low  1% corr-0.12 bursts  0 Robert.Crosl Small tributary of Jumpingpound Creek, Kanan
+      360695 BY    164s 16b r5.0(1) PLR 28.2/30.4 low  1% corr 0.00 bursts  7 postworkflow wading.wav
+      475507 CC0   156s 24b r4.0(1) PLR 17.9/18.2 low 13% corr 0.78 bursts  1 o_ciz        Brook_2(water).wav
+      205980 CC0   175s 16b r4.5(2) PLR 18.6/18.6 low  1% corr 0.57 bursts  0 emptysound   small_creek.wav
+      457893 BY    682s 16b r4.5(2) PLR 19.7/21.1 low  5% corr 0.65 bursts  0 redwoodword  Sonidos del rio | Sounds of the river | Sant
+      324207 CC0   151s 16b r5.0(2) PLR 15.9/16.4 low  2% corr 0.25 bursts  0 Sclolex      StreamCloseSclolex.wav
+      638857 BY    171s 24b r5.0(2) PLR 21.7/21.7 low  0% corr 0.19 bursts  0 Robert.Crosl Elbow River Rivulet 220602-T018.wav
+      126281 BY    217s 24b r5.0(1) PLR 22.2/22.2 low  0% corr 0.03 bursts  0 dobroide     20110804_river.distant.19.flac
+       94831 BY    243s 16b r3.5(1) PLR 18.8/18.8 low 15% corr 0.53 bursts  0 LG           Jeker 03 100411.wav
+      475512 CC0   164s 24b r5.0(2) PLR 23.7/23.7 low  1% corr 0.60 bursts  0 o_ciz        Brook_3(water).wav
+PASS  833141 BY    327s 24b r5.0(2) PLR 14.5/14.7 low 10% corr 0.81 bursts  0 gregwht      Harsher Cold Babbling Brook
+      741686 BY    175s 24b r5.0(1) PLR 21.9/21.9 low  0% corr-0.59 bursts  0 Robert.Crosl Small tributary of Jumpingpound Creek near J
+      864284 CC0   231s 32b r4.0(1) PLR 16.4/16.7 low  0% corr 0.73 bursts  0 sammerz_     Water Stream 02
+      810231 CC0   224s 24b r5.0(1) PLR 22.1/22.1 low  2% corr 0.25 bursts  0 JW_Audio     WATRFlow_Outdoor, Lake District, Cumbria, Ri
+      864283 CC0   193s 32b r5.0(1) PLR 25.3/25.3 low  1% corr 0.74 bursts  0 sammerz_     Water Stream 01
+PASS  741963 BY    179s 24b r0.0(0) PLR 13.5/13.5 low  6% corr 0.44 bursts  0 Robert.Crosl Tributary of Jumpingpound Creek 30 meters ab
+      728358 BY    432s 24b r0.0(0) PLR 15.4/15.4 low  0% corr-0.47 bursts  0 Robert.Crosl Baker Creek above Highway 1A in winter.  Mar
+      728357 BY    299s 24b r0.0(0) PLR 15.3/15.3 low  0% corr-0.45 bursts  0 Robert.Crosl Baker Creek above Highway 1A, Banff National
+      516710 BY    234s 24b r0.0(0) PLR 15.6/15.9 low  3% corr-0.18 bursts  0 mitchellsoun EXT_small_stream_3POV_MS.wav
+      516709 BY    234s 24b r0.0(0) PLR 15.6/15.7 low  0% corr 0.91 bursts  0 mitchellsoun EXT_small_stream_3POV_XY.wav
+      803672 CC0   225s 32b r0.0(0) PLR 29.8/29.8 low  7% corr 0.45 bursts  2 CVLTIV8R     Fern Canyon Babbling Brook in the Redwoods 2
+      672254 BY    195s 24b r0.0(0) PLR 17.0/17.2 low 18% corr 0.90 bursts 12 Robert.Crosl Seasonality Beaver Flats Brook.wav
+      698469 BY    686s 16b r0.0(0) PLR 13.9/14.2 low 11% corr-0.17 bursts  0 cian.ltdt    SightSeeingReanaDelRojale-SideB.wav
+      728359 BY    518s 24b r0.0(0) PLR 15.4/15.5 low  0% corr-0.73 bursts  0 Robert.Crosl Baker Creek above Highway 1A in winter.  Mar
+      151390 BY    201s 16b r3.9(11) PLR 13.4/13.4 low  1% corr 0.90 bursts 49 reinsamba    nightingale_brook_mix.wav
+      131253 BY    174s 24b r4.4(5) PLR 23.2/23.2 low 33% corr 0.58 bursts  4 be-steele    Stowe Brook 1
+      256497 BY    165s 16b r3.9(8) PLR 21.6/24.2 low  3% corr 0.99 bursts 53 aldeainvisib Herrerillo capuchino :: Crested tit
+      427585 BY    244s 32b r5.0(2) PLR 18.1/18.5 low 13% corr 0.84 bursts 21 Owl          Eyarbakki ocean waves 2.wav
+      786374 BY    309s 32b r0.0(0) PLR 26.1/26.1 low  2% corr 0.88 bursts  7 ChristianSW  Osterweder Bach 2025-01-26

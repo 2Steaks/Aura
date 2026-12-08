@@ -108,4 +108,5 @@ export {
   type NatureWeights,
 } from './nature/grid.ts';
 export type { NatureState } from './nature/nature-bus.ts';
+export { natureRecordings, type NatureRecordings } from './nature/recordings.ts';
 export type { Range } from './range.ts';

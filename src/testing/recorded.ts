@@ -49,12 +49,17 @@ export function testRecorded(context: BaseAudioContext): Promise<RecordedBank> {
  */
 export const testPieceFetch: PieceFetch = async (url) => (await fetched(url)).slice(0);
 
-/** Hand a Soundscape's engine its recordings; nothing for one without recorded lanes or piece. */
+/**
+ * Hand a Soundscape's engine its recordings; nothing for one without recorded lanes, a piece or a
+ * Nature scene (whose recorded sources fetch their pieces' chunks, ADR 0029).
+ */
 export async function withRecorded(
   engine: { setRecordedBank(bank: RecordedBank): void; setPieceFetch?(fetch: PieceFetch): void },
   context: BaseAudioContext,
-  preset: Pick<ModePreset, 'recorded' | 'piece'>,
+  preset: Pick<ModePreset, 'recorded' | 'piece' | 'nature'>,
 ): Promise<void> {
   if (preset.recorded?.length) engine.setRecordedBank(await testRecorded(context));
-  if (preset.piece?.recordings && engine.setPieceFetch) engine.setPieceFetch(testPieceFetch);
+  if ((preset.piece?.recordings || preset.nature) && engine.setPieceFetch) {
+    engine.setPieceFetch(testPieceFetch);
+  }
 }

@@ -1,0 +1,144 @@
+{
+  "$comment": "Written by tools/manifest-player/import-piece.py from soundscape-skills' catalogue. Do not edit.",
+  "sample_rate": 48000,
+  "assets": [
+    {
+      "id": "fs-164894",
+      "path": "field-recording/fs-164894.flac",
+      "sha256": "ffd7b068d4933060c34f1a33cdecd3dc96a27755c84daf6746a71c525a869075",
+      "origin": "field-recording",
+      "description": "trapper creek.flac",
+      "tags": ["freesound", "brook", "stream", "creek", "water", "nature-brook"],
+      "licence": {
+        "type": "CC-BY",
+        "attribution": "tim.kahn (Freesound)",
+        "source_url": "https://freesound.org/s/164894/"
+      },
+      "technical": {
+        "duration_s": 302.6,
+        "sample_rate": 48000,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -5.82,
+        "noise_floor_dbfs": -25.6,
+        "integrated_lufs": -20.2
+      },
+      "quality": {
+        "issues": [],
+        "notes": "Freesound original, downloaded 2026-12-07 for nature-brook. Whole take: PLR 12-15.5 dB per 70 s slice, no bursts, level within 3 dB, <150 Hz under 15%."
+      },
+      "frames": 14524800
+    },
+    {
+      "id": "fs-504690",
+      "path": "field-recording/fs-504690.wav",
+      "sha256": "6f1518b8e584b0ed009cb3c893fc2726e425e983b225abfbf0c501748df0d9ed",
+      "origin": "field-recording",
+      "description": "Stream of water in a small river",
+      "tags": ["freesound", "brook", "stream", "creek", "water", "nature-brook"],
+      "licence": {
+        "type": "CC0",
+        "source_url": "https://freesound.org/s/504690/"
+      },
+      "technical": {
+        "duration_s": 300.373,
+        "sample_rate": 96000,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -8.56,
+        "noise_floor_dbfs": -26.1,
+        "integrated_lufs": -20.8
+      },
+      "quality": {
+        "issues": [],
+        "notes": "Freesound original, downloaded 2026-12-07 for nature-brook. Whole take: PLR 12-15.5 dB per 70 s slice, no bursts, level within 3 dB, <150 Hz under 15%."
+      },
+      "frames": 14417920
+    },
+    {
+      "id": "fs-556841",
+      "path": "field-recording/fs-556841.wav",
+      "sha256": "898c0f90b90d3427aded9a8ea39d4bb19a6943eb4001dfd3f7423ae79a991293",
+      "origin": "field-recording",
+      "description": "Small river water stream",
+      "tags": ["freesound", "brook", "stream", "creek", "water", "nature-brook"],
+      "licence": {
+        "type": "CC0",
+        "source_url": "https://freesound.org/s/556841/"
+      },
+      "technical": {
+        "duration_s": 321.645,
+        "sample_rate": 48000,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -0.69,
+        "noise_floor_dbfs": -21.2,
+        "integrated_lufs": -16.0
+      },
+      "quality": {
+        "issues": [],
+        "notes": "Freesound original, downloaded 2026-12-07 for nature-brook. Whole take: PLR 12-15.5 dB per 70 s slice, no bursts, level within 3 dB, <150 Hz under 15%."
+      },
+      "frames": 15438938
+    },
+    {
+      "id": "fs-833141",
+      "path": "field-recording/fs-833141.wav",
+      "sha256": "9166c2e3953507e5ebee0396826dfee3a1e15bcbaa29a1747ebb4b1f9bdcac8d",
+      "origin": "field-recording",
+      "description": "Harsher Cold Babbling Brook",
+      "tags": ["freesound", "brook", "stream", "creek", "water", "nature-brook"],
+      "licence": {
+        "type": "CC-BY",
+        "attribution": "gregwht (Freesound)",
+        "source_url": "https://freesound.org/s/833141/"
+      },
+      "technical": {
+        "duration_s": 326.718,
+        "sample_rate": 44100,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -1.5,
+        "noise_floor_dbfs": -21.7,
+        "integrated_lufs": -17.0
+      },
+      "quality": {
+        "issues": [],
+        "notes": "Freesound original, downloaded 2026-12-07 for nature-brook. Whole take: PLR 12-15.5 dB per 70 s slice, no bursts, level within 3 dB, <150 Hz under 15%."
+      },
+      "frames": 15682456
+    },
+    {
+      "id": "fs-857799",
+      "path": "field-recording/fs-857799.wav",
+      "sha256": "98adfdc09ceb3452dbd1580fc35ea20b19c8cd5f7630978e0798546ffe29d579",
+      "origin": "field-recording",
+      "description": "Forest river. Creek. Water flow.",
+      "tags": ["freesound", "brook", "stream", "creek", "water", "nature-brook"],
+      "licence": {
+        "type": "CC-BY",
+        "attribution": "tosha73 (Freesound)",
+        "source_url": "https://freesound.org/s/857799/"
+      },
+      "technical": {
+        "duration_s": 243.5,
+        "sample_rate": 48000,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -9.37,
+        "noise_floor_dbfs": -30.1,
+        "integrated_lufs": -22.7
+      },
+      "quality": {
+        "issues": [],
+        "notes": "Freesound original, downloaded 2026-12-07 for nature-brook. Whole take: PLR 12-15.5 dB per 70 s slice, no bursts, level within 3 dB, <150 Hz under 15%. Uploader applied 'stereo image enhancement'; L/R 0.17, not negative."
+      },
+      "frames": 11688000
+    }
+  ]
+}

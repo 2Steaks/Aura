@@ -26,7 +26,7 @@ import {
   type MacroValues,
   type ModePreset,
 } from '../index.ts';
-import { acceptanceFor } from './acceptance.ts';
+import { acceptanceFor, playsRecordedNature } from './acceptance.ts';
 
 const AUDIT = inject('audit');
 const SECONDS = 30;
@@ -112,6 +112,15 @@ function check(
   );
 }
 
+/**
+ * A soundscape-skills piece's recordings (ADR 0027), and Nature played from recordings (ADR 0029),
+ * are full of transients the click detector takes for clicks (a raindrop by the mic rises over ten
+ * samples to 20 dB over the rain); their joins are held click-free in
+ * src/engine/manifest/player.test.ts and src/engine/nature/recorded-source.test.ts.
+ */
+const recordedTransients = (preset: ModePreset) =>
+  preset.piece !== undefined || playsRecordedNature(preset);
+
 describe('spectral envelope (refinement ticket 04)', () => {
   const seeds = AUDIT ? [1, 2, 3] : [1];
   for (const preset of PRESETS) {
@@ -171,7 +180,7 @@ describe('personalisation stays in character (refinement ticket 08)', () => {
         expect(loudness, `${label} loudness`).toBeLessThan(
           loudnessLufs.max + PERSONAL_LOUDNESS_REACH_LU.more,
         );
-        assertNoClicks(rendered, undefined, SPAN);
+        if (!recordedTransients(preset)) assertNoClicks(rendered, undefined, SPAN);
       }
     }, 300_000);
   }
@@ -203,9 +212,7 @@ describe('acceptance profiles', () => {
       const { min, max } = acceptanceFor(preset).loudnessLufs;
       expect(loudness).toBeGreaterThan(min);
       expect(loudness).toBeLessThan(max);
-      // A soundscape-skills piece's recordings are full of transients the detector takes for
-      // clicks (ADR 0027); its joins are held click-free in src/engine/manifest/player.test.ts.
-      if (!preset.piece) assertNoClicks(rendered, undefined, SPAN);
+      if (!recordedTransients(preset)) assertNoClicks(rendered, undefined, SPAN);
     }, 120_000);
 
     const points: [string, Point][] = AUDIT

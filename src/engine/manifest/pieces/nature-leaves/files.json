@@ -1,0 +1,233 @@
+{
+  "$comment": "Written by tools/manifest-player/import-piece.py. The MP3s are gitignored and uploaded on deploy.",
+  "piece": "nature-leaves",
+  "draft": false,
+  "bytes": 8828340,
+  "calibration_db": 4.97,
+  "recordings": [
+    {
+      "asset": "fs-104485",
+      "start_frame": 0,
+      "end_frame": 20491048,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/nature-leaves/fs-104485-000-e440c646.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "e440c646de6e20aae50ef332e9a804068dd2fe40cf139a7dde02897a789e1df4"
+        },
+        {
+          "url": "pieces/nature-leaves/fs-104485-001-9fbffae3.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "9fbffae38691295a5dc31dc7db45b39d86296eff1a71e46ff2db8a43262e6f06"
+        },
+        {
+          "url": "pieces/nature-leaves/fs-104485-002-38c3b344.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "38c3b3443e6f24987f8953fb7c1b0b4c92074e3c64e96487db87b65fea1723a3"
+        },
+        {
+          "url": "pieces/nature-leaves/fs-104485-003-07d095b2.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "07d095b2ca017b8cd25f8264203cd3be8d11a52589a355bb8ac76506ba4cc3bc"
+        },
+        {
+          "url": "pieces/nature-leaves/fs-104485-004-d80ad012.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "d80ad0123983caa5ba4e38503e71ea62fdf1739714567c654e643af1b264aabd"
+        },
+        {
+          "url": "pieces/nature-leaves/fs-104485-005-cdbfe4ee.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "cdbfe4eef22e5b5afe06312f54d7fb0943ba4f33c4dd0bc914cd2e3db13b4bbd"
+        },
+        {
+          "url": "pieces/nature-leaves/fs-104485-006-0df7feb5.mp3",
+          "start_frame": 8616000,
+          "end_frame": 10104000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 10080000,
+          "bytes": 620684,
+          "sha256": "0df7feb55c54c9c5a3007fa2e94c7b5686cf6ce7e23087a466a95687666cc791"
+        },
+        {
+          "url": "pieces/nature-leaves/fs-104485-007-188c4ec4.mp3",
+          "start_frame": 10056000,
+          "end_frame": 11544000,
+          "core_start_frame": 10080000,
+          "core_end_frame": 11520000,
+          "bytes": 620684,
+          "sha256": "188c4ec49aecede7fd71682d6dcdd4a2264eccdcc6a0f89c15285358156c24d0"
+        },
+        {
+          "url": "pieces/nature-leaves/fs-104485-008-fedb266f.mp3",
+          "start_frame": 11496000,
+          "end_frame": 12984000,
+          "core_start_frame": 11520000,
+          "core_end_frame": 12960000,
+          "bytes": 620684,
+          "sha256": "fedb266f343bc07176c48e2c7f7f22a40cd0752c0efa38d0625c9d8362cf12ed"
+        },
+        {
+          "url": "pieces/nature-leaves/fs-104485-009-daf9b5f4.mp3",
+          "start_frame": 12936000,
+          "end_frame": 14424000,
+          "core_start_frame": 12960000,
+          "core_end_frame": 14400000,
+          "bytes": 620684,
+          "sha256": "daf9b5f4202c808810977227f6ac5142a4675a05510a4b6f22666835b5518686"
+        },
+        {
+          "url": "pieces/nature-leaves/fs-104485-010-ca934364.mp3",
+          "start_frame": 14376000,
+          "end_frame": 15864000,
+          "core_start_frame": 14400000,
+          "core_end_frame": 15840000,
+          "bytes": 620684,
+          "sha256": "ca934364645b2a3f285f0b0fd6b6a5851abfcd06bd09c5bd764546eab64293ae"
+        },
+        {
+          "url": "pieces/nature-leaves/fs-104485-011-b36a9e6f.mp3",
+          "start_frame": 15816000,
+          "end_frame": 17304000,
+          "core_start_frame": 15840000,
+          "core_end_frame": 17280000,
+          "bytes": 620684,
+          "sha256": "b36a9e6fd093affa3dd34b290e5ca60176b20dc113362155aab2ea08702c9bef"
+        },
+        {
+          "url": "pieces/nature-leaves/fs-104485-012-71e277fe.mp3",
+          "start_frame": 17256000,
+          "end_frame": 18744000,
+          "core_start_frame": 17280000,
+          "core_end_frame": 18720000,
+          "bytes": 620684,
+          "sha256": "71e277fe35aa66d4e3c4d0a6465b2f515e241322a1211a3bbe31f0ea0904a215"
+        },
+        {
+          "url": "pieces/nature-leaves/fs-104485-013-d0a21066.mp3",
+          "start_frame": 18696000,
+          "end_frame": 20184000,
+          "core_start_frame": 18720000,
+          "core_end_frame": 20160000,
+          "bytes": 620684,
+          "sha256": "d0a21066e696125b048b59c8b9fbb59011c2270d5c67249441ab35763e8d7437"
+        },
+        {
+          "url": "pieces/nature-leaves/fs-104485-014-45a4514a.mp3",
+          "start_frame": 20136000,
+          "end_frame": 20491048,
+          "core_start_frame": 20160000,
+          "core_end_frame": 20491048,
+          "bytes": 148844,
+          "sha256": "45a4514aaa24cf84b25fcf498de269c3778b99a33e8b294b0d4b1d32ea7989c6"
+        }
+      ],
+      "take_rms": 0.052508186875110885
+    }
+  ],
+  "files": [
+    {
+      "url": "pieces/nature-leaves/fs-104485-000-e440c646.mp3",
+      "bytes": 610604,
+      "sha256": "e440c646de6e20aae50ef332e9a804068dd2fe40cf139a7dde02897a789e1df4"
+    },
+    {
+      "url": "pieces/nature-leaves/fs-104485-001-9fbffae3.mp3",
+      "bytes": 620684,
+      "sha256": "9fbffae38691295a5dc31dc7db45b39d86296eff1a71e46ff2db8a43262e6f06"
+    },
+    {
+      "url": "pieces/nature-leaves/fs-104485-002-38c3b344.mp3",
+      "bytes": 620684,
+      "sha256": "38c3b3443e6f24987f8953fb7c1b0b4c92074e3c64e96487db87b65fea1723a3"
+    },
+    {
+      "url": "pieces/nature-leaves/fs-104485-003-07d095b2.mp3",
+      "bytes": 620684,
+      "sha256": "07d095b2ca017b8cd25f8264203cd3be8d11a52589a355bb8ac76506ba4cc3bc"
+    },
+    {
+      "url": "pieces/nature-leaves/fs-104485-004-d80ad012.mp3",
+      "bytes": 620684,
+      "sha256": "d80ad0123983caa5ba4e38503e71ea62fdf1739714567c654e643af1b264aabd"
+    },
+    {
+      "url": "pieces/nature-leaves/fs-104485-005-cdbfe4ee.mp3",
+      "bytes": 620684,
+      "sha256": "cdbfe4eef22e5b5afe06312f54d7fb0943ba4f33c4dd0bc914cd2e3db13b4bbd"
+    },
+    {
+      "url": "pieces/nature-leaves/fs-104485-006-0df7feb5.mp3",
+      "bytes": 620684,
+      "sha256": "0df7feb55c54c9c5a3007fa2e94c7b5686cf6ce7e23087a466a95687666cc791"
+    },
+    {
+      "url": "pieces/nature-leaves/fs-104485-007-188c4ec4.mp3",
+      "bytes": 620684,
+      "sha256": "188c4ec49aecede7fd71682d6dcdd4a2264eccdcc6a0f89c15285358156c24d0"
+    },
+    {
+      "url": "pieces/nature-leaves/fs-104485-008-fedb266f.mp3",
+      "bytes": 620684,
+      "sha256": "fedb266f343bc07176c48e2c7f7f22a40cd0752c0efa38d0625c9d8362cf12ed"
+    },
+    {
+      "url": "pieces/nature-leaves/fs-104485-009-daf9b5f4.mp3",
+      "bytes": 620684,
+      "sha256": "daf9b5f4202c808810977227f6ac5142a4675a05510a4b6f22666835b5518686"
+    },
+    {
+      "url": "pieces/nature-leaves/fs-104485-010-ca934364.mp3",
+      "bytes": 620684,
+      "sha256": "ca934364645b2a3f285f0b0fd6b6a5851abfcd06bd09c5bd764546eab64293ae"
+    },
+    {
+      "url": "pieces/nature-leaves/fs-104485-011-b36a9e6f.mp3",
+      "bytes": 620684,
+      "sha256": "b36a9e6fd093affa3dd34b290e5ca60176b20dc113362155aab2ea08702c9bef"
+    },
+    {
+      "url": "pieces/nature-leaves/fs-104485-012-71e277fe.mp3",
+      "bytes": 620684,
+      "sha256": "71e277fe35aa66d4e3c4d0a6465b2f515e241322a1211a3bbe31f0ea0904a215"
+    },
+    {
+      "url": "pieces/nature-leaves/fs-104485-013-d0a21066.mp3",
+      "bytes": 620684,
+      "sha256": "d0a21066e696125b048b59c8b9fbb59011c2270d5c67249441ab35763e8d7437"
+    },
+    {
+      "url": "pieces/nature-leaves/fs-104485-014-45a4514a.mp3",
+      "bytes": 148844,
+      "sha256": "45a4514aaa24cf84b25fcf498de269c3778b99a33e8b294b0d4b1d32ea7989c6"
+    }
+  ],
+  "credits": [
+    "Recording fs-104485 by Benboncan (Freesound), https://freesound.org/s/104485/ (CC BY)."
+  ]
+}

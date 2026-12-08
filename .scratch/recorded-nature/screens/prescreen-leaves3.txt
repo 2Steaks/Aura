@@ -1,0 +1,49 @@
+48 candidates
+      590087 CC0   176s 24b r5.0(11) PLR 17.8/18.2 low 71% corr 0.82 bursts  1 richwise     Windy day in Beaulieu Gardens - midday bells
+      478644 CC0   734s 32b r5.0(10) PLR 17.4/17.6 low 48% corr 0.69 bursts  1 richwise     Really windy
+      105272 BY    624s 24b r5.0(10) PLR 16.2/17.4 low  6% corr-0.00 bursts  0 inchadney    strong wind in the forest.WAV
+      217413 BY    151s 24b r5.0(5) PLR 15.7/16.1 low 45% corr 0.02 bursts  0 Zabuhailo    Forest3.flac
+      581284 CC0   284s 24b r5.0(5) PLR 20.3/20.5 low 19% corr 1.00 bursts 50 Ozigosi      AmbientDIAestiu.wav
+      569019 CC0   652s 24b r5.0(4) PLR 14.0/14.2 low 90% corr 0.85 bursts  0 Greensand_So Sandy Smith scrub
+      139337 CC0   181s 24b r4.7(55) PLR 22.7/23.0 low 90% corr 0.05 bursts 16 felix.blume  Wind is blowing in the grass of a patagonian
+      159606 CC0   162s 16b r4.4(32) PLR 25.8/26.2 low  0% corr 0.02 bursts  0 klangfabrik  windinleaves.wav
+      266656 CC0   407s 16b r4.9(60) PLR 17.7/18.2 low 32% corr 0.68 bursts  3 kangaroovind Pink Lakes Wind Atmos #2
+      261226 CC0   153s 24b r4.9(19) PLR 25.4/31.3 low 22% corr 0.40 bursts  0 lwdickens    winter wind in trees.wav
+      397718 BY    226s 16b r4.8(57) PLR 17.1/17.6 low 80% corr-0.26 bursts  4 kangaroovind Wind Hakea #1 No EQ
+PASS  456411 CC0   586s 32b r4.6(22) PLR 14.6/14.8 low 14% corr 0.86 bursts  0 richwise     Very windy
+      381717 CC0   182s 16b r4.5(17) PLR 17.7/18.3 low  0% corr 0.38 bursts  9 urupin       Noise of wind in tree foliage.
+      849050 BY    265s 32b r5.0(3) PLR 18.2/18.8 low 29% corr 0.60 bursts  0 ReflektWave  Field. Wind. Windy build. Trees
+      635782 CC0  1863s 24b r5.0(3) PLR 15.6/18.1 low 25% corr 0.57 bursts  0 kyles        wind through neighbourhood maple trees heavy
+      325186 CC0   220s 16b r5.0(3) PLR 29.9/30.5 low 94% corr-0.76 bursts 44 kangaroovind Kanyaka Ruin 
+      714265 CC0   265s 24b r5.0(25) PLR 19.3/19.9 low 15% corr 0.17 bursts 39 bruno.auzet  gusts in a tree
+      573175 CC0   263s 24b r4.9(14) PLR 21.5/22.0 low 10% corr 0.69 bursts  4 TRP          Med wind in trees some gusts stereo 77mel 18
+      553079 CC0   545s 24b r4.9(9) PLR 20.3/22.7 low 47% corr 0.45 bursts  4 kalhan       Raigarh Village Early Afternoon
+      454373 CC0   506s 24b r4.9(17) PLR 18.3/19.6 low 28% corr 0.65 bursts  3 kyles        wind strong winter through big maple trees w
+      397717 BY    226s 16b r4.9(22) PLR 15.3/15.6 low  2% corr 0.55 bursts 18 kangaroovind Wind Hakea #1
+      637989 CC0   221s 24b r4.9(14) PLR 20.3/26.1 low  2% corr 0.08 bursts  0 kyles        wind forest through trees around mic in wave
+      127596 BY    608s 24b r4.8(21) PLR 17.9/18.3 low  9% corr 0.26 bursts 20 juskiddink   Wind in birch trees,a passing sheep.wav
+      403764 CC0   220s 24b r4.7(34) PLR 16.9/17.0 low  0% corr 0.48 bursts  0 straget      Autumn wind grabbs the trees.wav
+       69528 BY    387s 24b r4.1(23) PLR 16.1/18.0 low 35% corr 0.39 bursts  1 inchadney    wind in the spring forest.WAV
+      456410 CC0   176s 32b r4.5(28) PLR 15.3/16.8 low 13% corr 0.84 bursts  0 richwise     Very windy morning with seagulls
+      250990 BY    311s 24b r3.6(5) PLR 34.3/34.3 low100% corr 0.02 bursts 22 GammaScorpii Australian Bush Atmos 01.flac
+      442824 CC0   215s 16b r4.7(18) PLR 15.8/16.2 low  0% corr 0.51 bursts  7 naturenotesu Wind Blowing Leaves in Tree
+       69633 BY    625s 24b r3.5(11) PLR 18.5/21.3 low 23% corr 0.66 bursts  1 gottlieb     wind.WAV
+      517995 CC0   269s 24b r4.5(17) PLR 29.7/36.1 low 55% corr 0.34 bursts 20 waweee       Wind in the grass
+      253535 CC0   227s 32b r4.8(20) PLR 27.6/27.9 low 89% corr 1.00 bursts 19 kvgarlic     WindblownLeavesSkitteringAcrossAsphaltOct31s
+PASS   38589 BY    181s 16b r3.8(16) PLR 13.9/14.2 low  6% corr 0.01 bursts  0 inchadney    Wind in the park.wav
+      333097 BY    369s 24b r2.8(8) PLR 28.9/30.8 low 86% corr-0.27 bursts 52 CRAFTCREST.c wind in the autumn forest - front
+      563288 BY    180s 24b r4.8(6) PLR 22.6/25.5 low 53% corr 0.36 bursts 14 Garuda1982   Wind kite flying atmo sound effect
+      628610 BY    863s 24b r4.8(5) PLR 22.4/23.7 low 80% corr 0.82 bursts 26 tim.kahn     AMBRurl_wind in aspen trees_TK_SASSMKH8020.f
+      106205 BY    209s 24b r4.1(13) PLR 20.4/20.5 low 23% corr 0.47 bursts 16 inchadney    Wind.WAV
+      686045 CC0   214s 24b r4.7(17) PLR 14.8/14.9 low 57% corr 0.59 bursts  1 felixdembins Altered 78rpm wind sound 4
+      791338 BY    315s 24b r4.7(3) PLR 21.0/23.2 low  9% corr 0.50 bursts  6 Yoyodaman234 Wind Gusts from Approaching Cyclone
+      613960 CC0   170s 24b r4.2(10) PLR 22.5/23.7 low 95% corr 0.61 bursts  1 Garuda1982   strong wind on field with rustling reeds
+      484610 CC0   459s 16b r4.3(3) PLR 23.4/24.0 low 77% corr 0.96 bursts 47 SpaceJoe     Trimming a Tree.wav
+      846980 CC0   292s 24b r5.0(2) PLR 16.0/16.3 low 25% corr 0.66 bursts  0 SMKoski02    Rahnsdorf_ForestAmb_3_clnd
+      846978 CC0   233s 24b r5.0(1) PLR 19.4/25.5 low 29% corr 0.51 bursts  2 SMKoski02    Rahnsdorf_ForestAmb_2_clnd
+      867829 CC0   305s 24b r5.0(1) PLR 26.5/29.0 low 87% corr 0.15 bursts 12 SoAM_Sound_o AMBForst-Zoom H4E+SE7 Pair_Helicopter flying
+      618922 CC0   214s 24b r0.0(0) PLR 19.7/21.0 low 26% corr 0.56 bursts  3 szelestamas  Suburb Ambience 01 (Wind).wav
+      376536 CC0   168s 24b r5.0(1) PLR 19.6/20.6 low 67% corr 0.60 bursts  1 keirofinch   Hazzard Wagon alarm with big atmosphere
+      846981 CC0   315s 24b r3.0(1) PLR 15.8/17.4 low 36% corr 0.55 bursts  7 SMKoski02    Rahnsdorf_ForestAmb_4_clnd
+      351714 BY   1028s 24b r4.3(3) PLR 15.0/15.2 low 16% corr 0.59 bursts  3 MrAuralizati Windy Ambience
+      628609 BY   1572s 24b r5.0(2) PLR 21.2/21.9 low 72% corr 0.79 bursts  0 tim.kahn     AMBRurl_wind in clacky trees_TK_SASSMKH8020.

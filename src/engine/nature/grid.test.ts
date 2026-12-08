@@ -43,16 +43,16 @@ describe('the Nature grid', () => {
   });
 
   it('blends a whole cell evenly at its middle', () => {
-    // Top right: brook, rain, wind, thunder, a storm over the stream.
+    // Top right: brook, crickets, wind, thunder, a summer night by the stream.
     const weights = natureWeights(0.75, 0.25);
-    expect(heard(weights).sort()).toEqual(['brook', 'rain', 'thunder', 'wind']);
+    expect(heard(weights).sort()).toEqual(['brook', 'crickets', 'thunder', 'wind']);
     for (const id of heard(weights)) expect(weights[id]).toBeCloseTo(0.5, 12);
   });
 
   it('blends two neighbours along an edge on an equal-power curve', () => {
     const weights = natureWeights(1, 0.25);
-    expect(heard(weights).sort()).toEqual(['rain', 'thunder']);
-    expect(weights.rain).toBeCloseTo(Math.SQRT1_2, 12);
+    expect(heard(weights).sort()).toEqual(['crickets', 'thunder']);
+    expect(weights.crickets).toBeCloseTo(Math.SQRT1_2, 12);
     expect(weights.thunder).toBeCloseTo(Math.SQRT1_2, 12);
   });
 
@@ -70,7 +70,7 @@ describe('the Nature grid', () => {
 describe('a designed scene’s weights (ADR 0024)', () => {
   it('keeps the mix’s balance at the blend’s constant power', () => {
     const weights = sceneWeights({ rain: 1, leaves: 0.5 });
-    expect(heard(weights)).toEqual(['rain', 'leaves']);
+    expect(heard(weights).sort()).toEqual(['leaves', 'rain']);
     expect(weights.rain / weights.leaves).toBeCloseTo(2, 12);
     expect(power(weights)).toBeCloseTo(1, 12);
   });

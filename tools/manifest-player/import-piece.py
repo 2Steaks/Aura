@@ -23,6 +23,10 @@
    a silent bed if the piece brings its own music, a composed take: ADR 0028), and runs
    `npm run soundscape` on it (compile, render, level) unless `--no-render`.
 
+A Nature source's piece (`nature-<source>`, ADR 0029) stops after step 4: the Nature bus plays it in
+its grid cell by that name, so it has no recipe. It is fetched on demand rather than precached, so
+its budget is `NATURE_BUDGET_BYTES`.
+
 `--draft` lets a piece in `review`, still on lossy previews, or over the size budget through, to
 hear and measure it in AURA before sign-off: drafts play in development only, never in a
 production build.
@@ -42,6 +46,9 @@ PIECES_DATA = ROOT / "src" / "engine" / "manifest" / "pieces"
 PIECES_AUDIO = ROOT / "public" / "pieces"
 SOUNDSCAPES = ROOT / "soundscapes"
 BUDGET_BYTES = 15 * 1024 * 1024
+# A Nature source is downloaded chunk by chunk as it plays, never precached (ADR 0029).
+NATURE_BUDGET_BYTES = 30 * 1024 * 1024
+NATURE_SOURCES = ("birds", "brook", "crickets", "leaves", "wind", "thunder", "bonfire", "rain", "waves")
 BITRATE = "160k"
 # LAME's encoder delay plus the MP3 decoder's (576 + 529 frames, at the encoding rate). A decoder
 # that ignores the LAME header's gapless info (Chrome's) starts this late; the player detects that
@@ -259,11 +266,13 @@ def run(args) -> int:
     for stale in out_audio.glob("*.mp3"):
         if stale.name not in keep:
             stale.unlink()
-    if total > BUDGET_BYTES and args.draft:
-        print(f"  note: {total / 1024 / 1024:.1f} MB, over the {BUDGET_BYTES // 1024 // 1024} MB budget: "
+    nature = pid.removeprefix("nature-") in NATURE_SOURCES and pid.startswith("nature-")
+    budget = NATURE_BUDGET_BYTES if nature else BUDGET_BYTES
+    if total > budget and args.draft:
+        print(f"  note: {total / 1024 / 1024:.1f} MB, over the {budget // 1024 // 1024} MB budget: "
               "fine for a draft (never ships), not for the real import (ticket 12)")
-    elif total > BUDGET_BYTES:
-        raise Refused(f"{total / 1024 / 1024:.1f} MB of recordings, over the {BUDGET_BYTES // 1024 // 1024} MB budget "
+    elif total > budget:
+        raise Refused(f"{total / 1024 / 1024:.1f} MB of recordings, over the {budget // 1024 // 1024} MB budget "
                       "(manifest-player ticket 12); the MP3s are left in public/pieces/ to inspect")
 
     # 4. the piece's data
@@ -287,6 +296,9 @@ def run(args) -> int:
         "credits": credits,
     })
     print(f"  wrote src/engine/manifest/pieces/{pid}/ ({total / 1024 / 1024:.1f} MB of recordings)")
+    if nature:
+        print(f"  a Nature source: the grid's {pid.removeprefix('nature-')} plays it (ADR 0029); no recipe")
+        return 0
 
     # 5. the Soundscape that plays it
     sid = args.soundscape or pid

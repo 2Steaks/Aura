@@ -14,7 +14,8 @@ export const NATURE_NAMES: Readonly<Record<NatureSourceId, string>> = {
   birds: 'Birds',
   brook: 'Brook',
   rain: 'Rain',
-  leaves: 'Leaves',
+  // The id stays `leaves`; since 2026-12-08 the cell is a windy forest, recorded (ADR 0029).
+  leaves: 'Windy forest',
   wind: 'Wind',
   thunder: 'Thunder',
   bonfire: 'Bonfire',

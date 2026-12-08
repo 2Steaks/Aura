@@ -46,12 +46,17 @@ function fail(message: string): never {
   process.exit(1);
 }
 
-/** The files of every non-draft piece a designed Soundscape plays: what the build precaches. */
+/**
+ * The files of every non-draft piece a designed Soundscape plays (what the build precaches) and of
+ * every Nature source's piece (`nature-<source>`, fetched on demand, ADR 0029).
+ */
 export function playedFiles(): PieceFile[] {
+  const nature = readdirSync(PIECES).filter((id) => id.startsWith('nature-'));
   const ids = new Set(
-    readdirSync(DESIGNED)
-      .filter((name) => name.endsWith('.aura.json'))
+    [...nature, ...readdirSync(DESIGNED)]
+      .filter((name) => name.endsWith('.aura.json') || name.startsWith('nature-'))
       .flatMap((name) => {
+        if (name.startsWith('nature-')) return [name];
         const file = JSON.parse(readFileSync(join(DESIGNED, name), 'utf8')) as {
           piece?: { id: string };
         };

@@ -1,0 +1,72 @@
+71 candidates
+PASS  243628 BY    157s 32b r4.0(185) PLR 14.0/14.6 low 10% corr 1.00 bursts  0 lebaston100  Heavy Rain
+      448196 CC0   196s 24b r4.7(161) PLR 18.1/20.1 low 36% corr 0.40 bursts  4 bashrambali  Wind and rain in Iceland_48Khz_Ms
+      104390 BY    652s 24b r4.2(57) PLR 25.7/25.9 low 13% corr 0.42 bursts  0 inchadney    rain.WAV
+      159583 CC0   699s 16b r4.7(64) PLR 16.7/17.4 low  0% corr 0.65 bursts 36 jonasrocha   Amazon Forest
+PASS  325320 BY    461s 16b r4.6(61) PLR 12.0/12.5 low  9% corr 0.32 bursts  0 RTB45        Belize - Jungle at Night
+      475476 CC0   193s 24b r5.0(6) PLR 16.7/17.5 low 51% corr 0.05 bursts  1 o_ciz        Tunnel_1(rain, dripping water, wind).wav
+      725302 BY   1771s 24b r5.0(6) PLR 18.0/18.3 low 20% corr 0.61 bursts  0 BobVoldar    Rain Wind and Windchimes 1
+      156994 CC0   600s 24b r4.7(44) PLR 19.4/19.7 low 45% corr 0.59 bursts  1 chrscrwfrd18 Rain.wav
+PASS  748215 CC0  1222s 24b r4.5(76) PLR 13.6/14.9 low 12% corr 0.05 bursts  0 ChristmasKru Punishment Sound
+      188101 CC0  1200s 16b r4.8(40) PLR 21.1/21.1 low 50% corr 0.61 bursts 12 esh9419      Rainstorm V2
+      422052 CC0   501s 16b r4.9(56) PLR 21.1/21.5 low 14% corr 0.60 bursts  2 florianreich Light Rain - Atmosphere - Jungle Rain
+      167881 CC0   356s 24b r5.0(47) PLR 21.8/22.1 low 50% corr 0.61 bursts 23 Bradovic     Dark background sounds
+      678435 CC0   240s 16b r4.5(42) PLR 24.5/25.4 low 50% corr 0.83 bursts 10 Borgory      Soft Rain in Forest Raindrops fall on leaves
+      166426 CC0   171s 16b r4.6(19) PLR 19.4/19.7 low  4% corr 0.12 bursts  0 Bradovic     Rain recording
+      522953 CC0   348s 16b r5.0(5) PLR 23.3/23.3 low 34% corr 0.54 bursts  1 TeTeNoise    Rainwater down pipe
+      848059 CC0  1468s 24b r5.0(5) PLR 32.8/32.9 low 99% corr 0.99 bursts 13 keng-wai-cha AMB_BAD_WEATHER_01_kengwai_cct_260109
+      673958 CC0   171s 24b r5.0(5) PLR 15.7/16.0 low  1% corr-0.05 bursts  0 felix.blume  Rain in a village behind a hut with drops on
+      861083 CC0  1467s 24b r5.0(5) PLR 30.2/30.2 low  3% corr 0.78 bursts  4 pblzr        AMBIENCE-EXTERIOR-STORM-RAIN-HOUSE-ENTRANCE-
+      827832 CC0   191s 16b r5.0(5) PLR 34.6/35.4 low 41% corr 0.19 bursts  0 Sassaby      Lake Sounds at Night - Rain at End
+      651674 CC0   280s 16b r5.0(4) PLR 16.3/17.6 low 34% corr 1.00 bursts  0 AmiableWooki Rain sounds3_unedited.wav
+      277465 BY    286s 24b r4.5(21) PLR 28.7/37.9 low  5% corr 0.60 bursts 45 CRAFTCREST.c the sound of a forest after rain / drops fal
+PASS  179607 BY    457s 16b r4.5(23) PLR 11.6/12.2 low  1% corr 0.48 bursts  0 RTB45        Jaguar Creek Belize.wav
+      571360 CC0   152s 24b r4.5(27) PLR 13.6/13.7 low 88% corr-0.04 bursts  1 szegvari     Night in Castle.wav
+      273854 CC0   370s 16b r4.8(29) PLR 28.8/28.8 low  0% corr 0.67 bursts 17 beskhu       Rain stick 2.wav
+      135927 CC0   667s 16b r3.8(18) PLR 14.3/14.5 low  0% corr-0.11 bursts  0 cybergenic   Waterfalls2.aif
+      167812 CC0   177s 32b r4.7(18) PLR 21.4/23.1 low 58% corr 0.64 bursts 21 Bradovic     Dark background ambience
+      172643 CC0   231s 24b r4.7(43) PLR 26.7/27.3 low 13% corr 0.64 bursts  0 schafferdavi windy rain.wav
+      698308 BY    195s 24b r4.7(26) PLR 25.8/26.2 low 69% corr 0.68 bursts  0 Bmisiewicz   New England Forest with Soft Rain Morning Am
+      125963 CC0   156s 16b r4.1(11) PLR 24.3/26.4 low 88% corr 0.65 bursts 28 Ryding       Storm.wav
+      443053 CC0   357s 24b r5.0(4) PLR 24.6/26.2 low 51% corr 0.34 bursts  7 AmberdeMeill Shower_Ambience.WAV
+      488544 BY    229s 16b r5.0(4) PLR 14.7/14.7 low  0% corr 0.08 bursts 38 joedeshon    rainstick_01.wav
+      253874 CC0  1312s 32b r5.0(4) PLR 33.4/33.4 low 65% corr 0.92 bursts 14 weallthinkwe Rain. different recordings mixed together
+      248282 BY    213s 24b r5.0(4) PLR 20.8/20.8 low  0% corr 0.45 bursts  0 YleArkisto   Kevyt sade veden pintaan / Light rain on sur
+      462729 BY    835s 24b r5.0(4) PLR 18.2/18.7 low 61% corr 0.81 bursts  1 LG           20180523 - Tranquil rainy night in Kyoto inc
+      403763 BY    226s 24b r4.4(21) PLR 26.2/26.2 low  0% corr 0.58 bursts  7 straget      Waves at the beach cliff 1.wav
+      219437 BY    331s 24b r4.6(8) PLR 24.7/27.8 low 44% corr-0.17 bursts 10 Tuig         KF9231T2.WAV
+      512334 CC0   600s 24b r4.5(35) PLR 25.1/25.1 low  1% corr-0.02 bursts  0 felix.blume  Light rain in a field of bananas trees
+      349328 CC0   806s 24b r5.0(23) PLR 24.8/24.8 low  0% corr-0.03 bursts  0 trundlefly   Amazon Jungle Afternoon Shower.aif
+      339975 CC0   204s 24b r4.5(15) PLR 24.8/25.4 low 15% corr 0.85 bursts 20 sonidistapo  Tormenta eléctrica y lluvia Santiago de Chil
+      138024 BY    571s 32b r4.1(12) PLR 29.1/31.6 low 20% corr 0.56 bursts 13 Kyster       Cows in a barn 2011-12-7.wav
+      273857 CC0   399s 16b r4.9(21) PLR 17.9/17.9 low  0% corr 0.73 bursts 16 beskhu       Rain stick 1.wav
+      162752 BY   1057s 16b r4.2(22) PLR 17.4/17.6 low  4% corr-0.22 bursts  1 RTB45        Night Rain at Eiko-in Temple.wav
+      103951 BY    977s 24b r4.8(7) PLR 22.2/23.6 low 34% corr 0.78 bursts  0 inchadney    Rain.WAV
+      751353 CC0   172s 24b r4.9(8) PLR 18.1/18.2 low  0% corr 0.92 bursts  0 itmightgetlo RAINConc-WEATHER_Heavy Splashy Rain Concrete
+      354163 CC0   354s 24b r4.9(7) PLR 20.8/21.0 low 38% corr 0.70 bursts 17 EduFigueres  BCN storm1
+      104391 BY    180s 24b r4.6(13) PLR 18.3/19.6 low  7% corr 0.36 bursts  0 inchadney    heavy rain.WAV
+      437426 CC0   322s 24b r4.8(4) PLR 19.0/19.6 low 43% corr 0.49 bursts  1 Manuskinuski budapest_rain_atmo.wav
+      810469 BY    280s 16b r4.7(3) PLR 15.0/15.2 low 27% corr 0.45 bursts  0 designerscho RAIN-Samsung Galaxy Smartphone_Heavy, Rumbli
+      627937 CC0   208s 16b r4.7(3) PLR 15.8/17.2 low  4% corr 0.59 bursts  0 innov8ting   Stream_Waterfall_Wales.wav
+      132823 BY    331s 24b r3.3(3) PLR 18.3/19.1 low  2% corr 0.41 bursts  9 Benboncan    Rain on Corrugated Iron .WAV
+      614204 CC0   288s 16b r4.5(8) PLR 18.6/18.7 low  2% corr 0.74 bursts  0 nyoz         Tropical Rain - Heavy with dripping on concr
+      198321 CC0   285s 16b r5.0(1) PLR 25.6/26.3 low  7% corr 0.72 bursts  0 schafferdavi rain.wav
+      681490 CC0   193s 24b r4.2(9) PLR 23.1/23.5 low 71% corr 0.32 bursts 18 MikeNavajas  Rain / Lluvia 3min stereo
+      588721 CC0   302s 32b r5.0(2) PLR 20.1/20.6 low 69% corr 0.17 bursts 10 LarsErikErtz Strong Autumn rainstorm.wav
+      100847 CC0   194s 16b r4.1(5) PLR 19.6/20.7 low 68% corr 1.00 bursts  6 kujon        huge rain.wav
+      243586 CC0   459s 16b r4.4(5) PLR 21.0/21.6 low  0% corr 0.37 bursts  0 jalbrecht_d  heavy-rain_outside_2014.wav
+      710473 CC0   855s 24b r4.6(12) PLR 22.8/26.8 low 22% corr 0.47 bursts  1 mexatronik   Heavy rain
+      742794 CC0   240s 16b r4.4(9) PLR 15.0/15.0 low  8% corr 1.00 bursts  0 thesewak     Heavy rainfall
+      118791 BY    300s 24b r3.8(3) PLR 21.9/21.9 low  0% corr 0.20 bursts  0 dobroide     20110423_heavy.rain.flac
+      638843 CC0   169s 24b r4.5(11) PLR 28.5/28.5 low  1% corr 0.92 bursts 16 felix.blume  Footsteps under the rain with rubber boots, 
+      641475 BY    153s 16b r4.6(16) PLR 39.0/39.0 low  4% corr 0.23 bursts  3 RTB45        Redwood Forest After Rain
+      260100 BY    744s 16b r4.6(13) PLR 22.4/22.4 low  2% corr 0.21 bursts  0 SDLx         Fern Grotto Near Wentworth Falls
+      673489 CC0   180s 24b r4.7(6) PLR 24.8/24.8 low  2% corr 0.32 bursts  0 felix.blume  Rain falling outside small house, drops on t
+      673949 CC0   170s 24b r4.7(3) PLR 16.2/16.7 low  1% corr 0.29 bursts  0 felix.blume  Rain under a tree in the forest with drops o
+      571965 CC0   302s 16b r4.6(7) PLR 27.4/27.4 low 36% corr 0.58 bursts  2 Kosmoso      Rain next door.wav
+      403314 CC0   442s 16b r4.4(11) PLR 20.1/20.5 low  1% corr 0.33 bursts 23 felix.blume  Woodpecker in the amazonian rainforest
+PASS  742218 CC0   330s 24b r4.3(3) PLR 12.5/12.7 low 17% corr 0.52 bursts  0 jaime_enriqu Guadual Pereira
+      545845 BY    180s 32b r4.2(6) PLR 35.3/35.3 low  5% corr-0.74 bursts 16 CineBites    Light Forest Rain (Woodland Ambience)
+      167518 BY    493s 24b r5.0(2) PLR 20.5/20.5 low 97% corr 0.90 bursts  0 Kyster       Filsoe project - pedersholm 04 2012-10-06.wa
+      475508 CC0   238s 24b r4.5(2) PLR 25.8/26.8 low  0% corr 0.44 bursts  0 o_ciz        Brook_1(light rain, water).wav
+      673950 CC0   159s 24b r4.0(1) PLR 18.6/18.6 low  0% corr 0.38 bursts  0 felix.blume  Rain under a tree in the forest with drops o

@@ -1,0 +1,41 @@
+32 candidates
+      331510 CC0   295s 24b r5.0(6) PLR 25.4/27.2 low 97% corr 0.78 bursts  1 kvgarlic     WinterWindThroughDryOakLeavesPlusGeeseDec21s
+      714265 CC0   265s 24b r5.0(25) PLR 19.3/19.9 low 15% corr 0.17 bursts 39 bruno.auzet  gusts in a tree
+      653594 CC0  1166s 16b r4.9(11) PLR 32.4/34.5 low100% corr-0.06 bursts 12 kvgarlic     Autumn Winds through Hickory OCTOBER 14 2022
+      246244 BY    258s 24b r4.9(9) PLR 24.1/24.2 low  5% corr 0.63 bursts  0 klankbeeld   maize corn in wind 140903_0392.wav
+      520183 CC0   361s 16b r4.8(5) PLR 14.4/16.3 low  1% corr 1.00 bursts  5 bone666138   Wind in Trees
+      127596 BY    608s 24b r4.8(21) PLR 17.9/18.3 low  9% corr 0.26 bursts 20 juskiddink   Wind in birch trees,a passing sheep.wav
+      475448 CC0   168s 16b r4.8(25) PLR 22.9/26.3 low 63% corr 1.00 bursts  6 o_ciz        Wind(leaves).WAV
+      131032 BY    160s 24b r4.6(72) PLR 15.1/15.3 low 59% corr 0.83 bursts  0 klankbeeld   wind in tree  white birch 01.wav
+      157493 BY    200s 24b r4.6(59) PLR 20.6/21.4 low 19% corr 0.24 bursts  1 caquet       Wind blowing on the top of a hill
+       69761 BY    199s 16b r4.6(38) PLR 21.8/22.2 low 11% corr 0.64 bursts  3 Benboncan    Wind Through Hedge.wav
+      159606 CC0   162s 16b r4.4(32) PLR 25.8/26.2 low  0% corr 0.02 bursts  0 klangfabrik  windinleaves.wav
+PASS  104485 BY    427s 24b r4.4(18) PLR 13.4/13.5 low 10% corr 0.66 bursts  0 Benboncan    Wind In Woodland.wav
+      381717 CC0   182s 16b r4.5(17) PLR 17.7/18.3 low  0% corr 0.38 bursts  9 urupin       Noise of wind in tree foliage.
+      403764 CC0   220s 24b r4.7(34) PLR 16.9/17.0 low  0% corr 0.48 bursts  0 straget      Autumn wind grabbs the trees.wav
+       69528 BY    387s 24b r4.1(23) PLR 16.1/18.0 low 35% corr 0.39 bursts  1 inchadney    wind in the spring forest.WAV
+      489774 CC0   800s 16b r4.6(24) PLR 26.9/27.4 low 57% corr 0.00 bursts  9 kvgarlic     Winds and Leaves MIX From October 23rd 2019 
+      253535 CC0   227s 32b r4.8(20) PLR 27.6/27.9 low 89% corr 1.00 bursts 19 kvgarlic     WindblownLeavesSkitteringAcrossAsphaltOct31s
+      627239 CC0   280s 24b r4.8(4) PLR 32.5/34.2 low 90% corr-0.00 bursts 19 ilmari_frees 2022-04-09-bamboo-jrf-hydrophone-001.wav
+      686045 CC0   214s 24b r4.7(17) PLR 14.8/14.9 low 57% corr 0.59 bursts  1 felixdembins Altered 78rpm wind sound 4
+      251423 BY   1311s 16b r3.2(6) PLR 19.5/20.8 low 60% corr 0.42 bursts  6 Thoribass    backyard-freesound.wav
+      846980 CC0   292s 24b r5.0(2) PLR 16.0/16.3 low 25% corr 0.66 bursts  0 SMKoski02    Rahnsdorf_ForestAmb_3_clnd
+      776094 CC0   173s 24b r5.0(2) PLR 29.6/33.3 low  4% corr 0.89 bursts 16 soundandmelo AMB-Forest,Wind,Leaves,DistantHighway-8Nov20
+      618922 CC0   214s 24b r0.0(0) PLR 19.7/21.0 low 26% corr 0.56 bursts  3 szelestamas  Suburb Ambience 01 (Wind).wav
+      624761 BY    260s 24b r1.0(1) PLR 19.9/23.1 low 38% corr 0.35 bursts  0 chris5s      Windy Fall Afternoon (11.13.21).WAV
+      583713 BY    195s 24b r0.0(0) PLR 27.3/29.2 low 26% corr 0.52 bursts 20 santiboadaj  Wind_autumn.wav
+      846978 CC0   233s 24b r5.0(1) PLR 19.4/25.5 low 29% corr 0.51 bursts  2 SMKoski02    Rahnsdorf_ForestAmb_2_clnd
+      376536 CC0   168s 24b r5.0(1) PLR 19.6/20.6 low 67% corr 0.60 bursts  1 keirofinch   Hazzard Wagon alarm with big atmosphere
+      846981 CC0   315s 24b r3.0(1) PLR 15.8/17.4 low 36% corr 0.55 bursts  7 SMKoski02    Rahnsdorf_ForestAmb_4_clnd
+      638347 BY    384s 24b r5.0(3) PLR 19.9/20.5 low 96% corr 0.90 bursts  3 Morphic__    Crystal Palace Park Ambience
+      129428 BY    194s 24b r4.6(31) PLR 25.8/28.1 low  9% corr 0.61 bursts  7 le_abbaye_No Tree Rustle 2.aif
+      470102 BY    180s 16b r0.0(0) PLR 28.1/28.3 low 99% corr 0.39 bursts 26 ayamahambho  2019-05-13 leaves osika aspen1
+      470101 BY    193s 16b r0.0(0) PLR 25.8/26.3 low 98% corr 0.68 bursts 40 ayamahambho  2019-05-13 leaves brzoza birch
+7 candidates
+      246244 BY    258s 24b r4.9(9) PLR 24.1/24.2 low  5% corr 0.63 bursts  0 klankbeeld   maize corn in wind 140903_0392.wav
+      627239 CC0   280s 24b r4.8(4) PLR 32.5/34.2 low 90% corr-0.00 bursts 19 ilmari_frees 2022-04-09-bamboo-jrf-hydrophone-001.wav
+       69761 BY    199s 16b r4.6(38) PLR 21.8/22.2 low 11% corr 0.64 bursts  3 Benboncan    Wind Through Hedge.wav
+      251423 BY   1311s 16b r3.2(6) PLR 19.5/20.8 low 60% corr 0.42 bursts  6 Thoribass    backyard-freesound.wav
+      638347 BY    384s 24b r5.0(3) PLR 19.9/20.5 low 96% corr 0.90 bursts  3 Morphic__    Crystal Palace Park Ambience
+      470102 BY    180s 16b r0.0(0) PLR 28.1/28.3 low 99% corr 0.39 bursts 26 ayamahambho  2019-05-13 leaves osika aspen1
+      470101 BY    193s 16b r0.0(0) PLR 25.8/26.3 low 98% corr 0.68 bursts 40 ayamahambho  2019-05-13 leaves brzoza birch

@@ -1,6 +1,6 @@
 /**
- * A field of tiny sound events, sample by sample (ADR 0021): the generator behind rain, the
- * brook and the bonfire's crackle. Shared by the nature AudioWorklet processor and its buffer
+ * A field of tiny sound events, sample by sample (ADR 0021): the generator behind the bonfire's
+ * crackle (rain and the brook used it too, until they became recordings, ADR 0029). Shared by the nature AudioWorklet processor and its buffer
  * fallback, so both make the same sound. Pure, seeded and allocation-free per sample: the
  * worklet calls it on the audio thread.
  *
@@ -66,82 +66,6 @@ const ATTACK_SECONDS = 0.0005;
 const DEFAULT_BUBBLE_HZ: Between = [1400, 3600];
 const DEFAULT_BUBBLE_RISE: Between = [1.35, 1.35];
 const DEFAULT_BUBBLE_LEVEL = 0.35;
-
-/**
- * Rain: hundreds of tiny dull impacts a second everywhere in the stereo field (the patter on
- * leaves and ground), a dozen or so nearer, louder drops a second, a fifth of them landing in
- * water, and the far rain as a bed.
- */
-export const RAIN: DropFieldSpec = {
-  kinds: [
-    {
-      rate: 900,
-      amplitude: [0.01, 0.05],
-      decay: [0.002, 0.008],
-      cutoffHz: [1800, 6000],
-      bubbles: 0,
-      intensityCurve: 1.5,
-    },
-    {
-      rate: 16,
-      amplitude: [0.04, 0.16],
-      decay: [0.01, 0.035],
-      cutoffHz: [900, 3500],
-      bubbles: 0.2,
-      intensityCurve: 1,
-    },
-  ],
-  bedLevel: 0.55,
-  intensity: [0.55, 1],
-  intensityHoldSeconds: [6, 18],
-  intensityGlideSeconds: 8,
-  outputGain: 1.4,
-};
-
-/**
- * A brook: the babble of a few hundred small bubbles a second, low and rising fast; splashes
- * and trickles as soft bursts; now and then a deeper gurgle; and a quiet bed of moving water.
- * The flow surges and settles over seconds.
- */
-export const BROOK: DropFieldSpec = {
-  kinds: [
-    {
-      rate: 260,
-      amplitude: [0.02, 0.08],
-      decay: [0.012, 0.04],
-      cutoffHz: [1000, 1000],
-      bubbles: 1,
-      bubbleHz: [380, 1300],
-      bubbleRise: [1.6, 2.6],
-      bubbleLevel: 1,
-      intensityCurve: 1,
-    },
-    {
-      rate: 22,
-      amplitude: [0.03, 0.1],
-      decay: [0.004, 0.016],
-      cutoffHz: [1500, 4000],
-      bubbles: 0,
-      intensityCurve: 1.2,
-    },
-    {
-      rate: 5,
-      amplitude: [0.05, 0.12],
-      decay: [0.04, 0.09],
-      cutoffHz: [1000, 1000],
-      bubbles: 1,
-      bubbleHz: [170, 360],
-      bubbleRise: [1.3, 1.8],
-      bubbleLevel: 1,
-      intensityCurve: 1,
-    },
-  ],
-  bedLevel: 0.35,
-  intensity: [0.7, 1],
-  intensityHoldSeconds: [4, 12],
-  intensityGlideSeconds: 3,
-  outputGain: 1.1,
-};
 
 /**
  * A fire's crackle: crisp bursts in runs as resin and moisture burn off, now and then a pop

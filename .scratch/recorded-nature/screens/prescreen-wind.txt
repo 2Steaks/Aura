@@ -1,0 +1,175 @@
+174 candidates
+      711106 CC0   298s 24b r5.0(47) PLR 19.0/19.2 low 42% corr 0.82 bursts 20 felix.blume  Wind on bushes with muffled gust of wind, tw
+      585623 CC0   181s 24b r5.0(14) PLR 17.3/18.3 low 17% corr 0.87 bursts 30 nickmaysound Felixstowe_beach_waves_close_shotgun_3min_st
+      328299 CC0   300s 24b r5.0(13) PLR 36.7/36.7 low 50% corr 0.07 bursts 10 felix.blume  Aquatic sound of the laguna from the dock of
+      624737 CC0   400s 16b r5.0(12) PLR 14.4/14.7 low 46% corr 0.73 bursts  0 Garuda1982   young trees creaking in the wind
+      244967 BY    315s 24b r5.0(11) PLR 27.6/27.6 low 51% corr 0.22 bursts 36 klankbeeld   sand against hydrophones 140809_0354.wav
+      590087 CC0   176s 24b r5.0(11) PLR 17.8/18.2 low 71% corr 0.82 bursts  1 richwise     Windy day in Beaulieu Gardens - midday bells
+      727392 CC0   205s 24b r5.0(11) PLR 21.3/21.7 low 15% corr-0.32 bursts  7 Sacha.Julien Aristanal wind turbine snaps in the wind
+      478644 CC0   734s 32b r5.0(10) PLR 17.4/17.6 low 48% corr 0.69 bursts  1 richwise     Really windy
+      105272 BY    624s 24b r5.0(10) PLR 16.2/17.4 low  6% corr-0.00 bursts  0 inchadney    strong wind in the forest.WAV
+      677815 CC0   313s 16b r5.0(10) PLR 16.7/16.8 low  2% corr 1.00 bursts 20 Akuma.seiyuu Strong wind
+PASS  686043 CC0   252s 24b r5.0(9) PLR 13.6/13.7 low  4% corr 0.68 bursts  0 felixdembins Altered 78rpm wind sound 2
+PASS  450142 CC0   163s 24b r5.0(9) PLR 14.2/14.3 low  1% corr 0.70 bursts  0 kyles        air tone arctic wind blowing, distant water 
+      412308 CC0   298s 24b r4.5(487) PLR 16.8/16.9 low  5% corr 0.28 bursts 12 straget      Big waves hit land.wav
+      138288 BY    232s 16b r4.7(234) PLR 18.1/18.7 low 37% corr 0.52 bursts  0 kangaroovind Desert at Night
+PASS  361053 CC0   240s 16b r4.7(179) PLR 11.8/12.0 low  0% corr 0.83 bursts  0 jorge0000    wind-noise.wav
+      131032 BY    160s 24b r4.6(72) PLR 15.1/15.3 low 59% corr 0.83 bursts  0 klankbeeld   wind in tree  white birch 01.wav
+      117513 CC0   392s 16b r4.0(85) PLR 15.7/15.8 low 13% corr 0.57 bursts  0 klangfabrik  winter wind 01c.aiff
+      109115 BY    724s 24b r4.2(57) PLR 17.8/18.0 low 17% corr 0.64 bursts  1 inchadney    Wind.WAV
+      457159 CC0  1118s 24b r4.7(145) PLR 32.0/32.4 low 97% corr 0.04 bursts 35 Benbojangles Desert binaural Wind.WAV
+      137070 BY    351s 16b r4.7(63) PLR 15.6/15.9 low 72% corr 0.01 bursts  0 klankbeeld   horror ambience 15.wav
+      157493 BY    200s 24b r4.6(59) PLR 20.6/21.4 low 19% corr 0.24 bursts  1 caquet       Wind blowing on the top of a hill
+      181250 CC0   157s 32b r4.4(75) PLR 16.0/16.1 low 33% corr 1.00 bursts  5 mario1298    a gentle breeze, wind 1
+      201657 BY    189s 16b r4.2(55) PLR 13.1/13.2 low 56% corr 0.72 bursts  0 ashleyxxpian Scary Ambiance
+      321412 CC0   360s 24b r4.7(59) PLR 24.6/25.5 low 83% corr 0.20 bursts 45 dwightsabeas windy mountain plains
+      653951 CC0   414s 24b r4.9(150) PLR 23.1/23.2 low 98% corr 0.29 bursts  5 janbezouska  Soft Neutral Wind
+      167684 CC0   181s 24b r4.8(106) PLR 16.6/16.7 low 82% corr 0.83 bursts 19 felix.blume  Strong wind blowing in the plain in Anatolia
+      397445 BY    251s 16b r4.8(45) PLR 21.1/22.0 low 42% corr-0.38 bursts 18 kangaroovind Spinifex Wind #1
+      213796 BY    512s 16b r5.0(8) PLR 19.7/20.0 low 38% corr-0.22 bursts  0 CRAFTCREST.c strong wind in the forest front
+      339427 CC0   309s 16b r5.0(7) PLR 19.4/19.5 low  0% corr 1.00 bursts 76 pyro13djt    NumbersAndWordsSpeech16bitwave.wav
+      518285 CC0   522s 24b r5.0(7) PLR 16.5/16.6 low 96% corr 0.43 bursts 34 Joao_Janz    Sci-Fi_Horror_Ambience_04_Wet
+      324492 CC0   159s 24b r5.0(7) PLR 31.1/31.7 low 99% corr-0.29 bursts 43 deleted_user EXT Blustery quiet 2.wav
+      673222 CC0   254s 24b r5.0(7) PLR 24.3/24.5 low 56% corr 0.35 bursts 29 Babadeda     In the attic during a hurricane | Zoom H2n
+      518013 CC0   540s 24b r5.0(6) PLR 17.9/18.1 low 63% corr 0.67 bursts  2 Joao_Janz    Sci-Fi_Horror_Ambience_03_Wet.wav
+      252802 BY    186s 24b r5.0(6) PLR 33.6/33.6 low 95% corr 0.03 bursts  2 GammaScorpii Bush Atmos 04 - Walking.flac
+      253147 BY    225s 16b r5.0(6) PLR 17.0/17.0 low  6% corr 0.14 bursts  3 YleArkisto   Tuuli puissa ja pensaissa, metsä / Light win
+      275995 CC0   277s 16b r5.0(6) PLR 17.4/18.2 low 34% corr 0.86 bursts 48 darthbaul    Great reed warbler singing in a windy day
+      146436 CC0   180s 24b r4.6(64) PLR 15.8/16.6 low 60% corr 0.82 bursts  2 felix.blume  Dry grass rustling in the wind, in the deser
+       69761 BY    199s 16b r4.6(38) PLR 21.8/22.2 low 11% corr 0.64 bursts  3 Benboncan    Wind Through Hedge.wav
+      320947 BY    320s 16b r4.8(35) PLR 18.3/19.3 low  2% corr 0.84 bursts  7 tripplexis   Baltic Sea - Kolka, Latvia
+      368005 CC0   588s 24b r3.9(36) PLR 26.5/27.3 low 92% corr 0.84 bursts 35 Fhmediahmo   Wind Whistling Noises.wav
+      192566 BY    311s 32b r4.9(34) PLR 18.8/18.9 low 69% corr 0.24 bursts 11 OneiroidStat Mystical Cavern
+      139337 CC0   181s 24b r4.7(55) PLR 22.7/23.0 low 90% corr 0.05 bursts 16 felix.blume  Wind is blowing in the grass of a patagonian
+PASS  361054 CC0   240s 16b r4.6(65) PLR 11.7/12.0 low  0% corr 0.83 bursts  0 jorge0000    wind-noise-hawk.wav
+      159606 CC0   162s 16b r4.4(32) PLR 25.8/26.2 low  0% corr 0.02 bursts  0 klangfabrik  windinleaves.wav
+      119402 BY   1265s 32b r4.6(17) PLR 17.7/18.7 low 63% corr 0.40 bursts  1 Kyster       nice forrest ambience.wav
+      134699 BY    523s 16b r4.7(28) PLR 26.4/27.4 low 93% corr 0.75 bursts 23 Benboncan    Wind With Rigging.flac
+      488360 BY    271s 24b r4.7(33) PLR 18.0/18.1 low 66% corr 0.39 bursts  0 JavierSerrat Natural wind recorded
+PASS  104485 BY    427s 24b r4.4(18) PLR 13.4/13.5 low 10% corr 0.66 bursts  0 Benboncan    Wind In Woodland.wav
+      147303 BY    150s 24b r4.1(29) PLR 17.9/18.2 low  2% corr 0.96 bursts 31 DWOBoyle     Ambiance-Eerie_Wind-001.wav
+      733287 BY    292s 24b r5.0(6) PLR 27.5/28.6 low  0% corr 0.69 bursts 18 Soundrack    Lakeside Ambience 05
+      463710 BY    193s 24b r5.0(6) PLR 24.2/24.5 low 98% corr 0.09 bursts  8 matucha      metal_sheets_squeeking_banging_in_the_wind.W
+PASS  706466 CC0   233s 24b r5.0(6) PLR 14.2/14.7 low  9% corr 0.44 bursts  0 bruno.auzet  strong waves on rocks.wav
+      331510 CC0   295s 24b r5.0(6) PLR 25.4/27.2 low 97% corr 0.78 bursts  1 kvgarlic     WinterWindThroughDryOakLeavesPlusGeeseDec21s
+      384688 BY    843s 16b r5.0(5) PLR 20.0/20.6 low  0% corr 0.35 bursts 20 dobroide     20170318.one.day.mix.wav
+      666171 CC0   601s 24b r5.0(5) PLR 20.5/21.5 low 65% corr 0.81 bursts 22 felix.blume  Wind in a haystack, close recording with sli
+      213799 BY    436s 16b r5.0(5) PLR 38.5/38.5 low 33% corr 0.52 bursts  1 CRAFTCREST.c campfire in the woods during strong wind rea
+      517836 CC0   464s 24b r5.0(5) PLR 22.1/22.6 low 84% corr 0.71 bursts  2 Joao_Janz    Sci-Fi_Horror_Ambience_02_Wet
+      682822 CC0   178s 16b r5.0(5) PLR 11.0/11.5 low 49% corr 0.82 bursts  0 younoise     Into Desert Glow.wav
+      217413 BY    151s 24b r5.0(5) PLR 15.7/16.1 low 45% corr 0.02 bursts  0 Zabuhailo    Forest3.flac
+      581284 CC0   284s 24b r5.0(5) PLR 20.3/20.5 low 19% corr 1.00 bursts 50 Ozigosi      AmbientDIAestiu.wav
+      109485 CC0   306s 16b r4.8(27) PLR 21.3/21.6 low 93% corr-0.66 bursts 60 BudJillett   Wind-Gusts-late-autumn.wav
+      454092 CC0   171s 24b r4.6(21) PLR 18.7/19.5 low 12% corr 0.34 bursts 11 kyles        mountain wind heavy strong gusts Swiss Alps.
+      475448 CC0   168s 16b r4.8(25) PLR 22.9/26.3 low 63% corr 1.00 bursts  6 o_ciz        Wind(leaves).WAV
+      411651 CC0   426s 16b r4.7(77) PLR 13.2/13.6 low  0% corr 0.21 bursts  5 evanjones4   film for a music.wav
+      266656 CC0   407s 16b r4.9(60) PLR 17.7/18.2 low 32% corr 0.68 bursts  3 kangaroovind Pink Lakes Wind Atmos #2
+      134068 BY    260s 24b r4.3(19) PLR 37.3/39.4 low 98% corr 0.09 bursts 38 inchadney    wind at night.WAV
+      645974 BY    546s 24b r4.7(37) PLR 28.7/29.7 low 13% corr 0.86 bursts 43 iainmccurdy  Sailing Ambience - Low Wind
+       26232 CC0   500s 16b r4.2(55) PLR 19.4/19.9 low 37% corr 0.95 bursts 25 Walter_Oding lunar wind.aif
+      261226 CC0   153s 24b r4.9(19) PLR 25.4/31.3 low 22% corr 0.40 bursts  0 lwdickens    winter wind in trees.wav
+      217506 CC0   212s 24b r5.0(31) PLR 17.9/18.0 low 60% corr 0.92 bursts  5 felix.blume  Wind blowing in a field in Texas, USA
+      397718 BY    226s 16b r4.8(57) PLR 17.1/17.6 low 80% corr-0.26 bursts  4 kangaroovind Wind Hakea #1 No EQ
+      400386 CC0   227s 16b r4.7(30) PLR 16.3/16.4 low 90% corr 0.61 bursts 37 brian1967    dramatic SFX.wav
+      664164 CC0   225s 24b r4.8(33) PLR 26.4/28.6 low100% corr 0.01 bursts 36 bruno.auzet  soft wind.wav
+      163609 BY    303s 24b r4.7(46) PLR 19.6/19.6 low 42% corr 0.93 bursts 21 Leandros.Nto Wind, strong. through rocks 1.wav
+       97996 BY    254s 24b r5.0(5) PLR 21.9/22.6 low 85% corr 0.66 bursts 37 mitchellsoun HUDSON spring melt and gusty wind F.wav
+      610412 CC0   264s 16b r5.0(5) PLR 15.0/15.4 low 41% corr 0.38 bursts  0 zuggamasta   Arctic_1.wav
+      798280 CC0   189s 32b r5.0(5) PLR 25.6/26.7 low  8% corr 0.73 bursts  5 Walking.With The creaking of pine trees in the wind
+      440510 CC0   604s 24b r5.0(5) PLR 26.4/28.3 low 96% corr-0.07 bursts 22 SuperStudioB Brazilian Audio Studio Urban Forest Garden.w
+      513736 CC0   465s 16b r5.0(5) PLR 20.8/20.9 low 53% corr 0.28 bursts  0 JanneLaine   tuuli kaisla.wav
+      355338 CC0   241s 24b r5.0(4) PLR 16.7/18.6 low 66% corr-0.24 bursts 41 felix.blume  Somebody cutting wood
+      475451 CC0   182s 24b r5.0(4) PLR 20.1/20.2 low 94% corr 0.70 bursts  2 o_ciz        Wind_4.wav
+      392107 BY    632s 32b r5.0(4) PLR 19.8/19.8 low  5% corr-0.00 bursts 32 Metzik       Fence 4
+      414092 CC0   179s 24b r5.0(4) PLR 23.1/23.1 low  7% corr 0.32 bursts 18 felix.blume  Squeaky wood in the forest.
+      779891 CC0   232s 24b r5.0(4) PLR 19.3/20.4 low 65% corr 0.86 bursts  8 felix.blume  Electric transformer in the wind,
+      569019 CC0   652s 24b r5.0(4) PLR 14.0/14.2 low 90% corr 0.85 bursts  0 Greensand_So Sandy Smith scrub
+      126152 BY   1710s 32b r4.2(18) PLR 13.8/13.9 low 42% corr 0.29 bursts  0 Kyster       West coast waves Kandestederne 07-29.wav
+PASS  434017 BY    157s 16b r4.5(31) PLR 12.3/12.4 low  1% corr 0.18 bursts  2 mirkosukovic Cursed Woods.wav
+      202961 CC0   180s 24b r4.8(36) PLR 22.6/22.6 low 55% corr 0.84 bursts 30 felix.blume  Strong wind in a field, in the countryside i
+      146745 BY    519s 16b r4.5(24) PLR 29.8/31.0 low 94% corr-0.15 bursts 22 omestreandre Sahara wind 'harp' (lotar)
+      121301 BY   1839s 32b r4.7(17) PLR 18.1/20.9 low 19% corr 0.24 bursts 21 Kyster       Just around sunset 25-05-11.wav
+PASS  456411 CC0   586s 32b r4.6(22) PLR 14.6/14.8 low 14% corr 0.86 bursts  0 richwise     Very windy
+      849050 BY    265s 32b r5.0(3) PLR 18.2/18.8 low 29% corr 0.60 bursts  0 ReflektWave  Field. Wind. Windy build. Trees
+      635782 CC0  1863s 24b r5.0(3) PLR 15.6/18.1 low 25% corr 0.57 bursts  0 kyles        wind through neighbourhood maple trees heavy
+      575379 CC0   520s 24b r5.0(3) PLR 12.6/13.5 low  0% corr 0.90 bursts 28 Cinetony     Chainsaws in the forest
+      554845 CC0   274s 24b r5.0(3) PLR 24.7/25.3 low 61% corr-0.05 bursts 11 Sounds_by_Co High Wind - Ambiance at Night
+      381717 CC0   182s 16b r4.5(17) PLR 17.7/18.3 low  0% corr 0.38 bursts  9 urupin       Noise of wind in tree foliage.
+      127596 BY    608s 24b r4.8(21) PLR 17.9/18.3 low  9% corr 0.26 bursts 20 juskiddink   Wind in birch trees,a passing sheep.wav
+      403764 CC0   220s 24b r4.7(34) PLR 16.9/17.0 low  0% corr 0.48 bursts  0 straget      Autumn wind grabbs the trees.wav
+       69528 BY    387s 24b r4.1(23) PLR 16.1/18.0 low 35% corr 0.39 bursts  1 inchadney    wind in the spring forest.WAV
+      456410 CC0   176s 32b r4.5(28) PLR 15.3/16.8 low 13% corr 0.84 bursts  0 richwise     Very windy morning with seagulls
+      250990 BY    311s 24b r3.6(5) PLR 34.3/34.3 low100% corr 0.02 bursts 22 GammaScorpii Australian Bush Atmos 01.flac
+      442824 CC0   215s 16b r4.7(18) PLR 15.8/16.2 low  0% corr 0.51 bursts  7 naturenotesu Wind Blowing Leaves in Tree
+      397717 BY    226s 16b r4.9(22) PLR 15.3/15.6 low  2% corr 0.55 bursts 18 kangaroovind Wind Hakea #1
+      325186 CC0   220s 16b r5.0(3) PLR 29.9/30.5 low 94% corr-0.76 bursts 44 kangaroovind Kanyaka Ruin 
+      817075 CC0   634s 24b r5.0(40) PLR 16.7/16.8 low 12% corr 0.35 bursts 22 SecureSubset Crashing Waves - Pacific Ocean
+      714265 CC0   265s 24b r5.0(25) PLR 19.3/19.9 low 15% corr 0.17 bursts 39 bruno.auzet  gusts in a tree
+      573175 CC0   263s 24b r4.9(14) PLR 21.5/22.0 low 10% corr 0.69 bursts  4 TRP          Med wind in trees some gusts stereo 77mel 18
+      628538 BY   1166s 24b r4.9(18) PLR 15.8/16.0 low 68% corr 0.74 bursts  0 tim.kahn     AMBRurl_wind in dry grass_TK_SASSMKH8020.fla
+      553079 CC0   545s 24b r4.9(9) PLR 20.3/22.7 low 47% corr 0.45 bursts  4 kalhan       Raigarh Village Early Afternoon
+      454373 CC0   506s 24b r4.9(17) PLR 18.3/19.6 low 28% corr 0.65 bursts  3 kyles        wind strong winter through big maple trees w
+      325501 CC0   797s 16b r4.7(24) PLR 21.8/32.6 low  9% corr 0.27 bursts  1 kangaroovind King's Hut Late Evening
+       69633 BY    625s 24b r3.5(11) PLR 18.5/21.3 low 23% corr 0.66 bursts  1 gottlieb     wind.WAV
+      110919 CC0   181s 24b r4.5(14) PLR 27.5/27.5 low 55% corr-0.07 bursts 19 felix.blume  Forest in Tierra del Fuego (Argentina). Tree
+      517995 CC0   269s 24b r4.5(17) PLR 29.7/36.1 low 55% corr 0.34 bursts 20 waweee       Wind in the grass
+      253535 CC0   227s 32b r4.8(20) PLR 27.6/27.9 low 89% corr 1.00 bursts 19 kvgarlic     WindblownLeavesSkitteringAcrossAsphaltOct31s
+PASS   38589 BY    181s 16b r3.8(16) PLR 13.9/14.2 low  6% corr 0.01 bursts  0 inchadney    Wind in the park.wav
+      716433 BY    421s 32b r4.7(21) PLR 16.3/17.0 low 19% corr 0.60 bursts  1 eqavox       Strong Wind & Creaking Trees
+      333097 BY    369s 24b r2.8(8) PLR 28.9/30.8 low 86% corr-0.27 bursts 52 CRAFTCREST.c wind in the autumn forest - front
+      106859 BY   1103s 24b r4.1(13) PLR 17.4/18.3 low 54% corr 0.31 bursts  0 inchadney    wind.wav
+      637989 CC0   221s 24b r4.9(14) PLR 20.3/26.1 low  2% corr 0.08 bursts  0 kyles        wind forest through trees around mic in wave
+      563288 BY    180s 24b r4.8(6) PLR 22.6/25.5 low 53% corr 0.36 bursts 14 Garuda1982   Wind kite flying atmo sound effect
+      520183 CC0   361s 16b r4.8(5) PLR 14.4/16.3 low  1% corr 1.00 bursts  5 bone666138   Wind in Trees
+      657000 CC0   225s 24b r4.8(5) PLR 18.7/18.9 low 66% corr 0.80 bursts  3 felix.blume  Wind blowing and shaking the foliage on a bi
+      109096 BY    271s 24b r4.2(9) PLR 24.7/25.0 low  9% corr 0.81 bursts 13 Benboncan    Singing Scaffold (2).wav
+      106205 BY    209s 24b r4.1(13) PLR 20.4/20.5 low 23% corr 0.47 bursts 16 inchadney    Wind.WAV
+      414083 CC0   180s 24b r5.0(3) PLR 23.7/24.7 low 64% corr-0.07 bursts 16 felix.blume  Wind blowing.
+      683527 CC0   902s 24b r4.8(37) PLR 24.7/25.1 low 12% corr 0.58 bursts  3 eqavox       Breezy Beach
+      209639 CC0   301s 24b r4.8(37) PLR 20.9/21.5 low 56% corr 0.83 bursts 16 felix.blume  A piece of metal squeaking in the wind
+      215853 CC0   361s 24b r4.4(20) PLR 18.9/19.4 low 58% corr 0.82 bursts  0 felix.blume  Wind blowing in dry grass, in a field in Tex
+      246244 BY    258s 24b r4.9(9) PLR 24.1/24.2 low  5% corr 0.63 bursts  0 klankbeeld   maize corn in wind 140903_0392.wav
+      847257 CC0   200s 16b r4.9(8) PLR 20.8/21.3 low 19% corr 0.29 bursts 12 Sandy-Ogilvi Wind Over Holehead Hill
+      628610 BY    863s 24b r4.8(5) PLR 22.4/23.7 low 80% corr 0.82 bursts 26 tim.kahn     AMBRurl_wind in aspen trees_TK_SASSMKH8020.f
+      215414 CC0   276s 24b r4.6(21) PLR 18.7/19.2 low 74% corr 0.81 bursts  4 felix.blume  Wind blowing in the countryside during sprin
+       81790 CC0   171s 16b r4.4(12) PLR 24.7/25.5 low 49% corr 0.16 bursts 28 silencyo     Silencyo_CC_Wind Mistral_Medium_Leaves_Folia
+       73517 BY    167s 16b r3.8(16) PLR 30.1/31.3 low  3% corr 0.84 bursts 25 Benboncan    High Pruner.wav
+      414108 CC0   175s 24b r4.2(9) PLR 18.9/19.1 low 43% corr-0.20 bursts 15 felix.blume  Heavy wind in the forest
+      117663 BY    539s 24b r4.3(15) PLR 26.0/26.0 low 93% corr 0.17 bursts 15 inchadney    in the forest.wav
+      734711 CC0  1443s 24b r4.7(7) PLR 18.8/19.4 low  4% corr 0.45 bursts  1 cribbler     Wind and crows
+PASS   81792 CC0   174s 16b r4.7(5) PLR 13.9/14.4 low 27% corr 0.07 bursts  0 silencyo     Silencyo_CC_Wind Mistral_Medium_pine trees_l
+       41356 BY    283s 16b r4.7(9) PLR 26.4/28.8 low 63% corr 0.51 bursts 10 crk365       gulls and waves2.wav
+      560407 BY    244s 24b r4.7(3) PLR 29.4/30.7 low 93% corr 1.00 bursts 29 Rildo3000    AMBIENCIA CORREGO - MS.WAV
+      613960 CC0   170s 24b r4.2(10) PLR 22.5/23.7 low 95% corr 0.61 bursts  1 Garuda1982   strong wind on field with rustling reeds
+      466514 BY    243s 24b r4.7(3) PLR 20.0/20.2 low 30% corr-0.06 bursts  9 dobroide     20190416.fields.wind.wav
+       71699 BY    157s 16b r4.5(2) PLR 21.0/24.5 low  6% corr 0.69 bursts 11 yaranik      wind waves.wav
+      248123 BY    201s 24b r4.3(3) PLR 24.2/24.3 low 97% corr 0.19 bursts  7 klankbeeld   windy farmland tractor SHORT 140903_0394.wav
+      216544 CC0   252s 24b r4.5(11) PLR 17.8/18.0 low 74% corr 0.87 bursts 19 felix.blume  Wind in a field recorded close to the ground
+      627077 CC0   576s 32b r4.7(3) PLR 16.1/16.6 low 71% corr 1.00 bursts 14 Laggardson   Pacific Northwest Nighttime Ambiance
+      414193 CC0   209s 24b r4.6(16) PLR 22.1/24.3 low 84% corr 0.04 bursts 32 felix.blume  Metal squeaky sound
+       67127 BY    338s 16b r2.8(5) PLR 22.7/23.5 low 50% corr 1.00 bursts  2 caustic0801  shipyard winds 01.02.09.wav
+      249506 BY    847s 24b r0.0(0) PLR 25.7/26.6 low 99% corr 0.16 bursts  8 klankbeeld   windy farmland tractor LONG 140903_0394.flac
+      119160 BY    303s 24b r0.0(0) PLR 26.2/28.2 low 92% corr 0.98 bursts 27 Benboncan    Primo EM172 Ambience.WAV
+      512091 BY    346s 16b r4.2(5) PLR 25.7/25.7 low 97% corr 0.95 bursts 34 AdrienPola   La chasse au pélican/Pelican Hunting
+      359174 BY   1500s 24b r5.0(2) PLR 21.7/29.2 low 54% corr 0.66 bursts  1 Mick Gibbs   Wind in the forest 1.WAV
+      861123 BY   1305s 24b r5.0(4) PLR 19.9/20.1 low 11% corr 0.76 bursts  9 Valerie-Vive 260629- Children playing in the park on a wi
+      465705 CC0   155s 32b r4.5(22) PLR 22.6/22.7 low 89% corr 1.00 bursts 10 FakePlastic  Viento Fondo.wav
+      476785 BY    256s 16b r4.9(37) PLR 12.3/12.6 low 24% corr-0.08 bursts  0 X3nus        alien sky.wav
+      393693 CC0   781s 24b r4.8(35) PLR 20.9/21.1 low 68% corr 0.84 bursts 15 gladkiy      Nature ambience_Cyprus_Troodos_Mountains_Mou
+      510486 CC0   226s 24b r4.5(12) PLR 15.6/18.4 low  3% corr 0.53 bursts  0 Lydmakeren   Wind_forrest.wav
+PASS  406292 CC0   201s 24b r5.0(3) PLR 14.2/14.3 low 26% corr 0.48 bursts  0 kyles        heavy wind outside hotel room airy ambience 
+      545843 BY    170s 32b r5.0(3) PLR 33.3/33.3 low 18% corr 0.00 bursts  7 CineBites    Boat Sails In The Wind (Harbour Ambience)
+      476784 BY    202s 16b r4.7(23) PLR 15.1/15.2 low 16% corr 0.78 bursts  5 X3nus        breaking world.wav
+       38665 BY    198s 16b r4.5(16) PLR 15.4/16.8 low  0% corr 0.33 bursts  0 thanvannispe filters_drone1_lgc.aif
+      518549 CC0   304s 16b r4.9(15) PLR 22.0/22.9 low 83% corr 0.69 bursts  6 TeTeNoise    Orchestra Tuning
+      518870 CC0  2285s 16b r4.8(11) PLR 21.7/26.8 low 21% corr 0.61 bursts  0 guidofm      Night Ambience Long
+      393692 CC0   781s 24b r4.7(25) PLR 23.8/24.7 low 68% corr 0.15 bursts 22 gladkiy      Nature ambience_Cyprus_Troodos_Mountains_Mou
+PASS  714271 BY    209s 24b r4.8(21) PLR 14.7/15.0 low  0% corr 0.68 bursts  1 Metris       Desert Western Soundscape
+      580161 CC0   194s 24b r4.9(15) PLR 16.3/17.6 low 29% corr 0.16 bursts 10 szegvari     Old Factory in Sand Dark Atmosphere
+      588361 CC0   318s 24b r4.9(12) PLR 16.7/16.8 low 73% corr 0.86 bursts  0 indieground  FACTORY 4.wav
+      349044 BY    314s 24b r4.9(11) PLR 19.3/20.8 low 56% corr-0.61 bursts 16 CRAFTCREST.c meadow in the middle of the forest - rear
+      126013 CC0   514s 24b r4.9(9) PLR 21.4/21.7 low 54% corr 0.48 bursts 27 gchase       Forest Aspen_Dawn_Wind Ligh.wav
+      518286 CC0   523s 24b r4.9(9) PLR 18.8/18.9 low 95% corr 0.49 bursts 41 Joao_Janz    Sci-Fi_Horror_Ambience_04_Dry
+PASS  393567 CC0   226s 24b r4.8(11) PLR 11.9/12.1 low  6% corr 0.01 bursts  0 Kinoton      Gale In The Dunes
+      324491 CC0   229s 24b r4.7(7) PLR 37.8/38.0 low100% corr 0.48 bursts 71 deleted_user EXT Blustery quiet 3.wav
+      514950 CC0   160s 24b r4.3(12) PLR 13.8/13.9 low 39% corr 0.03 bursts  0 Nihil_Existe Low ambient 01.wav

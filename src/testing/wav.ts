@@ -33,6 +33,8 @@ declare module 'vitest' {
     /** How long, and from where on the piece's timeline, seconds. */
     pieceSeconds: number;
     pieceStart: number;
+    /** A Nature source to render recorded and synthesised, for its blind A/B (ADR 0029), or ''. */
+    natureAb: string;
   }
 }
 

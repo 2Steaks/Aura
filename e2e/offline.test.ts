@@ -2,7 +2,8 @@
  * The installed, offline app (local-first ticket 06), against the production build:
  * - after the first visit, offline reload boots the app and it plays (a non-silent output);
  * - no request ever leaves the app's own origin, loading or playing;
- * - every built file is in the service worker's precache;
+ * - every built file is in the service worker's precache, but Nature's recordings, which are
+ *   cached the first time they play and then play offline (ADR 0029);
  * - the manifest is valid and Chromium finds the app installable.
  */
 import assert from 'node:assert/strict';
@@ -93,8 +94,15 @@ describe('offline app shell', () => {
       .map((file) => relative(dist, file))
       // The worker itself and its runtime aren't precached by it.
       .filter((file) => file !== 'sw.js' && !/^workbox-.*\.js$/.test(file));
-    const missing = files.filter((file) => !worker.includes(`"${file}"`));
+    // Nature's recordings (ADR 0029) are cached as they first play, never precached.
+    const nature = files.filter((file) => file.startsWith('pieces/nature-'));
+    const missing = files
+      .filter((file) => !nature.includes(file))
+      .filter((file) => !worker.includes(`"${file}"`));
     assert.deepEqual(missing, [], `not precached: ${missing.join(', ')}`);
+    const precachedNature = nature.filter((file) => worker.includes(`"${file}"`));
+    assert.deepEqual(precachedNature, [], `nature precached: ${precachedNature.join(', ')}`);
+    assert.ok(worker.includes('aura-nature-recordings'), 'nature recordings cached at runtime');
     assert.ok(
       files.some((file) => /noise-processor-.*\.js$/.test(file)),
       'worklet module built',
@@ -107,6 +115,41 @@ describe('offline app shell', () => {
       files.some((file) => file.endsWith('.woff2')),
       'font built',
     );
+  });
+
+  it('caches a Nature recording the first time it plays, then serves it offline', async () => {
+    const dist = join(import.meta.dirname, '..', E2E_OUT_DIR);
+    const files = JSON.parse(
+      readFileSync(
+        join(import.meta.dirname, '..', 'src/engine/manifest/pieces/nature-rain/files.json'),
+        'utf8',
+      ),
+    ) as { files: { url: string }[] };
+    const chunk = files.files
+      .map((file) => file.url)
+      .find((url) => {
+        try {
+          readFileSync(join(dist, url));
+          return true;
+        } catch {
+          return false;
+        }
+      });
+    if (!chunk) return; // a clone without the recordings: nothing to cache
+    const context = await harness.browser.newContext();
+    const page = await context.newPage();
+    await controlled(page, harness.url);
+    const fetchStatus = (url: string) =>
+      page.evaluate(async (u) => (await fetch(`/${u}`)).status, url);
+    assert.equal(await fetchStatus(chunk), 200, 'online');
+    await context.setOffline(true);
+    assert.equal(await fetchStatus(chunk), 200, 'offline, from the cache');
+    const cached = await page.evaluate(async () => {
+      const cache = await caches.open('aura-nature-recordings');
+      return (await cache.keys()).length;
+    });
+    assert.ok(cached >= 1, 'in the nature recordings cache');
+    await context.close();
   });
 
   it('the production build has no test hook; the e2e build has it', async () => {

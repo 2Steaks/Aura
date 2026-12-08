@@ -1,0 +1,696 @@
+235 candidates
+      387912 BY    218s 32b r5.0(21) PLR 29.0/29.0 low  0% corr 0.79 bursts 37 Owl          Ripples 1.wav
+      585623 CC0   181s 24b r5.0(14) PLR 17.3/18.3 low 17% corr 0.87 bursts 30 nickmaysound Felixstowe_beach_waves_close_shotgun_3min_st
+PASS  667010 CC0   843s 24b r5.0(11) PLR 14.6/14.7 low  1% corr 0.86 bursts  1 pulswelle    Baltic Sea II - Zingst/Germany
+      437620 CC0   181s 16b r5.0(10) PLR 22.5/24.3 low 44% corr 0.59 bursts  7 d4v1n        ravens at beach
+      163611 BY    233s 24b r5.0(10) PLR 17.2/17.4 low 44% corr 0.53 bursts  0 Leandros.Nto Waves, big. 8m distance on our back.wav
+      615246 CC0   401s 24b r5.0(9) PLR 16.7/19.0 low  2% corr 0.85 bursts  0 Fenodyrie    sea surf, baltic sea
+      823129 BY    286s 24b r5.0(8) PLR 17.8/19.2 low 52% corr 0.80 bursts  3 enginesoundm Waipatiki Beach 24 August 2025 Tascam dr100m
+      397592 BY    300s 16b r5.0(7) PLR 21.2/21.7 low 41% corr 0.55 bursts 40 tombenedict  Kiholo Bay Rocky Break.wav
+      698910 CC0   208s 24b r5.0(7) PLR 16.3/17.6 low 31% corr 0.93 bursts  0 Jojo1298     Tayrona, Colombia Waves - shoreline 3.wav
+      837039 CC0   246s 16b r5.0(7) PLR 17.4/18.3 low 47% corr 0.65 bursts  3 V1brant      Waves of the Northern Sea
+      420476 BY    188s 24b r5.0(6) PLR 25.1/26.7 low 90% corr 0.15 bursts 32 Moisesromao1 Small Waves
+      636893 BY    302s 24b r5.0(5) PLR 17.5/17.6 low 43% corr 0.41 bursts  2 OleTerbijn   Zicatela (Puerto Escondido), Mexico
+      693260 CC0   424s 16b r5.0(5) PLR 22.7/23.3 low  3% corr 1.00 bursts 53 elcandidobol ZOOM0014_Tr1.wav
+      838665 CC0   189s 24b r5.0(5) PLR 22.0/25.1 low  5% corr 0.86 bursts 21 HarmonicMess Sea ​​waves - Beach
+      462143 CC0   175s 24b r5.0(4) PLR 18.2/18.5 low 28% corr 0.47 bursts 10 GirlWithSoun Entry 25
+      536240 CC0   164s 16b r5.0(4) PLR 21.0/21.0 low  3% corr 0.75 bursts 37 darix        SOUND AT THE BEACH
+      437187 CC0   336s 24b r5.0(4) PLR 19.3/19.5 low  6% corr 0.69 bursts 45 Milos_Ivanic ATMO EXT - Lefkada, Kathisma Beach big waves
+      400632 BY    301s 24b r4.4(717) PLR 21.1/21.8 low 10% corr 0.85 bursts 26 InspectorJ   Ambience, Seaside Waves, Close, A.wav
+      412308 CC0   298s 24b r4.5(487) PLR 16.8/16.9 low  5% corr 0.28 bursts 12 straget      Big waves hit land.wav
+      241824 CC0   292s 16b r4.7(217) PLR 17.8/18.1 low  4% corr 0.75 bursts 41 haldigital97 waves_1.wav
+      469009 CC0   300s 16b r4.6(369) PLR 18.3/18.3 low  5% corr 0.40 bursts  0 INNORECORDS  Relaxing, Mountains, Rivers, Streams, Runnin
+      425795 CC0   241s 16b r4.7(49) PLR 19.7/19.8 low 17% corr 0.88 bursts 15 ColinMFCoope Seascape.wav
+      328313 CC0   180s 24b r4.6(86) PLR 24.6/25.1 low 67% corr-0.04 bursts  3 felix.blume  Waves from the sea on the beach in Punta All
+      164767 CC0   154s 16b r4.8(43) PLR 15.7/16.0 low 12% corr 0.75 bursts 44 rucisko      ocean waves 01
+      547011 CC0   408s 24b r3.6(36) PLR 14.0/15.3 low 17% corr 0.88 bursts  1 Globofonia   Sea - Waves - Wind.wav
+      164151 BY    187s 24b r4.8(65) PLR 21.5/22.7 low  3% corr 0.74 bursts 46 mugwood      Gentle Waves Peeling Left To Right 2
+      353877 CC0   203s 16b r4.2(31) PLR 23.1/27.3 low 38% corr 0.03 bursts  4 OldPueblo    Beach waves, close up.flac
+      163616 BY    290s 24b r4.7(28) PLR 15.6/15.7 low 27% corr 0.72 bursts  1 Leandros.Nto Waves, big. 8m distance.wav
+      194868 BY    646s 24b r4.8(58) PLR 17.9/17.9 low  2% corr 0.27 bursts 83 juskiddink   Waves on a sandy beach.wav
+      827530 CC0   181s 16b r4.7(141) PLR 15.2/15.6 low 19% corr 0.35 bursts 40 YevgVerh     Ocean_coast_04_092025_0659AM
+      320947 BY    320s 16b r4.8(35) PLR 18.3/19.3 low  2% corr 0.84 bursts  7 tripplexis   Baltic Sea - Kolka, Latvia
+      163613 BY    324s 24b r4.3(22) PLR 16.7/16.9 low 17% corr 0.76 bursts 11 Leandros.Nto Waves, big. 3m distance.wav
+      198890 BY   1072s 16b r4.7(20) PLR 21.8/21.9 low  1% corr 0.83 bursts 16 bone666138   Beach Ambience
+      413326 BY    169s 24b r4.9(33) PLR 18.0/18.7 low 30% corr 0.57 bursts 48 flood-mix    Waves crashing close-up with sea foam
+      352356 CC0   165s 16b r4.9(43) PLR 22.4/22.4 low  1% corr 1.00 bursts 38 Alex_hears_t Gentle small waves lapping on shore.wav
+      417797 CC0   720s 16b r4.9(92) PLR 23.1/25.4 low 85% corr 0.34 bursts  5 esh9419      Gentle Ocean Waves Mix (2018)
+      164150 BY    169s 24b r4.6(34) PLR 21.3/21.4 low  9% corr 0.67 bursts 37 mugwood      Gentle Waves Peeling Left To Right 1
+      253287 CC0   170s 24b r4.9(45) PLR 18.0/18.3 low 12% corr 0.73 bursts 36 foongaz      AMB_Ext_Seaside_WavesWater_ESP.wav
+      257822 BY    596s 16b r4.7(40) PLR 22.9/25.7 low  2% corr 0.53 bursts 37 RTB45        Jungle Meets Ocean - Pulau Seram, Indonesia
+      670691 CC0   170s 24b r4.8(61) PLR 22.9/24.6 low 20% corr 0.43 bursts  7 zavoronok    Baltic sea Tallinn 21.01 2.wav
+      148461 BY    282s 16b r4.8(19) PLR 17.1/17.6 low  2% corr 0.67 bursts 28 RTB45        Waves on a quiet New Zealand beach.wav
+      457149 CC0   914s 24b r4.4(57) PLR 14.7/15.3 low 26% corr 0.37 bursts  0 Benbojangles Binaural Beach Waves 4.wav
+      570456 CC0   376s 32b r5.0(3) PLR 16.2/17.9 low  0% corr 0.16 bursts  0 GirlWithSoun Hel(l) Sea!
+      167407 BY    596s 24b r5.0(3) PLR 16.6/16.6 low 15% corr 0.23 bursts 51 dobroide     20121014_surf_closeup_06.flac
+      167403 BY    185s 24b r5.0(3) PLR 18.3/18.3 low 20% corr 0.27 bursts 34 dobroide     20121014_surf_05.wav
+      494473 BY    610s 16b r5.0(3) PLR 18.7/18.7 low 18% corr 0.85 bursts 30 Kyster       on a beach in manavgat.wav
+PASS  317414 BY    180s 24b r5.0(3) PLR 12.1/12.3 low  0% corr 0.01 bursts  0 dobroide     20150717_surf.rumble.wav
+      208028 BY    666s 24b r5.0(3) PLR 19.3/21.5 low 12% corr-0.20 bursts  7 Tessa_Elieff Dunstanburgh Castle.wav
+       82232 CC0   154s 16b r5.0(3) PLR 15.4/15.5 low 12% corr-0.45 bursts  0 tfsound      4StrongerWavesStereo2min30seconds.wav
+      667786 BY    432s 24b r5.0(3) PLR 19.0/19.6 low  9% corr 0.10 bursts 22 tim.kahn     WATRWave_medium waves breaking at deadman's 
+PASS  826440 CC0   299s 24b r5.0(3) PLR 14.0/14.5 low  6% corr 0.44 bursts  0 RealSquink   Beach Sunrise - Deep Rhythmic Waves Breaking
+      221318 BY   1567s 24b r5.0(3) PLR 20.1/21.8 low 50% corr 0.43 bursts  3 thatjoelther Fortdesoto waves.wav
+      367356 CC0   405s 16b r5.0(3) PLR 25.8/25.8 low  7% corr 0.30 bursts  2 dsound1977   Night Cyprus Sea2
+      653395 CC0   777s 24b r5.0(3) PLR 17.9/18.4 low  7% corr 0.74 bursts 28 leesparey    Waves on Shingle and Rock Mid Afternoon.wav
+      808575 BY    156s 24b r5.0(3) PLR 23.3/23.3 low  0% corr 0.53 bursts 50 freekit      Waves Lapping On The Shore
+      540911 BY    284s 24b r5.0(3) PLR 19.1/19.6 low  7% corr 1.00 bursts  2 Federico_Cas sea waves from the hill.wav
+      690477 CC0   306s 24b r5.0(3) PLR 19.3/19.4 low 85% corr 0.46 bursts  0 keng-wai-cha BEACH_REUNION_ISLAND_BACKGROUND.wav
+      817075 CC0   634s 24b r5.0(40) PLR 16.7/16.8 low 12% corr 0.35 bursts 22 SecureSubset Crashing Waves - Pacific Ocean
+      367357 CC0   608s 16b r5.0(28) PLR 23.5/23.5 low 10% corr 0.04 bursts 31 dsound1977   Night Cyprus Sea 3
+      510722 CC0   181s 24b r5.0(21) PLR 21.5/21.5 low  1% corr 0.05 bursts  3 felix.blume  Close recording of small waves on the beach,
+      681374 CC0   215s 24b r4.9(59) PLR 15.7/16.3 low  6% corr 0.66 bursts  3 SKrafft      Waves Close-Up
+PASS  511009 CC0   601s 24b r4.9(17) PLR 13.0/13.2 low 12% corr 0.25 bursts  0 felix.blume  Waves in the sea in the Gulf of Mexico
+      566459 BY    170s 16b r4.9(17) PLR 21.8/21.9 low 23% corr 1.00 bursts 26 simong1006   Rockaway Beach Gentle Waves.wav
+      185225 CC0   294s 24b r4.9(41) PLR 26.4/27.1 low  3% corr 1.00 bursts 48 deleted_user Gentle sea wash
+      110453 BY    353s 16b r4.6(35) PLR 16.8/17.2 low 20% corr 0.42 bursts 44 naturenutt   SabinePass_0552.wav
+      195497 BY    354s 24b r4.3(17) PLR 22.0/24.0 low  4% corr 0.74 bursts 37 Sonic-ranger Sea tide Waves At Robin Hoods Bay 24/07/2013
+      493982 BY    195s 24b r4.7(18) PLR 17.2/17.7 low 20% corr 0.64 bursts 16 omgbong      Waves Crashing - Monterosso al Mare, Italy 0
+       66046 BY    182s 16b r4.7(19) PLR 18.9/20.2 low 17% corr 0.13 bursts 10 inchadney    Waves.wav
+      126152 BY   1710s 32b r4.2(18) PLR 13.8/13.9 low 42% corr 0.29 bursts  0 Kyster       West coast waves Kandestederne 07-29.wav
+      786037 CC0   208s 16b r4.7(40) PLR 16.5/16.6 low 12% corr 0.32 bursts  0 huhuertas    sea waves ocean -jan 22-12.37-p.-m._
+      262593 BY    601s 16b r4.7(43) PLR 17.3/17.9 low 14% corr 0.88 bursts  6 xserra       ocean-LaJolla.wav
+      167405 BY    381s 24b r4.0(17) PLR 20.6/20.9 low 33% corr 0.46 bursts 22 dobroide     20121014_surf_distant_08.flac
+       18802 BY    292s 16b r3.9(66) PLR 22.7/23.0 low 45% corr 0.05 bursts  8 Bram         2006_04_13_sea_at_empuria_brava.wav
+      648858 CC0   214s 24b r4.7(42) PLR 17.3/17.4 low 11% corr 0.17 bursts  2 emainta      Summer Sea Waves Long Version
+      470647 CC0   938s 24b r4.7(49) PLR 17.8/18.8 low  9% corr 0.07 bursts 11 ralph.whiteh Waves On The Beach.wav
+      683527 CC0   902s 24b r4.8(37) PLR 24.7/25.1 low 12% corr 0.58 bursts  3 eqavox       Breezy Beach
+      138192 BY    841s 32b r4.9(12) PLR 16.6/16.6 low 43% corr 0.52 bursts  0 Kyster       waves and helicoptor 2011-12-17.wav
+      103557 BY    180s 16b r4.9(10) PLR 18.0/18.2 low  7% corr 0.69 bursts 26 Greencouch   Beach Waves Close.wav
+PASS  187139 CC0   240s 16b r4.6(18) PLR 14.9/14.9 low 24% corr 0.79 bursts  2 musicradiocr Sea Waves Splash the Beach on the Isle of Wi
+      153486 BY    210s 24b r4.7(19) PLR 19.9/20.7 low 22% corr 0.19 bursts 54 dobroide     20120501_surf_04.wav
+       66047 BY    186s 16b r4.3(20) PLR 19.7/19.8 low 26% corr 0.16 bursts  8 inchadney    Northsea.wav
+      126050 BY   1175s 32b r4.7(18) PLR 21.5/22.1 low 76% corr 0.12 bursts  1 Kyster       west coast waves old skagen beach 07-28.wav
+      336694 BY    222s 16b r4.4(11) PLR 13.0/13.2 low 64% corr 0.83 bursts  0 RTB45        Hanakapiai Beach - Na Pali Coast Hawaii
+      510236 CC0   180s 24b r4.9(31) PLR 17.7/19.2 low  9% corr 0.23 bursts 15 felix.blume  Wave on the beach in Thailand, at 20 meters 
+      322139 CC0   603s 16b r4.5(19) PLR 16.9/16.9 low  1% corr 0.21 bursts  0 indieground  Marée basse / Low tide Sables D'Olonne Franc
+      699225 CC0   510s 24b r4.9(15) PLR 22.5/22.5 low 92% corr 0.84 bursts  0 clement.bern Calm Sea.wav
+      384110 CC0   600s 24b r4.9(28) PLR 15.0/15.2 low  5% corr 0.76 bursts 39 felix.blume  Waves on the beach in Brazil (Praia dos Anti
+      703429 BY    365s 24b r4.9(14) PLR 22.7/23.4 low 27% corr 0.77 bursts 49 EricBuechel  Malibu.wav
+      500347 CC0   601s 24b r4.9(12) PLR 17.5/18.0 low  7% corr 0.79 bursts 27 felix.blume  Sea waves on the beach in Playa Ancha (Valpa
+      635917 CC0   246s 24b r4.9(34) PLR 21.5/22.1 low  1% corr 0.80 bursts 46 Kinoton      Slow Waves, Stony Beach
+      540914 BY    395s 24b r4.9(11) PLR 17.1/17.2 low  1% corr 1.00 bursts 78 Federico_Cas Sea waves on shore
+      636006 CC0   261s 24b r4.9(10) PLR 21.0/21.1 low  8% corr 0.03 bursts 29 oedipussimus Beach with stones getting moved by waves cot
+      678434 CC0   300s 16b r4.9(10) PLR 17.6/17.9 low 15% corr 0.84 bursts  2 Borgory      Baltic Sea Waves Ostsee Wellen Atmosphere
+      698911 CC0   153s 24b r4.9(10) PLR 17.6/17.6 low 19% corr 0.93 bursts  0 Jojo1298     Tayrona, Colombia waves - shoreline 1.wav
+      470648 CC0   781s 24b r4.9(36) PLR 18.7/19.2 low 22% corr 0.20 bursts 32 ralph.whiteh Waves On The Beach (Sand Wash).wav
+      796618 CC0   358s 24b r4.9(18) PLR 19.7/19.8 low 15% corr 0.62 bursts 35 fran_marenco Small Caribbean Ocean Waves
+      246039 CC0   192s 24b r4.9(9) PLR 23.6/25.5 low 14% corr 0.74 bursts 19 robertsvard  Small beach 10 meters away
+      636552 CC0   179s 24b r4.9(24) PLR 15.2/15.9 low 19% corr 0.16 bursts  0 L.Finck      Ocean-waves-binaural.WAV
+      246040 CC0   169s 24b r4.9(8) PLR 28.3/28.3 low  3% corr 0.80 bursts 29 robertsvard  Small beach 50cm away
+      419128 CC0   285s 64b r4.9(8) PLR 23.0/23.4 low  5% corr 0.39 bursts 35 GirlWithSoun Sea around Sardegna
+      135828 CC0   245s 24b r4.9(15) PLR 20.0/20.1 low 11% corr 0.45 bursts 26 cybergenic   Easter Island 5 minute MD recording of waves
+      138159 BY    269s 32b r4.9(14) PLR 17.4/17.5 low  0% corr 0.54 bursts  4 Kyster       waves at saedding beach 2011-12-17.wav
+      111000 BY    362s 16b r4.9(7) PLR 17.1/17.2 low  0% corr 0.00 bursts 18 dobroide     20101208.04.ensenada.surf.wav
+      322270 BY    299s 16b r4.1(18) PLR 16.1/16.1 low 22% corr 0.83 bursts  6 frederic.fon Distant seashore - Hyères
+      403763 BY    226s 24b r4.4(21) PLR 26.2/26.2 low  0% corr 0.58 bursts  7 straget      Waves at the beach cliff 1.wav
+      111002 BY    181s 16b r4.7(20) PLR 17.3/17.7 low 55% corr 0.23 bursts 27 dobroide     20101209.01.ocean.waves.wav
+      614299 CC0   175s 16b r4.6(28) PLR 31.9/31.9 low  1% corr 0.65 bursts 26 TheFlyFishin Gentle waves on a lake
+      219120 CC0   209s 24b r4.5(15) PLR 21.4/22.3 low  1% corr 0.33 bursts 39 Kigofix      MareMio.wav
+      111631 BY    417s 24b r4.3(29) PLR 18.4/18.5 low 21% corr 0.49 bursts  7 tim.kahn     waves_jan3_2011.flac
+      432681 BY    659s 24b r4.4(23) PLR 17.7/18.3 low  1% corr 0.74 bursts 42 DylanTheFish Beach Waves, Stereo Ambiance
+      421166 CC0   369s 24b r4.4(33) PLR 22.0/22.2 low  5% corr 0.99 bursts  4 Garuda1982   small waves at lake field recording with zoo
+      132640 CC0   224s 24b r4.7(15) PLR 25.7/26.4 low 83% corr 0.16 bursts 13 inchadney    the sea.WAV
+       54577 BY    196s 16b r4.2(14) PLR 15.5/15.9 low 18% corr 0.71 bursts  0 digifishmusi Waves On Rocks Tasmania.wav
+      362414 CC0   439s 24b r4.6(19) PLR 22.1/23.8 low 42% corr 0.41 bursts  4 be-steele    Ocean Surf Along the Coast of Maine
+      167404 BY    152s 24b r4.2(4) PLR 18.3/18.4 low 20% corr 0.23 bursts 46 dobroide     20121014_surf_04.wav
+      442546 CC0   246s 24b r4.8(19) PLR 18.5/18.6 low  0% corr 0.59 bursts  1 BonnyOrbit   Waves on shore of lake maggiore.wav
+      827528 CC0   309s 16b r4.8(25) PLR 17.1/17.3 low 70% corr 0.78 bursts 17 YevgVerh     Ocean_coast_02_092025_0659AM
+      607269 CC0  1486s 16b r4.8(18) PLR 23.6/24.0 low  5% corr 0.76 bursts 18 MasoMusic    Keaukaha Beach Tide Pool Waves.wav
+      195292 BY    222s 32b r4.8(22) PLR 17.7/18.1 low  4% corr 0.78 bursts 59 Owl          Ocean waves Ale stenar 2 extreme clarity.wav
+      785566 CC0  1455s 16b r4.8(20) PLR 19.2/19.3 low  9% corr 0.23 bursts 37 Sandy-Ogilvi Small waves washing over and through sand, s
+      177698 CC0   270s 24b r4.8(10) PLR 21.5/21.6 low 13% corr 0.52 bursts 43 kyles        Thailand ocean waves crashing on beach nearb
+      517984 CC0   302s 24b r4.8(10) PLR 21.0/21.2 low 14% corr 0.73 bursts 21 GirlWithSoun Baltic Sea in Jantar
+      447623 CC0   181s 16b r4.8(5) PLR 16.3/16.4 low 39% corr 0.31 bursts  0 Yarmonics    scroby-sands far away waves and wind deep at
+      362066 CC0   214s 16b r4.8(5) PLR 17.4/17.5 low  0% corr 0.73 bursts 11 kyles        waves beach medium1 close.flac
+      203732 BY    411s 24b r4.8(5) PLR 25.7/25.7 low 69% corr 0.01 bursts  5 jrosin       waves lapping close.flac
+      803330 CC0   900s 16b r4.8(24) PLR 18.4/19.3 low  0% corr 0.59 bursts  7 MamickaBeeGa Ocean Waves - Sounds
+PASS  108602 BY    235s 24b r4.6(14) PLR 14.5/14.5 low 24% corr 0.65 bursts  0 inchadney    ocean waves.WAV
+      164616 BY    359s 24b r4.4(9) PLR 17.1/17.5 low  9% corr 0.87 bursts 24 schafferdavi sea1.wav
+      387911 BY    159s 32b r4.6(5) PLR 30.6/30.6 low  0% corr 0.82 bursts 51 Owl          Ripples 2.wav
+       60590 BY    172s 16b r4.2(7) PLR 25.6/29.8 low 73% corr 0.28 bursts 21 inchadney    waves.wav
+       91234 CC0   194s 24b r4.6(17) PLR 21.4/22.6 low  1% corr 0.68 bursts 10 lavatorius   ocean waves sea beach close stereo.wav
+      151667 BY    150s 24b r4.6(8) PLR 20.9/22.0 low 73% corr 0.83 bursts  5 Damsteegt    Thai Island Beach II
+      570954 CC0   256s 16b r4.7(20) PLR 20.2/20.3 low 68% corr 1.00 bursts 11 rj13         OceanWaves
+       53493 BY    151s 16b r4.5(12) PLR 18.6/19.0 low  8% corr 0.86 bursts  0 digifishmusi Surf on Rocks.wav
+        9381 BY    164s 16b r4.3(24) PLR 22.4/22.6 low 35% corr 0.22 bursts 12 833-45       spanish_banks_03.flac
+      384217 CC0   264s 24b r4.4(19) PLR 17.3/17.7 low 11% corr 0.56 bursts 34 felix.blume  Waves in the rocks in Brazil (Praia dos Anti
+PASS  436409 CC0  2343s 24b r4.7(23) PLR 12.8/12.9 low  2% corr 0.68 bursts  0 eardeer      incoming tide.wav
+      856286 BY    543s 32b r4.7(24) PLR 19.4/20.0 low  1% corr 0.72 bursts 14 Hear_it_use_ gentle-waves-on-pebble-beach-whitehaven
+      387431 CC0   197s 24b r4.4(10) PLR 19.9/20.0 low  7% corr 0.19 bursts 19 Kinoton      North Sea Beach Waves
+      517866 CC0   150s 16b r4.4(14) PLR 19.6/21.5 low 25% corr 0.67 bursts  1 angelkunev   Black Sea - Shore  (1m distance from water).
+      161697 BY    162s 16b r4.6(16) PLR 15.2/15.6 low 10% corr 0.85 bursts  0 xserra       ocean-1.wav
+      397594 BY    300s 16b r4.5(10) PLR 19.0/19.5 low 12% corr 0.11 bursts 36 tombenedict  Mau U Mae Beach Waves.wav
+      265530 CC0   224s 16b r4.2(9) PLR 21.0/24.2 low 36% corr 0.84 bursts  3 yfjesse      Beach Ambiance
+      240204 BY    194s 16b r3.4(5) PLR 21.5/22.3 low  2% corr 1.00 bursts 53 DANMITCH3LL  Ocean Waves
+      654442 CC0   435s 24b r5.0(14) PLR 25.2/25.2 low  3% corr-0.01 bursts 20 bruno.auzet  Nearby waves on rocks
+      706469 CC0   179s 24b r5.0(5) PLR 20.1/20.7 low 31% corr 0.22 bursts 14 bruno.auzet  medium wave on rocks.wav
+      245398 CC0   799s 16b r5.0(4) PLR 18.6/19.1 low  4% corr 0.69 bursts  0 Cymeon       The sea (longer edit Crete 2012).wav
+      843242 CC0   223s 16b r5.0(3) PLR 25.6/25.6 low 26% corr 0.03 bursts  1 nicotep      Venise_Gondola_Lapping_water
+      155641 CC0   180s 24b r4.8(67) PLR 20.3/20.4 low  3% corr 0.71 bursts 31 felix.blume  Ocean waves crushing on the chilean shore. 
+      564437 CC0   202s 24b r4.8(33) PLR 18.0/18.5 low  6% corr 0.63 bursts 24 Fester993    Ambience Sea and Waves .wav
+      620213 CC0   212s 32b r5.0(23) PLR 19.8/20.1 low 18% corr 0.68 bursts 16 uniuniversal Waves_Crashing_Rocks_IT.wav
+      376055 BY    510s 24b r4.8(10) PLR 15.2/15.4 low 25% corr 0.76 bursts  2 VMan533      starker Wellengang.WAV
+      413328 BY    159s 24b r4.5(8) PLR 15.2/15.4 low  2% corr 0.10 bursts  2 flood-mix    Waves crashing on the shore in the mediterra
+      854741 CC0   809s 24b r4.8(6) PLR 18.1/18.6 low 10% corr 0.46 bursts 32 keng-wai-cha AMB_WATER_WAVES_260506_kengwai_cct
+      654444 CC0   228s 24b r4.8(11) PLR 29.9/29.9 low  4% corr-0.03 bursts 44 bruno.auzet  Ocean's quiet lapping on rocks
+      632009 CC0   173s 24b r4.8(5) PLR 25.4/25.4 low  2% corr 0.02 bursts 35 bruno.auzet  cristalin wave
+      546107 CC0   552s 24b r4.8(5) PLR 23.9/23.9 low  0% corr 0.54 bursts  5 Refrain      TEJO_CHRASHING_WAVES.WAV
+      698908 CC0   167s 24b r4.8(9) PLR 18.3/18.7 low 12% corr 0.85 bursts  4 Jojo1298     Tayrona, Colombia Waves - breaking waves 2.w
+      441155 BY    348s 16b r4.8(9) PLR 19.1/19.1 low 16% corr 0.71 bursts 15 RICHERlandTV Ambi - Scottish Coast
+      273855 CC0   181s 16b r4.8(9) PLR 22.8/22.9 low 77% corr 0.87 bursts 49 beskhu       Tides on Ile Grande's nautic base.aif
+      730274 CC0   290s 16b r4.8(9) PLR 15.4/15.9 low 19% corr 0.88 bursts 12 HECKFRICKER  Ocean Waves on Rocks, Medium Perspective
+      847909 CC0   235s 24b r4.8(9) PLR 29.7/30.5 low 69% corr 0.70 bursts 40 richwise     Waves crashing into sea wall, Freshwater Bay
+      796671 CC0   260s 24b r4.8(24) PLR 24.3/24.3 low 28% corr 0.64 bursts 15 tonijsstrods Waves Splashing on Baltic Coastline
+      852216 CC0   229s 16b r4.8(8) PLR 16.7/17.0 low 19% corr 1.00 bursts  1 thesynesthis Waves crashing against rocks
+      420640 BY    185s 24b r4.8(4) PLR 16.9/17.1 low  4% corr 0.53 bursts 20 Doc Jon      Waves 1.wav
+      566457 BY    196s 16b r4.2(9) PLR 24.1/24.5 low 18% corr 1.00 bursts  1 simong1006   Staten Island Beach -Lower New York Bay.wav
+      214317 CC0   697s 16b r4.1(7) PLR 19.0/20.4 low 33% corr 0.92 bursts 42 lazymonk     Sea medium - a few waves on rocks
+      676105 BY    282s 24b r4.4(5) PLR 19.8/21.7 low 14% corr 0.89 bursts 51 pulswelle    Ocean, Gran Canaria, Tasarte Beach.wav
+      376872 CC0   740s 16b r4.2(13) PLR 17.1/17.2 low  7% corr 0.67 bursts  7 deepseapro   Ocean Waves on Beach
+      220960 CC0   436s 16b r4.3(7) PLR 15.8/16.5 low 19% corr 0.21 bursts  0 turbostream  Clevedon Sea soundscape2.flac
+      408686 BY    213s 16b r4.7(18) PLR 16.6/17.5 low 27% corr 0.78 bursts  8 Didgegirl6   Ocean Waves, Seal Rock, Oregon.wav
+      493969 BY    194s 24b r4.6(13) PLR 17.2/17.2 low 17% corr 0.80 bursts 16 omgbong      Waves Crashing - Monterosso al Mare, Italy 0
+      613543 BY    278s 16b r4.1(11) PLR 19.1/20.1 low 12% corr 0.68 bursts 25 RTB45        California Sea Lions - Monterey Bay
+      493968 BY    308s 24b r4.2(4) PLR 16.2/16.5 low 17% corr 0.73 bursts 15 omgbong      Waves Crashing - Monterosso al Mare, Italy 0
+      772321 CC0   316s 24b r4.8(4) PLR 21.1/21.1 low 12% corr 0.62 bursts 18 CalebLopez   The sea scrapes Lima's rocky coastline
+      703428 CC0   190s 24b r4.8(4) PLR 22.7/24.2 low 82% corr 0.13 bursts 15 ilmari_frees 2023-09-23-thames-waves.wav
+      648488 CC0   243s 32b r4.8(4) PLR 17.5/17.6 low 20% corr 0.05 bursts  1 nicoproson   OCEAN Large beach with medium crowd.wav
+      512516 BY    226s 24b r4.8(4) PLR 17.8/18.0 low 13% corr 0.48 bursts  9 jrosin       Seawaves at Pikakari beach
+      459924 BY    254s 16b r4.8(4) PLR 15.2/15.3 low  3% corr 0.65 bursts  0 RTB45        Ballena Beach - Costa Rica
+      855797 CC0   326s 24b r4.8(4) PLR 16.5/17.6 low  4% corr 0.69 bursts  6 Chris.sonido Sea with breaking waves / MAR CON OLAS ROMPI
+      534346 CC0   270s 16b r4.7(7) PLR 18.3/18.4 low 21% corr 0.10 bursts  0 ondercast    Waves, shore, surf
+      471592 CC0   630s 24b r4.7(9) PLR 19.9/20.1 low 35% corr 0.79 bursts  0 ralph.whiteh Dockyard Workers Unloading Fishing Trawler.w
+      721965 CC0   197s 24b r4.7(3) PLR 20.2/21.4 low  8% corr 0.80 bursts 26 richwise     Hurst Castle Beach
+      855803 CC0   298s 24b r4.7(3) PLR 17.5/18.1 low  6% corr 0.56 bursts  0 Chris.sonido Noisy sea shore, waves  / MAR RUIDOSO ORILLA
+      323664 BY    182s 16b r4.7(3) PLR 27.3/28.6 low 18% corr 0.53 bursts 33 Phistomefel  Waves in small rocky cavern.flac
+      841778 CC0   519s 16b r4.7(3) PLR 16.1/16.3 low 12% corr 0.66 bursts 16 eccoci       waves - sandspit - 12.10.25
+      737241 BY    161s 24b r4.7(3) PLR 17.9/18.2 low  7% corr 0.35 bursts  1 nathanwolek  WATRWave-close-sizzle-20240223
+      397593 BY    300s 16b r4.1(9) PLR 19.3/19.7 low 38% corr 0.36 bursts 44 tombenedict  Kua Bay Beach Waves.wav
+PASS  352058 BY    638s 24b r4.2(6) PLR 13.1/13.1 low  2% corr 0.77 bursts  0 pulswelle    North Sea at Night at Farnoe/Denmark
+      459337 BY    356s 16b r4.4(9) PLR 16.0/16.5 low  1% corr 0.80 bursts  4 RTB45        Costa Rica - Pacific Coast Waves
+      540928 BY    618s 24b r4.2(8) PLR 20.3/22.5 low  3% corr 0.88 bursts 47 Federico_Cas sea waves from the shore good.wav
+      277480 CC0   187s 16b r4.6(8) PLR 28.1/28.4 low 98% corr-0.05 bursts 23 lutherclemen Tropical beach_waves on pebbled shore_2.wav
+      693745 CC0   677s 32b r4.6(14) PLR 16.9/17.3 low 12% corr-0.59 bursts  0 composingatn Perfect Ocean
+      275776 BY    160s 16b r4.3(6) PLR 17.0/17.3 low  0% corr 1.00 bursts 55 kwahmah_02   Waves On Stony Beach
+      315759 CC0   240s 16b r4.0(5) PLR 23.5/23.5 low  0% corr 1.00 bursts 16 contramundum Boardwalk.wav
+      449983 CC0  1313s 24b r3.8(13) PLR 16.9/17.1 low  0% corr 0.84 bursts 14 Worldsday    Breaking Waves at Wrightsville Beach
+      587164 CC0   490s 24b r4.5(13) PLR 18.3/18.4 low 14% corr 0.62 bursts  2 el_boss      Evening Ocean Waves along the Pacific Coast
+      218931 CC0   496s 24b r3.0(3) PLR 26.5/26.9 low 60% corr 0.44 bursts 18 bassboybg    Black Sea Wintertime
+      624403 CC0   316s 24b r4.4(5) PLR 20.8/21.9 low 96% corr 0.05 bursts  5 davidebug    Sea soundscape
+      206044 BY    678s 24b r5.0(8) PLR 18.6/19.5 low 53% corr-0.59 bursts  0 Tessa_Elieff Bathing House Rock Surface Close.wav
+PASS  706466 CC0   233s 24b r5.0(6) PLR 14.2/14.7 low  9% corr 0.44 bursts  0 bruno.auzet  strong waves on rocks.wav
+      176617 CC0   244s 16b r4.7(101) PLR 16.6/17.1 low  4% corr 0.53 bursts 14 craiggroshek Seawash (calm) 
+PASS  174763 BY    512s 24b r4.8(135) PLR 13.4/13.9 low  9% corr 0.30 bursts  0 tim.kahn     Pacific Ocean.flac
+      155895 CC0   166s 24b r4.7(49) PLR 18.8/19.3 low 70% corr 1.00 bursts 78 felix.blume  Ocean wave crushing into the rocks. Aquatic 
+      724583 CC0   198s 24b r4.9(18) PLR 19.9/20.1 low 15% corr 0.51 bursts  4 Sacha.Julien Atlantic Ocean Waves Close
+      583062 CC0   180s 24b r4.9(9) PLR 17.7/18.2 low 19% corr 0.43 bursts 27 Profispiesse BG SaSc Turkey Slow Ocean Waves Far Low.wav
+      362300 CC0  1380s 16b r4.9(32) PLR 19.7/19.8 low 10% corr 0.75 bursts 26 kingsrow     2016-10-11-DR-05-Ocean Waves-EDITED.wav
+      127569 BY    610s 24b r4.9(7) PLR 22.9/24.3 low  2% corr 0.41 bursts 42 tim.kahn     bay of fundy 01.flac
+      246515 BY    518s 16b r4.6(11) PLR 23.1/24.2 low 72% corr 0.32 bursts 19 kangaroovind Roaring Ocean
+      107007 BY    821s 16b r4.3(19) PLR 20.1/20.3 low 82% corr 1.00 bursts 14 CGEffex      Ocean Ambiance.wav
+      500374 CC0   300s 24b r4.4(13) PLR 19.9/20.4 low  6% corr 0.78 bursts 41 felix.blume  Waves crushing on the rocks, recorded at 1m
+      362299 CC0  1633s 16b r4.8(26) PLR 20.5/21.3 low 22% corr 0.54 bursts 39 kingsrow     2016-10-11-DR-60-Ocean Waves-EDITED.wav
+      135805 BY    177s 24b r4.4(9) PLR 17.6/17.9 low  7% corr 0.06 bursts  0 inchadney    waves closeup.WAV
+       78924 BY    224s 16b r4.1(13) PLR 20.6/21.1 low 28% corr 0.57 bursts 15 dobroide     20090827.surf.wav
+      727487 CC0   326s 16b r4.8(5) PLR 14.0/14.2 low  8% corr-0.01 bursts  0 nicotep      Seaside_TrévouTréguignec
+      399882 CC0   151s 16b r4.8(5) PLR 13.7/13.8 low 93% corr 0.85 bursts  0 silentseason Inside Passage 2.wav
+      636551 CC0   222s 24b r4.8(16) PLR 18.2/18.7 low  1% corr 0.05 bursts 28 L.Finck      Ocean-waves-binaural-02.WAV
+      451530 CC0   184s 24b r4.3(11) PLR 20.9/22.2 low  3% corr 0.75 bursts  3 kyles        waves lake or ocean medium gentle splashing 
+      645877 BY    180s 24b r4.6(17) PLR 17.1/17.2 low 74% corr 0.41 bursts  1 crosbychris  4th Aug 2022 - New Brighton beach on a Windy
+      651234 CC0   696s 16b r4.7(19) PLR 31.8/31.9 low 85% corr 0.54 bursts  4 trubalesk    thai-tropics-ocean-surf-calm.flac
+      831572 CC0   214s 24b r5.0(14) PLR 19.2/19.3 low  3% corr 1.00 bursts 18 ReflektWave  Sea. Surf. Waves
+      854366 BY    337s 24b r5.0(4) PLR 22.3/22.4 low 82% corr 0.57 bursts 17 cesar-gutier Heavy Waves Crashing Against Rocky Cliff - L
+      827527 CC0   313s 16b r4.7(17) PLR 20.3/20.4 low 81% corr 0.70 bursts 16 YevgVerh     Ocean_coast_01_092025_0659AM
+      733950 BY    180s 24b r4.7(3) PLR 14.9/15.2 low 21% corr 0.33 bursts  1 nathanwolek  WATRSurf-roar-access-ramp-20200605
+      710860 CC0   157s 24b r4.6(11) PLR 23.1/23.1 low  2% corr 0.02 bursts 43 NapierFreeso Ocean-Close-Up
+      400814 BY   1099s 16b r4.6(8) PLR 14.4/15.0 low  2% corr 0.80 bursts 16 kernowrules  Cornish Beach:  Early Morning
+      651239 CC0   228s 32b r4.6(10) PLR 19.7/21.0 low  4% corr 0.38 bursts 19 trubalesk    thai-tropics-ocean-surf.wav
+      111003 BY    197s 16b r4.5(8) PLR 16.4/17.5 low 32% corr 0.39 bursts  2 dobroide     20101209.02.ocean.waves.wav
+PASS   68636 BY    168s 16b r3.9(5) PLR 12.9/13.7 low 23% corr 0.85 bursts  0 Rocktopus    heavy surf.aif
+PASS   68637 BY    229s 16b r3.8(8) PLR 12.7/13.0 low 17% corr 0.86 bursts  0 Rocktopus    more heavy surf.wav
+      684383 CC0   252s 16b r4.4(7) PLR 17.0/17.6 low 18% corr 0.61 bursts 14 sparxx001    Waves on Rocks with CP water and surf.wav
+      383925 BY    189s 24b r4.4(8) PLR 15.9/16.2 low  5% corr 0.75 bursts  3 dobroide     20170226_surf.wav
+      832120 CC0   389s 24b r4.3(6) PLR 23.7/23.8 low 59% corr 0.00 bursts 10 junchang1105 Beach Ambience
+      129743 BY    163s 16b r4.0(3) PLR 13.4/13.4 low 35% corr 0.66 bursts  4 reinsamba    110818-001surf_northsea.wav
+      110694 BY    303s 16b r4.2(3) PLR 17.7/18.2 low  7% corr-0.00 bursts 19 dobroide     20101205.09.surf.wav
+199 candidates
+      585623 CC0   181s 24b r5.0(14) PLR 17.3/18.3 low 17% corr 0.87 bursts 30 nickmaysound Felixstowe_beach_waves_close_shotgun_3min_st
+PASS  667010 CC0   843s 24b r5.0(11) PLR 14.6/14.7 low  1% corr 0.86 bursts  1 pulswelle    Baltic Sea II - Zingst/Germany
+      163611 BY    233s 24b r5.0(10) PLR 17.2/17.4 low 44% corr 0.53 bursts  0 Leandros.Nto Waves, big. 8m distance on our back.wav
+      615246 CC0   401s 24b r5.0(9) PLR 16.7/19.0 low  2% corr 0.85 bursts  0 Fenodyrie    sea surf, baltic sea
+      397592 BY    300s 16b r5.0(7) PLR 21.2/21.7 low 41% corr 0.55 bursts 40 tombenedict  Kiholo Bay Rocky Break.wav
+      698910 CC0   208s 24b r5.0(7) PLR 16.3/17.6 low 31% corr 0.93 bursts  0 Jojo1298     Tayrona, Colombia Waves - shoreline 3.wav
+      837039 CC0   246s 16b r5.0(7) PLR 17.4/18.3 low 47% corr 0.65 bursts  3 V1brant      Waves of the Northern Sea
+      693260 CC0   424s 16b r5.0(5) PLR 22.7/23.3 low  3% corr 1.00 bursts 53 elcandidobol ZOOM0014_Tr1.wav
+      838665 CC0   189s 24b r5.0(5) PLR 22.0/25.1 low  5% corr 0.86 bursts 21 HarmonicMess Sea ​​waves - Beach
+      462143 CC0   175s 24b r5.0(4) PLR 18.2/18.5 low 28% corr 0.47 bursts 10 GirlWithSoun Entry 25
+      536240 CC0   164s 16b r5.0(4) PLR 21.0/21.0 low  3% corr 0.75 bursts 37 darix        SOUND AT THE BEACH
+      188508 CC0   154s 16b r5.0(4) PLR 22.4/22.4 low 92% corr 0.01 bursts  0 Thomas Brude Meer_Sand_sanft_Bläschen_Sard.TB.WAV
+      570456 CC0   376s 32b r5.0(3) PLR 16.2/17.9 low  0% corr 0.16 bursts  0 GirlWithSoun Hel(l) Sea!
+PASS  317414 BY    180s 24b r5.0(3) PLR 12.1/12.3 low  0% corr 0.01 bursts  0 dobroide     20150717_surf.rumble.wav
+      208028 BY    666s 24b r5.0(3) PLR 19.3/21.5 low 12% corr-0.20 bursts  7 Tessa_Elieff Dunstanburgh Castle.wav
+      667786 BY    432s 24b r5.0(3) PLR 19.0/19.6 low  9% corr 0.10 bursts 22 tim.kahn     WATRWave_medium waves breaking at deadman's 
+      400632 BY    301s 24b r4.4(717) PLR 21.1/21.8 low 10% corr 0.85 bursts 26 InspectorJ   Ambience, Seaside Waves, Close, A.wav
+      412308 CC0   298s 24b r4.5(487) PLR 16.8/16.9 low  5% corr 0.28 bursts 12 straget      Big waves hit land.wav
+      425795 CC0   241s 16b r4.7(49) PLR 19.7/19.8 low 17% corr 0.88 bursts 15 ColinMFCoope Seascape.wav
+      328313 CC0   180s 24b r4.6(86) PLR 24.6/25.1 low 67% corr-0.04 bursts  3 felix.blume  Waves from the sea on the beach in Punta All
+      547011 CC0   408s 24b r3.6(36) PLR 14.0/15.3 low 17% corr 0.88 bursts  1 Globofonia   Sea - Waves - Wind.wav
+      353877 CC0   203s 16b r4.2(31) PLR 23.1/27.3 low 38% corr 0.03 bursts  4 OldPueblo    Beach waves, close up.flac
+      163616 BY    290s 24b r4.7(28) PLR 15.6/15.7 low 27% corr 0.72 bursts  1 Leandros.Nto Waves, big. 8m distance.wav
+      194868 BY    646s 24b r4.8(58) PLR 17.9/17.9 low  2% corr 0.27 bursts 83 juskiddink   Waves on a sandy beach.wav
+      320947 BY    320s 16b r4.8(35) PLR 18.3/19.3 low  2% corr 0.84 bursts  7 tripplexis   Baltic Sea - Kolka, Latvia
+      163613 BY    324s 24b r4.3(22) PLR 16.7/16.9 low 17% corr 0.76 bursts 11 Leandros.Nto Waves, big. 3m distance.wav
+      413326 BY    169s 24b r4.9(33) PLR 18.0/18.7 low 30% corr 0.57 bursts 48 flood-mix    Waves crashing close-up with sea foam
+      352356 CC0   165s 16b r4.9(43) PLR 22.4/22.4 low  1% corr 1.00 bursts 38 Alex_hears_t Gentle small waves lapping on shore.wav
+      417797 CC0   720s 16b r4.9(92) PLR 23.1/25.4 low 85% corr 0.34 bursts  5 esh9419      Gentle Ocean Waves Mix (2018)
+      253287 CC0   170s 24b r4.9(45) PLR 18.0/18.3 low 12% corr 0.73 bursts 36 foongaz      AMB_Ext_Seaside_WavesWater_ESP.wav
+      257822 BY    596s 16b r4.7(40) PLR 22.9/25.7 low  2% corr 0.53 bursts 37 RTB45        Jungle Meets Ocean - Pulau Seram, Indonesia
+      670691 CC0   170s 24b r4.8(61) PLR 22.9/24.6 low 20% corr 0.43 bursts  7 zavoronok    Baltic sea Tallinn 21.01 2.wav
+      148461 BY    282s 16b r4.8(19) PLR 17.1/17.6 low  2% corr 0.67 bursts 28 RTB45        Waves on a quiet New Zealand beach.wav
+      457149 CC0   914s 24b r4.4(57) PLR 14.7/15.3 low 26% corr 0.37 bursts  0 Benbojangles Binaural Beach Waves 4.wav
+      185225 CC0   294s 24b r4.9(41) PLR 26.4/27.1 low  3% corr 1.00 bursts 48 deleted_user Gentle sea wash
+      195497 BY    354s 24b r4.3(17) PLR 22.0/24.0 low  4% corr 0.74 bursts 37 Sonic-ranger Sea tide Waves At Robin Hoods Bay 24/07/2013
+      493982 BY    195s 24b r4.7(18) PLR 17.2/17.7 low 20% corr 0.64 bursts 16 omgbong      Waves Crashing - Monterosso al Mare, Italy 0
+       66046 BY    182s 16b r4.7(19) PLR 18.9/20.2 low 17% corr 0.13 bursts 10 inchadney    Waves.wav
+PASS  826440 CC0   299s 24b r5.0(3) PLR 14.0/14.5 low  6% corr 0.44 bursts  0 RealSquink   Beach Sunrise - Deep Rhythmic Waves Breaking
+      367356 CC0   405s 16b r5.0(3) PLR 25.8/25.8 low  7% corr 0.30 bursts  2 dsound1977   Night Cyprus Sea2
+      653395 CC0   777s 24b r5.0(3) PLR 17.9/18.4 low  7% corr 0.74 bursts 28 leesparey    Waves on Shingle and Rock Mid Afternoon.wav
+      808575 BY    156s 24b r5.0(3) PLR 23.3/23.3 low  0% corr 0.53 bursts 50 freekit      Waves Lapping On The Shore
+      540911 BY    284s 24b r5.0(3) PLR 19.1/19.6 low  7% corr 1.00 bursts  2 Federico_Cas sea waves from the hill.wav
+      690477 CC0   306s 24b r5.0(3) PLR 19.3/19.4 low 85% corr 0.46 bursts  0 keng-wai-cha BEACH_REUNION_ISLAND_BACKGROUND.wav
+      817075 CC0   634s 24b r5.0(40) PLR 16.7/16.8 low 12% corr 0.35 bursts 22 SecureSubset Crashing Waves - Pacific Ocean
+      367357 CC0   608s 16b r5.0(28) PLR 23.5/23.5 low 10% corr 0.04 bursts 31 dsound1977   Night Cyprus Sea 3
+      681374 CC0   215s 24b r4.9(59) PLR 15.7/16.3 low  6% corr 0.66 bursts  3 SKrafft      Waves Close-Up
+PASS  511009 CC0   601s 24b r4.9(17) PLR 13.0/13.2 low 12% corr 0.25 bursts  0 felix.blume  Waves in the sea in the Gulf of Mexico
+      566459 BY    170s 16b r4.9(17) PLR 21.8/21.9 low 23% corr 1.00 bursts 26 simong1006   Rockaway Beach Gentle Waves.wav
+      699225 CC0   510s 24b r4.9(15) PLR 22.5/22.5 low 92% corr 0.84 bursts  0 clement.bern Calm Sea.wav
+      384110 CC0   600s 24b r4.9(28) PLR 15.0/15.2 low  5% corr 0.76 bursts 39 felix.blume  Waves on the beach in Brazil (Praia dos Anti
+      703429 BY    365s 24b r4.9(14) PLR 22.7/23.4 low 27% corr 0.77 bursts 49 EricBuechel  Malibu.wav
+      500347 CC0   601s 24b r4.9(12) PLR 17.5/18.0 low  7% corr 0.79 bursts 27 felix.blume  Sea waves on the beach in Playa Ancha (Valpa
+      635917 CC0   246s 24b r4.9(34) PLR 21.5/22.1 low  1% corr 0.80 bursts 46 Kinoton      Slow Waves, Stony Beach
+      540914 BY    395s 24b r4.9(11) PLR 17.1/17.2 low  1% corr 1.00 bursts 78 Federico_Cas Sea waves on shore
+      636006 CC0   261s 24b r4.9(10) PLR 21.0/21.1 low  8% corr 0.03 bursts 29 oedipussimus Beach with stones getting moved by waves cot
+      678434 CC0   300s 16b r4.9(10) PLR 17.6/17.9 low 15% corr 0.84 bursts  2 Borgory      Baltic Sea Waves Ostsee Wellen Atmosphere
+      698911 CC0   153s 24b r4.9(10) PLR 17.6/17.6 low 19% corr 0.93 bursts  0 Jojo1298     Tayrona, Colombia waves - shoreline 1.wav
+      786037 CC0   208s 16b r4.7(40) PLR 16.5/16.6 low 12% corr 0.32 bursts  0 huhuertas    sea waves ocean -jan 22-12.37-p.-m._
+      262593 BY    601s 16b r4.7(43) PLR 17.3/17.9 low 14% corr 0.88 bursts  6 xserra       ocean-LaJolla.wav
+       18802 BY    292s 16b r3.9(66) PLR 22.7/23.0 low 45% corr 0.05 bursts  8 Bram         2006_04_13_sea_at_empuria_brava.wav
+      648858 CC0   214s 24b r4.7(42) PLR 17.3/17.4 low 11% corr 0.17 bursts  2 emainta      Summer Sea Waves Long Version
+      470647 CC0   938s 24b r4.7(49) PLR 17.8/18.8 low  9% corr 0.07 bursts 11 ralph.whiteh Waves On The Beach.wav
+      683527 CC0   902s 24b r4.8(37) PLR 24.7/25.1 low 12% corr 0.58 bursts  3 eqavox       Breezy Beach
+PASS  187139 CC0   240s 16b r4.6(18) PLR 14.9/14.9 low 24% corr 0.79 bursts  2 musicradiocr Sea Waves Splash the Beach on the Isle of Wi
+      153486 BY    210s 24b r4.7(19) PLR 19.9/20.7 low 22% corr 0.19 bursts 54 dobroide     20120501_surf_04.wav
+       66047 BY    186s 16b r4.3(20) PLR 19.7/19.8 low 26% corr 0.16 bursts  8 inchadney    Northsea.wav
+      336694 BY    222s 16b r4.4(11) PLR 13.0/13.2 low 64% corr 0.83 bursts  0 RTB45        Hanakapiai Beach - Na Pali Coast Hawaii
+      510236 CC0   180s 24b r4.9(31) PLR 17.7/19.2 low  9% corr 0.23 bursts 15 felix.blume  Wave on the beach in Thailand, at 20 meters 
+      322139 CC0   603s 16b r4.5(19) PLR 16.9/16.9 low  1% corr 0.21 bursts  0 indieground  Marée basse / Low tide Sables D'Olonne Franc
+      322270 BY    299s 16b r4.1(18) PLR 16.1/16.1 low 22% corr 0.83 bursts  6 frederic.fon Distant seashore - Hyères
+      403763 BY    226s 24b r4.4(21) PLR 26.2/26.2 low  0% corr 0.58 bursts  7 straget      Waves at the beach cliff 1.wav
+      470648 CC0   781s 24b r4.9(36) PLR 18.7/19.2 low 22% corr 0.20 bursts 32 ralph.whiteh Waves On The Beach (Sand Wash).wav
+      614299 CC0   175s 16b r4.6(28) PLR 31.9/31.9 low  1% corr 0.65 bursts 26 TheFlyFishin Gentle waves on a lake
+      796618 CC0   358s 24b r4.9(18) PLR 19.7/19.8 low 15% corr 0.62 bursts 35 fran_marenco Small Caribbean Ocean Waves
+      636552 CC0   179s 24b r4.9(24) PLR 15.2/15.9 low 19% corr 0.16 bursts  0 L.Finck      Ocean-waves-binaural.WAV
+      419128 CC0   285s 64b r4.9(8) PLR 23.0/23.4 low  5% corr 0.39 bursts 35 GirlWithSoun Sea around Sardegna
+      111000 BY    362s 16b r4.9(7) PLR 17.1/17.2 low  0% corr 0.00 bursts 18 dobroide     20101208.04.ensenada.surf.wav
+      442546 CC0   246s 24b r4.8(19) PLR 18.5/18.6 low  0% corr 0.59 bursts  1 BonnyOrbit   Waves on shore of lake maggiore.wav
+      607269 CC0  1486s 16b r4.8(18) PLR 23.6/24.0 low  5% corr 0.76 bursts 18 MasoMusic    Keaukaha Beach Tide Pool Waves.wav
+      785209 CC0   209s 16b r4.8(6) PLR 15.1/15.1 low 18% corr 0.65 bursts  0 nicola_ariut Parque_Cucao_pacific_ocean_pt2-ZOOM169
+      195292 BY    222s 32b r4.8(22) PLR 17.7/18.1 low  4% corr 0.78 bursts 59 Owl          Ocean waves Ale stenar 2 extreme clarity.wav
+      785566 CC0  1455s 16b r4.8(20) PLR 19.2/19.3 low  9% corr 0.23 bursts 37 Sandy-Ogilvi Small waves washing over and through sand, s
+      517984 CC0   302s 24b r4.8(10) PLR 21.0/21.2 low 14% corr 0.73 bursts 21 GirlWithSoun Baltic Sea in Jantar
+      219120 CC0   209s 24b r4.5(15) PLR 21.4/22.3 low  1% corr 0.33 bursts 39 Kigofix      MareMio.wav
+      432681 BY    659s 24b r4.4(23) PLR 17.7/18.3 low  1% corr 0.74 bursts 42 DylanTheFish Beach Waves, Stereo Ambiance
+      132640 CC0   224s 24b r4.7(15) PLR 25.7/26.4 low 83% corr 0.16 bursts 13 inchadney    the sea.WAV
+       54577 BY    196s 16b r4.2(14) PLR 15.5/15.9 low 18% corr 0.71 bursts  0 digifishmusi Waves On Rocks Tasmania.wav
+      362414 CC0   439s 24b r4.6(19) PLR 22.1/23.8 low 42% corr 0.41 bursts  4 be-steele    Ocean Surf Along the Coast of Maine
+PASS  108602 BY    235s 24b r4.6(14) PLR 14.5/14.5 low 24% corr 0.65 bursts  0 inchadney    ocean waves.WAV
+      164616 BY    359s 24b r4.4(9) PLR 17.1/17.5 low  9% corr 0.87 bursts 24 schafferdavi sea1.wav
+       60590 BY    172s 16b r4.2(7) PLR 25.6/29.8 low 73% corr 0.28 bursts 21 inchadney    waves.wav
+       91234 CC0   194s 24b r4.6(17) PLR 21.4/22.6 low  1% corr 0.68 bursts 10 lavatorius   ocean waves sea beach close stereo.wav
+      570954 CC0   256s 16b r4.7(20) PLR 20.2/20.3 low 68% corr 1.00 bursts 11 rj13         OceanWaves
+       53493 BY    151s 16b r4.5(12) PLR 18.6/19.0 low  8% corr 0.86 bursts  0 digifishmusi Surf on Rocks.wav
+      384217 CC0   264s 24b r4.4(19) PLR 17.3/17.7 low 11% corr 0.56 bursts 34 felix.blume  Waves in the rocks in Brazil (Praia dos Anti
+PASS  436409 CC0  2343s 24b r4.7(23) PLR 12.8/12.9 low  2% corr 0.68 bursts  0 eardeer      incoming tide.wav
+      856286 BY    543s 32b r4.7(24) PLR 19.4/20.0 low  1% corr 0.72 bursts 14 Hear_it_use_ gentle-waves-on-pebble-beach-whitehaven
+      387431 CC0   197s 24b r4.4(10) PLR 19.9/20.0 low  7% corr 0.19 bursts 19 Kinoton      North Sea Beach Waves
+      517866 CC0   150s 16b r4.4(14) PLR 19.6/21.5 low 25% corr 0.67 bursts  1 angelkunev   Black Sea - Shore  (1m distance from water).
+      161697 BY    162s 16b r4.6(16) PLR 15.2/15.6 low 10% corr 0.85 bursts  0 xserra       ocean-1.wav
+      397594 BY    300s 16b r4.5(10) PLR 19.0/19.5 low 12% corr 0.11 bursts 36 tombenedict  Mau U Mae Beach Waves.wav
+      447623 CC0   181s 16b r4.8(5) PLR 16.3/16.4 low 39% corr 0.31 bursts  0 Yarmonics    scroby-sands far away waves and wind deep at
+      203732 BY    411s 24b r4.8(5) PLR 25.7/25.7 low 69% corr 0.01 bursts  5 jrosin       waves lapping close.flac
+      803330 CC0   900s 16b r4.8(24) PLR 18.4/19.3 low  0% corr 0.59 bursts  7 MamickaBeeGa Ocean Waves - Sounds
+      698908 CC0   167s 24b r4.8(9) PLR 18.3/18.7 low 12% corr 0.85 bursts  4 Jojo1298     Tayrona, Colombia Waves - breaking waves 2.w
+      441155 BY    348s 16b r4.8(9) PLR 19.1/19.1 low 16% corr 0.71 bursts 15 RICHERlandTV Ambi - Scottish Coast
+      273855 CC0   181s 16b r4.8(9) PLR 22.8/22.9 low 77% corr 0.87 bursts 49 beskhu       Tides on Ile Grande's nautic base.aif
+      730274 CC0   290s 16b r4.8(9) PLR 15.4/15.9 low 19% corr 0.88 bursts 12 HECKFRICKER  Ocean Waves on Rocks, Medium Perspective
+      847909 CC0   235s 24b r4.8(9) PLR 29.7/30.5 low 69% corr 0.70 bursts 40 richwise     Waves crashing into sea wall, Freshwater Bay
+      796671 CC0   260s 24b r4.8(24) PLR 24.3/24.3 low 28% corr 0.64 bursts 15 tonijsstrods Waves Splashing on Baltic Coastline
+      636551 CC0   222s 24b r4.8(16) PLR 18.2/18.7 low  1% corr 0.05 bursts 28 L.Finck      Ocean-waves-binaural-02.WAV
+      851242 CC0  1754s 24b r4.8(12) PLR 23.3/25.6 low  8% corr 1.00 bursts 16 Iman.Media   Pink Noise (Adriatic Sea Soundscape) Split, 
+      852216 CC0   229s 16b r4.8(8) PLR 16.7/17.0 low 19% corr 1.00 bursts  1 thesynesthis Waves crashing against rocks
+      163614 BY    164s 24b r4.8(4) PLR 18.3/18.5 low 50% corr 0.41 bursts  2 Leandros.Nto Waves, big. 30m distance off axes.wav
+      420640 BY    185s 24b r4.8(4) PLR 16.9/17.1 low  4% corr 0.53 bursts 20 Doc Jon      Waves 1.wav
+      826835 BY    396s 16b r4.8(4) PLR 19.5/19.9 low  0% corr 0.80 bursts 34 CNDSD        Sabado en Praia do Almirante Reis - Madeira,
+      188509 CC0   321s 16b r4.8(4) PLR 31.4/31.4 low 85% corr 0.35 bursts  2 Thomas Brude Meer_Fels_dümpelt_Sard.TB.WAV
+      703428 CC0   190s 24b r4.8(4) PLR 22.7/24.2 low 82% corr 0.13 bursts 15 ilmari_frees 2023-09-23-thames-waves.wav
+      648488 CC0   243s 32b r4.8(4) PLR 17.5/17.6 low 20% corr 0.05 bursts  1 nicoproson   OCEAN Large beach with medium crowd.wav
+      265530 CC0   224s 16b r4.2(9) PLR 21.0/24.2 low 36% corr 0.84 bursts  3 yfjesse      Beach Ambiance
+      240204 BY    194s 16b r3.4(5) PLR 21.5/22.3 low  2% corr 1.00 bursts 53 DANMITCH3LL  Ocean Waves
+      566457 BY    196s 16b r4.2(9) PLR 24.1/24.5 low 18% corr 1.00 bursts  1 simong1006   Staten Island Beach -Lower New York Bay.wav
+      214317 CC0   697s 16b r4.1(7) PLR 19.0/20.4 low 33% corr 0.92 bursts 42 lazymonk     Sea medium - a few waves on rocks
+      645877 BY    180s 24b r4.6(17) PLR 17.1/17.2 low 74% corr 0.41 bursts  1 crosbychris  4th Aug 2022 - New Brighton beach on a Windy
+      676105 BY    282s 24b r4.4(5) PLR 19.8/21.7 low 14% corr 0.89 bursts 51 pulswelle    Ocean, Gran Canaria, Tasarte Beach.wav
+      376872 CC0   740s 16b r4.2(13) PLR 17.1/17.2 low  7% corr 0.67 bursts  7 deepseapro   Ocean Waves on Beach
+      220960 CC0   436s 16b r4.3(7) PLR 15.8/16.5 low 19% corr 0.21 bursts  0 turbostream  Clevedon Sea soundscape2.flac
+      408686 BY    213s 16b r4.7(18) PLR 16.6/17.5 low 27% corr 0.78 bursts  8 Didgegirl6   Ocean Waves, Seal Rock, Oregon.wav
+       95949 BY    166s 24b r4.4(9) PLR 22.4/23.7 low 83% corr 0.07 bursts  1 inchadney    Beach at Aarhus bugt.WAV
+      493969 BY    194s 24b r4.6(13) PLR 17.2/17.2 low 17% corr 0.80 bursts 16 omgbong      Waves Crashing - Monterosso al Mare, Italy 0
+      654442 CC0   435s 24b r5.0(14) PLR 25.2/25.2 low  3% corr-0.01 bursts 20 bruno.auzet  Nearby waves on rocks
+      741561 CC0   177s 24b r5.0(6) PLR 28.7/28.7 low 99% corr-0.07 bursts 13 mycompasstv  water gently lapping beach
+      706469 CC0   179s 24b r5.0(5) PLR 20.1/20.7 low 31% corr 0.22 bursts 14 bruno.auzet  medium wave on rocks.wav
+      245398 CC0   799s 16b r5.0(4) PLR 18.6/19.1 low  4% corr 0.69 bursts  0 Cymeon       The sea (longer edit Crete 2012).wav
+      843242 CC0   223s 16b r5.0(3) PLR 25.6/25.6 low 26% corr 0.03 bursts  1 nicotep      Venise_Gondola_Lapping_water
+      155641 CC0   180s 24b r4.8(67) PLR 20.3/20.4 low  3% corr 0.71 bursts 31 felix.blume  Ocean waves crushing on the chilean shore. 
+      564437 CC0   202s 24b r4.8(33) PLR 18.0/18.5 low  6% corr 0.63 bursts 24 Fester993    Ambience Sea and Waves .wav
+      620213 CC0   212s 32b r5.0(23) PLR 19.8/20.1 low 18% corr 0.68 bursts 16 uniuniversal Waves_Crashing_Rocks_IT.wav
+      615750 CC0   207s 24b r4.9(26) PLR 18.3/19.7 low 63% corr 0.88 bursts 19 nyoz         Waves crashing on a rocky shore - Reunion Is
+      376055 BY    510s 24b r4.8(10) PLR 15.2/15.4 low 25% corr 0.76 bursts  2 VMan533      starker Wellengang.WAV
+      413328 BY    159s 24b r4.5(8) PLR 15.2/15.4 low  2% corr 0.10 bursts  2 flood-mix    Waves crashing on the shore in the mediterra
+      126388 BY    250s 16b r4.8(6) PLR 24.2/27.1 low 13% corr 0.45 bursts  4 tatsuo fukuc 110809-000.wav
+      854741 CC0   809s 24b r4.8(6) PLR 18.1/18.6 low 10% corr 0.46 bursts 32 keng-wai-cha AMB_WATER_WAVES_260506_kengwai_cct
+      654444 CC0   228s 24b r4.8(11) PLR 29.9/29.9 low  4% corr-0.03 bursts 44 bruno.auzet  Ocean's quiet lapping on rocks
+      632009 CC0   173s 24b r4.8(5) PLR 25.4/25.4 low  2% corr 0.02 bursts 35 bruno.auzet  cristalin wave
+      546107 CC0   552s 24b r4.8(5) PLR 23.9/23.9 low  0% corr 0.54 bursts  5 Refrain      TEJO_CHRASHING_WAVES.WAV
+      512516 BY    226s 24b r4.8(4) PLR 17.8/18.0 low 13% corr 0.48 bursts  9 jrosin       Seawaves at Pikakari beach
+      459924 BY    254s 16b r4.8(4) PLR 15.2/15.3 low  3% corr 0.65 bursts  0 RTB45        Ballena Beach - Costa Rica
+      855797 CC0   326s 24b r4.8(4) PLR 16.5/17.6 low  4% corr 0.69 bursts  6 Chris.sonido Sea with breaking waves / MAR CON OLAS ROMPI
+      534346 CC0   270s 16b r4.7(7) PLR 18.3/18.4 low 21% corr 0.10 bursts  0 ondercast    Waves, shore, surf
+      471592 CC0   630s 24b r4.7(9) PLR 19.9/20.1 low 35% corr 0.79 bursts  0 ralph.whiteh Dockyard Workers Unloading Fishing Trawler.w
+      721965 CC0   197s 24b r4.7(3) PLR 20.2/21.4 low  8% corr 0.80 bursts 26 richwise     Hurst Castle Beach
+      855803 CC0   298s 24b r4.7(3) PLR 17.5/18.1 low  6% corr 0.56 bursts  0 Chris.sonido Noisy sea shore, waves  / MAR RUIDOSO ORILLA
+      613543 BY    278s 16b r4.1(11) PLR 19.1/20.1 low 12% corr 0.68 bursts 25 RTB45        California Sea Lions - Monterey Bay
+      493968 BY    308s 24b r4.2(4) PLR 16.2/16.5 low 17% corr 0.73 bursts 15 omgbong      Waves Crashing - Monterosso al Mare, Italy 0
+      397593 BY    300s 16b r4.1(9) PLR 19.3/19.7 low 38% corr 0.36 bursts 44 tombenedict  Kua Bay Beach Waves.wav
+PASS  352058 BY    638s 24b r4.2(6) PLR 13.1/13.1 low  2% corr 0.77 bursts  0 pulswelle    North Sea at Night at Farnoe/Denmark
+      459337 BY    356s 16b r4.4(9) PLR 16.0/16.5 low  1% corr 0.80 bursts  4 RTB45        Costa Rica - Pacific Coast Waves
+      540928 BY    618s 24b r4.2(8) PLR 20.3/22.5 low  3% corr 0.88 bursts 47 Federico_Cas sea waves from the shore good.wav
+      277480 CC0   187s 16b r4.6(8) PLR 28.1/28.4 low 98% corr-0.05 bursts 23 lutherclemen Tropical beach_waves on pebbled shore_2.wav
+      693745 CC0   677s 32b r4.6(14) PLR 16.9/17.3 low 12% corr-0.59 bursts  0 composingatn Perfect Ocean
+      120902 BY    245s 24b r4.6(6) PLR 14.0/14.2 low 43% corr 0.62 bursts  0 inchadney    terns.wav
+      275776 BY    160s 16b r4.3(6) PLR 17.0/17.3 low  0% corr 1.00 bursts 55 kwahmah_02   Waves On Stony Beach
+      125225 BY    167s 24b r4.5(2) PLR 26.1/26.4 low 71% corr 0.83 bursts 39 tomtenney    02_Lanes_Island_Water_1_48_24.wav
+      206044 BY    678s 24b r5.0(8) PLR 18.6/19.5 low 53% corr-0.59 bursts  0 Tessa_Elieff Bathing House Rock Surface Close.wav
+PASS  706466 CC0   233s 24b r5.0(6) PLR 14.2/14.7 low  9% corr 0.44 bursts  0 bruno.auzet  strong waves on rocks.wav
+      176617 CC0   244s 16b r4.7(101) PLR 16.6/17.1 low  4% corr 0.53 bursts 14 craiggroshek Seawash (calm) 
+PASS  174763 BY    512s 24b r4.8(135) PLR 13.4/13.9 low  9% corr 0.30 bursts  0 tim.kahn     Pacific Ocean.flac
+      246515 BY    518s 16b r4.6(11) PLR 23.1/24.2 low 72% corr 0.32 bursts 19 kangaroovind Roaring Ocean
+      107007 BY    821s 16b r4.3(19) PLR 20.1/20.3 low 82% corr 1.00 bursts 14 CGEffex      Ocean Ambiance.wav
+      525028 CC0   226s 16b r4.8(6) PLR 17.4/17.8 low 17% corr 0.55 bursts 15 bruno.auzet  waves on rock.wav
+      525029 CC0   169s 16b r4.8(5) PLR 20.6/21.9 low 62% corr 0.61 bursts  5 bruno.auzet  sea from cliff.wav
+      500374 CC0   300s 24b r4.4(13) PLR 19.9/20.4 low  6% corr 0.78 bursts 41 felix.blume  Waves crushing on the rocks, recorded at 1m
+      135805 BY    177s 24b r4.4(9) PLR 17.6/17.9 low  7% corr 0.06 bursts  0 inchadney    waves closeup.WAV
+       78924 BY    224s 16b r4.1(13) PLR 20.6/21.1 low 28% corr 0.57 bursts 15 dobroide     20090827.surf.wav
+      575790 CC0   334s 24b r4.7(7) PLR 15.8/16.0 low 21% corr 0.66 bursts  9 dcomtois     AtlanticOcean1.wav
+      400814 BY   1099s 16b r4.6(8) PLR 14.4/15.0 low  2% corr 0.80 bursts 16 kernowrules  Cornish Beach:  Early Morning
+      831572 CC0   214s 24b r5.0(14) PLR 19.2/19.3 low  3% corr 1.00 bursts 18 ReflektWave  Sea. Surf. Waves
+      854366 BY    337s 24b r5.0(4) PLR 22.3/22.4 low 82% corr 0.57 bursts 17 cesar-gutier Heavy Waves Crashing Against Rocky Cliff - L
+PASS  506445 BY    390s 24b r4.7(3) PLR 14.5/14.6 low 24% corr 0.05 bursts  0 Diegolar     Exterior Caverna de Benavides
+      710860 CC0   157s 24b r4.6(11) PLR 23.1/23.1 low  2% corr 0.02 bursts 43 NapierFreeso Ocean-Close-Up
+      587164 CC0   490s 24b r4.5(13) PLR 18.3/18.4 low 14% corr 0.62 bursts  2 el_boss      Evening Ocean Waves along the Pacific Coast
+      684383 CC0   252s 16b r4.4(7) PLR 17.0/17.6 low 18% corr 0.61 bursts 14 sparxx001    Waves on Rocks with CP water and surf.wav
+      449983 CC0  1313s 24b r3.8(13) PLR 16.9/17.1 low  0% corr 0.84 bursts 14 Worldsday    Breaking Waves at Wrightsville Beach
+      832120 CC0   389s 24b r4.3(6) PLR 23.7/23.8 low 59% corr 0.00 bursts 10 junchang1105 Beach Ambience
+      110694 BY    303s 16b r4.2(3) PLR 17.7/18.2 low  7% corr-0.00 bursts 19 dobroide     20101205.09.surf.wav
+      827367 CC0   304s 24b r4.1(8) PLR 17.4/17.5 low 25% corr 0.73 bursts 15 quehablas    WATRSurf-Zh6_Waves lap at Camboinhas beach, 
+      784171 BY   1382s 24b r4.0(4) PLR 26.0/26.3 low 95% corr 0.85 bursts  5 tim.kahn     WATRSurf_huge waves crash against a rocky sh
+      592114 CC0   160s 16b r4.0(4) PLR 17.0/17.1 low 47% corr 0.60 bursts  1 pablodavilla SEA_WAVES_2020.wav
+      855796 CC0   391s 24b r4.5(2) PLR 19.0/19.4 low  4% corr 0.62 bursts  2 Chris.sonido Waves from the shore / Olas desde la orilla.
+      232030 CC0   271s 24b r2.0(2) PLR 20.4/20.7 low 52% corr 0.15 bursts 27 john1024mb   beachside in hong kong.WAV
+PASS  459336 BY    190s 16b r4.5(2) PLR 11.6/11.6 low  0% corr 0.21 bursts  2 RTB45        Mu Ko Lanta National Marine Park - Thailand
+      711903 CC0   703s 24b r4.5(2) PLR 21.8/23.8 low 32% corr 0.85 bursts  0 black_trilli Cliffside Ocean Waves
+      190682 BY    160s 24b r5.0(2) PLR 15.4/15.5 low  1% corr 0.31 bursts  0 dobroide     20130531_surf.from.cliff.01.wav
+      317430 BY    243s 16b r4.0(2) PLR 16.4/16.8 low  0% corr-0.02 bursts 54 dobroide     20150720_beach.surf.flac
+      543660 BY    269s 16b r1.0(1) PLR 18.2/20.0 low 49% corr 0.77 bursts  0 Morphic__    Helicopter flying over beach
+      102851 BY    176s 16b r0.0(0) PLR 16.3/16.6 low  1% corr 0.00 bursts  0 dobroide     20100803.surf.01.flac
+PASS  550847 BY    435s 16b r5.0(1) PLR 13.7/13.9 low  2% corr 0.62 bursts  0 RTB45        Ano Nuevo Pacific Coast Waves
+198 candidates
+      585623 CC0   181s 24b r5.0(14) PLR 17.3/18.3 low 17% corr 0.87 bursts 30 nickmaysound Felixstowe_beach_waves_close_shotgun_3min_st
+PASS  667010 CC0   843s 24b r5.0(11) PLR 14.6/14.7 low  1% corr 0.86 bursts  1 pulswelle    Baltic Sea II - Zingst/Germany
+      615246 CC0   401s 24b r5.0(9) PLR 16.7/19.0 low  2% corr 0.85 bursts  0 Fenodyrie    sea surf, baltic sea
+      823129 BY    286s 24b r5.0(8) PLR 17.8/19.2 low 52% corr 0.80 bursts  3 enginesoundm Waipatiki Beach 24 August 2025 Tascam dr100m
+      397592 BY    300s 16b r5.0(7) PLR 21.2/21.7 low 41% corr 0.55 bursts 40 tombenedict  Kiholo Bay Rocky Break.wav
+      420476 BY    188s 24b r5.0(6) PLR 25.1/26.7 low 90% corr 0.15 bursts 32 Moisesromao1 Small Waves
+      636893 BY    302s 24b r5.0(5) PLR 17.5/17.6 low 43% corr 0.41 bursts  2 OleTerbijn   Zicatela (Puerto Escondido), Mexico
+      693260 CC0   424s 16b r5.0(5) PLR 22.7/23.3 low  3% corr 1.00 bursts 53 elcandidobol ZOOM0014_Tr1.wav
+      838665 CC0   189s 24b r5.0(5) PLR 22.0/25.1 low  5% corr 0.86 bursts 21 HarmonicMess Sea ​​waves - Beach
+PASS  317414 BY    180s 24b r5.0(3) PLR 12.1/12.3 low  0% corr 0.01 bursts  0 dobroide     20150717_surf.rumble.wav
+      208028 BY    666s 24b r5.0(3) PLR 19.3/21.5 low 12% corr-0.20 bursts  7 Tessa_Elieff Dunstanburgh Castle.wav
+      667786 BY    432s 24b r5.0(3) PLR 19.0/19.6 low  9% corr 0.10 bursts 22 tim.kahn     WATRWave_medium waves breaking at deadman's 
+PASS  826440 CC0   299s 24b r5.0(3) PLR 14.0/14.5 low  6% corr 0.44 bursts  0 RealSquink   Beach Sunrise - Deep Rhythmic Waves Breaking
+      367356 CC0   405s 16b r5.0(3) PLR 25.8/25.8 low  7% corr 0.30 bursts  2 dsound1977   Night Cyprus Sea2
+      540911 BY    284s 24b r5.0(3) PLR 19.1/19.6 low  7% corr 1.00 bursts  2 Federico_Cas sea waves from the hill.wav
+      690477 CC0   306s 24b r5.0(3) PLR 19.3/19.4 low 85% corr 0.46 bursts  0 keng-wai-cha BEACH_REUNION_ISLAND_BACKGROUND.wav
+      400632 BY    301s 24b r4.4(717) PLR 21.1/21.8 low 10% corr 0.85 bursts 26 InspectorJ   Ambience, Seaside Waves, Close, A.wav
+      412308 CC0   298s 24b r4.5(487) PLR 16.8/16.9 low  5% corr 0.28 bursts 12 straget      Big waves hit land.wav
+      241824 CC0   292s 16b r4.7(217) PLR 17.8/18.1 low  4% corr 0.75 bursts 41 haldigital97 waves_1.wav
+      469009 CC0   300s 16b r4.6(369) PLR 18.3/18.3 low  5% corr 0.40 bursts  0 INNORECORDS  Relaxing, Mountains, Rivers, Streams, Runnin
+      425795 CC0   241s 16b r4.7(49) PLR 19.7/19.8 low 17% corr 0.88 bursts 15 ColinMFCoope Seascape.wav
+      328313 CC0   180s 24b r4.6(86) PLR 24.6/25.1 low 67% corr-0.04 bursts  3 felix.blume  Waves from the sea on the beach in Punta All
+      164767 CC0   154s 16b r4.8(43) PLR 15.7/16.0 low 12% corr 0.75 bursts 44 rucisko      ocean waves 01
+      547011 CC0   408s 24b r3.6(36) PLR 14.0/15.3 low 17% corr 0.88 bursts  1 Globofonia   Sea - Waves - Wind.wav
+      353877 CC0   203s 16b r4.2(31) PLR 23.1/27.3 low 38% corr 0.03 bursts  4 OldPueblo    Beach waves, close up.flac
+      827530 CC0   181s 16b r4.7(141) PLR 15.2/15.6 low 19% corr 0.35 bursts 40 YevgVerh     Ocean_coast_04_092025_0659AM
+      320947 BY    320s 16b r4.8(35) PLR 18.3/19.3 low  2% corr 0.84 bursts  7 tripplexis   Baltic Sea - Kolka, Latvia
+      198890 BY   1072s 16b r4.7(20) PLR 21.8/21.9 low  1% corr 0.83 bursts 16 bone666138   Beach Ambience
+      413326 BY    169s 24b r4.9(33) PLR 18.0/18.7 low 30% corr 0.57 bursts 48 flood-mix    Waves crashing close-up with sea foam
+      352356 CC0   165s 16b r4.9(43) PLR 22.4/22.4 low  1% corr 1.00 bursts 38 Alex_hears_t Gentle small waves lapping on shore.wav
+      417797 CC0   720s 16b r4.9(92) PLR 23.1/25.4 low 85% corr 0.34 bursts  5 esh9419      Gentle Ocean Waves Mix (2018)
+      253287 CC0   170s 24b r4.9(45) PLR 18.0/18.3 low 12% corr 0.73 bursts 36 foongaz      AMB_Ext_Seaside_WavesWater_ESP.wav
+      257822 BY    596s 16b r4.7(40) PLR 22.9/25.7 low  2% corr 0.53 bursts 37 RTB45        Jungle Meets Ocean - Pulau Seram, Indonesia
+      670691 CC0   170s 24b r4.8(61) PLR 22.9/24.6 low 20% corr 0.43 bursts  7 zavoronok    Baltic sea Tallinn 21.01 2.wav
+      148461 BY    282s 16b r4.8(19) PLR 17.1/17.6 low  2% corr 0.67 bursts 28 RTB45        Waves on a quiet New Zealand beach.wav
+      457149 CC0   914s 24b r4.4(57) PLR 14.7/15.3 low 26% corr 0.37 bursts  0 Benbojangles Binaural Beach Waves 4.wav
+      185225 CC0   294s 24b r4.9(41) PLR 26.4/27.1 low  3% corr 1.00 bursts 48 deleted_user Gentle sea wash
+      110453 BY    353s 16b r4.6(35) PLR 16.8/17.2 low 20% corr 0.42 bursts 44 naturenutt   SabinePass_0552.wav
+      493982 BY    195s 24b r4.7(18) PLR 17.2/17.7 low 20% corr 0.64 bursts 16 omgbong      Waves Crashing - Monterosso al Mare, Italy 0
+       66046 BY    182s 16b r4.7(19) PLR 18.9/20.2 low 17% corr 0.13 bursts 10 inchadney    Waves.wav
+      786037 CC0   208s 16b r4.7(40) PLR 16.5/16.6 low 12% corr 0.32 bursts  0 huhuertas    sea waves ocean -jan 22-12.37-p.-m._
+      817075 CC0   634s 24b r5.0(40) PLR 16.7/16.8 low 12% corr 0.35 bursts 22 SecureSubset Crashing Waves - Pacific Ocean
+      681374 CC0   215s 24b r4.9(59) PLR 15.7/16.3 low  6% corr 0.66 bursts  3 SKrafft      Waves Close-Up
+PASS  511009 CC0   601s 24b r4.9(17) PLR 13.0/13.2 low 12% corr 0.25 bursts  0 felix.blume  Waves in the sea in the Gulf of Mexico
+      566459 BY    170s 16b r4.9(17) PLR 21.8/21.9 low 23% corr 1.00 bursts 26 simong1006   Rockaway Beach Gentle Waves.wav
+      384110 CC0   600s 24b r4.9(28) PLR 15.0/15.2 low  5% corr 0.76 bursts 39 felix.blume  Waves on the beach in Brazil (Praia dos Anti
+      703429 BY    365s 24b r4.9(14) PLR 22.7/23.4 low 27% corr 0.77 bursts 49 EricBuechel  Malibu.wav
+      500347 CC0   601s 24b r4.9(12) PLR 17.5/18.0 low  7% corr 0.79 bursts 27 felix.blume  Sea waves on the beach in Playa Ancha (Valpa
+      635917 CC0   246s 24b r4.9(34) PLR 21.5/22.1 low  1% corr 0.80 bursts 46 Kinoton      Slow Waves, Stony Beach
+      540914 BY    395s 24b r4.9(11) PLR 17.1/17.2 low  1% corr 1.00 bursts 78 Federico_Cas Sea waves on shore
+      636006 CC0   261s 24b r4.9(10) PLR 21.0/21.1 low  8% corr 0.03 bursts 29 oedipussimus Beach with stones getting moved by waves cot
+      678434 CC0   300s 16b r4.9(10) PLR 17.6/17.9 low 15% corr 0.84 bursts  2 Borgory      Baltic Sea Waves Ostsee Wellen Atmosphere
+      470648 CC0   781s 24b r4.9(36) PLR 18.7/19.2 low 22% corr 0.20 bursts 32 ralph.whiteh Waves On The Beach (Sand Wash).wav
+      796618 CC0   358s 24b r4.9(18) PLR 19.7/19.8 low 15% corr 0.62 bursts 35 fran_marenco Small Caribbean Ocean Waves
+      636552 CC0   179s 24b r4.9(24) PLR 15.2/15.9 low 19% corr 0.16 bursts  0 L.Finck      Ocean-waves-binaural.WAV
+      419128 CC0   285s 64b r4.9(8) PLR 23.0/23.4 low  5% corr 0.39 bursts 35 GirlWithSoun Sea around Sardegna
+      510236 CC0   180s 24b r4.9(31) PLR 17.7/19.2 low  9% corr 0.23 bursts 15 felix.blume  Wave on the beach in Thailand, at 20 meters 
+      827528 CC0   309s 16b r4.8(25) PLR 17.1/17.3 low 70% corr 0.78 bursts 17 YevgVerh     Ocean_coast_02_092025_0659AM
+      607269 CC0  1486s 16b r4.8(18) PLR 23.6/24.0 low  5% corr 0.76 bursts 18 MasoMusic    Keaukaha Beach Tide Pool Waves.wav
+      262593 BY    601s 16b r4.7(43) PLR 17.3/17.9 low 14% corr 0.88 bursts  6 xserra       ocean-LaJolla.wav
+      648858 CC0   214s 24b r4.7(42) PLR 17.3/17.4 low 11% corr 0.17 bursts  2 emainta      Summer Sea Waves Long Version
+      470647 CC0   938s 24b r4.7(49) PLR 17.8/18.8 low  9% corr 0.07 bursts 11 ralph.whiteh Waves On The Beach.wav
+      683527 CC0   902s 24b r4.8(37) PLR 24.7/25.1 low 12% corr 0.58 bursts  3 eqavox       Breezy Beach
+PASS  187139 CC0   240s 16b r4.6(18) PLR 14.9/14.9 low 24% corr 0.79 bursts  2 musicradiocr Sea Waves Splash the Beach on the Isle of Wi
+      153486 BY    210s 24b r4.7(19) PLR 19.9/20.7 low 22% corr 0.19 bursts 54 dobroide     20120501_surf_04.wav
+       66047 BY    186s 16b r4.3(20) PLR 19.7/19.8 low 26% corr 0.16 bursts  8 inchadney    Northsea.wav
+      336694 BY    222s 16b r4.4(11) PLR 13.0/13.2 low 64% corr 0.83 bursts  0 RTB45        Hanakapiai Beach - Na Pali Coast Hawaii
+      322139 CC0   603s 16b r4.5(19) PLR 16.9/16.9 low  1% corr 0.21 bursts  0 indieground  Marée basse / Low tide Sables D'Olonne Franc
+      111002 BY    181s 16b r4.7(20) PLR 17.3/17.7 low 55% corr 0.23 bursts 27 dobroide     20101209.01.ocean.waves.wav
+      614299 CC0   175s 16b r4.6(28) PLR 31.9/31.9 low  1% corr 0.65 bursts 26 TheFlyFishin Gentle waves on a lake
+      111631 BY    417s 24b r4.3(29) PLR 18.4/18.5 low 21% corr 0.49 bursts  7 tim.kahn     waves_jan3_2011.flac
+      432681 BY    659s 24b r4.4(23) PLR 17.7/18.3 low  1% corr 0.74 bursts 42 DylanTheFish Beach Waves, Stereo Ambiance
+      785209 CC0   209s 16b r4.8(6) PLR 15.1/15.1 low 18% corr 0.65 bursts  0 nicola_ariut Parque_Cucao_pacific_ocean_pt2-ZOOM169
+      195292 BY    222s 32b r4.8(22) PLR 17.7/18.1 low  4% corr 0.78 bursts 59 Owl          Ocean waves Ale stenar 2 extreme clarity.wav
+      177698 CC0   270s 24b r4.8(10) PLR 21.5/21.6 low 13% corr 0.52 bursts 43 kyles        Thailand ocean waves crashing on beach nearb
+      447623 CC0   181s 16b r4.8(5) PLR 16.3/16.4 low 39% corr 0.31 bursts  0 Yarmonics    scroby-sands far away waves and wind deep at
+      803330 CC0   900s 16b r4.8(24) PLR 18.4/19.3 low  0% corr 0.59 bursts  7 MamickaBeeGa Ocean Waves - Sounds
+      441155 BY    348s 16b r4.8(9) PLR 19.1/19.1 low 16% corr 0.71 bursts 15 RICHERlandTV Ambi - Scottish Coast
+      730274 CC0   290s 16b r4.8(9) PLR 15.4/15.9 low 19% corr 0.88 bursts 12 HECKFRICKER  Ocean Waves on Rocks, Medium Perspective
+      847909 CC0   235s 24b r4.8(9) PLR 29.7/30.5 low 69% corr 0.70 bursts 40 richwise     Waves crashing into sea wall, Freshwater Bay
+      796671 CC0   260s 24b r4.8(24) PLR 24.3/24.3 low 28% corr 0.64 bursts 15 tonijsstrods Waves Splashing on Baltic Coastline
+      636551 CC0   222s 24b r4.8(16) PLR 18.2/18.7 low  1% corr 0.05 bursts 28 L.Finck      Ocean-waves-binaural-02.WAV
+      852216 CC0   229s 16b r4.8(8) PLR 16.7/17.0 low 19% corr 1.00 bursts  1 thesynesthis Waves crashing against rocks
+      132640 CC0   224s 24b r4.7(15) PLR 25.7/26.4 low 83% corr 0.16 bursts 13 inchadney    the sea.WAV
+       54577 BY    196s 16b r4.2(14) PLR 15.5/15.9 low 18% corr 0.71 bursts  0 digifishmusi Waves On Rocks Tasmania.wav
+      362414 CC0   439s 24b r4.6(19) PLR 22.1/23.8 low 42% corr 0.41 bursts  4 be-steele    Ocean Surf Along the Coast of Maine
+PASS  108602 BY    235s 24b r4.6(14) PLR 14.5/14.5 low 24% corr 0.65 bursts  0 inchadney    ocean waves.WAV
+       91234 CC0   194s 24b r4.6(17) PLR 21.4/22.6 low  1% corr 0.68 bursts 10 lavatorius   ocean waves sea beach close stereo.wav
+      151667 BY    150s 24b r4.6(8) PLR 20.9/22.0 low 73% corr 0.83 bursts  5 Damsteegt    Thai Island Beach II
+      570954 CC0   256s 16b r4.7(20) PLR 20.2/20.3 low 68% corr 1.00 bursts 11 rj13         OceanWaves
+       53493 BY    151s 16b r4.5(12) PLR 18.6/19.0 low  8% corr 0.86 bursts  0 digifishmusi Surf on Rocks.wav
+        9381 BY    164s 16b r4.3(24) PLR 22.4/22.6 low 35% corr 0.22 bursts 12 833-45       spanish_banks_03.flac
+      384217 CC0   264s 24b r4.4(19) PLR 17.3/17.7 low 11% corr 0.56 bursts 34 felix.blume  Waves in the rocks in Brazil (Praia dos Anti
+PASS  436409 CC0  2343s 24b r4.7(23) PLR 12.8/12.9 low  2% corr 0.68 bursts  0 eardeer      incoming tide.wav
+      856286 BY    543s 32b r4.7(24) PLR 19.4/20.0 low  1% corr 0.72 bursts 14 Hear_it_use_ gentle-waves-on-pebble-beach-whitehaven
+      387431 CC0   197s 24b r4.4(10) PLR 19.9/20.0 low  7% corr 0.19 bursts 19 Kinoton      North Sea Beach Waves
+      517866 CC0   150s 16b r4.4(14) PLR 19.6/21.5 low 25% corr 0.67 bursts  1 angelkunev   Black Sea - Shore  (1m distance from water).
+      161697 BY    162s 16b r4.6(16) PLR 15.2/15.6 low 10% corr 0.85 bursts  0 xserra       ocean-1.wav
+      397594 BY    300s 16b r4.5(10) PLR 19.0/19.5 low 12% corr 0.11 bursts 36 tombenedict  Mau U Mae Beach Waves.wav
+      265530 CC0   224s 16b r4.2(9) PLR 21.0/24.2 low 36% corr 0.84 bursts  3 yfjesse      Beach Ambiance
+      240204 BY    194s 16b r3.4(5) PLR 21.5/22.3 low  2% corr 1.00 bursts 53 DANMITCH3LL  Ocean Waves
+      566457 BY    196s 16b r4.2(9) PLR 24.1/24.5 low 18% corr 1.00 bursts  1 simong1006   Staten Island Beach -Lower New York Bay.wav
+      420640 BY    185s 24b r4.8(4) PLR 16.9/17.1 low  4% corr 0.53 bursts 20 Doc Jon      Waves 1.wav
+      188509 CC0   321s 16b r4.8(4) PLR 31.4/31.4 low 85% corr 0.35 bursts  2 Thomas Brude Meer_Fels_dümpelt_Sard.TB.WAV
+PASS  457215 CC0   200s 24b r4.8(4) PLR 12.9/13.0 low 26% corr 0.80 bursts  0 hdmcgehee    Ocean_Gentle_Lapping_Waves_Under_Dock.wav
+      648488 CC0   243s 32b r4.8(4) PLR 17.5/17.6 low 20% corr 0.05 bursts  1 nicoproson   OCEAN Large beach with medium crowd.wav
+      459924 BY    254s 16b r4.8(4) PLR 15.2/15.3 low  3% corr 0.65 bursts  0 RTB45        Ballena Beach - Costa Rica
+      855797 CC0   326s 24b r4.8(4) PLR 16.5/17.6 low  4% corr 0.69 bursts  6 Chris.sonido Sea with breaking waves / MAR CON OLAS ROMPI
+      534346 CC0   270s 16b r4.7(7) PLR 18.3/18.4 low 21% corr 0.10 bursts  0 ondercast    Waves, shore, surf
+      575790 CC0   334s 24b r4.7(7) PLR 15.8/16.0 low 21% corr 0.66 bursts  9 dcomtois     AtlanticOcean1.wav
+      827527 CC0   313s 16b r4.7(17) PLR 20.3/20.4 low 81% corr 0.70 bursts 16 YevgVerh     Ocean_coast_01_092025_0659AM
+      651234 CC0   696s 16b r4.7(19) PLR 31.8/31.9 low 85% corr 0.54 bursts  4 trubalesk    thai-tropics-ocean-surf-calm.flac
+      408686 BY    213s 16b r4.7(18) PLR 16.6/17.5 low 27% corr 0.78 bursts  8 Didgegirl6   Ocean Waves, Seal Rock, Oregon.wav
+      471592 CC0   630s 24b r4.7(9) PLR 19.9/20.1 low 35% corr 0.79 bursts  0 ralph.whiteh Dockyard Workers Unloading Fishing Trawler.w
+      650630 BY    156s 24b r4.7(6) PLR 18.1/19.1 low  7% corr 0.71 bursts  2 dustinsteich Waemok Waves.WAV
+      818830 CC0  1007s 16b r4.7(3) PLR 19.3/19.7 low 38% corr 0.86 bursts  2 Sandy-Ogilvi Rock cove in interdial zone, close waves, di
+      214317 CC0   697s 16b r4.1(7) PLR 19.0/20.4 low 33% corr 0.92 bursts 42 lazymonk     Sea medium - a few waves on rocks
+      645877 BY    180s 24b r4.6(17) PLR 17.1/17.2 low 74% corr 0.41 bursts  1 crosbychris  4th Aug 2022 - New Brighton beach on a Windy
+      676105 BY    282s 24b r4.4(5) PLR 19.8/21.7 low 14% corr 0.89 bursts 51 pulswelle    Ocean, Gran Canaria, Tasarte Beach.wav
+      376872 CC0   740s 16b r4.2(13) PLR 17.1/17.2 low  7% corr 0.67 bursts  7 deepseapro   Ocean Waves on Beach
+      220960 CC0   436s 16b r4.3(7) PLR 15.8/16.5 low 19% corr 0.21 bursts  0 turbostream  Clevedon Sea soundscape2.flac
+      111003 BY    197s 16b r4.5(8) PLR 16.4/17.5 low 32% corr 0.39 bursts  2 dobroide     20101209.02.ocean.waves.wav
+       95949 BY    166s 24b r4.4(9) PLR 22.4/23.7 low 83% corr 0.07 bursts  1 inchadney    Beach at Aarhus bugt.WAV
+      493969 BY    194s 24b r4.6(13) PLR 17.2/17.2 low 17% corr 0.80 bursts 16 omgbong      Waves Crashing - Monterosso al Mare, Italy 0
+      613543 BY    278s 16b r4.1(11) PLR 19.1/20.1 low 12% corr 0.68 bursts 25 RTB45        California Sea Lions - Monterey Bay
+      493968 BY    308s 24b r4.2(4) PLR 16.2/16.5 low 17% corr 0.73 bursts 15 omgbong      Waves Crashing - Monterosso al Mare, Italy 0
+      460230 CC0   193s 24b r4.6(12) PLR 22.1/23.0 low 66% corr 0.47 bursts  5 rucisko      ocean waves 03
+      654442 CC0   435s 24b r5.0(14) PLR 25.2/25.2 low  3% corr-0.01 bursts 20 bruno.auzet  Nearby waves on rocks
+      706469 CC0   179s 24b r5.0(5) PLR 20.1/20.7 low 31% corr 0.22 bursts 14 bruno.auzet  medium wave on rocks.wav
+      620213 CC0   212s 32b r5.0(23) PLR 19.8/20.1 low 18% corr 0.68 bursts 16 uniuniversal Waves_Crashing_Rocks_IT.wav
+      615750 CC0   207s 24b r4.9(26) PLR 18.3/19.7 low 63% corr 0.88 bursts 19 nyoz         Waves crashing on a rocky shore - Reunion Is
+      155641 CC0   180s 24b r4.8(67) PLR 20.3/20.4 low  3% corr 0.71 bursts 31 felix.blume  Ocean waves crushing on the chilean shore. 
+      376055 BY    510s 24b r4.8(10) PLR 15.2/15.4 low 25% corr 0.76 bursts  2 VMan533      starker Wellengang.WAV
+      854741 CC0   809s 24b r4.8(6) PLR 18.1/18.6 low 10% corr 0.46 bursts 32 keng-wai-cha AMB_WATER_WAVES_260506_kengwai_cct
+      654444 CC0   228s 24b r4.8(11) PLR 29.9/29.9 low  4% corr-0.03 bursts 44 bruno.auzet  Ocean's quiet lapping on rocks
+      632009 CC0   173s 24b r4.8(5) PLR 25.4/25.4 low  2% corr 0.02 bursts 35 bruno.auzet  cristalin wave
+      413328 BY    159s 24b r4.5(8) PLR 15.2/15.4 low  2% corr 0.10 bursts  2 flood-mix    Waves crashing on the shore in the mediterra
+      721965 CC0   197s 24b r4.7(3) PLR 20.2/21.4 low  8% corr 0.80 bursts 26 richwise     Hurst Castle Beach
+      323664 BY    182s 16b r4.7(3) PLR 27.3/28.6 low 18% corr 0.53 bursts 33 Phistomefel  Waves in small rocky cavern.flac
+      841778 CC0   519s 16b r4.7(3) PLR 16.1/16.3 low 12% corr 0.66 bursts 16 eccoci       waves - sandspit - 12.10.25
+      737241 BY    161s 24b r4.7(3) PLR 17.9/18.2 low  7% corr 0.35 bursts  1 nathanwolek  WATRWave-close-sizzle-20240223
+      750575 CC0   258s 24b r4.7(3) PLR 18.4/20.1 low 55% corr 1.00 bursts  0 Irmsch       AMBIENCE_BalticSea_autumn_strongWind_distant
+      397593 BY    300s 16b r4.1(9) PLR 19.3/19.7 low 38% corr 0.36 bursts 44 tombenedict  Kua Bay Beach Waves.wav
+PASS  352058 BY    638s 24b r4.2(6) PLR 13.1/13.1 low  2% corr 0.77 bursts  0 pulswelle    North Sea at Night at Farnoe/Denmark
+      459337 BY    356s 16b r4.4(9) PLR 16.0/16.5 low  1% corr 0.80 bursts  4 RTB45        Costa Rica - Pacific Coast Waves
+      540928 BY    618s 24b r4.2(8) PLR 20.3/22.5 low  3% corr 0.88 bursts 47 Federico_Cas sea waves from the shore good.wav
+      277480 CC0   187s 16b r4.6(8) PLR 28.1/28.4 low 98% corr-0.05 bursts 23 lutherclemen Tropical beach_waves on pebbled shore_2.wav
+      693745 CC0   677s 32b r4.6(14) PLR 16.9/17.3 low 12% corr-0.59 bursts  0 composingatn Perfect Ocean
+      275776 BY    160s 16b r4.3(6) PLR 17.0/17.3 low  0% corr 1.00 bursts 55 kwahmah_02   Waves On Stony Beach
+      710860 CC0   157s 24b r4.6(11) PLR 23.1/23.1 low  2% corr 0.02 bursts 43 NapierFreeso Ocean-Close-Up
+      832222 CC0   273s 32b r4.6(5) PLR 24.2/25.1 low 27% corr 0.11 bursts 22 Chmuche      AMBIANCE mer cailloux et petit bouillon - se
+      678433 CC0   290s 16b r4.6(9) PLR 17.1/17.2 low 24% corr 0.78 bursts  6 Borgory      Baltic Sea Waves Ostsee Wellen Atmosphere
+      730170 CC0   418s 24b r4.5(11) PLR 15.2/15.3 low  5% corr 0.33 bursts  1 olius        By the sea
+      587164 CC0   490s 24b r4.5(13) PLR 18.3/18.4 low 14% corr 0.62 bursts  2 el_boss      Evening Ocean Waves along the Pacific Coast
+      835680 CC0   476s 24b r4.4(7) PLR 18.4/19.5 low 17% corr 0.72 bursts 13 vazdaz       Waves Splashing Against Stone Shore
+      125225 BY    167s 24b r4.5(2) PLR 26.1/26.4 low 71% corr 0.83 bursts 39 tomtenney    02_Lanes_Island_Water_1_48_24.wav
+      315759 CC0   240s 16b r4.0(5) PLR 23.5/23.5 low  0% corr 1.00 bursts 16 contramundum Boardwalk.wav
+      449983 CC0  1313s 24b r3.8(13) PLR 16.9/17.1 low  0% corr 0.84 bursts 14 Worldsday    Breaking Waves at Wrightsville Beach
+PASS  459336 BY    190s 16b r4.5(2) PLR 11.6/11.6 low  0% corr 0.21 bursts  2 RTB45        Mu Ko Lanta National Marine Park - Thailand
+      206044 BY    678s 24b r5.0(8) PLR 18.6/19.5 low 53% corr-0.59 bursts  0 Tessa_Elieff Bathing House Rock Surface Close.wav
+PASS  706466 CC0   233s 24b r5.0(6) PLR 14.2/14.7 low  9% corr 0.44 bursts  0 bruno.auzet  strong waves on rocks.wav
+      176617 CC0   244s 16b r4.7(101) PLR 16.6/17.1 low  4% corr 0.53 bursts 14 craiggroshek Seawash (calm) 
+PASS  174763 BY    512s 24b r4.8(135) PLR 13.4/13.9 low  9% corr 0.30 bursts  0 tim.kahn     Pacific Ocean.flac
+      724583 CC0   198s 24b r4.9(18) PLR 19.9/20.1 low 15% corr 0.51 bursts  4 Sacha.Julien Atlantic Ocean Waves Close
+      583062 CC0   180s 24b r4.9(9) PLR 17.7/18.2 low 19% corr 0.43 bursts 27 Profispiesse BG SaSc Turkey Slow Ocean Waves Far Low.wav
+      362300 CC0  1380s 16b r4.9(32) PLR 19.7/19.8 low 10% corr 0.75 bursts 26 kingsrow     2016-10-11-DR-05-Ocean Waves-EDITED.wav
+      525028 CC0   226s 16b r4.8(6) PLR 17.4/17.8 low 17% corr 0.55 bursts 15 bruno.auzet  waves on rock.wav
+      246515 BY    518s 16b r4.6(11) PLR 23.1/24.2 low 72% corr 0.32 bursts 19 kangaroovind Roaring Ocean
+      107007 BY    821s 16b r4.3(19) PLR 20.1/20.3 low 82% corr 1.00 bursts 14 CGEffex      Ocean Ambiance.wav
+      500374 CC0   300s 24b r4.4(13) PLR 19.9/20.4 low  6% corr 0.78 bursts 41 felix.blume  Waves crushing on the rocks, recorded at 1m
+      362299 CC0  1633s 16b r4.8(26) PLR 20.5/21.3 low 22% corr 0.54 bursts 39 kingsrow     2016-10-11-DR-60-Ocean Waves-EDITED.wav
+      135805 BY    177s 24b r4.4(9) PLR 17.6/17.9 low  7% corr 0.06 bursts  0 inchadney    waves closeup.WAV
+       78924 BY    224s 16b r4.1(13) PLR 20.6/21.1 low 28% corr 0.57 bursts 15 dobroide     20090827.surf.wav
+      727487 CC0   326s 16b r4.8(5) PLR 14.0/14.2 low  8% corr-0.01 bursts  0 nicotep      Seaside_TrévouTréguignec
+      399882 CC0   151s 16b r4.8(5) PLR 13.7/13.8 low 93% corr 0.85 bursts  0 silentseason Inside Passage 2.wav
+      525029 CC0   169s 16b r4.8(5) PLR 20.6/21.9 low 62% corr 0.61 bursts  5 bruno.auzet  sea from cliff.wav
+      451530 CC0   184s 24b r4.3(11) PLR 20.9/22.2 low  3% corr 0.75 bursts  3 kyles        waves lake or ocean medium gentle splashing 
+      632207 CC0   818s 24b r5.0(3) PLR 16.3/16.7 low  0% corr 0.85 bursts  3 Sonicquinn   Ambience_Moroccon_Fishing_Village_Ramadan_Kh
+      141537 BY    181s 16b r4.7(3) PLR 21.0/21.8 low 85% corr 0.48 bursts  0 trixoj       Nauset.wav
+      733950 BY    180s 24b r4.7(3) PLR 14.9/15.2 low 21% corr 0.33 bursts  1 nathanwolek  WATRSurf-roar-access-ramp-20200605
+      400814 BY   1099s 16b r4.6(8) PLR 14.4/15.0 low  2% corr 0.80 bursts 16 kernowrules  Cornish Beach:  Early Morning
+      651239 CC0   228s 32b r4.6(10) PLR 19.7/21.0 low  4% corr 0.38 bursts 19 trubalesk    thai-tropics-ocean-surf.wav
+      684383 CC0   252s 16b r4.4(7) PLR 17.0/17.6 low 18% corr 0.61 bursts 14 sparxx001    Waves on Rocks with CP water and surf.wav
+      383925 BY    189s 24b r4.4(8) PLR 15.9/16.2 low  5% corr 0.75 bursts  3 dobroide     20170226_surf.wav
+PASS   68636 BY    168s 16b r3.9(5) PLR 12.9/13.7 low 23% corr 0.85 bursts  0 Rocktopus    heavy surf.aif
+PASS   68637 BY    229s 16b r3.8(8) PLR 12.7/13.0 low 17% corr 0.86 bursts  0 Rocktopus    more heavy surf.wav
+      832120 CC0   389s 24b r4.3(6) PLR 23.7/23.8 low 59% corr 0.00 bursts 10 junchang1105 Beach Ambience
+      784171 BY   1382s 24b r4.0(4) PLR 26.0/26.3 low 95% corr 0.85 bursts  5 tim.kahn     WATRSurf_huge waves crash against a rocky sh
+      592114 CC0   160s 16b r4.0(4) PLR 17.0/17.1 low 47% corr 0.60 bursts  1 pablodavilla SEA_WAVES_2020.wav
+PASS  708976 CC0   161s 32b r3.7(3) PLR 14.0/14.2 low  5% corr 0.80 bursts  0 RdmnPrd      Morning Surf-Incoming Tide-Wildwood NJ
+      111004 BY    182s 16b r3.5(4) PLR 19.1/19.1 low  3% corr-0.00 bursts  4 dobroide     20101209.03.flow.back.wav
+      855796 CC0   391s 24b r4.5(2) PLR 19.0/19.4 low  4% corr 0.62 bursts  2 Chris.sonido Waves from the shore / Olas desde la orilla.
+      232030 CC0   271s 24b r2.0(2) PLR 20.4/20.7 low 52% corr 0.15 bursts 27 john1024mb   beachside in hong kong.WAV
+       57051 BY    232s 16b r5.0(2) PLR 17.4/17.8 low 34% corr 0.43 bursts  6 NoiseCollect wavesfakestereo2.wav
+      190682 BY    160s 24b r5.0(2) PLR 15.4/15.5 low  1% corr 0.31 bursts  0 dobroide     20130531_surf.from.cliff.01.wav
+      711903 CC0   703s 24b r4.5(2) PLR 21.8/23.8 low 32% corr 0.85 bursts  0 black_trilli Cliffside Ocean Waves
+      577325 CC0   330s 24b r5.0(2) PLR 17.9/18.6 low 21% corr 0.53 bursts 34 TRP          Waves, Atlantic ocean, surf, crashes, close 
+      317430 BY    243s 16b r4.0(2) PLR 16.4/16.8 low  0% corr-0.02 bursts 54 dobroide     20150720_beach.surf.flac
+114 candidates
+PASS  667010 CC0   843s 24b r5.0(11) PLR 14.6/14.7 low  1% corr 0.86 bursts  1 pulswelle    Baltic Sea II - Zingst/Germany
+      437620 CC0   181s 16b r5.0(10) PLR 22.5/24.3 low 44% corr 0.59 bursts  7 d4v1n        ravens at beach
+      615246 CC0   401s 24b r5.0(9) PLR 16.7/19.0 low  2% corr 0.85 bursts  0 Fenodyrie    sea surf, baltic sea
+      167407 BY    596s 24b r5.0(3) PLR 16.6/16.6 low 15% corr 0.23 bursts 51 dobroide     20121014_surf_closeup_06.flac
+      167403 BY    185s 24b r5.0(3) PLR 18.3/18.3 low 20% corr 0.27 bursts 34 dobroide     20121014_surf_05.wav
+PASS  317414 BY    180s 24b r5.0(3) PLR 12.1/12.3 low  0% corr 0.01 bursts  0 dobroide     20150717_surf.rumble.wav
+PASS  826440 CC0   299s 24b r5.0(3) PLR 14.0/14.5 low  6% corr 0.44 bursts  0 RealSquink   Beach Sunrise - Deep Rhythmic Waves Breaking
+      703429 BY    365s 24b r4.9(14) PLR 22.7/23.4 low 27% corr 0.77 bursts 49 EricBuechel  Malibu.wav
+      253287 CC0   170s 24b r4.9(45) PLR 18.0/18.3 low 12% corr 0.73 bursts 36 foongaz      AMB_Ext_Seaside_WavesWater_ESP.wav
+      470648 CC0   781s 24b r4.9(36) PLR 18.7/19.2 low 22% corr 0.20 bursts 32 ralph.whiteh Waves On The Beach (Sand Wash).wav
+      352356 CC0   165s 16b r4.9(43) PLR 22.4/22.4 low  1% corr 1.00 bursts 38 Alex_hears_t Gentle small waves lapping on shore.wav
+      413326 BY    169s 24b r4.9(33) PLR 18.0/18.7 low 30% corr 0.57 bursts 48 flood-mix    Waves crashing close-up with sea foam
+      111000 BY    362s 16b r4.9(7) PLR 17.1/17.2 low  0% corr 0.00 bursts 18 dobroide     20101208.04.ensenada.surf.wav
+      412308 CC0   298s 24b r4.5(487) PLR 16.8/16.9 low  5% corr 0.28 bursts 12 straget      Big waves hit land.wav
+      241824 CC0   292s 16b r4.7(217) PLR 17.8/18.1 low  4% corr 0.75 bursts 41 haldigital97 waves_1.wav
+      425795 CC0   241s 16b r4.7(49) PLR 19.7/19.8 low 17% corr 0.88 bursts 15 ColinMFCoope Seascape.wav
+      547011 CC0   408s 24b r3.6(36) PLR 14.0/15.3 low 17% corr 0.88 bursts  1 Globofonia   Sea - Waves - Wind.wav
+      353877 CC0   203s 16b r4.2(31) PLR 23.1/27.3 low 38% corr 0.03 bursts  4 OldPueblo    Beach waves, close up.flac
+      827530 CC0   181s 16b r4.7(141) PLR 15.2/15.6 low 19% corr 0.35 bursts 40 YevgVerh     Ocean_coast_04_092025_0659AM
+      148461 BY    282s 16b r4.8(19) PLR 17.1/17.6 low  2% corr 0.67 bursts 28 RTB45        Waves on a quiet New Zealand beach.wav
+      457149 CC0   914s 24b r4.4(57) PLR 14.7/15.3 low 26% corr 0.37 bursts  0 Benbojangles Binaural Beach Waves 4.wav
+      167405 BY    381s 24b r4.0(17) PLR 20.6/20.9 low 33% corr 0.46 bursts 22 dobroide     20121014_surf_distant_08.flac
+       18802 BY    292s 16b r3.9(66) PLR 22.7/23.0 low 45% corr 0.05 bursts  8 Bram         2006_04_13_sea_at_empuria_brava.wav
+      470647 CC0   938s 24b r4.7(49) PLR 17.8/18.8 low  9% corr 0.07 bursts 11 ralph.whiteh Waves On The Beach.wav
+PASS  187139 CC0   240s 16b r4.6(18) PLR 14.9/14.9 low 24% corr 0.79 bursts  2 musicradiocr Sea Waves Splash the Beach on the Isle of Wi
+      153486 BY    210s 24b r4.7(19) PLR 19.9/20.7 low 22% corr 0.19 bursts 54 dobroide     20120501_surf_04.wav
+      336694 BY    222s 16b r4.4(11) PLR 13.0/13.2 low 64% corr 0.83 bursts  0 RTB45        Hanakapiai Beach - Na Pali Coast Hawaii
+      111002 BY    181s 16b r4.7(20) PLR 17.3/17.7 low 55% corr 0.23 bursts 27 dobroide     20101209.01.ocean.waves.wav
+      614299 CC0   175s 16b r4.6(28) PLR 31.9/31.9 low  1% corr 0.65 bursts 26 TheFlyFishin Gentle waves on a lake
+      827528 CC0   309s 16b r4.8(25) PLR 17.1/17.3 low 70% corr 0.78 bursts 17 YevgVerh     Ocean_coast_02_092025_0659AM
+      607269 CC0  1486s 16b r4.8(18) PLR 23.6/24.0 low  5% corr 0.76 bursts 18 MasoMusic    Keaukaha Beach Tide Pool Waves.wav
+      447623 CC0   181s 16b r4.8(5) PLR 16.3/16.4 low 39% corr 0.31 bursts  0 Yarmonics    scroby-sands far away waves and wind deep at
+      730274 CC0   290s 16b r4.8(9) PLR 15.4/15.9 low 19% corr 0.88 bursts 12 HECKFRICKER  Ocean Waves on Rocks, Medium Perspective
+      847909 CC0   235s 24b r4.8(9) PLR 29.7/30.5 low 69% corr 0.70 bursts 40 richwise     Waves crashing into sea wall, Freshwater Bay
+      772321 CC0   316s 24b r4.8(4) PLR 21.1/21.1 low 12% corr 0.62 bursts 18 CalebLopez   The sea scrapes Lima's rocky coastline
+      703428 CC0   190s 24b r4.8(4) PLR 22.7/24.2 low 82% corr 0.13 bursts 15 ilmari_frees 2023-09-23-thames-waves.wav
+      459924 BY    254s 16b r4.8(4) PLR 15.2/15.3 low  3% corr 0.65 bursts  0 RTB45        Ballena Beach - Costa Rica
+      855797 CC0   326s 24b r4.8(4) PLR 16.5/17.6 low  4% corr 0.69 bursts  6 Chris.sonido Sea with breaking waves / MAR CON OLAS ROMPI
+      534346 CC0   270s 16b r4.7(7) PLR 18.3/18.4 low 21% corr 0.10 bursts  0 ondercast    Waves, shore, surf
+      827527 CC0   313s 16b r4.7(17) PLR 20.3/20.4 low 81% corr 0.70 bursts 16 YevgVerh     Ocean_coast_01_092025_0659AM
+      651234 CC0   696s 16b r4.7(19) PLR 31.8/31.9 low 85% corr 0.54 bursts  4 trubalesk    thai-tropics-ocean-surf-calm.flac
+      408686 BY    213s 16b r4.7(18) PLR 16.6/17.5 low 27% corr 0.78 bursts  8 Didgegirl6   Ocean Waves, Seal Rock, Oregon.wav
+      432681 BY    659s 24b r4.4(23) PLR 17.7/18.3 low  1% corr 0.74 bursts 42 DylanTheFish Beach Waves, Stereo Ambiance
+       54577 BY    196s 16b r4.2(14) PLR 15.5/15.9 low 18% corr 0.71 bursts  0 digifishmusi Waves On Rocks Tasmania.wav
+      362414 CC0   439s 24b r4.6(19) PLR 22.1/23.8 low 42% corr 0.41 bursts  4 be-steele    Ocean Surf Along the Coast of Maine
+      167404 BY    152s 24b r4.2(4) PLR 18.3/18.4 low 20% corr 0.23 bursts 46 dobroide     20121014_surf_04.wav
+PASS  108602 BY    235s 24b r4.6(14) PLR 14.5/14.5 low 24% corr 0.65 bursts  0 inchadney    ocean waves.WAV
+      570954 CC0   256s 16b r4.7(20) PLR 20.2/20.3 low 68% corr 1.00 bursts 11 rj13         OceanWaves
+       53493 BY    151s 16b r4.5(12) PLR 18.6/19.0 low  8% corr 0.86 bursts  0 digifishmusi Surf on Rocks.wav
+      517866 CC0   150s 16b r4.4(14) PLR 19.6/21.5 low 25% corr 0.67 bursts  1 angelkunev   Black Sea - Shore  (1m distance from water).
+      240204 BY    194s 16b r3.4(5) PLR 21.5/22.3 low  2% corr 1.00 bursts 53 DANMITCH3LL  Ocean Waves
+      566457 BY    196s 16b r4.2(9) PLR 24.1/24.5 low 18% corr 1.00 bursts  1 simong1006   Staten Island Beach -Lower New York Bay.wav
+      676105 BY    282s 24b r4.4(5) PLR 19.8/21.7 low 14% corr 0.89 bursts 51 pulswelle    Ocean, Gran Canaria, Tasarte Beach.wav
+      376872 CC0   740s 16b r4.2(13) PLR 17.1/17.2 low  7% corr 0.67 bursts  7 deepseapro   Ocean Waves on Beach
+      220960 CC0   436s 16b r4.3(7) PLR 15.8/16.5 low 19% corr 0.21 bursts  0 turbostream  Clevedon Sea soundscape2.flac
+      111003 BY    197s 16b r4.5(8) PLR 16.4/17.5 low 32% corr 0.39 bursts  2 dobroide     20101209.02.ocean.waves.wav
+      733950 BY    180s 24b r4.7(3) PLR 14.9/15.2 low 21% corr 0.33 bursts  1 nathanwolek  WATRSurf-roar-access-ramp-20200605
+      693745 CC0   677s 32b r4.6(14) PLR 16.9/17.3 low 12% corr-0.59 bursts  0 composingatn Perfect Ocean
+      710860 CC0   157s 24b r4.6(11) PLR 23.1/23.1 low  2% corr 0.02 bursts 43 NapierFreeso Ocean-Close-Up
+      400814 BY   1099s 16b r4.6(8) PLR 14.4/15.0 low  2% corr 0.80 bursts 16 kernowrules  Cornish Beach:  Early Morning

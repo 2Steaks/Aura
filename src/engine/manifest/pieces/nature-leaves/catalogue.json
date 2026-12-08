@@ -1,0 +1,34 @@
+{
+  "$comment": "Written by tools/manifest-player/import-piece.py from soundscape-skills' catalogue. Do not edit.",
+  "sample_rate": 48000,
+  "assets": [
+    {
+      "id": "fs-104485",
+      "path": "field-recording/fs-104485.wav",
+      "sha256": "d1e3d58d888e0ad522b68ba2d825f265eee4935e62441fff352b6512c9c6ae06",
+      "origin": "field-recording",
+      "description": "Wind In Woodland.wav",
+      "tags": ["freesound", "wind", "nature-wind"],
+      "licence": {
+        "type": "CC-BY",
+        "attribution": "Benboncan (Freesound)",
+        "source_url": "https://freesound.org/s/104485/"
+      },
+      "technical": {
+        "duration_s": 426.897,
+        "sample_rate": 96000,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -1.81,
+        "noise_floor_dbfs": -31.4,
+        "integrated_lufs": -20.8
+      },
+      "quality": {
+        "issues": [],
+        "notes": "Freesound original, downloaded 2026-12-07 for nature-wind. Whole take (strong wind in deciduous woodland, NT4 in a blimp, 96 kHz): gusts swing 10 s levels -32 to -20 dB, PLR up to 17 dB, <150 Hz 9-19%."
+      },
+      "frames": 20491048
+    }
+  ]
+}

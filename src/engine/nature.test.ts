@@ -20,6 +20,7 @@ import {
 } from '../testing/audio-assertions.ts';
 import { maxSampleDifference } from '../testing/engine-helpers.ts';
 import { at, offlineContext } from '../testing/render-harness.ts';
+import { testPieceFetch } from '../testing/recorded.ts';
 import { saveRender } from '../testing/wav.ts';
 import {
   createEngine,
@@ -30,9 +31,11 @@ import {
   AVAILABLE_NATURE_SOURCES,
   MODE_DEFINITIONS,
   NATURE_GRID,
+  natureRecordings,
   PRESETS,
   type Engine,
   type EngineOptions,
+  type ModeDefinition,
   type NatureBlend,
   type NatureSourceId,
 } from './index.ts';
@@ -54,9 +57,19 @@ const MAX_NATURE_HIGH_BAND_SHARE = 0.15;
  * shape nature too (ADR 0021), so calibrating in one Mode keeps the sources level with each
  * other in it. Deep Focus tempers a few sources; their expected loudness allows for that.
  */
+/** The sources that play a recording (ADR 0029) in these renders. */
+const RECORDED = new Set(Object.keys(natureRecordings()));
 const DEEP_FOCUS_TRIMS: Readonly<Partial<Record<NatureSourceId, number>>> =
   MODE_DEFINITIONS['deep-focus'].natureTrimDb;
-const temperDb = (id: Available) => DEEP_FOCUS_TRIMS[id] ?? 0;
+/**
+ * A recorded source (ADR 0029) is calibrated in Relax, the one Mode Nature plays in (2026-12-01):
+ * Relax's guardrail and tilt take more out of real rain's top end than out of synthesis, so a
+ * recording levelled in Deep Focus would sit about 2 dB under its neighbours there.
+ */
+const RELAX: ModeDefinition = MODE_DEFINITIONS.relax;
+const RELAX_TRIMS: Readonly<Partial<Record<NatureSourceId, number>>> = RELAX.natureTrimDb ?? {};
+const temperDb = (id: Available) =>
+  (RECORDED.has(id) ? RELAX_TRIMS[id] : DEEP_FOCUS_TRIMS[id]) ?? 0;
 
 const SOURCES = [
   'birds',
@@ -86,6 +99,11 @@ interface RenderOptions {
   readonly modes?: EngineOptions['modes'];
   readonly seed?: number;
   readonly presets?: EngineOptions['presets'];
+  /**
+   * Play the recorded sources as shipped (ADR 0029). Default false: every source synthesised, so
+   * tests of the bus itself (blend, release, Mode changes) render deterministically.
+   */
+  readonly recorded?: boolean;
   readonly setup?: (engine: Engine, context: OfflineAudioContext) => void;
 }
 
@@ -96,6 +114,7 @@ async function render(
     seed = SEED,
     modes = MODE_DEFINITIONS,
     presets = PRESETS,
+    recorded = false,
     setup = () => {},
   }: RenderOptions = {},
 ): Promise<{ rendered: AudioBuffer; engine: Engine }> {
@@ -107,7 +126,10 @@ async function render(
     presets,
     modes,
     disableWorklets: !worklets,
+    ...(recorded ? {} : { natureRecordings: {} }),
   });
+  // A recorded source (ADR 0029) plays its piece's recordings from the dev server.
+  engine.setPieceFetch(testPieceFetch);
   setup(engine, context);
   engine.start();
   return { rendered: await context.startRendering(), engine };
@@ -121,16 +143,25 @@ function soloRender(id: Available) {
   let pending = solos.get(id);
   if (!pending) {
     pending = render(id === 'thunder' ? 120 : 60, {
-      setup: (each) => natureOnly(each).setNature(solo(id)),
+      recorded: true,
+      setup: (each) => {
+        if (RECORDED.has(id)) each.setMode('relax');
+        natureOnly(each).setNature(solo(id));
+      },
     });
     solos.set(id, pending);
   }
   return pending;
 }
 
-function assertHealthyNature(rendered: AudioBuffer): void {
+/**
+ * Not clicks for a recording: real rain and fire are full of transients the detector takes for
+ * clicks (a big drop near the mic rises over ten samples to 20 dB over the bed). The player's
+ * joins are held click-free in `player.test.ts`, the bus's in `recorded-source.test.ts`.
+ */
+function assertHealthyNature(rendered: AudioBuffer, recorded = false): void {
   assertNumericallyClean(rendered);
-  assertNoClicks(rendered);
+  if (!recorded) assertNoClicks(rendered);
   assertNoSilence(rendered, { from: 0.5 });
   assertPeakBelow(rendered, 1);
   assertSpectralBalance(rendered, { high: { max: MAX_NATURE_HIGH_BAND_SHARE } }, STEADY);
@@ -164,7 +195,7 @@ describe.each(SOURCES)('%s on its own', (id) => {
   });
 
   it('is healthy and gentle: clean, click-free, never silent, dark enough, mono-safe', () => {
-    assertHealthyNature(rendered);
+    assertHealthyNature(rendered, RECORDED.has(id));
   });
 
   if (id === 'thunder') {
@@ -178,8 +209,10 @@ describe.each(SOURCES)('%s on its own', (id) => {
   } else {
     it('sits at the shared nature loudness', () => {
       const lufs = integratedLoudness(rendered, STEADY) - temperDb(id);
-      expect(lufs).toBeGreaterThan(SOURCE_LOUDNESS.min);
-      expect(lufs).toBeLessThan(SOURCE_LOUDNESS.max);
+      // A recorded source is levelled by NATURE_RECORDING_GAIN_DB (recordings.ts): this says by how much.
+      const off = `${id} at ${lufs.toFixed(2)} LUFS: ${(-22 - lufs).toFixed(1)} dB from −22`;
+      expect(lufs, off).toBeGreaterThan(SOURCE_LOUDNESS.min);
+      expect(lufs, off).toBeLessThan(SOURCE_LOUDNESS.max);
     });
   }
 });
@@ -203,7 +236,7 @@ describe('how each source moves', () => {
     expect(movement.wind).toBeLessThan(14);
   });
 
-  it('leaves swish with the gusts: more movement than wind, never static', () => {
+  it('the windy forest gusts: more movement than wind, never static', () => {
     expect(movement.leaves).toBeGreaterThan(4);
     expect(movement.leaves).toBeLessThan(20);
   });
@@ -246,19 +279,23 @@ describe('how the Mode tempers nature', () => {
   });
 });
 
-describe.each(['rain', 'bonfire'] as const)('%s on the fallback path, without worklets', (id) => {
-  it('sounds as healthy, at the same loudness', async () => {
-    const { rendered, engine } = await render(30, {
-      worklets: false,
-      setup: (each) => natureOnly(each).setNature(solo(id)),
+// The synthesised sources that run in the nature worklet; rain and the brook are recordings (ADR 0029).
+describe.each(['bonfire', 'crickets'] as const)(
+  '%s on the fallback path, without worklets',
+  (id) => {
+    it('sounds as healthy, at the same loudness', async () => {
+      const { rendered, engine } = await render(30, {
+        worklets: false,
+        setup: (each) => natureOnly(each).setNature(solo(id)),
+      });
+      expect(engine.getState().worklets).toBe('fallback');
+      assertHealthyNature(rendered);
+      const lufs = integratedLoudness(rendered, STEADY) - temperDb(id);
+      expect(lufs).toBeGreaterThan(SOURCE_LOUDNESS.min);
+      expect(lufs).toBeLessThan(SOURCE_LOUDNESS.max);
     });
-    expect(engine.getState().worklets).toBe('fallback');
-    assertHealthyNature(rendered);
-    const lufs = integratedLoudness(rendered, STEADY) - temperDb(id);
-    expect(lufs).toBeGreaterThan(SOURCE_LOUDNESS.min);
-    expect(lufs).toBeLessThan(SOURCE_LOUDNESS.max);
-  });
-});
+  },
+);
 
 describe('the blend', () => {
   it('reproduces from the same Seed: exactly on the fallback, within −100 dBFS on the worklet', async () => {
@@ -274,20 +311,23 @@ describe('the blend', () => {
     expect(await twice(true)).toBeLessThan(1e-5);
   });
 
-  it('follows a drag across the grid without a click or a jolt', async () => {
+  it('follows a drag across the grid without a jolt', async () => {
+    // From the brook, the steadiest source (a recording, ADR 0029: its loudness moves 1.6 dB
+    // over an hour), down to wind. Not clicks: the detector takes water's transients for them;
+    // the bus's drags are held click-free in nature/recorded-source.test.ts and on synthesis by
+    // the release and Mode-change tests below.
     const { rendered, engine } = await render(40, {
+      recorded: true,
       setup: (each, context) => {
-        natureOnly(each).setNature(solo('rain', 0.9));
-        // A slow drag from rain, across the storm cell, to wind, in small steps.
+        natureOnly(each).setNature(solo('brook', 0.9));
         for (let step = 1; step <= 40; step++) {
           const p = step / 40;
-          at(context, 12 + p * 8, () => each.setNature({ x: 1 - 0.5 * p, y: 0.5 * p, level: 0.9 }));
+          at(context, 12 + p * 8, () => each.setNature({ x: 0.5, y: 0.5 * p, level: 0.9 }));
         }
       },
     });
-    await saveRender(rendered, `nature-drag-rain-to-wind-seed-${SEED}`);
+    await saveRender(rendered, `nature-drag-brook-to-wind-seed-${SEED}`);
     assertNumericallyClean(rendered);
-    assertNoClicks(rendered);
     assertNoLoudnessJump(rendered, 3, STEADY);
     expect(engine.getState().nature.weights.wind).toBeCloseTo(1, 12);
   });
@@ -299,7 +339,7 @@ describe('the blend', () => {
   it('releases a source a few seconds after the marker leaves it, silently', async () => {
     const { rendered, engine } = await render(30, {
       setup: (each, context) => {
-        natureOnly(each).setNature(solo('rain'));
+        natureOnly(each).setNature(solo('crickets'));
         at(context, 10, () => each.setNature(solo('wind')));
       },
     });
@@ -344,26 +384,26 @@ describe('nature alongside the engine', () => {
   it('carries on through a Mode change, under the music', async () => {
     const { rendered, engine } = await render(40, {
       setup: (each, context) => {
-        each.setNature(solo('rain', 0.8));
+        each.setNature(solo('crickets', 0.8));
         at(context, 10, () => each.setMode('relax'));
       },
     });
     assertNumericallyClean(rendered);
     assertNoClicks(rendered);
-    expect(engine.getState().nature.sounding).toEqual(['rain']);
-    expect(engine.getState().nature.blend).toEqual(solo('rain', 0.8));
+    expect(engine.getState().nature.sounding).toEqual(['crickets']);
+    expect(engine.getState().nature.blend).toEqual(solo('crickets', 0.8));
   });
 });
 
 describe('a designed nature Soundscape (ADR 0024)', () => {
   const designed = designedPreset(
     {
-      id: 'test-stream',
+      id: 'test-fireside',
       category: 'relax',
-      title: 'Test stream',
-      icon: 'brook',
-      description: 'A stream with birds over it.',
-      nature: { mix: { brook: 1, birds: 0.5 }, level: 1 },
+      title: 'Test fireside',
+      icon: 'bonfire',
+      description: 'A fire with birds about it.',
+      nature: { mix: { bonfire: 1, birds: 0.5 }, level: 1 },
       gainDb: 0,
     },
     flagshipPreset('relax'),
@@ -384,8 +424,8 @@ describe('a designed nature Soundscape (ADR 0024)', () => {
     const { nature, preset } = engine.getState();
     expect(preset).toBe(designed.id);
     expect(nature.scene).toEqual(designed.nature);
-    expect(nature.weights).toEqual(sceneWeights({ brook: 1, birds: 0.5 }));
-    expect([...nature.sounding].sort()).toEqual(['birds', 'brook']);
+    expect(nature.weights).toEqual(sceneWeights({ bonfire: 1, birds: 0.5 }));
+    expect([...nature.sounding].sort()).toEqual(['birds', 'bonfire']);
     // The listener's blend is kept, for when they leave.
     expect(nature.blend).toEqual(solo('waves'));
   });
