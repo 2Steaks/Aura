@@ -34,6 +34,10 @@
     "ocean-13.plan.json",
     "ocean-7-window.plan.json",
     "ocean-7.plan.json",
+    "quiet-orbit-endless-20261208-cycle.plan.json",
+    "quiet-orbit-endless-20261208.plan.json",
+    "quiet-orbit-endless-7-cycle.plan.json",
+    "quiet-orbit-endless-7.plan.json",
     "rainfall-20261204-cycle.plan.json",
     "rainfall-20261204.plan.json",
     "rainfall-42-cycle.plan.json",
@@ -71,6 +75,10 @@
     "nature-leaves": {
       "revision": 3,
       "aura_studio_commit": "85d9d920ad15b0df34b2ff7252776ad47f7e0ffd"
+    },
+    "quiet-orbit-endless": {
+      "revision": 6,
+      "aura_studio_commit": "52c49ae"
     }
   }
 }

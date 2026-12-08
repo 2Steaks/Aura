@@ -1,0 +1,81 @@
+{
+  "format": "soundscape-plan/1",
+  "engine_decisions_version": 2,
+  "manifest_id": "quiet-orbit-endless",
+  "revision": 6,
+  "seed": 20261208,
+  "sample_rate": 48000,
+  "duration": {
+    "mode": "endless",
+    "cycle_s": 240
+  },
+  "window": {
+    "from_s": 210,
+    "to_s": 270
+  },
+  "constants": {
+    "segment_s": 60.0,
+    "segment_xfade_s": 10.0,
+    "ref_rms": 0.1
+  },
+  "assets": {
+    "quiet-orbit-voice-real-v3": {
+      "frames": 11520000,
+      "source_sample_rate": 48000,
+      "segments": []
+    }
+  },
+  "layers": {
+    "texture-voice": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": 0.0,
+        "segments": [
+          [100, 170, 0.0, 0.5, "s-curve"],
+          [180, 235, 0.5, 0.0, "s-curve"]
+        ]
+      },
+      "drift": null,
+      "segments": [
+        {
+          "index": 3,
+          "start_s": 180.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "quiet-orbit-voice-real-v3",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 1.0000000034693672
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "start_s": 240.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "quiet-orbit-voice-real-v3",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 1.0000000034693672
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

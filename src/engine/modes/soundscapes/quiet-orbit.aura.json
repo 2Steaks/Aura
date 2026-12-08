@@ -1,0 +1,19 @@
+{
+  "$comment": "Compiled by npm run soundscape from soundscapes/quiet-orbit/recipe.json. Edit that, not this.",
+  "id": "quiet-orbit",
+  "category": "adhd",
+  "title": "Quiet Orbit",
+  "icon": "noise",
+  "description": "A real chant and three-voice ohm, swinging from side to side.",
+  "gainDb": 0,
+  "bed": {
+    "from": "silent"
+  },
+  "piece": {
+    "id": "quiet-orbit-endless",
+    "gainDb": 0,
+    "labels": {
+      "texture-voice": "Chant and ohm"
+    }
+  }
+}

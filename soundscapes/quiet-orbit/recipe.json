@@ -1,0 +1,19 @@
+{
+  "id": "quiet-orbit",
+  "category": "adhd",
+  "title": "Quiet Orbit",
+  "icon": "noise",
+  "description": "A real chant and three-voice ohm, swinging from side to side.",
+  "gainDb": 0,
+  "bed": {
+    "from": "silent"
+  },
+  "piece": {
+    "id": "quiet-orbit-endless",
+    "gainDb": 0,
+    "labels": {
+      "texture-voice": "Chant and ohm"
+    }
+  },
+  "iconBrief": "a soft ring turning slowly, with a voice crossing it"
+}

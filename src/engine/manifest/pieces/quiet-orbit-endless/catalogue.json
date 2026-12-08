@@ -1,0 +1,33 @@
+{
+  "$comment": "Written by tools/manifest-player/import-piece.py from a aura-studio package. Do not edit.",
+  "sample_rate": 48000,
+  "assets": [
+    {
+      "id": "quiet-orbit-voice-real-v3",
+      "path": "library/quiet-orbit-voice-real-v3.wav",
+      "sha256": "f9664889391b05ba3329a3dc5bc033a00c34fdf2718ee287c59fb9c627fd61b5",
+      "origin": "library",
+      "description": "Quiet Orbit voice rev 3: real chant + 3-voice ohm, 6 s stereo swing width 0.9, 240 s",
+      "tags": ["voice", "vocal", "chant", "ohm", "real", "spatial"],
+      "licence": {
+        "type": "CC-BY",
+        "attribution": "chant.mp3 by christislord (https://freesound.org/s/482679/) and 01 Ohm 3 voices.wav by ellenmentor (https://freesound.org/s/395402/), CC BY 4.0",
+        "source_url": "https://freesound.org/s/482679/"
+      },
+      "technical": {
+        "duration_s": 240.0,
+        "sample_rate": 48000,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -1.61,
+        "noise_floor_dbfs": -23.3,
+        "integrated_lufs": -17.6
+      },
+      "quality": {
+        "issues": ["machine-tone", "looped-upload"]
+      },
+      "frames": 11520000
+    }
+  ]
+}
