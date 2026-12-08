@@ -123,6 +123,18 @@ describe('decision port', () => {
     const mid = d.driftAt('bed-forest-air', 12.5 * period);
     const [a, b] = [d.driftPoint('bed-forest-air', 12), d.driftPoint('bed-forest-air', 13)];
     expect(mid).toBeCloseTo((a + b) / 2, 12);
+    // The scheduled gain is the automation plus drift; the player calls this same method.
+    expect(d.layerGainDb('bed-forest-air', 12.5 * period)).toBeCloseTo(
+      d.gainDb('bed-forest-air', 12.5 * period) + (1 / 2) * mid,
+      12,
+    );
+    // Its optional cache holds only the two points the curve needs.
+    const points = new Map<number, number>();
+    expect(d.layerGainDb('bed-forest-air', 12.5 * period, points)).toBeCloseTo(
+      d.layerGainDb('bed-forest-air', 12.5 * period),
+      12,
+    );
+    expect(points.size).toBe(2);
   });
 
   it('lists the segments a window overlaps', () => {

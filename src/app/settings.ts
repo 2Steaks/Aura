@@ -10,11 +10,11 @@ import {
   MODE_IDS,
   MOVED_PRESETS,
   PULSE_STYLES,
-  PRESETS,
   type MacroId,
   type ModeId,
 } from '../engine/index.ts';
 import { detectPlatform, type Platform } from './settings-screen/background.ts';
+import { SOUNDSCAPE_CATALOGUE, type SoundscapeCatalogue } from './soundscape-catalogue.ts';
 
 export type VisualisationSetting = 'full' | 'dim' | 'off';
 
@@ -149,18 +149,25 @@ const pick = <T extends string>(value: unknown, options: readonly T[], fallback:
 
 /** Anything stored, made safe: unknown or out-of-range values fall back to the defaults. */
 /** The stored per-category choices, keeping only Presets that still exist in that category. */
-function chosenSoundscapes(stored: unknown): Partial<Record<ModeId, string>> {
+function chosenSoundscapes(
+  stored: unknown,
+  catalogue: SoundscapeCatalogue,
+): Partial<Record<ModeId, string>> {
   const chosen: Partial<Record<ModeId, string>> = {};
   if (typeof stored !== 'object' || stored === null) return chosen;
   for (const [mode, id] of Object.entries(stored as Record<string, unknown>)) {
-    if (PRESETS.some((each) => each.id === id && each.mode === mode)) {
+    const preset = catalogue.byId(typeof id === 'string' ? id : null);
+    if (preset && preset.mode === mode) {
       chosen[mode as ModeId] = id as string;
     }
   }
   return chosen;
 }
 
-export function readSettings(stored: unknown): UiSettings {
+export function readSettings(
+  stored: unknown,
+  catalogue: SoundscapeCatalogue = SOUNDSCAPE_CATALOGUE,
+): UiSettings {
   const raw = (typeof stored === 'object' && stored !== null ? stored : {}) as Record<
     string,
     unknown
@@ -208,7 +215,7 @@ export function readSettings(stored: unknown): UiSettings {
   ) as Record<string, unknown>;
   return {
     mode: pick(raw.mode, MODE_IDS, d.mode),
-    soundscapes: chosenSoundscapes(raw.soundscapes),
+    soundscapes: chosenSoundscapes(raw.soundscapes, catalogue),
     macros,
     beat,
     volume: clamp(raw.volume, 0, 1, d.volume),
@@ -261,6 +268,7 @@ export function readSettings(stored: unknown): UiSettings {
  */
 function createSettings(
   initial: UiSettings,
+  catalogue: SoundscapeCatalogue,
   persist: (settings: UiSettings) => void = () => {},
 ): SettingsRepository {
   let settings = initial;
@@ -268,7 +276,7 @@ function createSettings(
   return {
     load: () => settings,
     save(next) {
-      settings = readSettings(next);
+      settings = readSettings(next, catalogue);
       persist(settings);
       for (const listener of listeners) listener();
     },
@@ -279,8 +287,11 @@ function createSettings(
   };
 }
 
-export function createMemorySettings(initial: Partial<UiSettings> = {}): SettingsRepository {
-  return createSettings(readSettings({ ...DEFAULT_UI_SETTINGS, ...initial }));
+export function createMemorySettings(
+  initial: Partial<UiSettings> = {},
+  catalogue: SoundscapeCatalogue = SOUNDSCAPE_CATALOGUE,
+): SettingsRepository {
+  return createSettings(readSettings({ ...DEFAULT_UI_SETTINGS, ...initial }, catalogue), catalogue);
 }
 
 /** Where versions before the Local Store kept these settings (carried over, then removed). */

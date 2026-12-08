@@ -1,14 +1,13 @@
 import {
   createEngine,
   createRandomSource,
-  PRESETS,
   loadEngineWorklets,
   MODE_DEFINITIONS,
-  SOUNDSCAPES,
 } from '../engine/index.ts';
 import { loadBeatSamples } from './beat-samples.ts';
 import { loadNoiseBed } from './noise-bed.ts';
 import { loadRecorded } from './recorded.ts';
+import { SOUNDSCAPE_CATALOGUE, type SoundscapeCatalogue } from './soundscape-catalogue.ts';
 
 /** Where piece recordings are served from: an R2 bucket's public domain, or the app itself. */
 const PIECES_BASE_URL: string = ((base: string) => (base.endsWith('/') ? base : `${base}/`))(
@@ -41,14 +40,16 @@ interface AudioSessionNavigator {
   audioSession?: { type: string };
 }
 
-export function createLiveEngineHost(): EngineHost {
+export function createLiveEngineHost(
+  catalogue: SoundscapeCatalogue = SOUNDSCAPE_CATALOGUE,
+): EngineHost {
   return createEngineHost<AudioContext>({
     signals: browserSignals(),
     // The lock screen's play: never a flagship, which nobody chooses (2026-12-07).
-    resumable: (preset) => SOUNDSCAPES.some((each) => each.id === preset),
+    resumable: (preset) => catalogue.isOffered(preset),
     // The lock screen: the Soundscape, with the Mode and AURA beneath.
     describe(snapshot) {
-      const shown = nowPlaying(snapshot, snapshot.mode);
+      const shown = nowPlaying(snapshot, snapshot.mode, catalogue);
       return { title: shown.soundscape, artist: `${shown.modeName} · AURA` };
     },
     openContext() {
@@ -64,7 +65,7 @@ export function createLiveEngineHost(): EngineHost {
     createEngine(context, seed) {
       // The designed Modes and their flagship Presets: Deep Focus (the default Mode) plays its
       // flagship Soundscape and evolves through its Scenes.
-      const library = { context, presets: PRESETS, modes: MODE_DEFINITIONS };
+      const library = { context, presets: catalogue.presets, modes: MODE_DEFINITIONS };
       const engine = createEngine(
         seed === null ? library : { ...library, random: createRandomSource(seed) },
       );

@@ -57,14 +57,12 @@ export {
   PIECE_START_RANGE_S,
   type Piece,
   type PieceBank,
-  type PieceChunk,
   type PieceFetch,
-  type PieceRecording,
   type PieceLayerSetting,
-  type PieceFile,
   type PieceLayerState,
   type PieceState,
 } from './manifest/player.ts';
+export type { PieceChunk, PieceFile, PieceRecording } from './manifest/piece-package.ts';
 export { PIECES, type ImportedPiece } from './manifest/pieces.ts';
 export {
   NOISE_BEDS,

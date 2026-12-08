@@ -3,13 +3,7 @@
  * controls, 0–1, mapped onto one of its Parameters within a checked range. The value is
  * remembered per Preset, and applied as an override whenever that Preset starts.
  */
-import {
-  PRESETS,
-  type ColourAxis,
-  type EngineSnapshot,
-  type ModePreset,
-} from '../../engine/index.ts';
-import type { EngineHost } from '../engine-host.ts';
+import type { ColourAxis, EngineSnapshot, ModePreset } from '../../engine/index.ts';
 import type { SettingsRepository } from '../settings.ts';
 
 export type ColourControl = NonNullable<ModePreset['colour']>;
@@ -17,9 +11,10 @@ export type ColourControl = NonNullable<ModePreset['colour']>;
 /** The slider's centre: the design's own colour. */
 export const DESIGNED_COLOUR = 0.5;
 
-export function colourControlFor(presetId: string | null | undefined): ColourControl | null {
-  if (!presetId) return null;
-  return PRESETS.find((each) => each.id === presetId)?.colour ?? null;
+export function colourControlFor(
+  soundscape: Pick<ModePreset, 'colour'> | null | undefined,
+): ColourControl | null {
+  return soundscape?.colour ?? null;
 }
 
 /** Slider to Parameter, linear in each half: its centre is the design's own value. */
@@ -61,24 +56,4 @@ export function depthOf(
   const override = engine?.overrides.parameters[depth.parameter];
   if (override !== undefined) return toSlider(depth, override);
   return settings.load().depths[presetId] ?? DESIGNED_COLOUR;
-}
-
-/**
- * The remembered colour onto the engine for the Preset now playing, unless it already holds
- * one (a favourite brings its own). The design's centre isn't applied: untouched, the colour
- * keeps its slow drift.
- */
-export function applyRememberedColour(audio: EngineHost, settings: SettingsRepository): void {
-  const engine = audio.getState().engine;
-  const control = colourControlFor(engine?.preset);
-  if (!engine?.preset || !control) return;
-  if (engine.overrides.parameters[control.parameter] !== undefined) return;
-  const saved = settings.load();
-  const remembered = saved.colours[engine.preset];
-  if (remembered !== undefined)
-    audio.setParameter(control.parameter, toParameter(control, remembered));
-  const depth = saved.depths[engine.preset];
-  if (control.depth && depth !== undefined) {
-    audio.setParameter(control.depth.parameter, toParameter(control.depth, depth));
-  }
 }

@@ -16,6 +16,7 @@ import {
   type SettingsRepository,
   type UiSettings,
 } from './settings.ts';
+import { SOUNDSCAPE_CATALOGUE, type SoundscapeCatalogue } from './soundscape-catalogue.ts';
 
 export interface StorageService {
   status(): Promise<StoreStatus>;
@@ -75,16 +76,17 @@ export async function createStoreSettings(
   store: PersonalisationStore,
   storage: StorageService,
   legacy: Storage | null = legacyStorage(),
+  catalogue: SoundscapeCatalogue = SOUNDSCAPE_CATALOGUE,
 ): Promise<SettingsRepository> {
   let settings: UiSettings = DEFAULT_UI_SETTINGS;
   try {
     const stored = await store.preferences();
     if (stored !== undefined) {
-      settings = readSettings(stored);
+      settings = readSettings(stored, catalogue);
     } else {
       const old = legacy?.getItem(SETTINGS_KEY) ?? null;
       if (old !== null) {
-        settings = readSettings(JSON.parse(old));
+        settings = readSettings(JSON.parse(old), catalogue);
         await store.putPreferences(settings);
         legacy?.removeItem(SETTINGS_KEY);
       }
@@ -96,7 +98,7 @@ export async function createStoreSettings(
   return {
     load: () => settings,
     save(next) {
-      settings = readSettings(next);
+      settings = readSettings(next, catalogue);
       for (const listener of listeners) listener();
       store.putPreferences(settings).catch((error: unknown) => storage.report(error));
     },

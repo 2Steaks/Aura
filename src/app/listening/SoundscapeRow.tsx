@@ -5,7 +5,8 @@
  */
 import type { ModeId, ModePreset } from '../../engine/index.ts';
 import { SoundscapeIcon } from '../components/icons.tsx';
-import { CATEGORY_ICONS, MODE_COPY, soundscapeName } from '../copy.ts';
+import { CATEGORY_ICONS, MODE_COPY } from '../copy.ts';
+import { useCatalogue } from '../services.ts';
 import styles from './SoundscapeRow.module.css';
 
 interface SoundscapeRowProps {
@@ -18,12 +19,13 @@ interface SoundscapeRowProps {
 }
 
 export function SoundscapeRow({ mode, soundscapes: offered, current, onPlay }: SoundscapeRowProps) {
+  const catalogue = useCatalogue();
   const soundscapes = offered.filter((each) => each.mode === mode);
   if (soundscapes.length === 0) return null;
   return (
     <ul className={styles.row} aria-label={`${MODE_COPY[mode].name} Soundscapes`}>
       {soundscapes.map((preset) => {
-        const name = soundscapeName(preset);
+        const name = catalogue.nameOf(preset);
         return (
           <li key={preset.id}>
             <button

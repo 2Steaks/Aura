@@ -15,6 +15,7 @@ import {
   MODE_DEFINITIONS,
   type Engine,
   type EngineSnapshot,
+  type ModePreset,
   type OutputLevel,
 } from '../../engine/index.ts';
 
@@ -36,19 +37,19 @@ export interface FakeEngine extends Engine {
 const SAMPLE_RATE = 48_000;
 
 /** The real engine the fake wraps: on a silent context, with the app's library. */
-export function createSilentEngine(seed: number): Engine {
+export function createSilentEngine(seed: number, presets: readonly ModePreset[] = PRESETS): Engine {
   // One second long, never rendered: the context's clock stays at 0.
   const context = new OfflineAudioContext(2, SAMPLE_RATE, SAMPLE_RATE);
   return createEngine({
     context,
     random: createRandomSource(seed),
-    presets: PRESETS,
+    presets,
     modes: MODE_DEFINITIONS,
   });
 }
 
-export function createFakeEngine(seed = 1): FakeEngine {
-  const real = createSilentEngine(seed);
+export function createFakeEngine(seed = 1, presets: readonly ModePreset[] = PRESETS): FakeEngine {
+  const real = createSilentEngine(seed, presets);
   const calls: RecordedCall[] = [];
   let overrides: Partial<EngineSnapshot> = {};
   let level: OutputLevel | null = null;

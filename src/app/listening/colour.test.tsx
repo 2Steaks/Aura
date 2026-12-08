@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { renderApp, until } from '../testing/render-app.tsx';
+import { SOUNDSCAPE_CATALOGUE } from '../soundscape-catalogue.ts';
 import { colourControlFor, toParameter, toSlider } from './colour.ts';
 
 const COLOUR = 'organic-noise.brightness';
@@ -53,7 +54,7 @@ describe('Colour (Coloured noise)', () => {
   });
 
   it('maps its centre to the design and its ends to the checked range', () => {
-    const control = colourControlFor('deep-focus.soft-noise');
+    const control = colourControlFor(SOUNDSCAPE_CATALOGUE.byId('deep-focus.soft-noise'));
     if (!control) throw new Error('No Colour control.');
     expect(toParameter(control, 0)).toBe(0);
     expect(toParameter(control, 0.5)).toBe(0.5);

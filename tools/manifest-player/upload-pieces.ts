@@ -26,6 +26,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { loadPiecePackage, type PieceFile } from '../../src/engine/manifest/piece-package.ts';
 
 const ROOT = join(import.meta.dirname, '../..');
 const DESIGNED = join(ROOT, 'src/engine/modes/soundscapes');
@@ -35,12 +36,6 @@ const AUDIO = join(ROOT, 'public');
 const INDEX = 'pieces/index.json';
 const WRANGLER = ['--yes', 'wrangler@4'];
 const IMMUTABLE = 'public, max-age=31536000, immutable';
-
-interface PieceFile {
-  readonly url: string;
-  readonly sha256: string;
-  readonly bytes: number;
-}
 
 function fail(message: string): never {
   console.error(`\n✗ ${message}`);
@@ -65,11 +60,17 @@ export function playedFiles(): PieceFile[] {
       }),
   );
   const pieces = [...ids].flatMap((id) => {
-    const list = JSON.parse(readFileSync(join(PIECES, id, 'files.json'), 'utf8')) as {
-      draft: boolean;
-      files: PieceFile[];
-    };
-    return list.draft ? [] : list.files;
+    const folder = join(PIECES, id);
+    const read = (name: string) => JSON.parse(readFileSync(join(folder, `${name}.json`), 'utf8'));
+    const loaded = loadPiecePackage(id, {
+      manifest: read('manifest'),
+      catalogue: read('catalogue'),
+      files: read('files'),
+    });
+    if (!loaded.piece) {
+      fail(`pieces/${id}: ${loaded.problems.join('; ')}`);
+    }
+    return loaded.piece.draft ? [] : loaded.piece.files;
   });
   // The rendered noise beds (ADR 0031), on demand like Nature's recordings.
   const beds = existsSync(BEDS)

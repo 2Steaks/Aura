@@ -6,6 +6,13 @@
  * Preset (`designed.ts`, which refuses an unknown one) and in the tests.
  */
 import { NATURE_SOURCES, type NatureScene, type NatureSourceId } from '../../nature/grid.ts';
+import {
+  PACKAGE_MAX_DESCRIPTION_LENGTH,
+  PACKAGE_MAX_GAIN_DB,
+  PACKAGE_MAX_PIECE_GAIN_DB,
+  PACKAGE_MAX_TITLE_LENGTH,
+  PACKAGE_SLUG,
+} from '../../manifest/package-contract.ts';
 import type { ModeId } from '../mode.ts';
 
 /** The listener's categories and the Mode each plays in. */
@@ -86,9 +93,9 @@ export interface DesignedSoundscape {
   readonly controls?: readonly string[];
 }
 
-export const MAX_TITLE_LENGTH = 32;
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const MAX_GAIN_DB = 6;
+export const MAX_TITLE_LENGTH = PACKAGE_MAX_TITLE_LENGTH;
+const SLUG = new RegExp(PACKAGE_SLUG);
+const MAX_GAIN_DB = PACKAGE_MAX_GAIN_DB;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -119,7 +126,8 @@ export function designedProblems(value: unknown): string[] {
     problems.push(`title is empty or longer than ${MAX_TITLE_LENGTH}`);
   }
   if (typeof value.icon !== 'string' || value.icon.length === 0) problems.push('icon is missing');
-  if (!text(value.description, 240)) problems.push('description is empty or too long');
+  if (!text(value.description, PACKAGE_MAX_DESCRIPTION_LENGTH))
+    problems.push('description is empty or too long');
   const gain = value.gainDb;
   if (typeof gain !== 'number' || !Number.isFinite(gain) || Math.abs(gain) > MAX_GAIN_DB) {
     problems.push(`gainDb is not within ±${MAX_GAIN_DB}`);
@@ -219,8 +227,11 @@ export function designedProblems(value: unknown): string[] {
     if (!isRecord(piece) || typeof piece.id !== 'string' || !SLUG.test(piece.id)) {
       problems.push('piece.id is not a slug');
     } else {
-      if (piece.gainDb !== undefined && !(isFinite(piece.gainDb) && Math.abs(piece.gainDb) <= 24)) {
-        problems.push('piece.gainDb is not within ±24');
+      if (
+        piece.gainDb !== undefined &&
+        !(isFinite(piece.gainDb) && Math.abs(piece.gainDb) <= PACKAGE_MAX_PIECE_GAIN_DB)
+      ) {
+        problems.push(`piece.gainDb is not within ±${PACKAGE_MAX_PIECE_GAIN_DB}`);
       }
       if (piece.labels !== undefined) {
         if (!isRecord(piece.labels)) problems.push('piece.labels is not an object');
