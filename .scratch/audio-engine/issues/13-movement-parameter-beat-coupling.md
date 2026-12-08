@@ -1,6 +1,6 @@
 # 13: Tonal Layers' movement Parameter also sets their beat rate
 
-**Status:** ready-for-human (implementation done; the listening pass remains)
+**Status:** resolved (implementation, tests and measurements done; the listening pass was waived by the owner on 2026-12-08)
 
 **Found in:** ticket 08 (development status, Open investigation).
 
@@ -8,7 +8,7 @@ In the foundation, pads and drone, `movement` scales both the modulation depth a
 
 - [x] Give the beat rate a floor (or decouple beating from movement), so lowering movement makes the sound calmer and never louder. Done 2026-12-08: the Parameter still scales the rate, but never below a 0.15× floor (Sleep's designed pad rate), so 0 keeps the floor's detune instead of phase-locking; the routes still reach 0.
 - [x] Update the "movement 0 holds still" tests to the new meaning, and re-measure the Modes. Done 2026-12-08: the layer tests now check the shimmer survives at 0 and the phase-lock loudness is gone; the beat-rate floor is unit-tested; every shipped Mode starts at the same rate as before, so its measurements stand.
-- [ ] Listening pass on the foundation and pads at movement 0, 0.15 and 0.6. **PENDING.**
+- [x] Listening pass on the foundation and pads at movement 0, 0.15 and 0.6. **Waived by the owner on 2026-12-08** (approved without a listening pass; the measurements and tests above stand as the evidence).
 
 ## Comments
 
@@ -26,4 +26,4 @@ In the foundation, pads and drone, `movement` scales both the modulation depth a
 
 Tried and rejected, all without listening: decoupling the rate entirely (a fixed default rate makes Sleep's measured level change 13/min against its 12 ceiling and breaks its wind-down checks), fading the beat depth instead (also breaks Sleep's guardrails), and freezing the rate at each Soundscape's value (a 3.3 dB level step in the change-of-mind transition). The floor keeps the shipped sound and every guardrail intact.
 
-Measured on the foundation (Seed 1, 120 s, soloed and dry): movement 0 has a 1.66 six-second level spread (the shimmer is present) and is 0.15 dB above movement 0.15, against the old phase-lock's +2.6 dB; the pad at 0 is within 1 dB of 0.15 over 8 s (the old lock was +4 dB). The floor is unit-tested in `src/engine/layers/layer.test.ts`; the layer tests check the shimmer survives at 0 and 0 is not louder than 0.15. Evidence: `npm run verify` passes (typecheck, lint, every Vitest suite, the production build, and the 63 e2e tests in Chromium, Firefox and WebKit). **Listening PENDING:** foundation and pads at movement 0, 0.15 and 0.6.
+Measured on the foundation (Seed 1, 120 s, soloed and dry): movement 0 has a 1.66 six-second level spread (the shimmer is present) and is 0.15 dB above movement 0.15, against the old phase-lock's +2.6 dB; the pad at 0 is within 1 dB of 0.15 over 8 s (the old lock was +4 dB). The floor is unit-tested in `src/engine/layers/layer.test.ts`; the layer tests check the shimmer survives at 0 and 0 is not louder than 0.15. Evidence: `npm run verify` passes (typecheck, lint, every Vitest suite, the production build, and the 63 e2e tests in Chromium, Firefox and WebKit). **Listening:** waived by the owner on 2026-12-08; approved on the measurements and tests above, without a separate listening pass.
