@@ -65,7 +65,8 @@ npx playwright install firefox webkit      # optional: cross-browser end-to-end 
 | `npm run test:renders` | Saves every test render as a 32-bit float WAV in `renders/` for listening |
 | `npm run audition` | Renders each Mode's flagship for critical listening, with measurements |
 | `npm run audit` | The slow QA audit: full sweeps, the build and every end-to-end suite |
-| `npm run soundscape -- <manifest.json>` | Compiles and renders a Soundscape designed with the nature-soundscape-designer skill (ADR 0024) |
+| `npm run import-piece -- <piece>.aura.zip` | Imports a piece from soundscape-skills, AURA's studio: data, recipe, fixtures, levelling, comparison and verify, in one step (ADR 0030) |
+| `npm run soundscape -- soundscapes/<id>` | Compiles, renders and levels an imported Soundscape's recipe |
 
 Add `?dev` to the address (`http://localhost:5173/?dev`) for the developer view, which shows the engine's state and every control.
 

@@ -1,5 +1,5 @@
 /**
- * The Pulse's recorded hits (ADR 0022): the files `tools/beat-samples/` made, as the browser
+ * The Pulse's recorded hits (ADR 0022): the files soundscape-skills' `tools/aura/beat-samples/` made, as the browser
  * decodes them, and the bank's choices of strength and pitch.
  */
 import { describe, expect, it } from 'vitest';

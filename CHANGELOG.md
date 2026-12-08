@@ -7,6 +7,7 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 ## [Unreleased]
 
 ### Changed
+- **Pieces arrive from soundscape-skills as one package** (ADR 0030), for whoever builds AURA: `npm run import-piece -- <piece>.aura.zip` imports, checks, levels, compares and verifies in one step, with the words and icon chosen in the studio. AURA no longer makes sound: the tools that rendered the beat's hits and recorded sets moved to soundscape-skills, and the `aura-studio` skill is that repo's. Nothing changes for the listener.
 - **Nothing plays until you choose a Soundscape.** Each category shows its Soundscapes as tiles; tap one to play it. Play, Sound controls and Save as favourite appear once a Soundscape is chosen in the category you're looking at, and each category remembers its choice. A category with no Soundscapes (Sleep and ADHD, for now) shows nothing to play. Switching category while playing moves to that category's chosen Soundscape, or fades out if it has none. The lock screen's play resumes only a chosen Soundscape.
 - **Leaves becomes Windy forest:** the synthesised leaves are gone; the cell now plays a real recording of strong wind through a deciduous wood, gusting as it was recorded.
 - **Rain and crickets swap places on the Nature grid.** Rain is now bottom centre (between the bonfire and the waves) and crickets top right (beside the brook and thunder). Nature still opens on rain; a marker you had already placed stays where it was, so it now sits on whatever is there.

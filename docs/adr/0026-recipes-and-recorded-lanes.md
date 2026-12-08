@@ -2,6 +2,8 @@
 Status: accepted
 ---
 
+> Amended by [ADR 0030](./0030-aura-only-imports-sound.md): the makers, their tools and the `aura-studio` skill moved to soundscape-skills; recipes arrive with imported pieces.
+
 # Recipes and recorded lanes: one route from any request to the app
 
 AURA had two authoring paths that didn't meet: nature scenes compiled from a manifest (ADR 0024),

@@ -1,18 +1,18 @@
 /**
- * The soundscape tool (ADR 0024, ADR 0026):
- * `npm run soundscape -- <soundscapes/<id>/ | manifest.json> [--listen] [--seconds N]`.
+ * The soundscape tool (ADR 0026, ADR 0030):
+ * `npm run soundscape -- soundscapes/<id>/ [--listen] [--seconds N]`.
  *
- * Takes a recipe folder (`recipe.json`, and the nature manifest it names, if any) or, as before,
- * a bare nature-soundscape-designer manifest with an `extensions.aura` block.
+ * Takes a recipe folder (`recipe.json`), as `npm run import-piece` writes it. Sound is designed and
+ * made in soundscape-skills, never here (ADR 0030): a recipe naming a nature manifest (`nature`), or
+ * a bare designer manifest, is refused.
  *
- * 1. Checks any Composition Manifest with the nature-soundscape-designer skill's checker (when
- *    the skill is installed; AURA_SOUNDSCAPE_SKILL points elsewhere).
+ * 1. (Retired: the nature-soundscape-designer skill's checker; nature arrives as recorded pieces,
+ *    ADR 0029.)
  * 2. Compiles into `src/engine/modes/soundscapes/<id>.aura.json`, the file the app plays, saying
  *    which manifest layers play as which AURA source and what can't play yet.
  * 3. Renders it through AURA's own engine, its recordings loaded
  *    (`src/audition/soundscape-preview.test.ts`), to `renders/soundscape-<id>.wav`; levels it
- *    with its Mode (writing the gain back into the recipe's `gainDb`, or the manifest's
- *    `extensions.aura.gainDb`) and prints what it measures. A name the engine doesn't know (a
+ *    with its Mode (writing the gain back into the recipe's `gainDb`) and prints what it measures. A name the engine doesn't know (a
  *    Layer, Pulse Style or kit, recorded set) fails the render with what it is.
  * 4. With `--listen`, plays the render (macOS `afplay`).
  *
@@ -20,20 +20,13 @@
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { basename, dirname, join, relative } from 'node:path';
+import { basename, join, relative } from 'node:path';
 import { SOUNDSCAPE_ICON_NAMES } from '../../src/app/components/soundscape-icons.ts';
-import {
-  compileManifest,
-  compileRecipe,
-  presetIdOf,
-} from '../../src/engine/modes/soundscapes/compile.ts';
+import { compileRecipe, presetIdOf } from '../../src/engine/modes/soundscapes/compile.ts';
 
 const ROOT = join(import.meta.dirname, '../..');
 const OUT_DIR = join(ROOT, 'src/engine/modes/soundscapes');
 const MAX_LEVELLING_PASSES = 2;
-const SKILL =
-  process.env.AURA_SOUNDSCAPE_SKILL ?? join(homedir(), '.claude/skills/nature-soundscape-designer');
 
 /** Write JSON as the repo formats it, so a compile leaves `npm run lint` clean. */
 function save(path: string, value: unknown): void {
@@ -55,7 +48,7 @@ const listen = args.includes('--listen');
 const secondsAt = args.indexOf('--seconds');
 const seconds = secondsAt >= 0 ? Number(args[secondsAt + 1]) : 120;
 if (!target) {
-  fail('usage: npm run soundscape -- <soundscapes/<id>/ | manifest.json> [--listen] [--seconds N]');
+  fail('usage: npm run soundscape -- soundscapes/<id>/ [--listen] [--seconds N]');
 }
 if (!existsSync(target)) fail(`nothing at ${target}`);
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>;
@@ -64,34 +57,21 @@ const recipePath = statSync(target).isDirectory()
   ? join(target, 'recipe.json')
   : basename(target) === 'recipe.json'
     ? target
-    : null;
-const recipe = recipePath ? read(recipePath) : null;
-if (recipePath && !recipe) fail(`no recipe at ${recipePath}`);
-const manifestPath = recipePath
-  ? typeof recipe?.nature === 'string'
-    ? join(dirname(recipePath), recipe.nature)
-    : null
-  : target;
-if (manifestPath && !existsSync(manifestPath)) fail(`no nature manifest at ${manifestPath}`);
-const source = recipePath ?? target;
+    : fail(
+        `${target} is not a recipe: sound is made in soundscape-skills and imported (npm run import-piece, ADR 0030)`,
+      );
+if (!existsSync(recipePath)) fail(`no recipe at ${recipePath}`);
+const recipe = read(recipePath);
+if (recipe.nature !== undefined) {
+  fail(
+    'a recipe names a nature manifest: nature arrives as recorded pieces from soundscape-skills (ADR 0029, ADR 0030)',
+  );
+}
+const source = recipePath;
 if (!(seconds >= 20 && seconds <= 1800)) fail('--seconds is 20–1800');
 
-// 1. The skill's own checks: schema, references, ecology, repetition risks.
-const checker = join(SKILL, 'scripts/check-manifest.mjs');
-if (!manifestPath) {
-  // A recipe without a nature scene: nothing for the skill's checker.
-} else if (existsSync(checker)) {
-  console.log('Checking the manifest with the nature-soundscape-designer skill…');
-  const checked = spawnSync(process.execPath, [checker, manifestPath], { stdio: 'inherit' });
-  if (checked.status !== 0) fail('the manifest has errors (above)');
-} else {
-  console.log(`(The skill's checker isn't at ${checker}: skipping its checks.)`);
-}
-
 // 2. Compile.
-const compiled = recipe
-  ? compileRecipe(recipe, manifestPath ? read(manifestPath) : undefined)
-  : compileManifest(read(target));
+const compiled = compileRecipe(recipe);
 for (const note of compiled.notes) console.log(`  · ${note}`);
 const problems = [...compiled.problems];
 const icon = compiled.file?.icon;
@@ -126,7 +106,7 @@ for (const lane of file.recorded ?? []) {
 }
 
 // 3. Render through AURA's engine, levelling it with its Mode: when it misses the target,
-// write the measured gain back into the manifest and the file, and render again.
+// write the measured gain back into the recipe and the file, and render again.
 interface Measured {
   wav: string;
   lufs: number;
@@ -161,13 +141,7 @@ for (let pass = 0; !measured.levelled && pass < MAX_LEVELLING_PASSES; pass++) {
   console.log(
     `  ${measured.lufs} LUFS, target ${measured.target.min} to ${measured.target.max}: levelling (gainDb ${measured.gainDb} → ${measured.suggestedGainDb})`,
   );
-  if (recipePath) {
-    save(recipePath, { ...read(recipePath), gainDb: measured.suggestedGainDb });
-  } else {
-    const manifest = read(target) as { extensions: { aura: Record<string, unknown> } };
-    manifest.extensions.aura.gainDb = measured.suggestedGainDb;
-    save(target, manifest);
-  }
+  save(recipePath, { ...read(recipePath), gainDb: measured.suggestedGainDb });
   save(out, { ...written, gainDb: measured.suggestedGainDb });
   measured = render();
 }

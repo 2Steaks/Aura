@@ -1,0 +1,134 @@
+{
+  "format": "soundscape-plan/1",
+  "engine_decisions_version": 2,
+  "manifest_id": "warm-chords-birdsong-endless",
+  "revision": 2,
+  "seed": 7,
+  "sample_rate": 48000,
+  "duration": {
+    "mode": "endless",
+    "cycle_s": 240
+  },
+  "window": {
+    "from_s": 210,
+    "to_s": 270
+  },
+  "constants": {
+    "segment_s": 60.0,
+    "segment_xfade_s": 10.0,
+    "ref_rms": 0.1
+  },
+  "assets": {
+    "cedar-mill-morning": {
+      "frames": 12000000,
+      "source_sample_rate": 48000,
+      "segments": []
+    },
+    "fs-741334": {
+      "frames": 13768162,
+      "source_sample_rate": 48000,
+      "segments": []
+    }
+  },
+  "layers": {
+    "bed-warm-chords": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": -14.0,
+        "segments": []
+      },
+      "drift": null,
+      "segments": [
+        {
+          "index": 3,
+          "start_s": 180.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "cedar-mill-morning",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 0.9752918317400703
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "start_s": 240.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "cedar-mill-morning",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 0.9752918317400703
+            }
+          ]
+        }
+      ]
+    },
+    "texture-garden-birds": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": -32.0,
+        "segments": [
+          [120, 170, -32.0, -30, "s-curve"],
+          [180, 230, -30, -32, "s-curve"]
+        ]
+      },
+      "drift": null,
+      "segments": [
+        {
+          "index": 3,
+          "start_s": 180.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-741334",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 8640000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 4.873116208415697
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "start_s": 240.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-741334",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 4.873116208415697
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

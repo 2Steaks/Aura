@@ -1,0 +1,95 @@
+{
+  "format": "soundscape-plan/1",
+  "engine_decisions_version": 2,
+  "manifest_id": "nature-leaves",
+  "revision": 3,
+  "seed": 2032,
+  "sample_rate": 48000,
+  "duration": {
+    "mode": "endless",
+    "cycle_s": 1800
+  },
+  "window": {
+    "from_s": 1770,
+    "to_s": 1830
+  },
+  "constants": {
+    "segment_s": 60.0,
+    "segment_xfade_s": 10.0,
+    "ref_rms": 0.1
+  },
+  "assets": {
+    "fs-104485": {
+      "frames": 20491048,
+      "source_sample_rate": 96000,
+      "segments": []
+    }
+  },
+  "layers": {
+    "bed-forest": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": -14.0,
+        "segments": []
+      },
+      "drift": {
+        "depth_db": 1,
+        "period_s": 137.47148306851102,
+        "points": [
+          {
+            "k": 12,
+            "value": 0.7448694575210641
+          },
+          {
+            "k": 13,
+            "value": 0.7084672490729473
+          },
+          {
+            "k": 14,
+            "value": -0.5565927849094201
+          }
+        ]
+      },
+      "segments": [
+        {
+          "index": 29,
+          "start_s": 1740.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-104485",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 14400000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 1.8253094358942288
+            }
+          ]
+        },
+        {
+          "index": 30,
+          "start_s": 1800.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-104485",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 1.8253094358942288
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,5 @@
+# What the piece tools need (import-piece, compare-piece), run with uv: no soundscape-skills checkout.
+numpy==2.5.5
+soundfile==0.14.0
+scipy==1.18.1
+pyloudnorm==0.2.0

@@ -316,13 +316,13 @@ export interface Engine {
   setQualityTier(tier: QualityTier): void;
   /**
    * Give the Pulse its recorded hits (ADR 0022), decoded by the app from the files
-   * `tools/beat-samples/` makes. Heard from the next hit; until then, and for any voice the bank
+   * soundscape-skills' `tools/aura/beat-samples/` makes. Heard from the next hit; until then, and for any voice the bank
    * lacks, the Pulse synthesises its hits.
    */
   setBeatSamples(bank: BeatSampleBank): void;
   /**
    * Give the recorded lanes their decoded sets (ADR 0025, ADR 0026), from the files
-   * `tools/recorded/` makes. A Soundscape's lanes are silent, its bed playing alone, until
+   * soundscape-skills' `tools/aura/recorded/` makes. A Soundscape's lanes are silent, its bed playing alone, until
    * their sets arrive.
    */
   setRecordedBank(bank: RecordedBank): void;

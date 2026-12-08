@@ -1,0 +1,66 @@
+{
+  "$comment": "Written by tools/manifest-player/import-piece.py from a soundscape-skills package. Do not edit.",
+  "sample_rate": 48000,
+  "assets": [
+    {
+      "id": "fs-741334",
+      "path": "field-recording/fs-741334.wav",
+      "sha256": "11d20142a47f8ab800f08ec0687d23feb73a3806b0360a7e9cf3ec82be1f1d59",
+      "origin": "field-recording",
+      "description": "park May Netherlands 710 AM 220515_0345",
+      "tags": ["birds", "birdsong", "freesound", "garden", "park", "spring", "morning", "chorus"],
+      "licence": {
+        "type": "CC-BY",
+        "attribution": "klankbeeld (Freesound)",
+        "source_url": "https://freesound.org/s/741334/"
+      },
+      "technical": {
+        "duration_s": 286.837,
+        "sample_rate": 48000,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -12.13,
+        "noise_floor_dbfs": -45.0,
+        "integrated_lufs": -27.4
+      },
+      "quality": {
+        "issues": [],
+        "notes": "Freesound original (24-bit WAV), downloaded 2026-12-07. Chosen for warm-chords-birdsong (2026-12-06). Above 1.2 kHz: steady (30 s means -37.0 to -41.1 dBFS), ~120 onsets/min (reference soundtrack 102), L/R correlation 0.44. 150-1200 Hz steady around -51 dBFS (used high-passed at 1.2 kHz). Soundtrack copy check vs whatsapp-2026-12-06: audio 0.276, CLEAR. Species not identified by listening yet (uploader: 'birds around in the trees', farmland-park edge, NL, May, 08:09)."
+      },
+      "frames": 13768162
+    },
+    {
+      "id": "cedar-mill-morning",
+      "path": "composed/cedar-mill-morning.wav",
+      "sha256": "bf1d775ab4f997df496e1e2d331595173d9066ddd322f18921f5ebd70ca025d3",
+      "origin": "composed",
+      "description": "Cedar Mill Morning: warm drumless chord bed, D major, one chord a bar at 60 BPM, 240 s seamless loop plus its first 10 s (soundalike layer for warm-chords-birdsong; reference whatsapp-2026-12-06)",
+      "tags": ["music", "composed", "pad", "60-bpm", "drumless", "d-major"],
+      "licence": {
+        "type": "owned"
+      },
+      "technical": {
+        "duration_s": 250.0,
+        "sample_rate": 48000,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -4.46,
+        "noise_floor_dbfs": -23.6,
+        "integrated_lufs": -18.0
+      },
+      "quality": {
+        "issues": []
+      },
+      "composition": {
+        "project": "assets/composed/cedar-mill-morning",
+        "loop_seconds": 240.0,
+        "tool": "music-production 0.11.0",
+        "bars": 60,
+        "bpm": 60.0
+      },
+      "frames": 12000000
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "source": "tools/beat-samples (ADR 0022)",
+  "source": "soundscape-skills tools/aura/beat-samples (AURA ADR 0022)",
   "kits": ["acoustic", "machine"],
   "sets": {
     "thump-acoustic": {

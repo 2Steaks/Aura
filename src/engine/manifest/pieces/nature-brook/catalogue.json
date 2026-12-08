@@ -1,5 +1,5 @@
 {
-  "$comment": "Written by tools/manifest-player/import-piece.py from soundscape-skills' catalogue. Do not edit.",
+  "$comment": "Written by tools/manifest-player/import-piece.py from a soundscape-skills package. Do not edit.",
   "sample_rate": 48000,
   "assets": [
     {

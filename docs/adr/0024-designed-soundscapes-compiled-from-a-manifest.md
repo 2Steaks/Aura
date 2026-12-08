@@ -2,6 +2,8 @@
 Status: accepted
 ---
 
+> Amended by [ADR 0030](./0030-aura-only-imports-sound.md): designing happens in soundscape-skills; AURA compiles recipes only and no longer takes a nature designer manifest.
+
 # Designed Soundscapes, compiled from a manifest and heard through AURA's own engine
 
 Soundscapes are designed outside the app with the `nature-soundscape-designer` skill, auditioned

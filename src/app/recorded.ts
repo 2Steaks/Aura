@@ -1,6 +1,6 @@
 /**
  * Loading the recorded sets (ADR 0025, ADR 0026): as with the beat's hits, the engine never
- * fetches (architecture §2), so the composition root fetches the files `tools/recorded/` made,
+ * fetches (architecture §2), so the composition root fetches the files soundscape-skills' `tools/aura/recorded/` made,
  * decodes them on the live context and hands the bank to each engine. One load per context, in
  * the background after the sound has started; until it lands, a Soundscape's recorded lanes are
  * silent and its bed plays alone. A set loses any file that fails to load; a set with none left

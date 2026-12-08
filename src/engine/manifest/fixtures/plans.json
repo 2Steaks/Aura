@@ -4,10 +4,10 @@
   "numpy": "2.5.5",
   "soundscape_skills_commit": "88315cb281af1afff363ce6668eb17e46587dcd4",
   "plans": [
-    "conveyor-garland-20261207-cycle.plan.json",
-    "conveyor-garland-20261207.plan.json",
-    "conveyor-garland-7-cycle.plan.json",
-    "conveyor-garland-7.plan.json",
+    "conveyor-garland-endless-20261207-cycle.plan.json",
+    "conveyor-garland-endless-20261207.plan.json",
+    "conveyor-garland-endless-7-cycle.plan.json",
+    "conveyor-garland-endless-7.plan.json",
     "coverage-11-window.plan.json",
     "coverage-11.plan.json",
     "coverage-5-window.plan.json",
@@ -18,6 +18,18 @@
     "events-7.plan.json",
     "events-fixed-3-window.plan.json",
     "events-fixed-3.plan.json",
+    "nature-brook-2030-cycle.plan.json",
+    "nature-brook-2030.plan.json",
+    "nature-brook-7-cycle.plan.json",
+    "nature-brook-7.plan.json",
+    "nature-leaves-2032-cycle.plan.json",
+    "nature-leaves-2032.plan.json",
+    "nature-leaves-7-cycle.plan.json",
+    "nature-leaves-7.plan.json",
+    "nature-rain-2029-cycle.plan.json",
+    "nature-rain-2029.plan.json",
+    "nature-rain-7-cycle.plan.json",
+    "nature-rain-7.plan.json",
     "ocean-13-window.plan.json",
     "ocean-13.plan.json",
     "ocean-7-window.plan.json",
@@ -28,15 +40,37 @@
     "rainfall-42.plan.json",
     "rainfall-7-cycle.plan.json",
     "rainfall-7.plan.json",
-    "warm-chords-birdsong-20261206-cycle.plan.json",
-    "warm-chords-birdsong-20261206.plan.json",
-    "warm-chords-birdsong-7-cycle.plan.json",
-    "warm-chords-birdsong-7.plan.json",
+    "warm-chords-birdsong-endless-20261206-cycle.plan.json",
+    "warm-chords-birdsong-endless-20261206.plan.json",
+    "warm-chords-birdsong-endless-7-cycle.plan.json",
+    "warm-chords-birdsong-endless-7.plan.json",
     "woodland-endless-20261130-cycle.plan.json",
     "woodland-endless-20261130.plan.json",
     "woodland-endless-20261204-cycle.plan.json",
     "woodland-endless-20261204.plan.json",
     "woodland-endless-7-cycle.plan.json",
     "woodland-endless-7.plan.json"
-  ]
+  ],
+  "packages": {
+    "conveyor-garland-endless": {
+      "revision": 2,
+      "soundscape_skills_commit": "85d9d920ad15b0df34b2ff7252776ad47f7e0ffd"
+    },
+    "warm-chords-birdsong-endless": {
+      "revision": 2,
+      "soundscape_skills_commit": "85d9d920ad15b0df34b2ff7252776ad47f7e0ffd"
+    },
+    "nature-rain": {
+      "revision": 8,
+      "soundscape_skills_commit": "85d9d920ad15b0df34b2ff7252776ad47f7e0ffd"
+    },
+    "nature-brook": {
+      "revision": 1,
+      "soundscape_skills_commit": "85d9d920ad15b0df34b2ff7252776ad47f7e0ffd"
+    },
+    "nature-leaves": {
+      "revision": 3,
+      "soundscape_skills_commit": "85d9d920ad15b0df34b2ff7252776ad47f7e0ffd"
+    }
+  }
 }

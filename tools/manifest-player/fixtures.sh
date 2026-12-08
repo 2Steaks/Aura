@@ -13,7 +13,9 @@
 #                                   manifest's rate taken from the plan (null if no plan uses it)
 #   plans.json                      engine_decisions_version, numpy, the skills commit
 #
-# Each piece at its own seed and two others. Run on arm64 only: numpy there
+# Each piece at its own seed and two others. These are the engine port's own test pieces; a piece
+# AURA imports brings its plans in its package instead (`npm run import-piece`, ADR 0030), listed
+# under `packages` in plans.json, and this script leaves them as the import wrote them. Run on arm64 only: numpy there
 # fuses `uniform`, x86-64 doesn't, and the last-bit difference breaks exact conformance
 # (ticket 01). Plans read real recordings (frame counts, RMS gains), so the skills repo's
 # audio cache must be filled first: `python -m soundscape catalogue fetch` there.
@@ -44,10 +46,6 @@ PIECES=(
   "ocean examples/ocean/manifest.json 7,13 0:300: 100:160:-window"
   "events tests/fixtures/woodland-endless-synthetic.json 20261130,7 0:1800: 870:930:-cycle"
   "events-fixed $ROOT/tools/manifest-player/events-fixed.manifest.json 3 0:900: 200:260:-window"
-  # a composed take (decisions version 2): its wrap at 240 s is contiguous
-  "warm-chords-birdsong examples/warm-chords-birdsong/manifest.json 20261206,7 0:3600: 210:270:-cycle"
-  # three composed takes, each wrapping contiguously at 180 s
-  "conveyor-garland examples/conveyor-garland/manifest.json 20261207,7 0:3600: 150:210:-cycle"
 )
 
 mkdir -p "$OUT"
@@ -69,6 +67,8 @@ import json, sys
 from pathlib import Path
 import numpy as np
 out, commit, dirty = Path(sys.argv[1]), sys.argv[2], int(sys.argv[3])
+index = out / "plans.json"
+packages = json.loads(index.read_text()).get("packages", {}) if index.exists() else {}
 catalogue = json.loads(Path("assets/catalogue.json").read_text())["assets"]
 
 
@@ -84,6 +84,8 @@ def pinned(source):
 
 for mf in sorted(out.glob("*.manifest.json")):
     piece, m = mf.name.removesuffix(".manifest.json"), json.loads(mf.read_text())
+    if piece in packages:   # imported from a package: its catalogue came with it
+        continue
     ids = {i for layer in m["layers"] for i in pinned(layer["source"])}
     frames = {}
     for p in out.glob(f"{piece}-*.plan.json"):
@@ -103,6 +105,7 @@ assert len(versions) == 1, versions
     "numpy": np.__version__,
     "soundscape_skills_commit": commit + ("-dirty" if dirty else ""),
     "plans": [p.name for p in plans],
+    "packages": packages,
 }, indent=1) + "\n")
 print(f"wrote {len(plans)} plans and plans.json (engine_decisions_version {json.loads((out / 'plans.json').read_text())['engine_decisions_version']})")
 EOF

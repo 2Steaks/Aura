@@ -1,6 +1,6 @@
 /**
  * Loading the Pulse's recorded hits (ADR 0022): the engine never fetches (architecture §2), so the
- * composition root fetches the files `tools/beat-samples/` made, decodes them on the live context
+ * composition root fetches the files soundscape-skills' `tools/aura/beat-samples/` made, decodes them on the live context
  * and hands the bank to each engine it creates. One load per context, in the background once the sound
  * has started (`liveEngine.ts`); until it lands, or if it fails, the Pulse synthesises its hits.
  */

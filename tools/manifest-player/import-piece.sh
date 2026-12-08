@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# Runs import-piece.py with soundscape-skills' Python (numpy, scipy, soundfile, its engine).
-# SOUNDSCAPE_SKILLS points elsewhere than ../soundscape-skills.
+# `npm run import-piece -- <piece>.aura.zip [--draft] [--no-render] [--no-compare] [--no-verify]` (ADR 0030):
+# runs import-piece.py with the libraries in requirements.txt, through uv. Needs uv and ffmpeg.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-SKILLS="${SOUNDSCAPE_SKILLS:-$ROOT/../soundscape-skills}"
-PY="$SKILLS/.venv/bin/python"
-[ -x "$PY" ] || { echo "import-piece: no Python environment at $SKILLS/.venv (uv venv there)" >&2; exit 1; }
-exec "$PY" "$ROOT/tools/manifest-player/import-piece.py" --skills "$SKILLS" "$@"
+command -v uv >/dev/null || { echo "import-piece: needs uv (https://docs.astral.sh/uv/)" >&2; exit 1; }
+exec uv run --quiet --no-project --with-requirements "$ROOT/tools/manifest-player/requirements.txt" \
+  python "$ROOT/tools/manifest-player/import-piece.py" "$@"

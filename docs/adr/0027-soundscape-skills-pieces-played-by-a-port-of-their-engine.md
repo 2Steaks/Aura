@@ -2,6 +2,8 @@
 Status: accepted
 ---
 
+> Amended by [ADR 0030](./0030-aura-only-imports-sound.md): the import reads one package soundscape-skills exports, and asks nothing.
+
 # soundscape-skills pieces, played by a port of their engine
 
 Pieces designed, curated and signed off in the soundscape-skills repo (`../soundscape-skills`) slot into
