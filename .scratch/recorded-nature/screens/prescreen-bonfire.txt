@@ -1,0 +1,35 @@
+search failed: campfire p2 rating_desc: HTTP Error 404: Not Found
+search failed: bonfire crackling p2 rating_desc: HTTP Error 404: Not Found
+16 candidates
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      809834 CC0   295s 32b r5.0(7) PLR 43.2/45.3 low 61% corr 0.77 bursts  4 rozhkovkiril Camp fire #2
+PASS  563129 CC0   164s 16b r5.0(6) PLR 13.3/13.6 low 20% corr 0.93 bursts  1 BaDoink      Hillbilly Bliss Campfire Blues.wav
+      213799 BY    436s 16b r5.0(5) PLR 38.5/38.5 low 33% corr 0.52 bursts  1 CRAFTCREST.c campfire in the woods during strong wind rea
+      620007 CC0   307s 32b r4.9(16) PLR 35.9/35.9 low 11% corr 0.90 bursts 15 uniuniversal Wood_Firestove.wav
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      637524 CC0   234s 24b r4.8(25) PLR 25.3/25.3 low 46% corr 0.08 bursts  2 kyles        fire small campfire thin roasting sizzle und
+      556230 BY    563s 24b r4.8(8) PLR 44.3/44.3 low  0% corr 0.47 bursts 51 Holgi-Eselch Fake Vinyl or Fake Fire Crackle
+      660295 BY    469s 16b r4.7(16) PLR 32.5/32.5 low 96% corr 0.06 bursts 28 Ambient-X    Campfire Deer Camp Part 1 .wav
+      688994 BY    180s 16b r4.6(14) PLR 39.9/39.9 low 10% corr 0.72 bursts 12 Ambient-X    Campfire On The Shores St. Marys River In Ru
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      347706 BY    181s 16b r4.6(22) PLR 32.2/32.2 low 59% corr 0.67 bursts  0 TheBoatman   Fire.wav
+      213803 BY    420s 24b r4.6(28) PLR 46.5/46.5 low 65% corr 0.40 bursts  2 CRAFTCREST.c campfire in the woods front
+      213804 BY    420s 24b r4.4(27) PLR 43.2/43.2 low 36% corr 0.25 bursts  8 CRAFTCREST.c campfire in the woods rear
+      213798 BY    436s 16b r4.4(5) PLR 21.9/25.4 low 25% corr 0.73 bursts  0 CRAFTCREST.c campfire in the woods during strong wind fro
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      639106 BY    213s 24b r4.4(13) PLR 39.8/39.8 low  1% corr 0.23 bursts 16 Robert.Crosl Campfire, Elbow River 220601-T012.wav
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+       40699 CC0   236s 24b r4.2(149) PLR 32.9/32.9 low 92% corr 0.95 bursts  0 Spandau      campfire.wav
+Warning: Xing stream size off by more than 1%, fuzzy seeking may be even more fuzzy than by design!
+      299272 BY    292s 24b r4.0(4) PLR 29.0/29.0 low  6% corr 0.21 bursts 22 YleArkisto   Nuotio lumilinnassa / Campfire in a snow cas
+      299266 BY    206s 16b r3.7(3) PLR 33.1/33.1 low 89% corr 0.11 bursts 15 YleArkisto   Nuotio, sytytys, palaa / Campfire, kindle wi

@@ -290,7 +290,9 @@ describe.each(['bonfire', 'crickets'] as const)(
       });
       expect(engine.getState().worklets).toBe('fallback');
       assertHealthyNature(rendered);
-      const lufs = integratedLoudness(rendered, STEADY) - temperDb(id);
+      // A synthetic render in Deep Focus, whatever recording the source has: the Deep Focus trim
+      // is the one that applies, not the Relax trim a recorded source gets.
+      const lufs = integratedLoudness(rendered, STEADY) - (DEEP_FOCUS_TRIMS[id] ?? 0);
       expect(lufs).toBeGreaterThan(SOURCE_LOUDNESS.min);
       expect(lufs).toBeLessThan(SOURCE_LOUDNESS.max);
     });

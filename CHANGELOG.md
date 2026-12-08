@@ -6,6 +6,9 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 
 ## [Unreleased]
 
+### Added
+- **Birds and bonfire from recordings (in development until the owner signs them off).** The birds cell now has `nature-birds` rev 1: a real country-morning chorus behind four species singing from fixed territories — blackbird, song thrush, robin and a wren — low-passed at 4 kHz so a real chorus stays gentle on the Nature bus. The bonfire cell has `nature-bonfire` rev 1: a real campfire's low roar and hiss with crackles and pops, its own heavier crackles standing in for a settling log. Both are drafts for the owner's blind A/B against their synthesis. The birds piece imports conformance-clean; the bonfire's whole mix is within tolerance, but its solo bed measures about 1 dB over the band bar, so it will not ship until that is resolved. For whoever builds AURA: the manifest player now plays a long take whose catalogue regions are all shorter than a segment (the fire bed), and the import measures a sequential take at the samples the player actually plays.
+
 ### Changed
 - **Coloured noise on phones (in development until its phone check):** on the battery-saver tier the sound is a 15-minute bed rendered from the same design, with its room baked in, fetched on demand (about 19 MB) and cached like the Nature recordings. The Colour control and volume still work live; the full tier and desktop keep the live engine. The bed repeats every 15 minutes on phones; every other Mode is unchanged.
 - **Movement can no longer slow the sound beds' beating into a swell, for whoever builds AURA.** The tonal layers' `movement` Parameter still scales the pairs' beat rate, but never below Sleep's calmest (0.15×): below that it only stills the drift, and at 0 the pairs no longer lock in phase and get louder. The listener's Movement control is unchanged.

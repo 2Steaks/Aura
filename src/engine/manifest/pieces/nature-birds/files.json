@@ -1,0 +1,590 @@
+{
+  "$comment": "Written by tools/manifest-player/import-piece.py. The MP3s are gitignored and uploaded on deploy.",
+  "piece": "nature-birds",
+  "draft": true,
+  "bytes": 21566632,
+  "calibration_db": 9.365,
+  "recordings": [
+    {
+      "asset": "fs-250863",
+      "start_frame": 0,
+      "end_frame": 3365640,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/nature-birds/fs-250863-000-ea6f2de4.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "ea6f2de43c9294db63163dbb31136b5486f6e554e05f21c2862ae848eff60062"
+        },
+        {
+          "url": "pieces/nature-birds/fs-250863-001-8020cc9c.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "8020cc9cfd1b1fab6882ac9fe2ddeb7c7079f1ab87294c8bd7fa12b1ff404ca3"
+        },
+        {
+          "url": "pieces/nature-birds/fs-250863-002-517ef5d7.mp3",
+          "start_frame": 2856000,
+          "end_frame": 3365640,
+          "core_start_frame": 2880000,
+          "core_end_frame": 3365640,
+          "bytes": 213164,
+          "sha256": "517ef5d72be23abb6ef7f28c61a1f5396ebcbdda457575c11044ccf4fe179da1"
+        }
+      ]
+    },
+    {
+      "asset": "fs-341635",
+      "start_frame": 0,
+      "end_frame": 23279461,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/nature-birds/fs-341635-000-222f49b0.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "222f49b0bde6b432a0b333fab5017ecbb9a8b0d31089f2fd963f510ceb6db7d1"
+        },
+        {
+          "url": "pieces/nature-birds/fs-341635-001-3c77e078.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "3c77e078e5033339b3cf15da154c41e949d68aea23f7dcf9b48beceda6d384fb"
+        },
+        {
+          "url": "pieces/nature-birds/fs-341635-002-fffc0a9a.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "fffc0a9a33d04688d171551eeef49ae148bb14a35061084fc7285d4fc76c1f2d"
+        },
+        {
+          "url": "pieces/nature-birds/fs-341635-003-6518b5e5.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "6518b5e5245d8b5cff31521a95b0609a10e01bc355501d70b2c9d827e16cfd55"
+        },
+        {
+          "url": "pieces/nature-birds/fs-341635-004-44f9c232.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "44f9c2327f42fd6582a750c99456351a154d2cd7289de1eeda311b4824800bab"
+        },
+        {
+          "url": "pieces/nature-birds/fs-341635-005-290d1929.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "290d1929dc60e611d989edd71b507543d1d866b0180b101b30a8a9158e8f6c94"
+        },
+        {
+          "url": "pieces/nature-birds/fs-341635-006-67f842fc.mp3",
+          "start_frame": 8616000,
+          "end_frame": 10104000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 10080000,
+          "bytes": 620684,
+          "sha256": "67f842fc6342cc7358647da505646fa663a8b389806fcbaf41458770c30f02a5"
+        },
+        {
+          "url": "pieces/nature-birds/fs-341635-007-bdf1e47c.mp3",
+          "start_frame": 10056000,
+          "end_frame": 11544000,
+          "core_start_frame": 10080000,
+          "core_end_frame": 11520000,
+          "bytes": 620684,
+          "sha256": "bdf1e47ccae264a28818541b43705cf267abe60ae533fe896a4ef90a17911ce5"
+        },
+        {
+          "url": "pieces/nature-birds/fs-341635-008-80ea8f4f.mp3",
+          "start_frame": 11496000,
+          "end_frame": 12984000,
+          "core_start_frame": 11520000,
+          "core_end_frame": 12960000,
+          "bytes": 620684,
+          "sha256": "80ea8f4fb2d68b7890e3ae11233fa33112010ab91b6d67d7e8afc90aece6b735"
+        },
+        {
+          "url": "pieces/nature-birds/fs-341635-009-b0dccdf4.mp3",
+          "start_frame": 12936000,
+          "end_frame": 14424000,
+          "core_start_frame": 12960000,
+          "core_end_frame": 14400000,
+          "bytes": 620684,
+          "sha256": "b0dccdf4b7f209293518b863a92d87c4768b64797f572df76ba0ecb037ef82a8"
+        },
+        {
+          "url": "pieces/nature-birds/fs-341635-010-b2e965b1.mp3",
+          "start_frame": 14376000,
+          "end_frame": 15864000,
+          "core_start_frame": 14400000,
+          "core_end_frame": 15840000,
+          "bytes": 620684,
+          "sha256": "b2e965b16626bed3a34b396a9f2a4106753a26c50f6fdb8be5a2b530cd34d78a"
+        },
+        {
+          "url": "pieces/nature-birds/fs-341635-011-a9320ed2.mp3",
+          "start_frame": 15816000,
+          "end_frame": 17304000,
+          "core_start_frame": 15840000,
+          "core_end_frame": 17280000,
+          "bytes": 620684,
+          "sha256": "a9320ed29829bef9d1878f907dfba6f080f7fc1b1329cd867f17985919d45277"
+        },
+        {
+          "url": "pieces/nature-birds/fs-341635-012-4b8ed4d6.mp3",
+          "start_frame": 17256000,
+          "end_frame": 18744000,
+          "core_start_frame": 17280000,
+          "core_end_frame": 18720000,
+          "bytes": 620684,
+          "sha256": "4b8ed4d62476a4cba0a244e7d88808c476088650df51bdce90c31e25fcb647b9"
+        },
+        {
+          "url": "pieces/nature-birds/fs-341635-013-9fe42ebc.mp3",
+          "start_frame": 18696000,
+          "end_frame": 20184000,
+          "core_start_frame": 18720000,
+          "core_end_frame": 20160000,
+          "bytes": 620684,
+          "sha256": "9fe42ebc1d464ed4d838fa04c5391aa7187c27c36f22b848f6f96697122f65d2"
+        },
+        {
+          "url": "pieces/nature-birds/fs-341635-014-cb46a339.mp3",
+          "start_frame": 20136000,
+          "end_frame": 21624000,
+          "core_start_frame": 20160000,
+          "core_end_frame": 21600000,
+          "bytes": 620684,
+          "sha256": "cb46a339313e5b2ed6d2c1a983c4b2f7ad3fdc17754769cf47627f6a1ee1c9d7"
+        },
+        {
+          "url": "pieces/nature-birds/fs-341635-015-07e489e5.mp3",
+          "start_frame": 21576000,
+          "end_frame": 23064000,
+          "core_start_frame": 21600000,
+          "core_end_frame": 23040000,
+          "bytes": 620684,
+          "sha256": "07e489e5179da4479fc63f58e82d8e11382d7f44b9bd15817a93158489476782"
+        },
+        {
+          "url": "pieces/nature-birds/fs-341635-016-065e4863.mp3",
+          "start_frame": 23016000,
+          "end_frame": 23279461,
+          "core_start_frame": 23040000,
+          "core_end_frame": 23279461,
+          "bytes": 110444,
+          "sha256": "065e4863c39a990c4e60849e6a2cf1e54c0e05bbed2b44bace96652210098ede"
+        }
+      ],
+      "take_rms": 0.027390505250985728
+    },
+    {
+      "asset": "fs-350594",
+      "start_frame": 0,
+      "end_frame": 8139273,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/nature-birds/fs-350594-000-2bb0055b.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "2bb0055b36e361c6d7a2ffe249004fe9f15cbba2022f67be0de76629236e9217"
+        },
+        {
+          "url": "pieces/nature-birds/fs-350594-001-7763de41.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "7763de4159e5d128df49e9e20839f39ecdccf3a383877b7ddbc8705292236244"
+        },
+        {
+          "url": "pieces/nature-birds/fs-350594-002-36804d6e.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "36804d6e08723a3c4c6ad9c29c994cf44c887135f0c5129211311fb8fe3e2a6e"
+        },
+        {
+          "url": "pieces/nature-birds/fs-350594-003-e70d1823.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "e70d18235176bcd27ccd19ff5a8613afdb0dcfacd70600cec7e5fdc43d60b846"
+        },
+        {
+          "url": "pieces/nature-birds/fs-350594-004-643a0c3d.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "643a0c3d592ce772aadb9336b371bf5823270148054e2d0ce67470ead74e6f00"
+        },
+        {
+          "url": "pieces/nature-birds/fs-350594-005-7415eb7c.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8139273,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8139273,
+          "bytes": 402284,
+          "sha256": "7415eb7c7460bbc028a34b236aee86a52fd4a7acddd9d59802aa23695ed63580"
+        }
+      ]
+    },
+    {
+      "asset": "fs-771263",
+      "start_frame": 0,
+      "end_frame": 4999082,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/nature-birds/fs-771263-000-244a4cad.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "244a4cad7f45a715bf8aa66d4c63f077652755259bf200170429c50852ff0a67"
+        },
+        {
+          "url": "pieces/nature-birds/fs-771263-001-b23c64cd.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "b23c64cd3be2cd2d821fb6e51ae5ed6cf56b3244644d72f08a9c5f4b71e39404"
+        },
+        {
+          "url": "pieces/nature-birds/fs-771263-002-71926425.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "719264252bda2a3f005bc50a4affee381382d41056e47236c819b186062eafaf"
+        },
+        {
+          "url": "pieces/nature-birds/fs-771263-003-d106a8c4.mp3",
+          "start_frame": 4296000,
+          "end_frame": 4999082,
+          "core_start_frame": 4320000,
+          "core_end_frame": 4999082,
+          "bytes": 293804,
+          "sha256": "d106a8c460c065d72a828ed9bb8fdd3f00b513c1bfd420ac99824e045d71bc6a"
+        }
+      ]
+    },
+    {
+      "asset": "wren-first215",
+      "start_frame": 0,
+      "end_frame": 10329600,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/nature-birds/wren-first215-000-d9d16787.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "d9d16787c233bf56b9e65d69568bf60ae18d0e25434ef94547c93b95e8c7c0e5"
+        },
+        {
+          "url": "pieces/nature-birds/wren-first215-001-f73d2a3f.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "f73d2a3f9b88068486ab3954dff14e7e4ca9016073d41b72b42b5a71c06aa5b6"
+        },
+        {
+          "url": "pieces/nature-birds/wren-first215-002-490c1778.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "490c177802a51159ee6c6daa48dc46b31eea45e26979c281982f98f5c1f81c83"
+        },
+        {
+          "url": "pieces/nature-birds/wren-first215-003-06a3d19d.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "06a3d19dbb8f5b3ad03a76dbe7dea11aa913d3fd1137e6cfa1da086cb69e45cb"
+        },
+        {
+          "url": "pieces/nature-birds/wren-first215-004-60b01f7e.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "60b01f7e2452798de0beddd50b1dc95df427bbe64549b2b057f1d833155e0b76"
+        },
+        {
+          "url": "pieces/nature-birds/wren-first215-005-b552ed3d.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "b552ed3d621fce1100176937a574b89ff33c25289537fc048c4ad691ce68eed0"
+        },
+        {
+          "url": "pieces/nature-birds/wren-first215-006-88a3552a.mp3",
+          "start_frame": 8616000,
+          "end_frame": 10104000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 10080000,
+          "bytes": 620684,
+          "sha256": "88a3552a75b780cc2db90e18a3ce0f03362db63a26ea6a8ed41978f3c41bbcf4"
+        },
+        {
+          "url": "pieces/nature-birds/wren-first215-007-d43f0dbf.mp3",
+          "start_frame": 10056000,
+          "end_frame": 10329600,
+          "core_start_frame": 10080000,
+          "core_end_frame": 10329600,
+          "bytes": 114764,
+          "sha256": "d43f0dbf1625a847d9f410a04f012c5536c0e3f58b2d4ae80253be26c3c685c4"
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "url": "pieces/nature-birds/fs-250863-000-ea6f2de4.mp3",
+      "bytes": 610604,
+      "sha256": "ea6f2de43c9294db63163dbb31136b5486f6e554e05f21c2862ae848eff60062"
+    },
+    {
+      "url": "pieces/nature-birds/fs-250863-001-8020cc9c.mp3",
+      "bytes": 620684,
+      "sha256": "8020cc9cfd1b1fab6882ac9fe2ddeb7c7079f1ab87294c8bd7fa12b1ff404ca3"
+    },
+    {
+      "url": "pieces/nature-birds/fs-250863-002-517ef5d7.mp3",
+      "bytes": 213164,
+      "sha256": "517ef5d72be23abb6ef7f28c61a1f5396ebcbdda457575c11044ccf4fe179da1"
+    },
+    {
+      "url": "pieces/nature-birds/fs-341635-000-222f49b0.mp3",
+      "bytes": 610604,
+      "sha256": "222f49b0bde6b432a0b333fab5017ecbb9a8b0d31089f2fd963f510ceb6db7d1"
+    },
+    {
+      "url": "pieces/nature-birds/fs-341635-001-3c77e078.mp3",
+      "bytes": 620684,
+      "sha256": "3c77e078e5033339b3cf15da154c41e949d68aea23f7dcf9b48beceda6d384fb"
+    },
+    {
+      "url": "pieces/nature-birds/fs-341635-002-fffc0a9a.mp3",
+      "bytes": 620684,
+      "sha256": "fffc0a9a33d04688d171551eeef49ae148bb14a35061084fc7285d4fc76c1f2d"
+    },
+    {
+      "url": "pieces/nature-birds/fs-341635-003-6518b5e5.mp3",
+      "bytes": 620684,
+      "sha256": "6518b5e5245d8b5cff31521a95b0609a10e01bc355501d70b2c9d827e16cfd55"
+    },
+    {
+      "url": "pieces/nature-birds/fs-341635-004-44f9c232.mp3",
+      "bytes": 620684,
+      "sha256": "44f9c2327f42fd6582a750c99456351a154d2cd7289de1eeda311b4824800bab"
+    },
+    {
+      "url": "pieces/nature-birds/fs-341635-005-290d1929.mp3",
+      "bytes": 620684,
+      "sha256": "290d1929dc60e611d989edd71b507543d1d866b0180b101b30a8a9158e8f6c94"
+    },
+    {
+      "url": "pieces/nature-birds/fs-341635-006-67f842fc.mp3",
+      "bytes": 620684,
+      "sha256": "67f842fc6342cc7358647da505646fa663a8b389806fcbaf41458770c30f02a5"
+    },
+    {
+      "url": "pieces/nature-birds/fs-341635-007-bdf1e47c.mp3",
+      "bytes": 620684,
+      "sha256": "bdf1e47ccae264a28818541b43705cf267abe60ae533fe896a4ef90a17911ce5"
+    },
+    {
+      "url": "pieces/nature-birds/fs-341635-008-80ea8f4f.mp3",
+      "bytes": 620684,
+      "sha256": "80ea8f4fb2d68b7890e3ae11233fa33112010ab91b6d67d7e8afc90aece6b735"
+    },
+    {
+      "url": "pieces/nature-birds/fs-341635-009-b0dccdf4.mp3",
+      "bytes": 620684,
+      "sha256": "b0dccdf4b7f209293518b863a92d87c4768b64797f572df76ba0ecb037ef82a8"
+    },
+    {
+      "url": "pieces/nature-birds/fs-341635-010-b2e965b1.mp3",
+      "bytes": 620684,
+      "sha256": "b2e965b16626bed3a34b396a9f2a4106753a26c50f6fdb8be5a2b530cd34d78a"
+    },
+    {
+      "url": "pieces/nature-birds/fs-341635-011-a9320ed2.mp3",
+      "bytes": 620684,
+      "sha256": "a9320ed29829bef9d1878f907dfba6f080f7fc1b1329cd867f17985919d45277"
+    },
+    {
+      "url": "pieces/nature-birds/fs-341635-012-4b8ed4d6.mp3",
+      "bytes": 620684,
+      "sha256": "4b8ed4d62476a4cba0a244e7d88808c476088650df51bdce90c31e25fcb647b9"
+    },
+    {
+      "url": "pieces/nature-birds/fs-341635-013-9fe42ebc.mp3",
+      "bytes": 620684,
+      "sha256": "9fe42ebc1d464ed4d838fa04c5391aa7187c27c36f22b848f6f96697122f65d2"
+    },
+    {
+      "url": "pieces/nature-birds/fs-341635-014-cb46a339.mp3",
+      "bytes": 620684,
+      "sha256": "cb46a339313e5b2ed6d2c1a983c4b2f7ad3fdc17754769cf47627f6a1ee1c9d7"
+    },
+    {
+      "url": "pieces/nature-birds/fs-341635-015-07e489e5.mp3",
+      "bytes": 620684,
+      "sha256": "07e489e5179da4479fc63f58e82d8e11382d7f44b9bd15817a93158489476782"
+    },
+    {
+      "url": "pieces/nature-birds/fs-341635-016-065e4863.mp3",
+      "bytes": 110444,
+      "sha256": "065e4863c39a990c4e60849e6a2cf1e54c0e05bbed2b44bace96652210098ede"
+    },
+    {
+      "url": "pieces/nature-birds/fs-350594-000-2bb0055b.mp3",
+      "bytes": 610604,
+      "sha256": "2bb0055b36e361c6d7a2ffe249004fe9f15cbba2022f67be0de76629236e9217"
+    },
+    {
+      "url": "pieces/nature-birds/fs-350594-001-7763de41.mp3",
+      "bytes": 620684,
+      "sha256": "7763de4159e5d128df49e9e20839f39ecdccf3a383877b7ddbc8705292236244"
+    },
+    {
+      "url": "pieces/nature-birds/fs-350594-002-36804d6e.mp3",
+      "bytes": 620684,
+      "sha256": "36804d6e08723a3c4c6ad9c29c994cf44c887135f0c5129211311fb8fe3e2a6e"
+    },
+    {
+      "url": "pieces/nature-birds/fs-350594-003-e70d1823.mp3",
+      "bytes": 620684,
+      "sha256": "e70d18235176bcd27ccd19ff5a8613afdb0dcfacd70600cec7e5fdc43d60b846"
+    },
+    {
+      "url": "pieces/nature-birds/fs-350594-004-643a0c3d.mp3",
+      "bytes": 620684,
+      "sha256": "643a0c3d592ce772aadb9336b371bf5823270148054e2d0ce67470ead74e6f00"
+    },
+    {
+      "url": "pieces/nature-birds/fs-350594-005-7415eb7c.mp3",
+      "bytes": 402284,
+      "sha256": "7415eb7c7460bbc028a34b236aee86a52fd4a7acddd9d59802aa23695ed63580"
+    },
+    {
+      "url": "pieces/nature-birds/fs-771263-000-244a4cad.mp3",
+      "bytes": 610604,
+      "sha256": "244a4cad7f45a715bf8aa66d4c63f077652755259bf200170429c50852ff0a67"
+    },
+    {
+      "url": "pieces/nature-birds/fs-771263-001-b23c64cd.mp3",
+      "bytes": 620684,
+      "sha256": "b23c64cd3be2cd2d821fb6e51ae5ed6cf56b3244644d72f08a9c5f4b71e39404"
+    },
+    {
+      "url": "pieces/nature-birds/fs-771263-002-71926425.mp3",
+      "bytes": 620684,
+      "sha256": "719264252bda2a3f005bc50a4affee381382d41056e47236c819b186062eafaf"
+    },
+    {
+      "url": "pieces/nature-birds/fs-771263-003-d106a8c4.mp3",
+      "bytes": 293804,
+      "sha256": "d106a8c460c065d72a828ed9bb8fdd3f00b513c1bfd420ac99824e045d71bc6a"
+    },
+    {
+      "url": "pieces/nature-birds/wren-first215-000-d9d16787.mp3",
+      "bytes": 610604,
+      "sha256": "d9d16787c233bf56b9e65d69568bf60ae18d0e25434ef94547c93b95e8c7c0e5"
+    },
+    {
+      "url": "pieces/nature-birds/wren-first215-001-f73d2a3f.mp3",
+      "bytes": 620684,
+      "sha256": "f73d2a3f9b88068486ab3954dff14e7e4ca9016073d41b72b42b5a71c06aa5b6"
+    },
+    {
+      "url": "pieces/nature-birds/wren-first215-002-490c1778.mp3",
+      "bytes": 620684,
+      "sha256": "490c177802a51159ee6c6daa48dc46b31eea45e26979c281982f98f5c1f81c83"
+    },
+    {
+      "url": "pieces/nature-birds/wren-first215-003-06a3d19d.mp3",
+      "bytes": 620684,
+      "sha256": "06a3d19dbb8f5b3ad03a76dbe7dea11aa913d3fd1137e6cfa1da086cb69e45cb"
+    },
+    {
+      "url": "pieces/nature-birds/wren-first215-004-60b01f7e.mp3",
+      "bytes": 620684,
+      "sha256": "60b01f7e2452798de0beddd50b1dc95df427bbe64549b2b057f1d833155e0b76"
+    },
+    {
+      "url": "pieces/nature-birds/wren-first215-005-b552ed3d.mp3",
+      "bytes": 620684,
+      "sha256": "b552ed3d621fce1100176937a574b89ff33c25289537fc048c4ad691ce68eed0"
+    },
+    {
+      "url": "pieces/nature-birds/wren-first215-006-88a3552a.mp3",
+      "bytes": 620684,
+      "sha256": "88a3552a75b780cc2db90e18a3ce0f03362db63a26ea6a8ed41978f3c41bbcf4"
+    },
+    {
+      "url": "pieces/nature-birds/wren-first215-007-d43f0dbf.mp3",
+      "bytes": 114764,
+      "sha256": "d43f0dbf1625a847d9f410a04f012c5536c0e3f58b2d4ae80253be26c3c685c4"
+    }
+  ],
+  "credits": [
+    "Recording fs-250863 by YleArkisto (Freesound), https://freesound.org/s/250863/ (CC BY).",
+    "Recording fs-341635 by dobroide (Freesound), https://freesound.org/s/341635/ (CC BY).",
+    "Recording fs-350594 by YleArkisto (Freesound), https://freesound.org/s/350594/ (CC BY).",
+    "Recording wren-first215 by inchadney (Freesound), https://freesound.org/s/57059/ (CC BY)."
+  ]
+}

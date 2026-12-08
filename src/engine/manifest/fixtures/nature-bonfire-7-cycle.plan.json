@@ -1,0 +1,649 @@
+{
+  "format": "soundscape-plan/1",
+  "engine_decisions_version": 2,
+  "manifest_id": "nature-bonfire",
+  "revision": 1,
+  "seed": 7,
+  "sample_rate": 48000,
+  "duration": {
+    "mode": "endless",
+    "cycle_s": 1800
+  },
+  "window": {
+    "from_s": 1770,
+    "to_s": 1830
+  },
+  "constants": {
+    "segment_s": 60.0,
+    "segment_xfade_s": 10.0,
+    "ref_rms": 0.1
+  },
+  "assets": {
+    "fs-213804": {
+      "frames": 20136051,
+      "source_sample_rate": 44100,
+      "segments": [
+        {
+          "start_s": 21.0,
+          "end_s": 23.95
+        },
+        {
+          "start_s": 25.1,
+          "end_s": 25.75
+        },
+        {
+          "start_s": 26.3,
+          "end_s": 27.8
+        },
+        {
+          "start_s": 28.7,
+          "end_s": 29.4
+        },
+        {
+          "start_s": 34.5,
+          "end_s": 35.8
+        },
+        {
+          "start_s": 98.45,
+          "end_s": 99.6
+        },
+        {
+          "start_s": 253.35,
+          "end_s": 254.1
+        },
+        {
+          "start_s": 259.1,
+          "end_s": 260.75
+        },
+        {
+          "start_s": 267.35,
+          "end_s": 267.95
+        },
+        {
+          "start_s": 285.4,
+          "end_s": 286.55
+        },
+        {
+          "start_s": 370.5,
+          "end_s": 371.75
+        }
+      ]
+    },
+    "fs-299272": {
+      "frames": 14031746,
+      "source_sample_rate": 48000,
+      "segments": [
+        {
+          "start_s": 1.1,
+          "end_s": 3.4
+        },
+        {
+          "start_s": 3.5,
+          "end_s": 7.05
+        },
+        {
+          "start_s": 7.15,
+          "end_s": 9.5
+        },
+        {
+          "start_s": 10.05,
+          "end_s": 11.05
+        },
+        {
+          "start_s": 14.7,
+          "end_s": 15.55
+        },
+        {
+          "start_s": 18.9,
+          "end_s": 19.9
+        },
+        {
+          "start_s": 21.3,
+          "end_s": 22.25
+        },
+        {
+          "start_s": 27.15,
+          "end_s": 28.9
+        },
+        {
+          "start_s": 29.0,
+          "end_s": 32.75
+        },
+        {
+          "start_s": 33.3,
+          "end_s": 49.4
+        },
+        {
+          "start_s": 49.5,
+          "end_s": 50.5
+        },
+        {
+          "start_s": 51.1,
+          "end_s": 51.8
+        },
+        {
+          "start_s": 51.95,
+          "end_s": 53.5
+        },
+        {
+          "start_s": 53.8,
+          "end_s": 55.6
+        },
+        {
+          "start_s": 55.9,
+          "end_s": 58.4
+        },
+        {
+          "start_s": 58.5,
+          "end_s": 123.3
+        },
+        {
+          "start_s": 123.45,
+          "end_s": 137.25
+        },
+        {
+          "start_s": 137.45,
+          "end_s": 142.6
+        },
+        {
+          "start_s": 143.35,
+          "end_s": 161.5
+        },
+        {
+          "start_s": 161.75,
+          "end_s": 163.95
+        },
+        {
+          "start_s": 164.05,
+          "end_s": 225.05
+        },
+        {
+          "start_s": 225.2,
+          "end_s": 226.3
+        },
+        {
+          "start_s": 226.4,
+          "end_s": 229.7
+        },
+        {
+          "start_s": 230.0,
+          "end_s": 230.7
+        },
+        {
+          "start_s": 233.4,
+          "end_s": 234.75
+        },
+        {
+          "start_s": 235.45,
+          "end_s": 249.1
+        },
+        {
+          "start_s": 249.3,
+          "end_s": 251.1
+        },
+        {
+          "start_s": 251.3,
+          "end_s": 254.8
+        },
+        {
+          "start_s": 255.1,
+          "end_s": 256.25
+        },
+        {
+          "start_s": 260.75,
+          "end_s": 261.55
+        },
+        {
+          "start_s": 270.05,
+          "end_s": 270.75
+        },
+        {
+          "start_s": 271.05,
+          "end_s": 271.65
+        },
+        {
+          "start_s": 273.65,
+          "end_s": 274.55
+        },
+        {
+          "start_s": 283.7,
+          "end_s": 284.85
+        }
+      ]
+    },
+    "fs-809834": {
+      "frames": 14171392,
+      "source_sample_rate": 96000,
+      "segments": [
+        {
+          "start_s": 10.9,
+          "end_s": 11.65
+        },
+        {
+          "start_s": 27.8,
+          "end_s": 28.65
+        },
+        {
+          "start_s": 42.95,
+          "end_s": 43.6
+        },
+        {
+          "start_s": 101.8,
+          "end_s": 102.55
+        },
+        {
+          "start_s": 292.55,
+          "end_s": 295.237
+        }
+      ]
+    }
+  },
+  "layers": {
+    "bed-roar": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": -15.0,
+        "segments": []
+      },
+      "drift": {
+        "depth_db": 1,
+        "period_s": 238.39009160887676,
+        "points": [
+          {
+            "k": 7,
+            "value": 0.8570010965168966
+          },
+          {
+            "k": 8,
+            "value": -0.7372576519232872
+          }
+        ]
+      },
+      "segments": [
+        {
+          "index": 29,
+          "start_s": 1740.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-213804",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 14400000,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 18.317647925740683
+            }
+          ]
+        },
+        {
+          "index": 30,
+          "start_s": 1800.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "fs-213804",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 18.317647925740683
+            }
+          ]
+        }
+      ]
+    },
+    "event-crackles": {
+      "behaviour": "intermittent",
+      "gain_automation": {
+        "base": -11.0,
+        "segments": []
+      },
+      "events": [
+        {
+          "layer": "event-crackles",
+          "onset_s": 1780.23,
+          "duration_s": 0.594,
+          "gain_db": -12.792058939724688,
+          "azimuth_deg": -1.5315678396925136,
+          "elevation_deg": -0.01386990276201483,
+          "distance_m": 2.272043885731594,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 15,
+          "seed": 589824239,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-809834",
+              "start_s": 101.8,
+              "end_s": 102.55
+            }
+          ]
+        },
+        {
+          "layer": "event-crackles",
+          "onset_s": 1782.0981,
+          "duration_s": 0.7474,
+          "gain_db": -13.425472247264889,
+          "azimuth_deg": -15.103012650603729,
+          "elevation_deg": -0.3910308476646318,
+          "distance_m": 2.5457916425129836,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 6,
+          "seed": 1791921903,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-299272",
+              "start_s": 249.3,
+              "end_s": 251.1
+            }
+          ]
+        },
+        {
+          "layer": "event-crackles",
+          "onset_s": 1788.2483,
+          "duration_s": 0.5405,
+          "gain_db": -14.146736281940282,
+          "azimuth_deg": 17.774949258989,
+          "elevation_deg": -0.39821624955788393,
+          "distance_m": 2.8690888648524884,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 4,
+          "seed": 1030982527,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-809834",
+              "start_s": 10.9,
+              "end_s": 11.65
+            }
+          ]
+        },
+        {
+          "layer": "event-crackles",
+          "onset_s": 1789.1636,
+          "duration_s": 0.9835,
+          "gain_db": -11.038175599076638,
+          "azimuth_deg": 12.183146422523956,
+          "elevation_deg": -3.716898402282329,
+          "distance_m": 2.006194579906618,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 1,
+          "seed": 280896886,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-299272",
+              "start_s": 271.05,
+              "end_s": 271.65
+            }
+          ]
+        },
+        {
+          "layer": "event-crackles",
+          "onset_s": 1789.8063,
+          "duration_s": 0.6203,
+          "gain_db": -11.27830391143587,
+          "azimuth_deg": -3.857081761252217,
+          "elevation_deg": -1.6679464176257826,
+          "distance_m": 1.9611843207876607,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 12,
+          "seed": 1396227854,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-299272",
+              "start_s": 260.75,
+              "end_s": 261.55
+            }
+          ]
+        },
+        {
+          "layer": "event-crackles",
+          "onset_s": 1790.7921,
+          "duration_s": 0.56,
+          "gain_db": -11.521194984069894,
+          "azimuth_deg": 1.4851558668106613,
+          "elevation_deg": -0.38402639850890374,
+          "distance_m": 1.6528662174697153,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 9,
+          "seed": 1857812145,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-809834",
+              "start_s": 42.95,
+              "end_s": 43.6
+            }
+          ]
+        },
+        {
+          "layer": "event-crackles",
+          "onset_s": 1791.0914,
+          "duration_s": 1.0874,
+          "gain_db": -9.118371530685057,
+          "azimuth_deg": -16.692716401936867,
+          "elevation_deg": -3.11431690457193,
+          "distance_m": 2.8012252177266617,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 22,
+          "seed": 132470207,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-299272",
+              "start_s": 225.2,
+              "end_s": 226.3
+            }
+          ]
+        },
+        {
+          "layer": "event-crackles",
+          "onset_s": 1791.4553,
+          "duration_s": 0.8783,
+          "gain_db": -9.989250673972581,
+          "azimuth_deg": 9.465670736340117,
+          "elevation_deg": 4.700953490422932,
+          "distance_m": 2.4306794926457367,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 0,
+          "seed": 79499048,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-299272",
+              "start_s": 283.7,
+              "end_s": 284.85
+            }
+          ]
+        },
+        {
+          "layer": "event-crackles",
+          "onset_s": 1792.0941,
+          "duration_s": 0.7222,
+          "gain_db": -5.11630852742883,
+          "azimuth_deg": -8.628303333304528,
+          "elevation_deg": -8.040485785736774,
+          "distance_m": 2.754739774224948,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 2,
+          "seed": 338318538,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-299272",
+              "start_s": 51.95,
+              "end_s": 53.5
+            }
+          ]
+        },
+        {
+          "layer": "event-crackles",
+          "onset_s": 1792.9451,
+          "duration_s": 0.666,
+          "gain_db": -6.510817691631821,
+          "azimuth_deg": 8.165177011153206,
+          "elevation_deg": -0.8637918609843276,
+          "distance_m": 2.7547663016868285,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 5,
+          "seed": 1858933046,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-299272",
+              "start_s": 230.0,
+              "end_s": 230.7
+            }
+          ]
+        },
+        {
+          "layer": "event-crackles",
+          "onset_s": 1793.5728,
+          "duration_s": 1.0958,
+          "gain_db": -11.963194389815225,
+          "azimuth_deg": 18.39838690460024,
+          "elevation_deg": -9.350655644489617,
+          "distance_m": 2.5721875360083626,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 7,
+          "seed": 2115128918,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-299272",
+              "start_s": 51.1,
+              "end_s": 51.8
+            }
+          ]
+        },
+        {
+          "layer": "event-crackles",
+          "onset_s": 1794.5496,
+          "duration_s": 0.7984,
+          "gain_db": -8.172451135817422,
+          "azimuth_deg": -12.717020301103346,
+          "elevation_deg": 1.4891688107809524,
+          "distance_m": 2.9762819507824183,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 10,
+          "seed": 1234036053,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-299272",
+              "start_s": 21.3,
+              "end_s": 22.25
+            }
+          ]
+        },
+        {
+          "layer": "event-crackles",
+          "onset_s": 1794.9684,
+          "duration_s": 0.8908,
+          "gain_db": -16.976062975433354,
+          "azimuth_deg": 16.327058085369544,
+          "elevation_deg": 1.578120704836753,
+          "distance_m": 2.7283767667160443,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 8,
+          "seed": 1695106212,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-299272",
+              "start_s": 14.7,
+              "end_s": 15.55
+            }
+          ]
+        },
+        {
+          "layer": "event-crackles",
+          "onset_s": 1795.6436,
+          "duration_s": 0.6174,
+          "gain_db": -13.07841987171431,
+          "azimuth_deg": 14.348990990489568,
+          "elevation_deg": 2.372554516348257,
+          "distance_m": 2.2738723391990665,
+          "pitch_ratio": 1.0,
+          "stretch": 1.0,
+          "lowpass_hz": null,
+          "variant": 23,
+          "seed": 601644461,
+          "speed_deg_per_s": 0.0,
+          "triggered_by": null,
+          "phrases": [
+            {
+              "k": 0,
+              "asset": "fs-809834",
+              "start_s": 27.8,
+              "end_s": 28.65
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

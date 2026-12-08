@@ -1,8 +1,7 @@
-# Chosen Freesound originals, in the owner's order (2026-12-08): thunder, waves, night.
-# One row per download: <id> <catalogue tags> <segments: auto | ->.
+# Chosen Freesound originals, in the owner's order (2026-12-08): thunder, waves, night, birds,
+# bonfire. One row per download: <id> <catalogue tags> <segments: auto | ->.
 # The ids come from the prescreens in this directory and the tickets; licences are CC0 or CC BY
-# (fs_add.sh refuses anything else). Birds and bonfire are not screened yet, so they are not
-# here: screen them once the daily download limit allows, then append their rows.
+# (fs_add.sh refuses anything else).
 
 # Thunder (ticket 12): dry/distant rolls for the event layer, and long low takes for the bed.
 796529	thunder,rolls,dry,storm	auto
@@ -28,3 +27,30 @@
 116663	owl,call	auto
 688869	owl,call	auto
 867131	owl,call	auto
+
+# Birds (ticket 05): a dawn-chorus bed, then one take per species for the event layers.
+573080	birds,dawn-chorus,bed	-
+341635	birds,chorus,country,bed	-
+# rejected (machine-tone): 571473	birds,dawn-chorus,woodland,bed	-
+# rejected (machine-tone): 70892	blackbird,turdus-merula,birdsong	auto
+250863	song-thrush,turdus-philomelos,birdsong	auto
+350594	robin,erithacus-rubecula,birdsong	auto
+57059	wren,troglodytes-troglodytes,birdsong	auto
+243807	nightingale,luscinia-luscinia,birdsong	auto
+
+# Bonfire (ticket 10): low roar/hiss beds, then crackle takes for the event layers.
+# rejected (wind+hum): 40699	campfire,fire,bed	-
+# rejected (wind+hum, clipped): 213803	campfire,fire,bed	-
+809834	campfire,fire,crackle	auto
+213804	campfire,fire,crackle	auto
+299272	campfire,fire,crackle	auto
+# rejected (wind, one segment): 637524	campfire,fire,crackle	auto
+
+# 2026-12-08 retake: fs-350594's catalogue entry was a stale lossy preview (the original WAV was
+# downloaded too); re-add it from the WAV. fs-70892 has a machine tone and fs-571473 is rejected:
+# replacements below. Two fire beds were wind/hum-flagged and clip, so more clean candidates.
+771263	blackbird,turdus-merula,birdsong	auto
+26975	blackbird,turdus-merula,birdsong	auto
+299266	campfire,fire,bed	-
+620007	woodstove,fire,bed	-
+347706	campfire,fire,bed	-

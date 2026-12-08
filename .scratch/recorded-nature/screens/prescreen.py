@@ -1,6 +1,7 @@
-"""prescreen.py --tag rain "<query>" ... [--skip ids]: search Freesound (CC0/CC BY, 150-2400 s, >=44.1 kHz,
-stereo, uploaded as WAV/FLAC/AIFF, tagged --tag), and screen each one's HQ preview (first ~150 s): PLR per
-70 s slice (AURA's bar: <= 15 dB), <150 Hz share, L/R correlation, bursts (1 s over the 30 s median by 6 dB)."""
+"""prescreen.py --tag rain "<query>" ... [--skip ids] [--min-dur 150]: search Freesound (CC0/CC BY,
+--min-dur to 2400 s, >=44.1 kHz, stereo, uploaded as WAV/FLAC/AIFF, tagged --tag), and screen each one's
+HQ preview (first ~150 s): PLR per 70 s slice (AURA's bar: <= 15 dB), <150 Hz share, L/R correlation,
+bursts (1 s over the 30 s median by 6 dB). --min-dur 60 opens up single-species song takes."""
 import io, json, os, sys, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, soundfile as sf, pyloudnorm as pl
@@ -12,7 +13,7 @@ def opt(name, default=""):
     if name in args:
         i = args.index(name); v = args[i + 1]; del args[i:i + 2]; return v
     return default
-pages = int(opt("--pages", "2")); sorts = opt("--sorts", "rating_desc").split(","); tag = opt("--tag", "rain"); user = opt("--user"); opt_user = f'username:"{user}" ' if user else ""; skip = set(opt("--skip").split(","))
+pages = int(opt("--pages", "2")); sorts = opt("--sorts", "rating_desc").split(","); tag = opt("--tag", "rain"); user = opt("--user"); opt_user = f'username:"{user}" ' if user else ""; skip = set(opt("--skip").split(",")); min_dur = int(opt("--min-dur", "150"))
 BAD = opt("--bad", "thunder,traffic,car ,cars,road,voice,talk,people,plane,engine,dog,city,street,umbrella,window,roof,gutter,indoor,inside,tent,bird,insect,cricket,cicada,frog,porch,balcony,metal,tin,town,hail").split(",")
 import time, urllib.error
 def get(u, raw=False):
@@ -28,7 +29,7 @@ def get(u, raw=False):
     raise RuntimeError("throttled")
 cands, seen = [], set()
 for q, page, sort in [(q, p, so) for q in args for p in range(1, pages + 1) for so in sorts]:
-    f = f'{opt_user}tag:{tag} duration:[150 TO 2400] samplerate:[44100 TO *] channels:2 (license:"Creative Commons 0" OR license:"Attribution")'
+    f = f'{opt_user}tag:{tag} duration:[{min_dur} TO 2400] samplerate:[44100 TO *] channels:2 (license:"Creative Commons 0" OR license:"Attribution")'
     try: res = get("https://freesound.org/apiv2/search/text/?" + urllib.parse.urlencode({"query": q, "filter": f, "sort": sort, "page": page, "page_size": 50,
             "fields": "id,name,license,duration,bitdepth,type,avg_rating,num_ratings,username,description,previews"}))["results"]
     except Exception as e:
