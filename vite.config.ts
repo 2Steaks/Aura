@@ -3,9 +3,14 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { playwright } from '@vitest/browser-playwright';
 import type { BrowserCommand } from 'vitest/node';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { appendFile } from 'node:fs/promises';
 import { dirname, join, resolve, sep } from 'node:path';
+import {
+  bedFiles,
+  designedPieceFiles,
+  naturePieceFiles,
+} from './tools/manifest-player/played-files.ts';
 
 /**
  * Appends base64 data to a file under `renders/` (src/testing/wav.ts). A long render's WAV is
@@ -42,72 +47,15 @@ const { version } = JSON.parse(
  * the files present.
  */
 const root = dirname(new URL(import.meta.url).pathname);
-interface PieceFileEntry {
-  readonly url: string;
-  readonly sha256: string;
-}
-function playedPieceFiles(): PieceFileEntry[] {
-  const designed = join(root, 'src/engine/modes/soundscapes');
-  const played = new Set(
-    readdirSync(designed)
-      .filter((name) => name.endsWith('.aura.json'))
-      .map(
-        (name) =>
-          (JSON.parse(readFileSync(join(designed, name), 'utf8')) as { piece?: { id: string } })
-            .piece?.id,
-      )
-      .filter((id): id is string => id !== undefined),
-  );
-  const onDisk = process.env.AURA_PIECES_ON_DISK === '1';
-  return [...played].flatMap((id) => {
-    const path = join(root, 'src/engine/manifest/pieces', id, 'files.json');
-    if (!existsSync(path)) return [];
-    const list = JSON.parse(readFileSync(path, 'utf8')) as {
-      draft: boolean;
-      files: PieceFileEntry[];
-    };
-    if (list.draft) return [];
-    return list.files.filter((file) => !onDisk || existsSync(join(root, 'public', file.url)));
-  });
-}
-const pieceFiles = playedPieceFiles();
-
 /**
- * Nature's sources (ADR 0029): each grid source's piece, `nature-<source>`, is not precached. The
- * worker caches each chunk the first time it plays (`runtimeCaching` below), so a source the
- * listener has visited plays offline and one they haven't costs nothing to install.
+ * The played files come from one discovery shared with `npm run upload-pieces` (ADR 0032):
+ * recipes for designed pieces, Nature sources and rendered beds. Drafts never ship.
  */
-function naturePieceFiles(): PieceFileEntry[] {
-  const pieces = join(root, 'src/engine/manifest/pieces');
-  return readdirSync(pieces)
-    .filter((id) => id.startsWith('nature-') && existsSync(join(pieces, id, 'files.json')))
-    .flatMap((id) => {
-      const list = JSON.parse(readFileSync(join(pieces, id, 'files.json'), 'utf8')) as {
-        draft: boolean;
-        files: PieceFileEntry[];
-      };
-      return list.draft ? [] : list.files;
-    });
-}
+const pieceFiles = designedPieceFiles({ onDisk: process.env.AURA_PIECES_ON_DISK === '1' });
+/** Nature's sources are never precached; the worker caches them as they first play. */
 const natureFiles = naturePieceFiles();
-
-/**
- * The rendered noise beds (ADR 0031): never precached; the worker caches each chunk as it first
- * plays (`runtimeCaching` below), like Nature's recordings.
- */
-function bedFileEntries(): PieceFileEntry[] {
-  const beds = join(root, 'src/engine/beds');
-  if (!existsSync(beds)) return [];
-  return readdirSync(beds)
-    .filter((id) => existsSync(join(beds, id, 'files.json')))
-    .flatMap((id) => {
-      const list = JSON.parse(readFileSync(join(beds, id, 'files.json'), 'utf8')) as {
-        files: PieceFileEntry[];
-      };
-      return list.files;
-    });
-}
-const bedFiles = bedFileEntries();
+/** Rendered noise beds are never precached either (ADR 0031). */
+const bedFileList = bedFiles();
 /** The bucket's public base URL, ending in `/`, or '' to serve the pieces from the app. */
 const rawPiecesBase = process.env.VITE_PIECES_BASE_URL ?? '';
 const piecesBase =
@@ -124,7 +72,7 @@ const piecesInDist = {
     const out = join(root, process.env.AURA_OUT_DIR ?? 'dist');
     rmSync(join(out, 'pieces'), { recursive: true, force: true });
     if (piecesBase) return;
-    for (const { url } of [...pieceFiles, ...natureFiles, ...bedFiles]) {
+    for (const { url } of [...pieceFiles, ...natureFiles, ...bedFileList]) {
       const from = join(root, 'public', url);
       if (!existsSync(from)) continue;
       mkdirSync(dirname(join(out, url)), { recursive: true });

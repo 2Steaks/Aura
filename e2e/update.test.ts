@@ -53,7 +53,9 @@ describe('updates', () => {
     assert.equal(await page.getByRole('complementary', { name: 'Update available' }).count(), 0);
     assert.equal(await bundle(), before);
 
-    // Paused: offered; accepted: the page reloads into the new version.
+    // Paused: offered; accepted: the page reloads into the new version. The update wait is
+    // longer than the controls' auto-hide, so wake them first, as a listener would.
+    await page.mouse.click(1, 1);
     await page.getByRole('button', { name: 'Pause' }).click();
     const prompt = page.getByRole('complementary', { name: 'Update available' });
     await prompt.waitFor();

@@ -23,15 +23,14 @@
  */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { loadPiecePackage, type PieceFile } from '../../src/engine/manifest/piece-package.ts';
+import { loadPiecePackage } from '../../src/engine/manifest/piece-package.ts';
+import { allPlayedFiles, designedPieceIds, type PlayedFile } from './played-files.ts';
 
 const ROOT = join(import.meta.dirname, '../..');
-const DESIGNED = join(ROOT, 'soundscapes');
 const PIECES = join(ROOT, 'src/engine/manifest/pieces');
-const BEDS = join(ROOT, 'src/engine/beds');
 const AUDIO = join(ROOT, 'public');
 const INDEX = 'pieces/index.json';
 const WRANGLER = ['--yes', 'wrangler@4'];
@@ -44,24 +43,12 @@ function fail(message: string): never {
 
 /**
  * The files of every non-draft piece a designed Soundscape plays (what the build precaches) and of
- * every Nature source's piece (`nature-<source>`, fetched on demand, ADR 0029).
+ * every Nature source's piece (`nature-<source>`, fetched on demand, ADR 0029), plus the rendered
+ * noise beds (ADR 0031). One discovery, shared with the Vite build (`played-files.ts`).
  */
-export function playedFiles(): PieceFile[] {
-  const nature = readdirSync(PIECES).filter((id) => id.startsWith('nature-'));
-  const ids = new Set(
-    [...nature, ...readdirSync(DESIGNED)]
-      .filter(
-        (name) => name.startsWith('nature-') || existsSync(join(DESIGNED, name, 'recipe.json')),
-      )
-      .flatMap((name) => {
-        if (name.startsWith('nature-')) return [name];
-        const recipe = JSON.parse(readFileSync(join(DESIGNED, name, 'recipe.json'), 'utf8')) as {
-          piece?: { id: string };
-        };
-        return recipe.piece ? [recipe.piece.id] : [];
-      }),
-  );
-  const pieces = [...ids].flatMap((id) => {
+export function playedFiles(): PlayedFile[] {
+  // A designed piece is still validated through the package contract before anything is uploaded.
+  for (const id of designedPieceIds(ROOT)) {
     const folder = join(PIECES, id);
     const read = (name: string) => JSON.parse(readFileSync(join(folder, `${name}.json`), 'utf8'));
     const loaded = loadPiecePackage(id, {
@@ -72,17 +59,8 @@ export function playedFiles(): PieceFile[] {
     if (!loaded.piece) {
       fail(`pieces/${id}: ${loaded.problems.join('; ')}`);
     }
-    return loaded.piece.draft ? [] : loaded.piece.files;
-  });
-  // The rendered noise beds (ADR 0031), on demand like Nature's recordings.
-  const beds = existsSync(BEDS)
-    ? readdirSync(BEDS).flatMap((id) => {
-        const path = join(BEDS, id, 'files.json');
-        if (!existsSync(path)) return [];
-        return (JSON.parse(readFileSync(path, 'utf8')) as { files: PieceFile[] }).files;
-      })
-    : [];
-  return [...pieces, ...beds];
+  }
+  return allPlayedFiles({ root: ROOT });
 }
 
 const args = process.argv.slice(2);

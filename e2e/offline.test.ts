@@ -7,7 +7,7 @@
  * - the manifest is valid and Chromium finds the app installable.
  */
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import type { Page } from 'playwright';
@@ -123,6 +123,28 @@ describe('offline app shell', () => {
       files.some((file) => file.endsWith('.woff2')),
       'font built',
     );
+  });
+
+  it('ships a designed piece’s chunks in dist and precaches them', () => {
+    const root = join(import.meta.dirname, '..');
+    const recipe = JSON.parse(
+      readFileSync(join(root, 'soundscapes', 'warm-chords-birdsong', 'recipe.json'), 'utf8'),
+    ) as { piece?: { id?: string } };
+    const id = recipe.piece?.id;
+    if (!id) throw new Error('Warm Chords and Birdsong lost its piece');
+    const files = JSON.parse(
+      readFileSync(join(root, 'src/engine/manifest/pieces', id, 'files.json'), 'utf8'),
+    ) as { files: { url: string }[] };
+    const dist = join(root, E2E_OUT_DIR);
+    const present = files.files
+      .map((file) => file.url)
+      .filter((url) => existsSync(join(root, 'public', url)));
+    if (present.length === 0) return; // a clone without the piece audio
+    const worker = readFileSync(join(dist, 'sw.js'), 'utf8');
+    for (const url of present.slice(0, 3)) {
+      assert.ok(existsSync(join(dist, url)), `${url} in dist`);
+      assert.ok(worker.includes(`"${url}"`), `${url} precached`);
+    }
   });
 
   it('caches a Nature recording the first time it plays, then serves it offline', async () => {
