@@ -17,3 +17,5 @@ See the spec's table for this source's bed and events.
 **2026-12-08, imported as a listening draft; one conformance miss recorded.** AURA's whole render is within the import's tolerances (+0.27 LU, bands ≤0.73 dB), but the bed layer soloed measures about +0.9–1.1 dB in the presence/high bands against the studio's lossless reference — MP3 encoding of the fire's crackles plus the continuous-layer render path — just over `compare-piece`'s 1.0 dB band bar. A 7 kHz low-pass on the bed and other reference stretches did not close it; the whole mix stays inside tolerance. The draft is in AURA for the owner's A/B; the approved import is blocked until this is resolved or consciously waived.
 
 **2026-12-08, final stream evidence.** The last hour stream of the shipped draft (bed low-passed at 7 kHz, no settling layer): −26.48 LUFS, true peak −2.3, cycle seam 0.0, no near repeats (0 within 120 s). The A/B is built as ab-016.
+
+**2026-12-08, A/B built.** `../aura-studio/evaluations/listening-tests/ab-016/index.html` (four trials, recorded vs synthesised, through AURA in Relax, level-matched, FLAC).
