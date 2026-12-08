@@ -4,8 +4,6 @@
  * remembered per Preset, and applied as an override whenever that Preset starts.
  */
 import type { ColourAxis, EngineSnapshot, ModePreset } from '../../engine/index.ts';
-import type { EngineHost } from '../engine-host.ts';
-import { SOUNDSCAPE_CATALOGUE, type SoundscapeCatalogue } from '../soundscape-catalogue.ts';
 import type { SettingsRepository } from '../settings.ts';
 
 export type ColourControl = NonNullable<ModePreset['colour']>;
@@ -58,29 +56,4 @@ export function depthOf(
   const override = engine?.overrides.parameters[depth.parameter];
   if (override !== undefined) return toSlider(depth, override);
   return settings.load().depths[presetId] ?? DESIGNED_COLOUR;
-}
-
-/**
- * The remembered colour onto the engine for the Preset now playing, unless it already holds
- * one (a favourite brings its own). The design's centre isn't applied: untouched, the colour
- * keeps its slow drift.
- */
-export function applyRememberedColour(
-  audio: EngineHost,
-  settings: SettingsRepository,
-  catalogue: SoundscapeCatalogue = SOUNDSCAPE_CATALOGUE,
-): void {
-  const engine = audio.getState().engine;
-  const soundscape = catalogue.byId(engine?.preset);
-  const control = colourControlFor(soundscape);
-  if (!engine?.preset || !control) return;
-  if (engine.overrides.parameters[control.parameter] !== undefined) return;
-  const saved = settings.load();
-  const remembered = saved.colours[engine.preset];
-  if (remembered !== undefined)
-    audio.setParameter(control.parameter, toParameter(control, remembered));
-  const depth = saved.depths[engine.preset];
-  if (control.depth && depth !== undefined) {
-    audio.setParameter(control.depth.parameter, toParameter(control.depth, depth));
-  }
 }

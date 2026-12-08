@@ -17,7 +17,6 @@ import { ColourField } from './ColourField.tsx';
 import type { PadPosition } from '../components/pad-drag.ts';
 import { shows } from './controls.ts';
 import { NatureBlender } from './NatureBlender.tsx';
-import { setPieceLayerLevel } from './piece-layers.ts';
 import { SleepControls } from './SleepControls.tsx';
 import { useHostState, useCatalogue, useServices, useUiSettings } from '../services.ts';
 import styles from './SoundControls.module.css';
@@ -25,12 +24,14 @@ import {
   applyBeat,
   LISTENING_MACROS,
   rememberBeat,
+  rememberColour,
+  rememberDepth,
   rememberedMacros,
   rememberMacro,
+  setPieceLayerLevel,
   shownBeat,
-  soundscapeOf,
   type ListeningMacro,
-} from './sound-memory.ts';
+} from './remembered-controls.ts';
 
 const CONTROL_COPY: Readonly<Record<ListeningMacro, { label: string; ends: [string, string] }>> = {
   intensity: { label: 'Intensity', ends: ['Recessive', 'Present'] },
@@ -72,7 +73,7 @@ export function SoundControls({ mode, id, preset }: SoundControlsProps) {
   }
 
   // The beat as stored for this Soundscape; the engine has it as overrides, set from these.
-  const soundscape = soundscapeOf(engine, mode, catalogue, preset ?? null);
+  const soundscape = catalogue.playing(engine, mode, preset ?? null);
   const soundscapeId = soundscape?.id ?? null;
   const beat = shownBeat(useUiSettings(), soundscapeId, engine);
   function setBeat(change: Partial<BeatSetting>) {
@@ -93,8 +94,7 @@ export function SoundControls({ mode, id, preset }: SoundControlsProps) {
   function setColour(value: number) {
     if (!colour || !presetId) return;
     audio.setParameter(colour.parameter, toParameter(colour, value));
-    const saved = settings.load();
-    settings.save({ ...saved, colours: { ...saved.colours, [presetId]: value } });
+    rememberColour(settings, presetId, value);
   }
 
   /** Coloured noise's Colour field: both axes to the engine; remembered when it settles. */
@@ -106,12 +106,8 @@ export function SoundControls({ mode, id, preset }: SoundControlsProps) {
   function setField(position: PadPosition) {
     if (!colour?.depth || !presetId) return;
     moveField(position);
-    const saved = settings.load();
-    settings.save({
-      ...saved,
-      colours: { ...saved.colours, [presetId]: position.x },
-      depths: { ...saved.depths, [presetId]: position.y },
-    });
+    rememberColour(settings, presetId, position.x);
+    rememberDepth(settings, presetId, position.y);
   }
 
   function setVolume(value: number) {

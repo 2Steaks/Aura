@@ -6,6 +6,7 @@
  * The audible side (silence, then a fade-in) is `src/engine/interrupt.test.ts`.
  */
 import { afterEach, describe, expect, it } from 'vitest';
+import { NEUTRAL_PREFERENCE } from '../engine/index.ts';
 import { createTestServices, type TestServices } from './testing/test-services.ts';
 
 let made: TestServices[] = [];
@@ -106,6 +107,33 @@ describe('recovery', () => {
     expect(rebuilt?.macros.movement).toBe(0.2);
     expect(rebuilt?.volume).toBe(0.4);
     expect(rebuilt?.overrides.layerLevels['organic-noise']).toBe(0.3);
+  });
+
+  it('a recovered context keeps every kind of control, not just the sampled ones', async () => {
+    const test = services();
+    const { audio } = test.services;
+    audio.start();
+    await until(() => playback(test) === 'playing');
+    audio.setMode('relax', 'relax.warm-chords-birdsong');
+    const bias = {
+      ...NEUTRAL_PREFERENCE,
+      lean: { ...NEUTRAL_PREFERENCE.lean, intensity: 0.1 },
+    };
+    audio.setPreferenceBias(bias);
+    audio.setQualityTier('reduced');
+    audio.setNature({ x: 0.2, y: 0.8, level: 0.6 });
+    audio.setPieceLayer('bed-warm-chords', { level: 0.3 });
+    const before = test.engines.length;
+    test.context.state = 'closed';
+    audio.start();
+    await until(() => test.engines.length === before + 1 && playback(test) === 'playing');
+    const rebuilt = test.engine()?.getState();
+    expect(rebuilt?.preset).toBe('relax.warm-chords-birdsong');
+    expect(rebuilt?.nature.blend).toEqual({ x: 0.2, y: 0.8, level: 0.6 });
+    expect(rebuilt?.qualityTier).toBe('reduced');
+    expect(rebuilt?.preferenceBias.lean.intensity).toBeCloseTo(0.1, 5);
+    const layer = rebuilt?.piece.layers.find((each) => each.id === 'bed-warm-chords');
+    expect(layer?.level).toBeCloseTo(0.3, 5);
   });
 
   it('dispose is safe twice', () => {

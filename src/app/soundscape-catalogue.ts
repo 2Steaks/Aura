@@ -10,6 +10,7 @@
 import {
   FLAGSHIP_PRESETS,
   PRESETS,
+  type EngineSnapshot,
   type ModeId,
   type ModePreset,
   type SoundscapeControl,
@@ -30,6 +31,11 @@ export interface SoundscapeCatalogue {
   offeredInCategory(mode: ModeId): readonly ModePreset[];
   /** The Mode's default Preset: the first one the engine would select. */
   flagship(mode: ModeId): ModePreset | null;
+  /**
+   * The Soundscape now playing, or the chosen one before anything starts, or the Mode's
+   * flagship: the one record the view and the remembered controls resolve.
+   */
+  playing(engine: EngineSnapshot | null, mode: ModeId, chosen?: string | null): ModePreset | null;
   /** Whether the listener is offered this Preset. */
   isOffered(id: string | null | undefined): boolean;
   isOfferedPreset(preset: ModePreset): boolean;
@@ -80,6 +86,10 @@ export function createSoundscapeCatalogue(
     inCategory: (mode) => byMode.get(mode) ?? [],
     offeredInCategory: (mode) => offeredByMode.get(mode) ?? [],
     flagship,
+    playing: (engine, mode, chosen = null) =>
+      (engine?.preset ? byId.get(engine.preset) : undefined) ??
+      (chosen === null ? undefined : byId.get(chosen)) ??
+      flagship(mode),
     isOffered: (id) => (id === null || id === undefined ? false : offeredIds.has(id)),
     isOfferedPreset: (preset) => offeredIds.has(preset.id),
     nameOf: (preset) => soundscapeName(preset),

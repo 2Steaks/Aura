@@ -24,6 +24,7 @@ import {
   type QualityTier,
 } from '../engine/index.ts';
 import { NO_SIGNALS, type PlatformSignals } from './platform-signals.ts';
+import { applyEngineSnapshot } from './engine-state.ts';
 
 /**
  * What can stand between the listener and sound, each mapped to a calm message by the UI:
@@ -283,23 +284,7 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
     context = null;
     ready = null;
     if (!last) return;
-    const restore = (each: Engine) => {
-      each.setMode(last.mode, last.preset ?? undefined);
-      for (const [id, value] of Object.entries(last.macros)) each.setMacro(id as MacroId, value);
-      for (const [layer, level] of Object.entries(last.overrides.layerLevels)) {
-        each.setLayerLevel(layer as LayerId, level);
-      }
-      for (const [id, value] of Object.entries(last.overrides.parameters)) {
-        each.setParameter(id as ParameterId, value);
-      }
-      each.setVolume(last.volume);
-      each.setNature(last.nature.blend);
-      for (const { id, level, muted } of last.piece.layers) {
-        if (level !== 1 || muted) each.setPieceLayer(id, { level, muted });
-      }
-      each.setQualityTier(last.qualityTier);
-      each.setPreferenceBias(last.preferenceBias);
-    };
+    const restore = (each: Engine) => applyEngineSnapshot(each, last);
     // First, so any control moved since applies on top.
     const queued = [...pending.entries()];
     pending.clear();

@@ -17,9 +17,6 @@ import {
 import type { SoundscapeCatalogue } from '../soundscape-catalogue.ts';
 import { HeartIcon, MenuIcon, SlidersIcon } from '../components/icons.tsx';
 import { suggestedName } from '../favourites/names.ts';
-import { applyRememberedColour } from './colour.ts';
-import { applyRememberedPieceLayers } from './piece-layers.ts';
-import { natureBlend } from './nature.ts';
 import { MenuSheet } from '../menu/MenuSheet.tsx';
 import { PrivacySheet } from '../privacy/PrivacySheet.tsx';
 import { OverlayContext, PlaybackContext, useOverlayStack } from '../overlays/overlays.ts';
@@ -38,8 +35,7 @@ import { ModeSelector } from './ModeSelector.tsx';
 import { SoundscapeRow } from './SoundscapeRow.tsx';
 import { PlayButton } from './PlayButton.tsx';
 import { useShortcuts } from './shortcuts.ts';
-import { shows } from './controls.ts';
-import { applyRemembered, soundscapeOf } from './sound-memory.ts';
+import { restoreRemembered } from './remembered-controls.ts';
 import { SoundControls } from './SoundControls.tsx';
 import styles from './ListeningView.module.css';
 
@@ -113,24 +109,15 @@ export function ListeningView() {
     const opening = chosenIn(initial, initial.mode, catalogue);
     if (opening) audio.setMode(initial.mode, opening);
     else audio.setMode(initial.mode);
-    applyRemembered(
+    restoreRemembered(
       audio,
-      initial,
+      settings,
       initial.mode,
       opening ? catalogue.byId(opening) : catalogue.flagship(initial.mode),
+      'mode',
     );
     audio.setVolume(initial.volume);
-  }, [audio, catalogue, initial]);
-
-  // Nature plays only under a Soundscape that shows the blender (ADR 0023), as the listener
-  // left it; a Soundscape without one (Coloured noise) silences it until another brings it back.
-  const soundscape = soundscapeOf(engine, chosen, catalogue, choice);
-  useEffect(() => {
-    // Only a Nature Soundscape plays the blend (ticket 05): there, it is always on.
-    audio.setNature(
-      shows(soundscape, 'nature') ? natureBlend({ ...settings.load().nature, on: true }) : null,
-    );
-  }, [soundscape, audio, settings]);
+  }, [audio, catalogue, initial, settings]);
 
   // What the listener hears, from the lifecycle's one playback state.
   const sounding = heard === 'playing' || heard === 'starting';
@@ -151,7 +138,7 @@ export function ListeningView() {
       if (next === current?.mode && preset === current.preset) return;
       // Playing: the engine cross-fades into the new Soundscape over its transition time.
       audio.setMode(next, preset);
-      applyRemembered(audio, saved, next, catalogue.byId(preset));
+      restoreRemembered(audio, settings, next, catalogue.byId(preset), 'mode');
       void personalisation.open().then((facade) => facade.recordModeSelected(next));
       // The new Mode's own learned preference, gliding in with the transition.
       if (personalisation.sessionId() !== null) {
@@ -230,7 +217,7 @@ export function ListeningView() {
     const engine = audio.getState().engine;
     if (!engine || engine.mode === chosen || !choice) return;
     audio.setMode(chosen, choice);
-    applyRemembered(audio, settings.load(), chosen, catalogue.byId(choice));
+    restoreRemembered(audio, settings, chosen, catalogue.byId(choice), 'mode');
   }, [catalogue, chosen, choice, audio, settings]);
 
   // A Soundscape with a Colour control starts with the listener's remembered colour, whichever
@@ -238,9 +225,11 @@ export function ListeningView() {
   const startedAs = engine ? `${engine.preset ?? ''}|${engine.seed}` : null;
   useEffect(() => {
     if (startedAs === null) return;
-    applyRememberedColour(audio, settings, catalogue);
-    applyRememberedPieceLayers(audio, settings);
-  }, [catalogue, startedAs, audio, settings]);
+    // Read the engine here rather than depend on it: a refresh makes a new snapshot object,
+    // and restoring would refresh again.
+    const current = audio.getState().engine;
+    restoreRemembered(audio, settings, chosen, catalogue.playing(current, chosen, choice), 'start');
+  }, [catalogue, chosen, choice, startedAs, audio, settings]);
 
   useShortcuts({ onToggle: toggle, onMode: selectCategory });
 
