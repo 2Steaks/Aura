@@ -33,6 +33,7 @@ import { levelToGain, smoothGainTo } from '../params/parameter.ts';
 import type { RandomSource } from '../random/random-source.ts';
 import { butterworth, type IirCoefficients, lowpassFor, shelf, tilt } from './filters.ts';
 import { segmentEnvelope } from './curves.ts';
+import type { PieceFile, PieceRecording } from './piece-package.ts';
 import type { EventLayer, PieceEvent } from './timeline.ts';
 import {
   type CatalogueAsset,
@@ -73,45 +74,6 @@ export interface Piece {
   readonly credits?: readonly string[];
   /** What each layer is called on its slider, by layer id; default the manifest's own name. */
   readonly labels?: Readonly<Record<string, string>>;
-}
-
-/** One recording of a piece as the import encodes it (ticket 05, ticket 12). */
-export interface PieceRecording {
-  readonly asset: string;
-  /** The stretch of the asset it holds, frames at the manifest's rate. */
-  readonly start_frame: number;
-  readonly end_frame: number;
-  /**
-   * The MP3 encoder's and decoder's delay, frames at the manifest's rate: a decoder that ignores
-   * the gapless header (Chrome's) puts this much before each chunk. Absent: none.
-   */
-  readonly encoder_delay_frames?: number;
-  /** A sequential take's RMS as the Python engine measures it (one gain for the whole take). */
-  readonly take_rms?: number;
-  readonly chunks: readonly PieceChunk[];
-}
-
-/**
- * One encoded chunk: frames `start_frame` to `end_frame` of its asset, of which the core,
- * `core_start_frame` to `core_end_frame`, is what it contributes; the rest is overlap with its
- * neighbours, where joins are made away from the edges an encoder blurs.
- */
-export interface PieceChunk {
-  /** Relative to the app's base URL, e.g. `pieces/<id>/<asset>-<n>-<hash8>.mp3`. */
-  readonly url: string;
-  readonly start_frame: number;
-  readonly end_frame: number;
-  readonly core_start_frame: number;
-  readonly core_end_frame: number;
-  readonly bytes: number;
-  readonly sha256: string;
-}
-
-/** An encoded file, for the precache and the upload. */
-export interface PieceFile {
-  readonly url: string;
-  readonly bytes: number;
-  readonly sha256: string;
 }
 
 /**

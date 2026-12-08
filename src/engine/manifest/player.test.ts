@@ -12,6 +12,7 @@ import { assertNoClicks } from '../../testing/audio-assertions.ts';
 import { at } from '../../testing/render-harness.ts';
 import { encodeWav } from '../../testing/wav.ts';
 import { ManifestDecisions, REF_RMS } from './plan.ts';
+import { CHUNK_MARGIN_SECONDS, CHUNK_SECONDS, ENCODER_DELAY_FRAMES } from './package-contract.ts';
 import {
   AUTOMATION_STEP_SECONDS,
   createManifestPlayer,
@@ -220,9 +221,9 @@ describe('manifest player', () => {
   });
 
   it('plays chunked recordings through their joins, holding a few slices at most', async () => {
-    const DELAY = 1105;
-    const CHUNK = 30 * RATE;
-    const MARGIN = RATE / 2;
+    const DELAY = ENCODER_DELAY_FRAMES;
+    const CHUNK = CHUNK_SECONDS * RATE;
+    const MARGIN = CHUNK_MARGIN_SECONDS * RATE;
     /** Chunks as the import cuts them, as WAV bytes (lossless), optionally after a delay. */
     const chunked = (c: BaseAudioContext, asset: string, whole: AudioBuffer, delayed: boolean) => {
       const bytes = new Map<string, ArrayBuffer>();

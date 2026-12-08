@@ -1,0 +1,28 @@
+{
+  "format": "soundscape-aura-package/1",
+  "engineDecisionsVersion": 2,
+  "chunkSeconds": 30,
+  "chunkMarginSeconds": 0.5,
+  "encoderDelayFrames": 1105,
+  "bitrate": "160k",
+  "pieceBudgetBytes": 15728640,
+  "natureBudgetBytes": 31457280,
+  "categories": ["focus", "adhd", "relax", "sleep"],
+  "maxTitleLength": 32,
+  "maxDescriptionLength": 240,
+  "slugPattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+  "shippableLicences": ["CC0", "CC-BY", "public-domain", "owned", "licensed"],
+  "natureSources": [
+    "birds",
+    "brook",
+    "crickets",
+    "leaves",
+    "wind",
+    "thunder",
+    "bonfire",
+    "rain",
+    "waves"
+  ],
+  "maxGainDb": 6,
+  "maxPieceGainDb": 24
+}

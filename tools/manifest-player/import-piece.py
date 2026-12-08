@@ -48,31 +48,34 @@ PIECES_AUDIO = ROOT / "public" / "pieces"
 SOUNDSCAPES = ROOT / "soundscapes"
 FIXTURES = ROOT / "src" / "engine" / "manifest" / "fixtures"
 REFERENCE = ROOT / "renders" / "reference"
-FORMAT = "soundscape-aura-package/1"
-BUDGET_BYTES = 15 * 1024 * 1024
+# The one package contract (architecture review, candidate 4): the importer, the TypeScript
+# loader, the uploader and the tests read this file, so the layout and limits cannot drift.
+CONTRACT = json.loads((ROOT / "src" / "engine" / "manifest" / "package-contract.json").read_text())
+FORMAT = CONTRACT["format"]
+BUDGET_BYTES = CONTRACT["pieceBudgetBytes"]
 # A Nature source is downloaded chunk by chunk as it plays, never precached (ADR 0029).
-NATURE_BUDGET_BYTES = 30 * 1024 * 1024
-NATURE_SOURCES = ("birds", "brook", "crickets", "leaves", "wind", "thunder", "bonfire", "rain", "waves")
-BITRATE = "160k"
+NATURE_BUDGET_BYTES = CONTRACT["natureBudgetBytes"]
+NATURE_SOURCES = tuple(CONTRACT["natureSources"])
+BITRATE = CONTRACT["bitrate"]
 # LAME's encoder delay plus the MP3 decoder's (576 + 529 frames, at the encoding rate). A decoder
 # that ignores the LAME header's gapless info (Chrome's) starts this late; the player detects that
 # from the decoded length and skips it (files.json `encoder_delay_frames`).
-ENCODER_DELAY_FRAMES = 1105
+ENCODER_DELAY_FRAMES = CONTRACT["encoderDelayFrames"]
 # Each recording is encoded in chunks the player decodes one segment at a time, so it never holds a
 # piece decoded whole (manifest-player ticket 12). A chunk's core is CHUNK_S long; it carries
 # CHUNK_MARGIN_S of the audio on either side, so the player can join cores away from the edges an
 # MP3 encoder and a resampler blur.
-CHUNK_S = 30
-CHUNK_MARGIN_S = 0.5
+CHUNK_S = CONTRACT["chunkSeconds"]
+CHUNK_MARGIN_S = CONTRACT["chunkMarginSeconds"]
 
 
 def CHUNK_FRAMES(sample_rate: int) -> int:  # noqa: N802
     return CHUNK_S * sample_rate
-CATEGORIES = ("focus", "adhd", "relax", "sleep")
-MAX_TITLE = 32
-MAX_DESCRIPTION = 240
-SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-SHIPPABLE_LICENCES = {"CC0", "CC-BY", "public-domain", "owned", "licensed"}
+CATEGORIES = tuple(CONTRACT["categories"])
+MAX_TITLE = CONTRACT["maxTitleLength"]
+MAX_DESCRIPTION = CONTRACT["maxDescriptionLength"]
+SLUG = re.compile(CONTRACT["slugPattern"])
+SHIPPABLE_LICENCES = set(CONTRACT["shippableLicences"])
 
 
 class Refused(Exception):
@@ -113,8 +116,7 @@ def decoded_rms(folder: Path, chunks: list[dict]) -> float:
 
 
 def engine_version() -> int:
-    m = re.search(r"ENGINE_DECISIONS_VERSION\s*=\s*(\d+)", (ROOT / "src" / "engine" / "manifest" / "plan.ts").read_text())
-    return int(m.group(1))
+    return CONTRACT["engineDecisionsVersion"]
 
 
 def main(argv=None) -> int:

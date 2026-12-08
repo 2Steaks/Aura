@@ -1,11 +1,11 @@
 /**
- * Imported pieces (ADR 0027, ticket 05): the registry reads what the import wrote, refuses a folder
- * that doesn't hang together, keeps drafts out of production, and an imported piece's data gives
+ * Imported pieces (ADR 0027, ticket 05): the registry reads what the import wrote, validates each
+ * package through one contract, keeps drafts out of production, and an imported piece's data gives
  * exactly the decisions aura-studio exported for it (the plan fixtures).
  */
 import { describe, expect, it } from 'vitest';
 import plansIndex from './fixtures/plans.json';
-import { importedPieces, PIECES } from './pieces.ts';
+import { importedPieces, PIECE_PROBLEMS, PIECES, readPieceRegistry } from './pieces.ts';
 import { plan } from './plan.ts';
 
 const fixtures = import.meta.glob<{ default: unknown }>('./fixtures/*.plan.json', { eager: true });
@@ -29,13 +29,20 @@ function withoutRmsGain(value: unknown): unknown {
 }
 
 const folder = (id: string, draft = false) => ({
-  [`./pieces/${id}/manifest.json`]: { id },
+  [`./pieces/${id}/manifest.json`]: {
+    id,
+    seed: 1,
+    duration: { mode: 'endless', cycle_seconds: 60 },
+    mix: { output: { sample_rate: 48_000 } },
+    layers: [],
+  },
   [`./pieces/${id}/catalogue.json`]: { assets: [] },
   [`./pieces/${id}/files.json`]: {
     piece: id,
     draft,
     bytes: 0,
     calibration_db: 1.5,
+    recordings: [],
     files: [],
     credits: [],
   },
@@ -49,15 +56,35 @@ describe('imported pieces', () => {
     expect(importedPieces(data, true).get('a')?.calibrationDb).toBe(1.5);
   });
 
-  it('refuses a folder whose parts name different pieces, or that misses one', () => {
+  it('withholds a folder whose parts disagree, with the reasons, instead of throwing', () => {
     const data = folder('a');
-    expect(() =>
-      importedPieces({ ...data, './pieces/a/files.json': { piece: 'b', files: [] } }, true),
-    ).toThrow(/name different pieces/);
+    const registry = readPieceRegistry(
+      {
+        ...data,
+        './pieces/a/files.json': {
+          ...data['./pieces/a/files.json'],
+          piece: 'b',
+        },
+      },
+      true,
+    );
+    expect(registry.pieces.size).toBe(0);
+    expect(registry.withheld.has('a')).toBe(true);
+    expect((registry.problems.get('a') ?? []).join(' ')).toMatch(/files\.piece/);
+  });
+
+  it('withholds a folder missing a part, with the reason', () => {
+    const data = folder('a');
     const partial = Object.fromEntries(
       Object.entries(data).filter(([path]) => !path.endsWith('files.json')),
     );
-    expect(() => importedPieces(partial, true)).toThrow(/needs manifest.json/);
+    const registry = readPieceRegistry(partial, true);
+    expect(registry.pieces.size).toBe(0);
+    expect((registry.problems.get('a') ?? []).join(' ')).toMatch(/needs files\.json/);
+  });
+
+  it('ships no package that fails the contract', () => {
+    expect([...PIECE_PROBLEMS.entries()]).toEqual([]);
   });
 
   it('decides exactly as aura-studio exported, from the imported data', () => {
