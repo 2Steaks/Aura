@@ -1,13 +1,12 @@
 /**
- * Designed Soundscapes (ADR 0024, ADR 0026): one `*.aura.json` file each in this folder, compiled
- * by the soundscape tool (`npm run soundscape`) from a recipe in `soundscapes/`. A file here is
- * found by the build and offered as a Preset with its own title, icon and words; there is no list
- * to edit. Edit the recipe and compile again, never the file.
+ * Designed Soundscapes (ADR 0024, ADR 0026): one recipe each in `soundscapes/<id>/recipe.json`,
+ * found by the build and offered as a Preset with its own title, icon and words. There is no list
+ * to edit and no compiled copy to drift: the recipe is the source, compiled in memory here.
  *
  * A recipe may hold any of: a generative bed (silent, or the category's flagship with its Layers
- * and texture changed), a beat (the Pulse: Style, tempo, kit, level), a Nature scene, and recorded
- * lanes. Without a flagship bed it has no Scenes (the Mode's would bring the music back) and is
- * held to nature's acceptance profile; with one it keeps the flagship's Scenes and the Mode's.
+ * and texture changed), a beat (the Pulse: Style, tempo, kit, level), a recorded lane and a piece.
+ * Without a flagship bed it has no Scenes (the Mode's would bring the music back) and is held to
+ * nature's acceptance profile; with one it keeps the flagship's Scenes and the Mode's.
  */
 import { isLayerId, LAYER_IDS, type LayerId } from '../../layers/registry.ts';
 import { PULSE_STYLES, pulseTempoRange, type PulseStyle } from '../../layers/pulse.ts';
@@ -19,11 +18,8 @@ import {
   type ModePreset,
   type SoundscapeControl,
 } from '../mode-definition.ts';
-import {
-  designedProblems,
-  SOUNDSCAPE_CATEGORIES,
-  type DesignedSoundscape,
-} from './designed-file.ts';
+import { SOUNDSCAPE_CATEGORIES, type DesignedSoundscape } from './designed-file.ts';
+import { compileRecipe } from './compile.ts';
 
 const isStyle = (value: string): value is PulseStyle =>
   (PULSE_STYLES as readonly string[]).includes(value);
@@ -155,29 +151,32 @@ export function designedPreset(file: DesignedSoundscape, flagship: ModePreset): 
   };
 }
 
-const FILES = import.meta.glob<unknown>('./*.aura.json', { eager: true, import: 'default' });
+const RECIPES = import.meta.glob<unknown>('/soundscapes/*/recipe.json', {
+  eager: true,
+  import: 'default',
+});
 
 /**
- * Every designed Soundscape here as a Preset, in file order. A file with problems fails loudly
- * (it never ships quietly broken: the catalogue tests load this at once). One that plays a draft
- * piece this build withholds (a production build: drafts are development only) is left out.
+ * Every recipe here as a Preset, in file order. A recipe with problems fails loudly (it never
+ * ships quietly broken: the catalogue tests load this at once). One that plays a draft piece
+ * this build withholds (a production build: drafts are development only) is left out.
  */
 export function designedPresets(
   flagships: readonly ModePreset[],
-  files: Readonly<Record<string, unknown>> = FILES,
+  recipes: Readonly<Record<string, unknown>> = RECIPES,
   withheld: ReadonlySet<string> = WITHHELD_PIECES,
 ): ModePreset[] {
-  return Object.keys(files)
+  return Object.keys(recipes)
     .sort()
     .filter((path) => {
-      const piece = (files[path] as { piece?: { id?: unknown } } | null)?.piece?.id;
+      const piece = (recipes[path] as { piece?: { id?: unknown } } | null)?.piece?.id;
       return !(typeof piece === 'string' && withheld.has(piece));
     })
     .map((path) => {
-      const value = files[path];
-      const problems = designedProblems(value);
-      if (problems.length > 0) throw new Error(`${path}: ${problems.join('; ')}`);
-      const file = value as DesignedSoundscape;
+      const compiled = compileRecipe(recipes[path]);
+      if (compiled.problems.length > 0) throw new Error(`${path}: ${compiled.problems.join('; ')}`);
+      const file = compiled.file;
+      if (!file) throw new Error(`${path}: did not compile`);
       const refused = engineProblems(file);
       if (refused.length > 0) throw new Error(`${path}: ${refused.join('; ')}`);
       const mode = SOUNDSCAPE_CATEGORIES[file.category];

@@ -11,7 +11,7 @@ import { FLAGSHIP_PRESETS, flagshipPreset } from '../catalogue.ts';
 import { compileRecipe } from './compile.ts';
 import type { DesignedSoundscape } from './designed-file.ts';
 import { designedPreset, designedPresets, engineProblems } from './designed.ts';
-import warmChords from './warm-chords-birdsong.aura.json';
+import warmChordsRecipe from '../../../../soundscapes/warm-chords-birdsong/recipe.json';
 
 /** A recorded set of phrases, standing in for whatever ships. */
 const SETS = { phrases: { kind: 'phrases' } } as const;
@@ -25,33 +25,18 @@ const IDENTITY = {
 };
 
 describe('a recipe', () => {
-  it('compiles its bed, beat and lanes as written, and a Nature scene from its manifest', () => {
-    const { file, problems } = compileRecipe(
-      {
-        ...IDENTITY,
-        nature: 'nature.manifest.json',
-        bed: { from: 'flagship', levels: { 'harmonic-pad': 0.4 } },
-        pulse: { style: 'minimal', tempoBpm: 120, kit: 'machine', level: 0.6 },
-        recorded: [{ set: 'phrases', mode: 'sequence', level: 0.5 }],
-      },
-      {
-        id: 'x',
-        layers: [
-          {
-            id: 'rain',
-            name: 'rain',
-            gainDb: 0,
-            source: { type: 'procedural', generator: 'rain' },
-          },
-        ],
-      },
-    );
+  it('compiles its bed, beat and lanes as written', () => {
+    const { file, problems } = compileRecipe({
+      ...IDENTITY,
+      bed: { from: 'flagship', levels: { 'harmonic-pad': 0.4 } },
+      pulse: { style: 'minimal', tempoBpm: 120, kit: 'machine', level: 0.6 },
+      recorded: [{ set: 'phrases', mode: 'sequence', level: 0.5 }],
+    });
     expect(problems).toEqual([]);
     expect(file).toMatchObject({
       gainDb: 0,
       bed: { from: 'flagship' },
       pulse: { tempoBpm: 120 },
-      nature: { mix: { rain: 1 } },
       recorded: [{ set: 'phrases' }],
     });
   });
@@ -151,7 +136,11 @@ describe('a recipe as a Preset', () => {
   });
 
   it('plays a piece with its own music without the flagship (ADR 0028)', () => {
-    const [preset] = designedPresets(FLAGSHIP_PRESETS, { './w.aura.json': warmChords }, new Set());
+    const [preset] = designedPresets(
+      FLAGSHIP_PRESETS,
+      { './w.recipe.json': warmChordsRecipe },
+      new Set(),
+    );
     expect(preset?.piece?.id).toBe('warm-chords-birdsong-endless');
     expect(preset?.scenes).toEqual([]);
     expect(preset?.acceptance).toBe('nature');
@@ -159,8 +148,8 @@ describe('a recipe as a Preset', () => {
   });
 
   it('leaves out a Soundscape whose draft piece the build withholds', () => {
-    const files = { './w.aura.json': warmChords };
+    const recipes = { './w.recipe.json': warmChordsRecipe };
     const withheld = new Set(['warm-chords-birdsong-endless']);
-    expect(designedPresets(FLAGSHIP_PRESETS, files, withheld)).toEqual([]);
+    expect(designedPresets(FLAGSHIP_PRESETS, recipes, withheld)).toEqual([]);
   });
 });

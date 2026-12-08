@@ -1,22 +1,20 @@
 /**
- * The soundscape tool (ADR 0026, ADR 0030):
+ * The soundscape tool (ADR 0026, ADR 0030, architecture review candidate 6):
  * `npm run soundscape -- soundscapes/<id>/ [--listen] [--seconds N]`.
  *
- * Takes a recipe folder (`recipe.json`), as `npm run import-piece` writes it. Sound is designed and
- * made in aura-studio, never here (ADR 0030): a recipe naming a nature manifest (`nature`), or
- * a bare designer manifest, is refused.
+ * Takes a recipe folder (`recipe.json`), as `npm run import-piece` writes it. The app reads the
+ * recipe directly and builds its Preset; this tool compiles it in memory only to render and level
+ * it. Sound is designed and made in aura-studio, never here (ADR 0030): a recipe naming a nature
+ * manifest (`nature`), or a bare designer manifest, is refused.
  *
- * 1. (Retired: the nature-soundscape-designer skill's checker; nature arrives as recorded pieces,
- *    ADR 0029.)
- * 2. Compiles into `src/engine/modes/soundscapes/<id>.aura.json`, the file the app plays, saying
- *    which manifest layers play as which AURA source and what can't play yet.
- * 3. Renders it through AURA's own engine, its recordings loaded
+ * 1. Compiles the recipe as the app does, and refuses a field the app doesn't know.
+ * 2. Renders it through AURA's own engine, its recordings loaded
  *    (`src/audition/soundscape-preview.test.ts`), to `renders/soundscape-<id>.wav`; levels it
- *    with its Mode (writing the gain back into the recipe's `gainDb`) and prints what it measures. A name the engine doesn't know (a
- *    Layer, Pulse Style or kit, recorded set) fails the render with what it is.
- * 4. With `--listen`, plays the render (macOS `afplay`).
+ *    with its Mode (writing the gain back into the recipe's `gainDb`) and prints what it measures.
+ *    A name the engine doesn't know (a Layer, Pulse Style or kit, recorded set) fails the render.
+ * 3. With `--listen`, plays the render (macOS `afplay`).
  *
- * The app finds the compiled file by itself: `npm run dev`, then Menu → Soundscapes.
+ * The app finds the recipe by itself: `npm run dev`, then the category's tiles.
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -25,7 +23,6 @@ import { SOUNDSCAPE_ICON_NAMES } from '../../src/app/components/soundscape-icons
 import { compileRecipe, presetIdOf } from '../../src/engine/modes/soundscapes/compile.ts';
 
 const ROOT = join(import.meta.dirname, '../..');
-const OUT_DIR = join(ROOT, 'src/engine/modes/soundscapes');
 const MAX_LEVELLING_PASSES = 2;
 
 /** Write JSON as the repo formats it, so a compile leaves `npm run lint` clean. */
@@ -70,9 +67,8 @@ if (recipe.nature !== undefined) {
 const source = recipePath;
 if (!(seconds >= 20 && seconds <= 1800)) fail('--seconds is 20–1800');
 
-// 2. Compile.
+// 2. Compile in memory; the app reads the recipe itself.
 const compiled = compileRecipe(recipe);
-for (const note of compiled.notes) console.log(`  · ${note}`);
 const problems = [...compiled.problems];
 const icon = compiled.file?.icon;
 if (icon && !SOUNDSCAPE_ICON_NAMES.includes(icon)) {
@@ -82,16 +78,7 @@ if (!compiled.file || problems.length > 0) {
   fail(`it doesn't compile:\n${problems.map((each) => `  - ${each}`).join('\n')}`);
 }
 const { file } = compiled;
-const out = join(OUT_DIR, `${file.id}.aura.json`);
-const written = {
-  $comment: `Compiled by npm run soundscape from ${relative(ROOT, source)}. Edit that, not this.`,
-  ...file,
-};
-save(out, written);
-console.log(`\nCompiled ${file.title} (${file.category}) → ${relative(ROOT, out)}`);
-for (const match of file.layers ?? []) {
-  console.log(`  ${match.layer.padEnd(24)} ${(match.source ?? '—').padEnd(9)} by ${match.by}`);
-}
+console.log(`\nCompiled ${file.title} (${file.category}) from ${relative(ROOT, source)}`);
 if (file.bed) console.log(`  bed: ${file.bed.from}`);
 if (file.pulse) {
   const { style, tempoBpm, kit, level } = file.pulse;
@@ -99,14 +86,14 @@ if (file.pulse) {
     `  beat: ${style} at ${tempoBpm} BPM, kit ${kit ?? "the category's"}, level ${level}`,
   );
 }
-if (file.nature)
-  console.log(`  nature: ${JSON.stringify(file.nature.mix)} at level ${file.nature.level}`);
-for (const lane of file.recorded ?? []) {
-  console.log(`  recorded: ${lane.set} (${lane.mode}) at level ${lane.level}`);
-}
+if (file.recorded)
+  for (const lane of file.recorded) {
+    console.log(`  recorded: ${lane.set} (${lane.mode}) at level ${lane.level}`);
+  }
+if (file.piece) console.log(`  piece: ${file.piece.id} at ${file.piece.gainDb ?? 0} dB`);
 
 // 3. Render through AURA's engine, levelling it with its Mode: when it misses the target,
-// write the measured gain back into the recipe and the file, and render again.
+// write the measured gain back into the recipe, and render again.
 interface Measured {
   wav: string;
   lufs: number;
@@ -142,7 +129,6 @@ for (let pass = 0; !measured.levelled && pass < MAX_LEVELLING_PASSES; pass++) {
     `  ${measured.lufs} LUFS, target ${measured.target.min} to ${measured.target.max}: levelling (gainDb ${measured.gainDb} → ${measured.suggestedGainDb})`,
   );
   save(recipePath, { ...read(recipePath), gainDb: measured.suggestedGainDb });
-  save(out, { ...written, gainDb: measured.suggestedGainDb });
   measured = render();
 }
 console.log(`\n${basename(measured.wav)}`);

@@ -29,7 +29,7 @@ import { join } from 'node:path';
 import { loadPiecePackage, type PieceFile } from '../../src/engine/manifest/piece-package.ts';
 
 const ROOT = join(import.meta.dirname, '../..');
-const DESIGNED = join(ROOT, 'src/engine/modes/soundscapes');
+const DESIGNED = join(ROOT, 'soundscapes');
 const PIECES = join(ROOT, 'src/engine/manifest/pieces');
 const BEDS = join(ROOT, 'src/engine/beds');
 const AUDIO = join(ROOT, 'public');
@@ -50,13 +50,15 @@ export function playedFiles(): PieceFile[] {
   const nature = readdirSync(PIECES).filter((id) => id.startsWith('nature-'));
   const ids = new Set(
     [...nature, ...readdirSync(DESIGNED)]
-      .filter((name) => name.endsWith('.aura.json') || name.startsWith('nature-'))
+      .filter(
+        (name) => name.startsWith('nature-') || existsSync(join(DESIGNED, name, 'recipe.json')),
+      )
       .flatMap((name) => {
         if (name.startsWith('nature-')) return [name];
-        const file = JSON.parse(readFileSync(join(DESIGNED, name), 'utf8')) as {
+        const recipe = JSON.parse(readFileSync(join(DESIGNED, name, 'recipe.json'), 'utf8')) as {
           piece?: { id: string };
         };
-        return file.piece ? [file.piece.id] : [];
+        return recipe.piece ? [recipe.piece.id] : [];
       }),
   );
   const pieces = [...ids].flatMap((id) => {
