@@ -3,6 +3,8 @@ Status: accepted
 ---
 
 > Amended by [ADR 0030](./0030-aura-only-imports-sound.md): the makers, their tools and the `aura-studio` skill moved to aura-studio; recipes arrive with imported pieces.
+>
+> Amended by [ADR 0032](./0032-recipes-are-the-source.md): the app reads recipes directly; the soundscape tool compiles in memory and writes no file.
 
 # Recipes and recorded lanes: one route from any request to the app
 

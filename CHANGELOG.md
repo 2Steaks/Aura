@@ -7,7 +7,7 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 ## [Unreleased]
 
 ### Fixed
-- **A built app ships its designed pieces again.** The recipes-direct change deleted the compiled `*.aura.json` files, but the build still discovered played pieces through them, so a self-hosted or offline-first build no longer precached or copied Warm Chords and Birdsong’s and Deep Pings’ audio. The build and `npm run upload-pieces` now share one discovery that reads recipes, Nature sources and beds, and a test holds a designed piece’s chunks in `dist` and the service worker’s precache.
+- **A built app ships its designed pieces again.** The recipes-direct change deleted the compiled `*.aura.json` files, but the build still discovered played pieces through them, so a self-hosted or offline-first build no longer precached or copied Warm Chords and Birdsong’s and Deep Pings’ audio. The build and `npm run upload-pieces` now share one discovery that reads recipes, Nature sources and beds, and a test holds a designed piece’s chunks in `dist` and the service worker’s precache. A stale compiled copy that Quiet Orbit’s import left behind is removed.
 
 ### Changed
 - **Recipes are the source; there is no compiled copy, for whoever builds AURA.** The app builds each designed Soundscape’s Preset directly from `soundscapes/<id>/recipe.json` at build time, and the committed `.aura.json` copies are gone. `compileRecipe` refuses an unknown field instead of dropping it, and `npm run soundscape` compiles in memory only to render and level. `upload-pieces` finds pieces through recipes. Nothing changes for the listener.
