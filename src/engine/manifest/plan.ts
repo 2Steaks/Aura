@@ -29,6 +29,11 @@ export const SEGMENT_XFADE_S = 10;
 /** Every recording slice is brought to this RMS before the layer's gain (−20 dBFS). */
 export const REF_RMS = 0.1;
 
+/** The eased fraction between two drift points: zero slope at each end (Python's cosine). */
+function cosineMix(fraction: number): number {
+  return 0.5 - 0.5 * Math.cos(Math.PI * fraction);
+}
+
 /** `timeline.py`'s ramp shapes. */
 export type Curve = 'linear' | 's-curve' | 'exponential';
 
@@ -547,8 +552,38 @@ export class ManifestDecisions {
   driftAt(layerId: string, t: number, period = this.driftPeriod(layerId)): number {
     const x = t / period;
     const k = Math.floor(x);
-    const f = 0.5 - 0.5 * Math.cos(Math.PI * (x - k));
+    const f = cosineMix(x - k);
     return this.driftPoint(layerId, k) * (1 - f) + this.driftPoint(layerId, k + 1) * f;
+  }
+
+  /**
+   * `_continuous`'s gain: the layer's automation plus `gain_drift_db / 2` times its drift curve.
+   * `driftPoints` optionally caches the curve's integer points (the player's run does, so a long
+   * session computes each point once rather than at every scheduled step).
+   */
+  layerGainDb(layerId: string, t: number, driftPoints?: Map<number, number>): number {
+    const db = this.gainDb(layerId, t);
+    const depth = this.layer(layerId).continuity?.gain_drift_db;
+    if (!depth) return db;
+    const period = this.driftPeriod(layerId);
+    if (!period) return db;
+    const x = t / period;
+    const k = Math.floor(x);
+    const point = (j: number): number => {
+      if (!driftPoints) return this.driftPoint(layerId, j);
+      let value = driftPoints.get(j);
+      if (value === undefined) {
+        value = this.driftPoint(layerId, j);
+        driftPoints.set(j, value);
+        if (driftPoints.size > 16) {
+          const oldest = driftPoints.keys().next().value;
+          if (oldest !== undefined) driftPoints.delete(oldest);
+        }
+      }
+      return value;
+    };
+    const f = cosineMix(x - k);
+    return db + (depth / 2) * (point(k) * (1 - f) + point(k + 1) * f);
   }
 
   private readonly cycles = new Map<number, Map<string, PieceEvent[]>>();

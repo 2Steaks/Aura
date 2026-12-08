@@ -12,7 +12,12 @@ import { assertNoClicks } from '../../testing/audio-assertions.ts';
 import { at } from '../../testing/render-harness.ts';
 import { encodeWav } from '../../testing/wav.ts';
 import { ManifestDecisions, REF_RMS } from './plan.ts';
-import { createManifestPlayer, type PieceBank } from './player.ts';
+import {
+  AUTOMATION_STEP_SECONDS,
+  createManifestPlayer,
+  type PieceBank,
+  type ScheduledGain,
+} from './player.ts';
 import { MANIFEST, PIECE, RATE, SHORT_S, TAKE_S, noise, tone } from './test-piece.ts';
 
 function context(seconds: number): OfflineAudioContext {
@@ -109,18 +114,37 @@ describe('manifest player', () => {
     const pieceTime = timeline(c, p);
     const rendered = await c.startRendering();
     const decisions = new ManifestDecisions(MANIFEST, PIECE.catalogue);
-    const period = decisions.driftPeriod('texture');
     const out = rendered.getChannelData(0);
     let worstDb = 0;
     for (let s = 5; s < 399; s += 1) {
       const t = pieceTime(s + 0.5);
-      const expectedDb =
-        decisions.gainDb('texture', t) + 1.5 * decisions.driftAt('texture', t, period);
+      const expectedDb = decisions.layerGainDb('texture', t);
       const heard = 20 * Math.log10(rmsOf(out, s * RATE, (s + 1) * RATE) / REF_RMS);
       worstDb = Math.max(worstDb, Math.abs(heard - expectedDb));
     }
     expect(worstDb).toBeLessThan(0.5);
   }, 60_000);
+
+  it('schedules the gain curve it is given, on the quarter-second grid', () => {
+    const c = context(4);
+    const scheduled: ScheduledGain[] = [];
+    const p = createManifestPlayer(c, createRandomSource(11), createControlClock(c), {
+      onScheduledGain: (event) => scheduled.push(event),
+    });
+    p.output.connect(c.destination);
+    p.setPiece(PIECE, 0);
+    p.start();
+    const decisions = new ManifestDecisions(MANIFEST, PIECE.catalogue);
+    const texture = scheduled.filter((each) => each.layerId === 'texture');
+    expect(texture.length).toBeGreaterThan(1);
+    for (const event of texture.slice(0, 10)) {
+      expect(event.db).toBeCloseTo(decisions.layerGainDb('texture', event.pieceTime), 9);
+    }
+    expect(texture[1]?.pieceTime).toBeCloseTo(
+      (texture[0]?.pieceTime ?? NaN) + AUTOMATION_STEP_SECONDS,
+      6,
+    );
+  });
 
   it('is silent until its recordings arrive, then fades in', async () => {
     const c = context(16);

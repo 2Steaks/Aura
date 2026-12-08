@@ -32,6 +32,7 @@ import { CONTROL_TICK_SECONDS, type ControlClock } from '../clock/control-clock.
 import { levelToGain, smoothGainTo } from '../params/parameter.ts';
 import type { RandomSource } from '../random/random-source.ts';
 import { butterworth, type IirCoefficients, lowpassFor, shelf, tilt } from './filters.ts';
+import { segmentEnvelope } from './curves.ts';
 import type { EventLayer, PieceEvent } from './timeline.ts';
 import {
   type CatalogueAsset,
@@ -200,34 +201,11 @@ const START_DELAY_SECONDS = 0.1;
 /** A segment that has to start partway (its recording arrived late) fades in over this. */
 const LATE_ENTRY_SECONDS = 1;
 /** The gain curve and drift are scheduled as ramps between points this far apart. */
-const AUTOMATION_STEP_SECONDS = 0.25;
+export const AUTOMATION_STEP_SECONDS = 0.25;
 /** Points per fade curve (10 s): far finer than the ear can follow. */
 const FADE_POINTS = 512;
 
 const DEFAULT_SETTING: PieceLayerSetting = { level: 1, muted: false };
-
-/** `_equal_power`: an eased phase, so a fade starts and ends with zero slope. */
-function equalPower(u: number, rising: boolean): number {
-  const phase = ((Math.PI / 2) * (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, u))))) / 2;
-  return rising ? Math.sin(phase) : Math.cos(phase);
-}
-
-/** A slice's envelope at `t` seconds into its segment (Python's `env` in `_continuous`). */
-function envelope(
-  t: number,
-  fadeIn: 'none' | 'equal-power' | 'squared',
-  fadeOut: 'equal-power' | 'squared',
-): number {
-  let value = 1;
-  if (fadeIn !== 'none' && t < SEGMENT_XFADE_S) {
-    value *= equalPower(t / SEGMENT_XFADE_S, true) ** (fadeIn === 'squared' ? 2 : 1);
-  }
-  if (t >= SEGMENT_S) {
-    value *=
-      equalPower((t - SEGMENT_S) / SEGMENT_XFADE_S, false) ** (fadeOut === 'squared' ? 2 : 1);
-  }
-  return value;
-}
 
 function iir(context: BaseAudioContext, { feedforward, feedback }: IirCoefficients): AudioNode {
   return new IIRFilterNode(context, { feedforward, feedback });
@@ -280,7 +258,6 @@ interface RunLayer {
   readonly preparing: Set<number>;
   /** Event layers: events scheduled or being prepared, by seed and onset. */
   readonly events: Set<string>;
-  readonly driftPeriod: number | null;
   readonly driftPoints: Map<number, number>;
   automatedUntil: number;
   segments: number;
@@ -298,10 +275,24 @@ interface Run {
   ending: boolean;
 }
 
+/** What each scheduled gain was, for tests: the layer, its piece time and its dB. */
+export interface ScheduledGain {
+  readonly layerId: string;
+  readonly pieceTime: number;
+  readonly db: number;
+}
+
+/** Internal seams for tests; the engine passes none. */
+export interface ManifestPlayerOptions {
+  /** Hear each gain the player schedules, with the piece time it belongs to. */
+  readonly onScheduledGain?: (event: ScheduledGain) => void;
+}
+
 export function createManifestPlayer(
   context: BaseAudioContext,
   random: RandomSource,
   clock: ControlClock,
+  options: ManifestPlayerOptions = {},
 ): ManifestPlayer {
   const output = new GainNode(context);
   let piece: Piece | null = null;
@@ -508,14 +499,15 @@ export function createManifestPlayer(
       const curve = (from: number, to: number) =>
         Float32Array.from(
           { length: FADE_POINTS },
-          (_, k) => gain * envelope(from + ((to - from) * k) / (FADE_POINTS - 1), fadeIn, fadeOut),
+          (_, k) =>
+            gain * segmentEnvelope(from + ((to - from) * k) / (FADE_POINTS - 1), fadeIn, fadeOut),
         );
       // A curve may not share its start with another event, so each stretch is either a curve
       // or one value: the fade-in (or the level), then the fade-out.
       if (fadeIn !== 'none' && into < SEGMENT_XFADE_S) {
         env.gain.setValueCurveAtTime(curve(into, SEGMENT_XFADE_S), startAt, SEGMENT_XFADE_S - into);
       } else if (into < SEGMENT_S) {
-        env.gain.setValueAtTime(gain * envelope(into, fadeIn, fadeOut), startAt);
+        env.gain.setValueAtTime(gain * segmentEnvelope(into, fadeIn, fadeOut), startAt);
       }
       const outFrom = Math.max(into, SEGMENT_S);
       env.gain.setValueCurveAtTime(curve(outFrom, length), at(outFrom), length - outFrom);
@@ -737,28 +729,11 @@ export function createManifestPlayer(
     rl.segments += 1;
   }
 
-  /** The layer's gain in dB at piece time `t`: its automation plus drift. */
+  /** The layer's gain in dB at piece time `t`: its automation plus drift (one ported curve). */
   function layerGainDb(rl: RunLayer, t: number): number {
     if (!decisions) return 0;
-    const lid = rl.layer.id;
-    let db = decisions.gainDb(lid, t);
-    const depth = rl.layer.continuity?.gain_drift_db;
-    if (depth && rl.driftPeriod) {
-      const x = t / rl.driftPeriod;
-      const k = Math.floor(x);
-      const point = (j: number) => {
-        let v = rl.driftPoints.get(j);
-        if (v === undefined) {
-          v = decisions?.driftPoint(lid, j) ?? 0;
-          rl.driftPoints.set(j, v);
-          if (rl.driftPoints.size > 16)
-            rl.driftPoints.delete(rl.driftPoints.keys().next().value as number);
-        }
-        return v;
-      };
-      const f = 0.5 - 0.5 * Math.cos(Math.PI * (x - k));
-      db += (depth / 2) * (point(k) * (1 - f) + point(k + 1) * f);
-    }
+    const db = decisions.layerGainDb(rl.layer.id, t, rl.driftPoints);
+    options.onScheduledGain?.({ layerId: rl.layer.id, pieceTime: t, db });
     return db;
   }
 
@@ -850,7 +825,7 @@ export function createManifestPlayer(
     return fillRun(run);
   }
 
-  function makeRun(p: Piece, d: ManifestDecisions, fadeIn: number): Run {
+  function makeRun(p: Piece, fadeIn: number): Run {
     const originContext = context.currentTime + START_DELAY_SECONDS;
     const originPiece =
       resumeAt ?? Math.floor(random.fork(`start:${p.id}`).next() * PIECE_START_RANGE_S);
@@ -903,7 +878,6 @@ export function createManifestPlayer(
         previous = role;
       }
       nodes.push(input, ...filters, automation, control, role);
-      const drift = layer.continuity?.gain_drift_db ? d.driftPeriod(layer.id) : null;
       layers.set(layer.id, {
         layer,
         input,
@@ -913,7 +887,6 @@ export function createManifestPlayer(
         scheduled: new Set(),
         preparing: new Set(),
         events: new Set(),
-        driftPeriod: drift,
         driftPoints: new Map(),
         automatedUntil: -1,
         segments: 0,
@@ -950,7 +923,7 @@ export function createManifestPlayer(
 
   function begin(fadeIn: number): void {
     if (!piece || !decisions) return;
-    run = makeRun(piece, decisions, fadeIn);
+    run = makeRun(piece, fadeIn);
     void fill();
   }
 
