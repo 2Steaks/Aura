@@ -5,7 +5,7 @@ Status: accepted
 # Nature's sources from recordings, played by the manifest player
 
 Amends [ADR 0021](./0021-literal-nature-sounds-beside-the-soundscape.md) ("synthesised and seeded")
-and builds on [ADR 0027](./0027-soundscape-skills-pieces-played-by-a-port-of-their-engine.md).
+and builds on [ADR 0027](./0027-aura-studio-pieces-played-by-a-port-of-their-engine.md).
 Spec and tickets: `.scratch/recorded-nature/`.
 
 ## Context
@@ -14,14 +14,14 @@ The owner likes the Nature Soundscape as it stands (the grid, the marker, the fo
 level) but not its synthesised sounds: they should be real, high-quality recordings, and they
 should keep changing as they play (2026-12-07). ADR 0021 chose synthesis to avoid size, loops and
 licensing, and named recordings as the fallback if a source failed the listen. Since then AURA has
-gained what that fallback lacked: soundscape-skills curates licensed originals and performs them
+gained what that fallback lacked: aura-studio curates licensed originals and performs them
 from a manifest (random segments with eased crossfades, drift, phases, Poisson events with pitch,
 level and pan variation, never the same stretch twice), and AURA's manifest player plays those
 decisions exactly, decoding only what is about to sound (manifest-player tickets 04, 10, 12).
 
 ## Decision
 
-- **One piece per source.** Each of the nine grid sources becomes its own soundscape-skills piece
+- **One piece per source.** Each of the nine grid sources becomes its own aura-studio piece
   (`nature-<source>`): a bed of long field recordings cut into segments and re-ordered every
   session, plus event layers where the place has them (bird calls, fire pops, thunder rolls, a wave
   breaking close). Curated, rendered, reported and blind-tested there, then imported into AURA.

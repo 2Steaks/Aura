@@ -53,7 +53,7 @@ export type RecordedLane = SequenceLane | EventsLane;
 /** Decoded sounds by set id. */
 export type RecordedBank = ReadonlyMap<string, readonly AudioBuffer[]>;
 
-/** A set as its manifest lists it (`recorded-sets.json`, written by soundscape-skills' `tools/aura/recorded/`). */
+/** A set as its manifest lists it (`recorded-sets.json`, written by aura-studio's `tools/aura/recorded/`). */
 export interface RecordedSet {
   /** What it holds, which says the lane it is for. */
   readonly kind: 'phrases' | 'one-shots' | 'bed';

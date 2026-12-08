@@ -1,13 +1,13 @@
 """Write the conformance fixtures for AURA's port of numpy's generator (ADR 0027, manifest-player
 ticket 01): src/engine/manifest/fixtures/rng.json, every value drawn by real numpy.
 
-Each case is one stream, `rng_for(seed, *keys)` as soundscape-skills defines it (loaded from
-../soundscape-skills when it is there, so the fixtures follow the real definition), and a list of
+Each case is one stream, `rng_for(seed, *keys)` as aura-studio defines it (loaded from
+../aura-studio when it is there, so the fixtures follow the real definition), and a list of
 calls made on it in order, with their results. Calls are interleaved on purpose: PCG64 keeps the
 high half of a 64-bit draw for the next 32-bit one, and only interleaving shows that state carried.
 uint64 values are decimal strings (JSON numbers lose them past 2^53).
 
-    python3 tools/manifest-player/rng-fixtures.py [--skills ../soundscape-skills]
+    python3 tools/manifest-player/rng-fixtures.py [--skills ../aura-studio]
 """
 import argparse
 import importlib.util
@@ -113,7 +113,7 @@ def call(rng, method, args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    parser.add_argument('--skills', type=Path, default=ROOT.parent / 'soundscape-skills')
+    parser.add_argument('--skills', type=Path, default=ROOT.parent / 'aura-studio')
     args = parser.parse_args()
     rng_for = load_rng_for(args.skills)
     cases = []

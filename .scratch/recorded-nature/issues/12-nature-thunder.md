@@ -6,7 +6,7 @@
 
 See the spec's table for this source's bed and events.
 
-- [ ] soundscape-skills: curate originals (CC0 / CC BY), write `nature-thunder`, render an hour, report and repetition check, blind A/B against AURA's synthesised thunder.
+- [ ] aura-studio: curate originals (CC0 / CC BY), write `nature-thunder`, render an hour, report and repetition check, blind A/B against AURA's synthesised thunder.
 - [ ] Import as a draft (`npm run import-piece`), level to −22 LUFS soloed, named `nature-<source>` so the bus picks it up, nature tests pass on it.
 - [ ] Owner signs off in the app; import as approved; delete the thunder synthesis.
 
@@ -16,4 +16,4 @@ See the spec's table for this source's bed and events.
 
 ## Picking up
 
-The screening tools are kept in `.scratch/recorded-nature/screens/` (`prescreen.py`: search and screen previews; `plr.py`, `screen.py`: full checks on originals; `fs_add.sh`: catalogue a Freesound original with its licence). Run them with soundscape-skills' venv and `.env`; keep a screen to one or two pages (`--pages 2`) so it stays within the daily limit.
+The screening tools are kept in `.scratch/recorded-nature/screens/` (`prescreen.py`: search and screen previews; `plr.py`, `screen.py`: full checks on originals; `fs_add.sh`: catalogue a Freesound original with its licence). Run them with aura-studio's venv and `.env`; keep a screen to one or two pages (`--pages 2`) so it stays within the daily limit.

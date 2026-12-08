@@ -4,7 +4,7 @@
  * sets their value, and sound design decides what each moves in every Mode; remembered per Mode.
  * Colour (Soft Noise) is remembered per Soundscape. The beat (ADR 0019): on or off, its Style,
  * tempo and level, which set the Pulse Layer, remembered per Soundscape. Then the Nature
- * blender, then a soundscape-skills piece's layers (ADR 0027), one level each, remembered per
+ * blender, then a aura-studio piece's layers (ADR 0027), one level each, remembered per
  * piece. Volume is loudness alone, the same across Modes.
  */
 import { PULSE_STYLES, type ModeId, type PulseStyle } from '../../engine/index.ts';

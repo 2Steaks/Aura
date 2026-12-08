@@ -1,5 +1,5 @@
 /**
- * The imported soundscape-skills pieces (ADR 0027, manifest-player ticket 05): one folder each in
+ * The imported aura-studio pieces (ADR 0027, manifest-player ticket 05): one folder each in
  * `pieces/<id>/`, written by `npm run import-piece`, never by hand. Each holds the approved
  * manifest, the catalogue entries it plays (with frame counts at its rate) and `files.json`: the
  * encoded recordings (gitignored, uploaded on deploy, ticket 11), their hashes, and the credits

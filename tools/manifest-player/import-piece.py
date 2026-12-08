@@ -1,11 +1,11 @@
-"""Import a piece from soundscape-skills, AURA's studio, into AURA (ADR 0030; ADR 0027 for the player).
+"""Import a piece from aura-studio, AURA's studio, into AURA (ADR 0030; ADR 0027 for the player).
 
     npm run import-piece -- <piece>.aura.zip [--draft] [--no-render] [--no-compare] [--no-verify]
 
-The zip is what `python -m soundscape aura export` writes in soundscape-skills (its ADR-032): the
+The zip is what `python -m soundscape aura export` writes in aura-studio (its ADR-032): the
 manifest as signed off, its recordings (lossless, at the manifest's rate), the catalogue entries it
 plays, the engine's plans and a reference render, and the `aura` block, the words and icon the owner
-chose there. Nothing is asked and nothing of soundscape-skills is needed here: the import is one
+chose there. Nothing is asked and nothing of aura-studio is needed here: the import is one
 deterministic step, and a piece it refuses goes back to the studio, never fixed here.
 
 1. Reads `package.json` and refuses, saying why: another package format or engine decisions version,
@@ -119,7 +119,7 @@ def engine_version() -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("package", type=Path, help="<piece>.aura.zip from soundscape-skills' `aura export`")
+    ap.add_argument("package", type=Path, help="<piece>.aura.zip from aura-studio's `aura export`")
     ap.add_argument("--draft", action="store_true", help="a piece in review, on previews or over budget (dev only, never ships)")
     ap.add_argument("--no-render", action="store_true", help="don't run npm run soundscape")
     ap.add_argument("--no-compare", action="store_true", help="don't run npm run compare-piece")
@@ -168,7 +168,7 @@ def run(args) -> int:
         z = zipfile.ZipFile(args.package)
         pkg = json.loads(z.read("package.json"))
     except (OSError, KeyError, zipfile.BadZipFile, json.JSONDecodeError) as err:
-        raise Refused(f"{args.package}: not a soundscape-skills package ({err})")
+        raise Refused(f"{args.package}: not a aura-studio package ({err})")
     if pkg.get("format") != FORMAT:
         raise Refused(f"package format {pkg.get('format')!r}; this import reads {FORMAT}")
     m = json.loads(z.read("manifest.json"))
@@ -253,7 +253,7 @@ def run(args) -> int:
     # 3. the piece's data, and its plans as conformance fixtures
     out_data = PIECES_DATA / pid
     out_data.mkdir(parents=True, exist_ok=True)
-    catalogue = {"$comment": "Written by tools/manifest-player/import-piece.py from a soundscape-skills package. Do not edit.",
+    catalogue = {"$comment": "Written by tools/manifest-player/import-piece.py from a aura-studio package. Do not edit.",
                  "sample_rate": sr, "assets": cat["assets"]}
     write(out_data / "manifest.json", m)
     write(out_data / "catalogue.json", catalogue)
@@ -323,7 +323,7 @@ def write_fixtures(z: zipfile.ZipFile, pkg: dict, m: dict, catalogue: dict) -> N
     write(FIXTURES / f"{pid}.manifest.json", m)
     write(FIXTURES / f"{pid}.catalogue.json", catalogue)
     index["plans"] = sorted([n for n in index["plans"] if not n.startswith(f"{pid}-")] + names)
-    index.setdefault("packages", {})[pid] = {"revision": pkg["revision"], "soundscape_skills_commit": pkg["skills_commit"]}
+    index.setdefault("packages", {})[pid] = {"revision": pkg["revision"], "aura_studio_commit": pkg["skills_commit"]}
     write(index_path, index)
     print(f"  wrote {len(names)} plan fixtures (src/engine/manifest/fixtures/{pid}-*.plan.json)")
 

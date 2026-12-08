@@ -12,7 +12,7 @@ The Nature Soundscape's nine sources are synthesised. The owner likes the Sounds
 
 1. **Engine:** a grid source can be a manifest player for an imported piece (`nature-<source>`) instead of its synthesis. Grid, weights, trims, level, high-pass, hold and release are unchanged.
 2. **Delivery:** nature pieces are fetched on demand and cached by the service worker, not precached.
-3. **Pieces:** one soundscape-skills piece per source, from Freesound originals (CC0 / CC BY) or the owner's recordings: a bed re-cut every session, and event layers where the place has them. Each is levelled to −22 LUFS soloed, imported as a draft, A/B'd blind against its synthesis, and signed off by the owner.
+3. **Pieces:** one aura-studio piece per source, from Freesound originals (CC0 / CC BY) or the owner's recordings: a bed re-cut every session, and event layers where the place has them. Each is levelled to −22 LUFS soloed, imported as a draft, A/B'd blind against its synthesis, and signed off by the owner.
 4. **Switch:** a signed-off source plays its recording in production; its synthesis is deleted.
 
 ## What "keeps changing" means, per source
@@ -32,5 +32,5 @@ The Nature Soundscape's nine sources are synthesised. The owner likes the Sounds
 ## Acceptance (each source)
 
 - Soloed at full weight and level: −22 ± 1.5 LUFS; high band ≤ 15%; mono loss ≤ 2 dB; no clicks at joins; never silent (`nature.test.ts` limits).
-- An hour of a source has no audible repeat (soundscape-skills' repetition check passes).
+- An hour of a source has no audible repeat (aura-studio's repetition check passes).
 - The owner's blind A/B prefers the recording, and the owner signs it off in AURA.

@@ -1,5 +1,5 @@
 /**
- * The player's filters against scipy (`butter(2, f, kind, fs=sr, output='sos')` and soundscape-skills'
+ * The player's filters against scipy (`butter(2, f, kind, fs=sr, output='sos')` and aura-studio's
  * `dsp.biquad`), as printed by scipy 1.18.1: `[b0, b1, b2, a0, a1, a2]`.
  */
 import { describe, expect, it } from 'vitest';

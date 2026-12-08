@@ -30,7 +30,7 @@ export interface SelectedPreset {
   readonly nature?: NatureScene;
   /** The Preset's recorded lanes (ADR 0025, ADR 0026); absent for most. */
   readonly recorded?: readonly RecordedLane[];
-  /** The Preset's soundscape-skills piece (ADR 0027); absent for most. */
+  /** The Preset's aura-studio piece (ADR 0027); absent for most. */
   readonly piece?: Piece;
   /**
    * The listener's Nature blend moves this Preset's scene (a Nature Soundscape, ticket 05): it

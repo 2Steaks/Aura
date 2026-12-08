@@ -1,5 +1,5 @@
 /**
- * The manifest player (ADR 0027, manifest-player ticket 04): a soundscape-skills piece performed
+ * The manifest player (ADR 0027, manifest-player ticket 04): a aura-studio piece performed
  * live from its manifest, by the decisions `plan.ts` ports from the Python engine, so it plays
  * as the owner signed it off, never loops and keeps every layer under its own control. A bus
  * beside the recorded lanes and Nature, summed in after the space stage (recordings carry their

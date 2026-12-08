@@ -1,6 +1,6 @@
 /**
  * numpy's random Generator, ported bit for bit (ADR 0027): `SeedSequence` feeding `PCG64`, and the
- * Generator methods the soundscape-skills engine draws its decisions from. The same seed and keys
+ * Generator methods the aura-studio engine draws its decisions from. The same seed and keys
  * give the same numbers as `np.random.default_rng`, so a piece's segments, offsets and drift points
  * land where the Python engine put them. Held to real numpy by `numpy-random.test.ts`.
  *
@@ -278,7 +278,7 @@ export class NumpyGenerator {
 }
 
 /**
- * soundscape-skills' `rng_for(seed, *keys)`: an independent stream per seed and keys, each key
+ * aura-studio's `rng_for(seed, *keys)`: an independent stream per seed and keys, each key
  * hashed as `zlib.crc32(str(key))`.
  */
 export function rngFor(seed: number, ...keys: readonly (string | number)[]): NumpyGenerator {

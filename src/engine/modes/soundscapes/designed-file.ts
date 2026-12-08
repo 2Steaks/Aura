@@ -56,7 +56,7 @@ export interface DesignedLane {
 }
 
 /**
- * A soundscape-skills piece (ADR 0027), by its manifest id in `src/engine/manifest/pieces/`,
+ * A aura-studio piece (ADR 0027), by its manifest id in `src/engine/manifest/pieces/`,
  * played under the bed at `gainDb` (its levelling against the music, ticket 07).
  */
 export interface DesignedPiece {

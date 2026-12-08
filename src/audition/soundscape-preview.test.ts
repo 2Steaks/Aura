@@ -50,7 +50,7 @@ describe.skipIf(!PRESET)('soundscape preview', () => {
     engine.start();
     const rendered = await context.startRendering();
     assertNumericallyClean(rendered);
-    // A soundscape-skills piece's recordings (rain on canvas, drips) are full of real transients
+    // A aura-studio piece's recordings (rain on canvas, drips) are full of real transients
     // the click detector, made for synthesis, takes for clicks (ADR 0027: Rainfall's own source
     // files trip it in 38 of 40 ten-second windows). Its joins are held click-free on smooth test
     // tones instead (`src/engine/manifest/player.test.ts`).

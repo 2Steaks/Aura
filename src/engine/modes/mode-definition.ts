@@ -103,7 +103,7 @@ export interface ModeDefinition {
 /**
  * The controls a Soundscape can show the listener (ADR 0023): the three Listening macros, the
  * Colour control (with `ModePreset.colour`), the beat and the Nature blender. Volume and the
- * timer belong to the app and are always there, and so are a soundscape-skills piece's layers
+ * timer belong to the app and are always there, and so are a aura-studio piece's layers
  * when the Soundscape has one (ADR 0027): they are its own by definition.
  */
 export const SOUNDSCAPE_CONTROLS = [
@@ -161,7 +161,7 @@ export interface ModePreset {
    */
   readonly recorded?: readonly RecordedLane[];
   /**
-   * A soundscape-skills piece (ADR 0027), performed from its manifest under this Preset's music,
+   * A aura-studio piece (ADR 0027), performed from its manifest under this Preset's music,
    * each of its layers under the listener's control. Its recordings come in through
    * `setPieceBank`; until then it is silent.
    */

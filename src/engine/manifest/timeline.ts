@@ -1,5 +1,5 @@
 /**
- * The soundscape-skills engine's event timeline, ported (ADR 0027, manifest-player ticket 10):
+ * The aura-studio engine's event timeline, ported (ADR 0027, manifest-player ticket 10):
  * `soundscape/render/timeline.py`'s `compile_timeline` (onsets by pattern, each event's variation,
  * triggers, then the constraints) for intermittent layers, with the numpy behaviour it depends
  * on reproduced: pairwise `sum`, sequential `cumsum`, `searchsorted`, Python's half-even

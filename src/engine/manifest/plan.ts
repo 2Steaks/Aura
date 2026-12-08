@@ -1,5 +1,5 @@
 /**
- * The soundscape-skills engine's decisions, ported (ADR 0027, manifest-player ticket 03): given a
+ * The aura-studio engine's decisions, ported (ADR 0027, manifest-player ticket 03): given a
  * manifest, its catalogue entries and a time range, which recording each continuous segment plays
  * and from where, how segments join, the layers' gain automation, drift and placement. The same
  * plan as `python -m soundscape plan` (`soundscape-plan/1`), decision for decision, held to plans
@@ -136,7 +136,7 @@ export interface AssetRegion {
 }
 
 /**
- * A catalogue entry, as soundscape-skills writes it, with `frames`: the recording's length at the
+ * A catalogue entry, as aura-studio writes it, with `frames`: the recording's length at the
  * manifest's sample rate after the engine's resampling (`resample_poly`), from the import.
  */
 export interface CatalogueAsset {
@@ -489,7 +489,7 @@ export class ManifestDecisions {
   /**
    * `_seq_contiguous(layer, i)`: segment i continues segment i − 1 on the same audio (sequential
    * order, one recording, not the wrap back to its start), so their join is a complementary
-   * fade of identical audio rather than a crossfade. A composed take (soundscape-skills ADR-028)
+   * fade of identical audio rather than a crossfade. A composed take (aura-studio ADR-028)
    * is its loop plus the loop's own first SEGMENT_XFADE_S, so where its last slice ends exactly
    * at the file's end its wrap is contiguous too.
    */

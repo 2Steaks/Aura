@@ -1,8 +1,8 @@
 {
-  "$comment": "Written by tools/manifest-player/fixtures.sh from soundscape-skills' `plan` command. Do not edit.",
+  "$comment": "Written by tools/manifest-player/fixtures.sh from aura-studio's `plan` command. Do not edit.",
   "engine_decisions_version": 2,
   "numpy": "2.5.5",
-  "soundscape_skills_commit": "88315cb281af1afff363ce6668eb17e46587dcd4",
+  "aura_studio_commit": "88315cb281af1afff363ce6668eb17e46587dcd4",
   "plans": [
     "conveyor-garland-endless-20261207-cycle.plan.json",
     "conveyor-garland-endless-20261207.plan.json",
@@ -54,23 +54,23 @@
   "packages": {
     "conveyor-garland-endless": {
       "revision": 2,
-      "soundscape_skills_commit": "85d9d920ad15b0df34b2ff7252776ad47f7e0ffd"
+      "aura_studio_commit": "85d9d920ad15b0df34b2ff7252776ad47f7e0ffd"
     },
     "warm-chords-birdsong-endless": {
       "revision": 2,
-      "soundscape_skills_commit": "85d9d920ad15b0df34b2ff7252776ad47f7e0ffd"
+      "aura_studio_commit": "85d9d920ad15b0df34b2ff7252776ad47f7e0ffd"
     },
     "nature-rain": {
       "revision": 8,
-      "soundscape_skills_commit": "85d9d920ad15b0df34b2ff7252776ad47f7e0ffd"
+      "aura_studio_commit": "85d9d920ad15b0df34b2ff7252776ad47f7e0ffd"
     },
     "nature-brook": {
       "revision": 1,
-      "soundscape_skills_commit": "85d9d920ad15b0df34b2ff7252776ad47f7e0ffd"
+      "aura_studio_commit": "85d9d920ad15b0df34b2ff7252776ad47f7e0ffd"
     },
     "nature-leaves": {
       "revision": 3,
-      "soundscape_skills_commit": "85d9d920ad15b0df34b2ff7252776ad47f7e0ffd"
+      "aura_studio_commit": "85d9d920ad15b0df34b2ff7252776ad47f7e0ffd"
     }
   }
 }

@@ -1,4 +1,4 @@
-# What the piece tools need (import-piece, compare-piece), run with uv: no soundscape-skills checkout.
+# What the piece tools need (import-piece, compare-piece), run with uv: no aura-studio checkout.
 numpy==2.5.5
 soundfile==0.14.0
 scipy==1.18.1

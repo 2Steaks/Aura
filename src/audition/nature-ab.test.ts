@@ -2,7 +2,7 @@
  * A Nature source's blind A/B (ADR 0029, recorded-nature tickets 04-12): the source soloed through
  * the engine in Relax, where Nature plays, once as its recording and once as its synthesis, from
  * two Seeds (two stretches of the recording's cycle). Writes
- * `renders/nature-ab-<source>-<recorded|synthesised>-seed-<n>.wav` for soundscape-skills' `abtest`.
+ * `renders/nature-ab-<source>-<recorded|synthesised>-seed-<n>.wav` for aura-studio's `abtest`.
  * Runs only when `AURA_NATURE_AB=<source>` names one (with `AURA_WRITE_RENDERS=1`).
  */
 import { describe, expect, inject, it } from 'vitest';

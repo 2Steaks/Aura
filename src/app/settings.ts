@@ -58,7 +58,7 @@ export interface UiSettings {
   /** Down a Colour field (0 light, 1 deep), per Preset, by id (soundscape-library ticket 03). */
   readonly depths: Readonly<Record<string, number>>;
   /**
-   * A soundscape-skills piece's layer levels (ADR 0027), 0–1, by piece id then layer id: only
+   * A aura-studio piece's layer levels (ADR 0027), 0–1, by piece id then layer id: only
    * the layers the listener moved. Restored when the piece plays again.
    */
   readonly pieceLayers: Readonly<Record<string, Readonly<Record<string, number>>>>;

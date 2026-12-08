@@ -1,6 +1,6 @@
 /**
  * The decision port against the Python engine (ADR 0027): every plan the fixtures hold, exported by
- * soundscape-skills' own `plan` command, reproduced field for field. Only `rms_gain` is left out:
+ * aura-studio's own `plan` command, reproduced field for field. Only `rms_gain` is left out:
  * it needs the audio, and the player measures it (ticket 04). Regenerate the fixtures with
  * `tools/manifest-player/fixtures.sh`.
  */

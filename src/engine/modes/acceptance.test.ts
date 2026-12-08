@@ -113,7 +113,7 @@ function check(
 }
 
 /**
- * A soundscape-skills piece's recordings (ADR 0027), and Nature played from recordings (ADR 0029),
+ * A aura-studio piece's recordings (ADR 0027), and Nature played from recordings (ADR 0029),
  * are full of transients the click detector takes for clicks (a raindrop by the mic rises over ten
  * samples to 20 dB over the rain); their joins are held click-free in
  * src/engine/manifest/player.test.ts and src/engine/nature/recorded-source.test.ts.

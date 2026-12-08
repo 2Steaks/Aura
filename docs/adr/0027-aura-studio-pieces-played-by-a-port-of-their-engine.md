@@ -2,11 +2,11 @@
 Status: accepted
 ---
 
-> Amended by [ADR 0030](./0030-aura-only-imports-sound.md): the import reads one package soundscape-skills exports, and asks nothing.
+> Amended by [ADR 0030](./0030-aura-only-imports-sound.md): the import reads one package aura-studio exports, and asks nothing.
 
-# soundscape-skills pieces, played by a port of their engine
+# aura-studio pieces, played by a port of their engine
 
-Pieces designed, curated and signed off in the soundscape-skills repo (`../soundscape-skills`) slot into
+Pieces designed, curated and signed off in the aura-studio repo (`../aura-studio`) slot into
 AURA as they are: the composition manifest is the runtime format, and AURA performs it with a
 TypeScript port of that engine's decisions, each manifest layer an independently controlled channel.
 Extends [ADR 0024](./0024-designed-soundscapes-compiled-from-a-manifest.md) and
@@ -14,7 +14,7 @@ Extends [ADR 0024](./0024-designed-soundscapes-compiled-from-a-manifest.md) and
 
 ## Context
 
-soundscape-skills turns a request into a manifest, curates real recordings for it, renders it with a
+aura-studio turns a request into a manifest, curates real recordings for it, renders it with a
 deterministic Python engine and puts every piece through a blind listening test before a person
 signs it off. Its pieces are better than AURA's synthesised nature, because they are recordings,
 chosen and arranged with care. Its integration note offers three routes: pre-rendered files, a
@@ -36,7 +36,7 @@ reproduces numpy's generator makes the same decisions at the same time.
   the control clock. Each manifest layer has its own gain, so AURA controls layers independently
   (level, mute, role-aware fades in the wind-down).
 - **Decisions match exactly; audio matches by measurement.** numpy's `SeedSequence` and `PCG64` are
-  ported bit for bit. soundscape-skills exports a **plan** (every decision for a seed and a time range,
+  ported bit for bit. aura-studio exports a **plan** (every decision for a seed and a time range,
   as JSON); AURA's tests hold the port to it, decision for decision, for every shipped piece. Audio
   can't match sample for sample (32-bit Web Audio, MP3 in transit, the device's rate), so it is held
   close instead: scipy's Butterworth coefficients in `IIRFilterNode`, the same eased equal-power
@@ -59,7 +59,7 @@ reproduces numpy's generator makes the same decisions at the same time.
   them, carries every licence and credit, and asks the owner for the category, title, description and
   what the icon should look like. The `aura-studio` skill wraps it and draws a new icon in the house
   style when no existing one fits, shown at real size for approval.
-- **Sign-off is redone on AURA's render.** A blind, level-matched A/B (soundscape-skills' `abtest`)
+- **Sign-off is redone on AURA's render.** A blind, level-matched A/B (aura-studio's `abtest`)
   between the Python render and AURA's, then the owner's sign-off of what AURA plays.
 
 ## Scope of the first version

@@ -1,5 +1,5 @@
 /**
- * The soundscape-skills engine's filters as IIR coefficients (`soundscape/render/dsp.py`), for
+ * The aura-studio engine's filters as IIR coefficients (`soundscape/render/dsp.py`), for
  * `IIRFilterNode`s in the manifest player: second-order Butterworth high- and low-passes
  * (scipy's `butter(2, f, fs=sr)`, bilinear with pre-warping) and the RBJ shelves its master tilt
  * is made of. Computed at the context's rate, checked against scipy's values in `filters.test.ts`.

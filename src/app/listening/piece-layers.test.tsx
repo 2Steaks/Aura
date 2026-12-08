@@ -1,5 +1,5 @@
 /**
- * A soundscape-skills piece's layers on screen (ADR 0027): a Soundscape with a piece shows one
+ * A aura-studio piece's layers on screen (ADR 0027): a Soundscape with a piece shows one
  * slider per layer it can play, named as the recipe or manifest names it; moving one sets that
  * layer and remembers it for the piece; a remembered level comes back when the piece plays.
  */

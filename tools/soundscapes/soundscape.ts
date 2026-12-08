@@ -3,7 +3,7 @@
  * `npm run soundscape -- soundscapes/<id>/ [--listen] [--seconds N]`.
  *
  * Takes a recipe folder (`recipe.json`), as `npm run import-piece` writes it. Sound is designed and
- * made in soundscape-skills, never here (ADR 0030): a recipe naming a nature manifest (`nature`), or
+ * made in aura-studio, never here (ADR 0030): a recipe naming a nature manifest (`nature`), or
  * a bare designer manifest, is refused.
  *
  * 1. (Retired: the nature-soundscape-designer skill's checker; nature arrives as recorded pieces,
@@ -58,13 +58,13 @@ const recipePath = statSync(target).isDirectory()
   : basename(target) === 'recipe.json'
     ? target
     : fail(
-        `${target} is not a recipe: sound is made in soundscape-skills and imported (npm run import-piece, ADR 0030)`,
+        `${target} is not a recipe: sound is made in aura-studio and imported (npm run import-piece, ADR 0030)`,
       );
 if (!existsSync(recipePath)) fail(`no recipe at ${recipePath}`);
 const recipe = read(recipePath);
 if (recipe.nature !== undefined) {
   fail(
-    'a recipe names a nature manifest: nature arrives as recorded pieces from soundscape-skills (ADR 0029, ADR 0030)',
+    'a recipe names a nature manifest: nature arrives as recorded pieces from aura-studio (ADR 0029, ADR 0030)',
   );
 }
 const source = recipePath;

@@ -1,5 +1,5 @@
 /**
- * A soundscape-skills piece's layers (ADR 0027): one level each, under the listener's control,
+ * A aura-studio piece's layers (ADR 0027): one level each, under the listener's control,
  * remembered per piece. The engine plays each layer as designed at 1; 0 silences it.
  */
 import type { EngineHost } from '../engine-host.ts';

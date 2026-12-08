@@ -1,4 +1,4 @@
 {
-  "$comment": "Written by soundscape-skills' tools/aura/recorded/ (ADR 0025, ADR 0026, ADR 0030). Each set: what it holds, its key where tonal, its files relative to the app's base URL, its licence and any credit it needs.",
+  "$comment": "Written by aura-studio's tools/aura/recorded/ (ADR 0025, ADR 0026, ADR 0030). Each set: what it holds, its key where tonal, its files relative to the app's base URL, its licence and any credit it needs.",
   "sets": {}
 }

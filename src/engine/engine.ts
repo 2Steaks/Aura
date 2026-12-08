@@ -219,7 +219,7 @@ export interface EngineSnapshot {
   /** The Nature blender (ADR 0021): the blend, each source's weight, and what is built. */
   readonly nature: NatureState;
   /**
-   * The Preset's soundscape-skills piece (ADR 0027): which, where it is on its own timeline,
+   * The Preset's aura-studio piece (ADR 0027): which, where it is on its own timeline,
    * whether its recordings are in, and each layer's level, mute and progress.
    */
   readonly piece: PieceState;
@@ -316,13 +316,13 @@ export interface Engine {
   setQualityTier(tier: QualityTier): void;
   /**
    * Give the Pulse its recorded hits (ADR 0022), decoded by the app from the files
-   * soundscape-skills' `tools/aura/beat-samples/` makes. Heard from the next hit; until then, and for any voice the bank
+   * aura-studio's `tools/aura/beat-samples/` makes. Heard from the next hit; until then, and for any voice the bank
    * lacks, the Pulse synthesises its hits.
    */
   setBeatSamples(bank: BeatSampleBank): void;
   /**
    * Give the recorded lanes their decoded sets (ADR 0025, ADR 0026), from the files
-   * soundscape-skills' `tools/aura/recorded/` makes. A Soundscape's lanes are silent, its bed playing alone, until
+   * aura-studio's `tools/aura/recorded/` makes. A Soundscape's lanes are silent, its bed playing alone, until
    * their sets arrive.
    */
   setRecordedBank(bank: RecordedBank): void;
@@ -453,7 +453,7 @@ export function createEngineWithDrive(
   // Recorded lanes (ADR 0025, ADR 0026) sum in beside nature: they carry their own room.
   const recorded = createRecordedBus(context, random.fork('stems'), clock);
   recorded.setLanes(selected.recorded ?? [], 0);
-  // A soundscape-skills piece (ADR 0027) sums in beside them: it carries its recordings' room.
+  // A aura-studio piece (ADR 0027) sums in beside them: it carries its recordings' room.
   const piece = createManifestPlayer(context, random.fork('piece'), clock);
   piece.setPiece(selected.piece ?? null, 0);
   const returnNodes = connectSummed(

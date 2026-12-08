@@ -6,8 +6,8 @@
 
 `npm run import-piece -- <path to manifest> [--category --title --description --icon] [--draft]`, in `tools/manifest-player/`.
 
-- [x] Validates with soundscape-skills' validator (`python -m soundscape validate --strict --json`) and refuses: status not `approved`, anything outside the first version's scope (spec), assets flagged `lossy-preview` unless `--draft`. Each refusal names the layer and the reason.
-- [x] Reads the audio from soundscape-skills' local cache (`python -m soundscape catalogue fetch` fills it; audio is never in either repo's git, its ADR-027) and checks each file's sha256 against the catalogue.
+- [x] Validates with aura-studio's validator (`python -m soundscape validate --strict --json`) and refuses: status not `approved`, anything outside the first version's scope (spec), assets flagged `lossy-preview` unless `--draft`. Each refusal names the layer and the reason.
+- [x] Reads the audio from aura-studio's local cache (`python -m soundscape catalogue fetch` fills it; audio is never in either repo's git, its ADR-027) and checks each file's sha256 against the catalogue.
 - [x] Trims each asset to the regions the piece can use (exact frames at the manifest's rate), resamples to it, encodes 160 kbps MP3 into `public/pieces/<id>/<asset>-<hash8>.mp3` (gitignored; the content hash in the name lets nginx cache them for good), and writes the catalogue subset with frame counts and remapped segments beside the manifest in `src/engine/manifest/pieces/<id>/`. Over 15 MB refuses.
 - [x] Writes `src/engine/manifest/pieces/<id>/files.json` (committed): every MP3's URL, bytes and sha256. The build precaches from it and ticket 11 uploads against it.
 - [x] Carries every licence and credit into `recorded-sets.json` (Settings → Credits); refuses NC.
@@ -16,7 +16,7 @@
 
 ## Comments
 
-**2026-12-04, done.** `npm run import-piece` (`tools/manifest-player/import-piece.sh`, which runs `import-piece.py` with soundscape-skills' Python so it uses that engine's own resolver, resampling and calibration). Changes from the plan above, each for a reason:
+**2026-12-04, done.** `npm run import-piece` (`tools/manifest-player/import-piece.sh`, which runs `import-piece.py` with aura-studio's Python so it uses that engine's own resolver, resampling and calibration). Changes from the plan above, each for a reason:
 
 - **Trimmed files keep the original frame numbers.** Each MP3 covers one span of its asset (its usable regions, else the whole recording), and `files.json` records `start_frame`/`end_frame`; the catalogue subset is not remapped. Remapping regions would change `int(start_s × rate)` truncations and with them the decisions; this way the imported data reproduces the plan fixtures exactly (`pieces.test.ts`), and the player offsets into the file by its `start_frame`.
 - **Credits live in `files.json`**, not `recorded-sets.json` (whose entries are lanes the app fetches). Settings → Credits shows those of pieces a Soundscape plays, and only those.

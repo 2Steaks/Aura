@@ -1,5 +1,5 @@
 /**
- * Nature's recorded sources (ADR 0029): a source plays the imported soundscape-skills piece named
+ * Nature's recorded sources (ADR 0029): a source plays the imported aura-studio piece named
  * `nature-<source>` in place of its synthesis. Importing the piece is the switch; a draft plays in
  * development only, as every draft piece does (`importedPieces`), so production keeps a source's
  * synthesis until its recording is signed off.

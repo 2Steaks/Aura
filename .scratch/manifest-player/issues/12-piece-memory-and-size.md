@@ -20,7 +20,7 @@ Options:
 
 - **A. Decode just in time (recommended for memory).** The import splits each trimmed recording into chunks (say 30 s, cut at frame boundaries, encoded gaplessly), and the player decodes only the chunks the next two segments need and releases the rest. Holds about two segments a layer: under 40 MB for either piece. Costs a decode each minute per layer (tens of ms, off the audio thread) and a more involved import and player.
 - **B. Lower the bitrate** (128 kbps: Woodland Endless about 25 MB) or **raise the budget**: fixes neither memory nor, alone, the download.
-- **C. Ask soundscape-skills for a shorter wind pool** (a region of fs-489774): changes the rendered audio, so it is a proposal there and the piece goes back to review.
+- **C. Ask aura-studio for a shorter wind pool** (a region of fs-489774): changes the rendered audio, so it is a proposal there and the piece goes back to review.
 
 Memory needs A whatever is chosen for the download.
 
@@ -35,7 +35,7 @@ Measured (`npm run compare-piece`, the player's own count of decoded audio held)
 | Rainfall rev 5 | about 157 MB | 54 MB (two 70 s slices) |
 | Woodland Endless rev 12 | about 610 MB | 161 MB (two slices for each of three layers) |
 
-Plus, briefly, at most two decoded chunks (about 12 MB each) during a preparation. Both pieces still match soundscape-skills within 0.04 LU and 0.06 dB per layer.
+Plus, briefly, at most two decoded chunks (about 12 MB each) during a preparation. Both pieces still match aura-studio within 0.04 LU and 0.06 dB per layer.
 
 Found on the way: LAME at 160 kbps leaves noise-like material about 0.4 dB quieter (it drops detail under the masking threshold). Random slices are normalised on the decoded audio, so that cancels; a sequential take's one gain now comes from `take_rms` measured on the decoded MP3 cores by the import (from the original it played the Woodland bed 0.43 dB quiet).
 
@@ -54,7 +54,7 @@ Measured (`npm run compare-piece`, the player's own count of decoded audio held)
 | Rainfall rev 5 | about 157 MB | 54 MB (two 70 s slices) |
 | Woodland Endless rev 12 | about 610 MB | 161 MB (two slices for each of three layers) |
 
-Plus, briefly, at most two decoded chunks (about 12 MB each) during a preparation. Both pieces still match soundscape-skills within 0.04 LU and 0.06 dB per layer.
+Plus, briefly, at most two decoded chunks (about 12 MB each) during a preparation. Both pieces still match aura-studio within 0.04 LU and 0.06 dB per layer.
 
 Found on the way: LAME at 160 kbps leaves noise-like material about 0.4 dB quieter (it drops detail under the masking threshold). Random slices are normalised on the decoded audio, so that cancels; a sequential take's one gain now comes from `take_rms` measured on the decoded MP3 cores by the import (from the original it played the Woodland bed 0.43 dB quiet).
 

@@ -126,7 +126,7 @@ export interface EngineHost {
   setVolume(volume: number): void;
   /** The Nature blender (ADR 0021): the marker and level, or null for off. */
   setNature(blend: NatureBlend | null): void;
-  /** A soundscape-skills piece's layer (ADR 0027): its level and mute, by manifest layer id. */
+  /** A aura-studio piece's layer (ADR 0027): its level and mute, by manifest layer id. */
   setPieceLayer(layerId: string, setting: Partial<PieceLayerSetting>): void;
   setSleepTimer(seconds: number, windDownSeconds?: number): void;
   extendSleepTimer(seconds: number): void;

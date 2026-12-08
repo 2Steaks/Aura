@@ -1,11 +1,11 @@
 /**
  * An imported piece rendered alone (ADR 0027, manifest-player ticket 07): the player with no music,
  * from a fixed point on the piece's timeline, whole and one layer at a time, for
- * `npm run compare-piece` to hold against soundscape-skills' own render of the same stretch.
+ * `npm run compare-piece` to hold against aura-studio's own render of the same stretch.
  * Writes `renders/piece-<id>.wav`, `renders/piece-<id>--<layer>.wav` and
  * `renders/piece-<id>-render.json`, and holds the whole to the audio assertions that apply to
  * recordings: numerically clean, no rhythmic repetition (unless it is all composed music, whose bars
- * repeat by design). Not peaks: as in soundscape-skills,
+ * repeat by design). Not peaks: as in aura-studio,
  * this is before any limiter, and RMS normalisation lifts a quiet take's rare loud drops over full
  * scale (Rainfall's fs-849219, −54 dBFS RMS, +34 dB); the master bus's safety limiter catches
  * them in the app, as the stream player's does there. The true peak is reported. Not clicks

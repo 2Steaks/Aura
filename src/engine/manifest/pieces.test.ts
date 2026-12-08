@@ -1,7 +1,7 @@
 /**
  * Imported pieces (ADR 0027, ticket 05): the registry reads what the import wrote, refuses a folder
  * that doesn't hang together, keeps drafts out of production, and an imported piece's data gives
- * exactly the decisions soundscape-skills exported for it (the plan fixtures).
+ * exactly the decisions aura-studio exported for it (the plan fixtures).
  */
 import { describe, expect, it } from 'vitest';
 import plansIndex from './fixtures/plans.json';
@@ -60,7 +60,7 @@ describe('imported pieces', () => {
     expect(() => importedPieces(partial, true)).toThrow(/needs manifest.json/);
   });
 
-  it('decides exactly as soundscape-skills exported, from the imported data', () => {
+  it('decides exactly as aura-studio exported, from the imported data', () => {
     let compared = 0;
     for (const name of plansIndex.plans) {
       const python = fixtures[`./fixtures/${name}`]?.default as PythonPlan;

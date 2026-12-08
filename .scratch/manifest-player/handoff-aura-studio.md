@@ -1,10 +1,10 @@
-# Handoff: soundscape-skills changes for AURA
+# Handoff: aura-studio changes for AURA
 
-For an agent working in `/Users/bensimpson/Sites/soundscape-skills`. Read that repo's `INTEGRATION.md` and `documentation/architecture.md` first, then this. Propose before changing anything that alters rendered audio.
+For an agent working in `/Users/bensimpson/Sites/aura-studio`. Read that repo's `INTEGRATION.md` and `documentation/architecture.md` first, then this. Propose before changing anything that alters rendered audio.
 
 ## Why
 
-AURA (`/Users/bensimpson/Sites/aura`, a local-first PWA) will play this repo's approved pieces itself: it ships the manifest, a catalogue subset and the audio, and a TypeScript port of this engine's decisions performs them in Web Audio, each layer under independent control. Decision: AURA's `docs/adr/0027-soundscape-skills-pieces-played-by-a-port-of-their-engine.md`. AURA's tickets: `.scratch/manifest-player/` in that repo.
+AURA (`/Users/bensimpson/Sites/aura`, a local-first PWA) will play this repo's approved pieces itself: it ships the manifest, a catalogue subset and the audio, and a TypeScript port of this engine's decisions performs them in Web Audio, each layer under independent control. Decision: AURA's `docs/adr/0027-aura-studio-pieces-played-by-a-port-of-their-engine.md`. AURA's tickets: `.scratch/manifest-player/` in that repo.
 
 The port must make **exactly** the decisions this engine makes, so the two repos share a contract: the manifest schema, plus a **plan** this repo exports. AURA's tests compare its port with the plan, decision for decision.
 

@@ -32,7 +32,7 @@ const { version } = JSON.parse(
 };
 
 /**
- * A soundscape-skills piece's recordings (ADR 0027, manifest-player ticket 11) are never in git:
+ * A aura-studio piece's recordings (ADR 0027, manifest-player ticket 11) are never in git:
  * the import writes them to gitignored `public/pieces/`, and `npm run upload-pieces` puts them in a
  * Cloudflare R2 bucket served at `VITE_PIECES_BASE_URL` (its public domain, set as a build
  * variable). The build takes them from the committed `files.json` lists, never from disk: the
@@ -197,7 +197,7 @@ export default defineConfig(({ command, mode }) => ({
       // One designed Soundscape's preview render (`npm run soundscape`): its Preset id, or ''.
       preview: process.env.AURA_PREVIEW ?? '',
       previewSeconds: Number(process.env.AURA_PREVIEW_SECONDS ?? 120),
-      // A piece rendered alone for the comparison with soundscape-skills (`npm run compare-piece`).
+      // A piece rendered alone for the comparison with aura-studio (`npm run compare-piece`).
       pieceCompare: process.env.AURA_PIECE_COMPARE ?? '',
       natureAb: process.env.AURA_NATURE_AB ?? '',
       pieceSeconds: Number(process.env.AURA_PIECE_SECONDS ?? 600),

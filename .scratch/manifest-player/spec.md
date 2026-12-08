@@ -1,16 +1,16 @@
-# Spec: soundscape-skills pieces in AURA (the manifest player)
+# Spec: aura-studio pieces in AURA (the manifest player)
 
 Status: ready-for-agent
 
-Decision: [ADR 0027](../../docs/adr/0027-soundscape-skills-pieces-played-by-a-port-of-their-engine.md). Companion work in the other repo: [handoff-soundscape-skills.md](./handoff-soundscape-skills.md).
+Decision: [ADR 0027](../../docs/adr/0027-aura-studio-pieces-played-by-a-port-of-their-engine.md). Companion work in the other repo: [handoff-aura-studio.md](./handoff-aura-studio.md).
 
 ## Problem
 
-soundscape-skills makes recorded nature pieces that a person has signed off after blind tests. AURA can't play them: its recorded lanes can't express how a manifest chooses, joins and evolves its recordings, and rendered files would loop and ignore AURA's controls. The owner wants a piece designed there to slot into AURA, perform as it was signed off, and have its layers controlled independently.
+aura-studio makes recorded nature pieces that a person has signed off after blind tests. AURA can't play them: its recorded lanes can't express how a manifest chooses, joins and evolves its recordings, and rendered files would loop and ignore AURA's controls. The owner wants a piece designed there to slot into AURA, perform as it was signed off, and have its layers controlled independently.
 
 ## Solution
 
-1. soundscape-skills exports a **plan**: every decision its engine makes for a seed and time range (handoff H1).
+1. aura-studio exports a **plan**: every decision its engine makes for a seed and time range (handoff H1).
 2. AURA ports numpy's generator and the engine's decision logic to TypeScript, held to the plan by a conformance test.
 3. A Web Audio **manifest player** in the engine performs those decisions, one gain per manifest layer, through the master bus.
 4. An **import** step brings an approved piece in: refuses what can't play, trims and encodes its audio, carries credits, asks the owner for category, title, description and icon, writes a recipe element.
@@ -45,4 +45,4 @@ Events and phrase pools (needs numpy's ziggurat normal and exponential), trigger
 
 ## Tickets
 
-`issues/01`–`11`. Order: 01 → 02 → 03 → 04 → 05/06 → 11 → 07 → 08 → 09. Ticket 01 can start now. 02 can start once soundscape-skills' `aura-plan` branch (handoff H1) is merged; 08 waits for the owner's sign-off of Rainfall rev 5 (H2, originals swapped in).
+`issues/01`–`11`. Order: 01 → 02 → 03 → 04 → 05/06 → 11 → 07 → 08 → 09. Ticket 01 can start now. 02 can start once aura-studio's `aura-plan` branch (handoff H1) is merged; 08 waits for the owner's sign-off of Rainfall rev 5 (H2, originals swapped in).

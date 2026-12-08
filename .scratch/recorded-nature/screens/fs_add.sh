@@ -1,6 +1,6 @@
 #!/bin/zsh
 # fs_add.sh <id> <extra tags>: catalogue a downloaded Freesound original with its licence and credit
-cd ~/Sites/soundscape-skills; set -a; . ./.env; set +a
+cd ~/Sites/aura-studio; set -a; . ./.env; set +a
 id=$1; tags=$2
 meta=$(curl -s -H "Authorization: Token $FREESOUND_API_KEY" "https://freesound.org/apiv2/sounds/$id/?fields=name,username,license,url")
 name=$(echo $meta | python3 -c 'import json,sys;print(json.load(sys.stdin)["name"])')

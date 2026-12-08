@@ -116,7 +116,7 @@ export function playsRecordedNature(
 
 /**
  * The profile a Preset is held to: its Mode's, or nature's for a designed nature Soundscape. A
- * soundscape-skills piece under the Mode's music (ADR 0027) keeps the Mode's profile but nature's
+ * aura-studio piece under the Mode's music (ADR 0027) keeps the Mode's profile but nature's
  * high and presence ceilings: its recordings are as broadband as nature's.
  */
 export function acceptanceFor(

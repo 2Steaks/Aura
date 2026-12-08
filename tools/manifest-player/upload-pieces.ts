@@ -8,7 +8,7 @@
  * `files.json` lists) in the bucket, before a deploy:
  *
  * - default: checks each file is in `public/pieces/` with its sha256 (run `npm run import-piece`
- *   on a machine with soundscape-skills' cache otherwise), then uploads with `wrangler` what the
+ *   on a machine with aura-studio's cache otherwise), then uploads with `wrangler` what the
  *   bucket lacks, at the same path (`pieces/<id>/…`), cached for good (names carry the content
  *   hash). The bucket keeps a list of what it holds, `pieces/index.json`, as wrangler can't list.
  * - `--check`: after the deploy, asks the bucket's public domain for every file (HEAD, with the

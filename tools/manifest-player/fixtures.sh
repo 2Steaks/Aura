@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Plan fixtures for AURA's decision port (ADR 0027, manifest-player ticket 02): every decision
-# soundscape-skills' renderer makes, exported by its own `plan` command, for ticket 03's
+# aura-studio's renderer makes, exported by its own `plan` command, for ticket 03's
 # conformance test. Written to src/engine/manifest/fixtures/:
 #
 #   <piece>-<seed>.plan.json        [0, 3600 s) (the coverage manifest: [0, 600 s))
@@ -20,11 +20,11 @@
 # (ticket 01). Plans read real recordings (frame counts, RMS gains), so the skills repo's
 # audio cache must be filled first: `python -m soundscape catalogue fetch` there.
 #
-#   tools/manifest-player/fixtures.sh [path/to/soundscape-skills]
+#   tools/manifest-player/fixtures.sh [path/to/aura-studio]
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-SKILLS="$(cd "${1:-$ROOT/../soundscape-skills}" && pwd)"
+SKILLS="$(cd "${1:-$ROOT/../aura-studio}" && pwd)"
 OUT="$ROOT/src/engine/manifest/fixtures"
 PY="$SKILLS/.venv/bin/python"
 [ -x "$PY" ] || PY=python3
@@ -42,7 +42,7 @@ PIECES=(
   # a sequential take in a region, tag search, hybrid and fallback sources, a fixed duration)
   "coverage $ROOT/tools/manifest-player/coverage.manifest.json 5,11 0:600: 250:350:-window"
   # event layers (ticket 10): a fixed piece with recorded events, and an endless one with all three
-  # onset patterns, triggers and constraints (soundscape-skills' own test fixture)
+  # onset patterns, triggers and constraints (aura-studio's own test fixture)
   "ocean examples/ocean/manifest.json 7,13 0:300: 100:160:-window"
   "events tests/fixtures/woodland-endless-synthetic.json 20261130,7 0:1800: 870:930:-cycle"
   "events-fixed $ROOT/tools/manifest-player/events-fixed.manifest.json 3 0:900: 200:260:-window"
@@ -91,7 +91,7 @@ for mf in sorted(out.glob("*.manifest.json")):
     for p in out.glob(f"{piece}-*.plan.json"):
         frames.update({k: v["frames"] for k, v in json.loads(p.read_text())["assets"].items()})
     (out / f"{piece}.catalogue.json").write_text(json.dumps({
-        "$comment": "Written by tools/manifest-player/fixtures.sh from soundscape-skills' catalogue. Do not edit.",
+        "$comment": "Written by tools/manifest-player/fixtures.sh from aura-studio's catalogue. Do not edit.",
         "sample_rate": m["mix"]["output"]["sample_rate"],
         "assets": [dict(a, frames=frames.get(a["id"])) for a in catalogue if a["id"] in ids],
     }, indent=1, ensure_ascii=False) + "\n")
@@ -100,10 +100,10 @@ plans = sorted(out.glob("*.plan.json"))
 versions = {json.loads(p.read_text())["engine_decisions_version"] for p in plans}
 assert len(versions) == 1, versions
 (out / "plans.json").write_text(json.dumps({
-    "$comment": "Written by tools/manifest-player/fixtures.sh from soundscape-skills' `plan` command. Do not edit.",
+    "$comment": "Written by tools/manifest-player/fixtures.sh from aura-studio's `plan` command. Do not edit.",
     "engine_decisions_version": versions.pop(),
     "numpy": np.__version__,
-    "soundscape_skills_commit": commit + ("-dirty" if dirty else ""),
+    "aura_studio_commit": commit + ("-dirty" if dirty else ""),
     "plans": [p.name for p in plans],
     "packages": packages,
 }, indent=1) + "\n")

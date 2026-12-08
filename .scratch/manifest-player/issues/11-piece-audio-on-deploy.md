@@ -4,7 +4,7 @@
 
 **Blocked by:** 05
 
-Piece audio never goes into git (soundscape-skills ADR-027; the owner's call, 2026-12-04). The import encodes it into gitignored `public/pieces/`, and a deploy uploads it to the host beside the built app. Coolify builds the image from git, so the image never contains piece audio: nginx serves it from a persistent volume.
+Piece audio never goes into git (aura-studio ADR-027; the owner's call, 2026-12-04). The import encodes it into gitignored `public/pieces/`, and a deploy uploads it to the host beside the built app. Coolify builds the image from git, so the image never contains piece audio: nginx serves it from a persistent volume.
 
 - [x] `.gitignore` and `.dockerignore` list `public/pieces/`, so a local image build matches Coolify's.
 - [ ] Coolify: a persistent volume mounted at `/usr/share/nginx/html/pieces`. `nginx.conf`: `location /pieces/` with `Cache-Control: public, max-age=31536000, immutable` (names carry the content hash).

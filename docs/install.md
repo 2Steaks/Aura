@@ -38,13 +38,13 @@ npm run preview    # serves dist/ at http://localhost:4173
 
 `dist/` is a static site. Any static host that serves over HTTPS will do. The service worker, and so offline use and installation, needs HTTPS or `localhost`. Fonts and all other assets are bundled, so nothing is fetched from anywhere else.
 
-The beat's recorded hits (`public/beats/`, ADR 0022) are committed. To make them again, install the music-production skill with its `vcsl` and `vcsl_world` banks and follow soundscape-skills' `tools/aura/beat-samples/compose.py` (it writes into this checkout); building AURA doesn't need it.
+The beat's recorded hits (`public/beats/`, ADR 0022) are committed. To make them again, install the music-production skill with its `vcsl` and `vcsl_world` banks and follow aura-studio's `tools/aura/beat-samples/compose.py` (it writes into this checkout); building AURA doesn't need it.
 
 For a container host such as Coolify, the `Dockerfile` builds the app and serves it with nginx on port 80 (`nginx.conf`). It always revalidates `sw.js`, `index.html` and the manifest, so a redeploy reaches people at their next visit, and caches the hashed files in `assets/` for good. The host still has to provide HTTPS.
 
-### Pieces' recordings (soundscape-skills pieces, ADR 0027)
+### Pieces' recordings (aura-studio pieces, ADR 0027)
 
-A Soundscape that plays a soundscape-skills piece needs its recordings, and those are never in git: `npm run import-piece` writes them to `public/pieces/` (gitignored), and they are served from a Cloudflare R2 bucket in production. The app is built with the bucket's public address and precaches every file of every piece it plays from there, so it still plays offline.
+A Soundscape that plays an aura-studio piece needs its recordings, and those are never in git: `npm run import-piece` writes them to `public/pieces/` (gitignored), and they are served from a Cloudflare R2 bucket in production. The app is built with the bucket's public address and precaches every file of every piece it plays from there, so it still plays offline.
 
 Once, in Cloudflare:
 

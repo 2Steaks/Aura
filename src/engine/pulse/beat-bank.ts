@@ -1,14 +1,14 @@
 /**
  * The Pulse's recorded hits (ADR 0022): what the engine needs to know of each one, and the bank
  * the composition root hands it once the files are decoded. The files and their manifest
- * (`beat-bank.json`) are made by soundscape-skills' `tools/aura/beat-samples/`; the engine never fetches anything
+ * (`beat-bank.json`) are made by aura-studio's `tools/aura/beat-samples/`; the engine never fetches anything
  * (architecture §2), so the app loads them and calls `engine.setBeatSamples`.
  */
 import manifest from './beat-bank.json';
 
 /**
  * The kits, in the order the Pulse's `kit` Parameter counts them (0 is the default). Data, not
- * code: a kit is its sets in the manifest, each with the gain that levels it (soundscape-skills' `tools/aura/beat-samples/`).
+ * code: a kit is its sets in the manifest, each with the gain that levels it (aura-studio's `tools/aura/beat-samples/`).
  */
 export const BEAT_KITS: readonly string[] = manifest.kits;
 export type BeatKit = string;
