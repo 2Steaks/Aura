@@ -1,7 +1,7 @@
 {
   "$comment": "Written by tools/manifest-player/import-piece.py. The MP3s are gitignored and uploaded on deploy.",
   "piece": "quiet-orbit-endless",
-  "draft": true,
+  "draft": false,
   "bytes": 4945312,
   "calibration_db": -6.573,
   "recordings": [
