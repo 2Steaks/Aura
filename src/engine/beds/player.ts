@@ -184,8 +184,9 @@ export function createNoiseBedPlayer(
     );
   }
 
-  // Keep the next chunk ready; no-op while stopped or disposed.
-  clock.every(schedule);
+  // Keep the next chunk ready; no-op while stopped or disposed. A Bloom releases its player
+  // when it falls silent, so this detaches instead of staying on the clock for the session.
+  const detach = clock.every(schedule);
 
   return {
     start(when) {
@@ -206,6 +207,8 @@ export function createNoiseBedPlayer(
       if (disposed) return;
       playing = false;
       disposed = true;
+      detach();
+      loaded.clear();
       for (const voice of voices.values()) voice.source.stop(context.currentTime);
       gain.disconnect();
     },

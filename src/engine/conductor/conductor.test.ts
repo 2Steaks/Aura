@@ -103,6 +103,7 @@ function harness(seed = 42, startAt?: number): Harness {
     every(each) {
       tick = each;
       each();
+      return () => {};
     },
     dispose() {},
   };

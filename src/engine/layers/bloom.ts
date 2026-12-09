@@ -56,6 +56,12 @@ export interface BloomGraph<C> {
   readonly onRelease?: (silentAt: number) => void;
   /** …and when a fade-out is reversed, so they carry on. */
   readonly onRevive?: () => void;
+  /**
+   * Called once the Bloom is silent and its sources have ended, for work that outlives the
+   * graph: a scheduled source detaches its clock tick here. Never called while a fade-out can
+   * still be reversed.
+   */
+  readonly onSilent?: () => void;
 }
 
 export interface Bloom<C> {
@@ -85,7 +91,14 @@ function startBloom<C>(
 ): Bloom<C> {
   const envelope = createFadeEnvelope(context);
   envelope.node.connect(destination);
-  const { sources, nodes, controls, onRelease, onRevive } = build({ envelope, startAt });
+  const {
+    sources,
+    nodes,
+    controls,
+    onRelease,
+    onRevive,
+    onSilent: onSilentGraph,
+  } = build({ envelope, startAt });
   for (const source of sources) source.start(startAt);
   if (crossfadeSeconds === undefined) envelope.fadeIn(startAt);
   else envelope.crossfade(1, startAt, crossfadeSeconds);
@@ -96,6 +109,7 @@ function startBloom<C>(
       for (const source of sources) source.disconnect();
       for (const node of nodes) node.disconnect();
       envelope.node.disconnect();
+      onSilentGraph?.();
       onSilent();
     };
   }

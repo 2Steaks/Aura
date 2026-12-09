@@ -42,7 +42,7 @@ describe.skipIf(!PIECE)('a piece alone', () => {
     const probe = createManifestPlayer(
       new OfflineAudioContext(2, RATE, RATE),
       createRandomSource(1),
-      { every: () => undefined, dispose: () => undefined },
+      { every: () => () => undefined, dispose: () => undefined },
     );
     probe.setPiece(piece, 0);
     const playable = new Set(

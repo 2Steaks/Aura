@@ -8,6 +8,10 @@ Last updated: 2026-12-08 (Nature's birds and bonfire built from recordings and i
 
 **M8: Final refinement (handoff 8)**: every ticket an agent can do is done; what remains needs a person (the listening pass and the device runs, ticket 15). See [Milestone M8](#milestone-m8-final-refinement-handoff-8) below and the [future roadmap](./roadmap.md#after-m8-future-roadmap).
 
+## A released bed Bloom leaves the clock (2026-12-09)
+
+The bed player registered a control-clock tick when its Bloom was built and never removed it, so every Mode, tier or bed change left a no-op tick in the clock for the rest of the session. `ControlClock.every` now returns a detach function (and `dispose` clears the set); `BloomGraph` has an `onSilent` hook called once a Bloom’s sources end, never while its fade-out can still be reversed; and the bed player detaches there and clears its decoded chunks. Evidence: `npx vitest run src/engine/noise-bed.test.ts` (a counting clock: one Bloom, then a crossfade to a second; both detach when silent), typecheck and the full `npm run verify`.
+
 ## Coloured noise is a rendered bed on phones (2026-12-08)
 
 Asked for after the 8 Dec idle-layer fix still broke up on the owner's phone; ADR 0031. On the reduced tier (Battery saver, on by default on phones), Coloured noise now plays a **900 s bed rendered by AURA's own engine** at that tier with the room baked in. `npm run render-bed` writes `renders/bed-deep-focus.soft-noise.wav` (900 s, 122 s to render); `npm run encode-bed -- deep-focus.soft-noise` writes 30 MP3 chunks (18.6 MB, about 1.2 MB/min) to `public/beds/` (gitignored, uploaded to R2 like pieces) and the metadata to `src/engine/beds/`. The bed measures −29.2 LUFS pre-master, centroid 470 Hz, bands matching the live 15-minute audition (centroid 457 Hz).

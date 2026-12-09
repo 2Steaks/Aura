@@ -23,6 +23,9 @@ import {
 } from './index.ts';
 import type { NoiseBed } from './beds/beds.ts';
 import type { NoiseBedBank } from './beds/player.ts';
+import type { ControlClock } from './clock/control-clock.ts';
+import type { LayerContext } from './layers/layer.ts';
+import { organicNoiseLayer } from './layers/organic-noise.ts';
 
 const RATE = 48_000;
 const CHUNK_SECONDS = 1;
@@ -160,6 +163,54 @@ describe('the real rendered bed', () => {
       expect(assertRmsWithin(rendered, {}, { from: FADE_IN_SECONDS + 1 })).toBeGreaterThan(0);
     },
   );
+});
+
+/** A clock that counts live subscribers, so a released Bloom's tick is visible. */
+function countingClock(): { clock: ControlClock; subscribers: () => number } {
+  const ticks = new Set<() => unknown>();
+  return {
+    clock: {
+      every(tick) {
+        ticks.add(tick);
+        tick();
+        return () => ticks.delete(tick);
+      },
+      dispose() {
+        ticks.clear();
+      },
+    },
+    subscribers: () => ticks.size,
+  };
+}
+
+describe('releasing a bed Bloom', () => {
+  it('detaches the bed tick when the Bloom falls silent, including after a crossfade', async () => {
+    const context = offlineContext(2);
+    const { bank } = tinyBed();
+    const clock = countingClock();
+    const layer = organicNoiseLayer.create({
+      context,
+      random: createRandomSource(1),
+      soundscape: () => {
+        throw new Error('the bed branch reads no Soundscape');
+      },
+      clock: clock.clock,
+      worklets: false,
+      quality: () => ({ preRenderedNoise: true }) as never,
+      beatSamples: () => null,
+      noiseBed: () => bank,
+    } as unknown as LayerContext);
+
+    layer.start();
+    expect(clock.subscribers()).toBe(1);
+    // A crossfade builds a second bed Bloom; both must leave the clock when they end.
+    layer.transition?.(0.5);
+    expect(clock.subscribers()).toBe(2);
+    layer.stop(0.5);
+    await context.startRendering();
+    expect(clock.subscribers()).toBe(0);
+    layer.dispose();
+  });
 });
 
 describe('leaving the bed', () => {

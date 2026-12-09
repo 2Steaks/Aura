@@ -19,13 +19,13 @@
 
 export interface ControlClock {
   /**
-   * Call `tick` on every clock tick from now on (first call: now). Every subscriber shares one
-   * tick chain: offline, two chains would compete for the same suspend slot. A tick may return a
-   * promise (work it can't finish synchronously, such as decoding audio): offline, the render
-   * waits for it before going on, so an offline render hears exactly what a live one would have
-   * prepared in time; live, nothing waits.
+   * Call `tick` on every clock tick from now on (first call: now), and return a function that
+   * stops it. Every subscriber shares one tick chain: offline, two chains would compete for the
+   * same suspend slot. A tick may return a promise (work it can't finish synchronously, such as
+   * decoding audio): offline, the render waits for it before going on, so an offline render
+   * hears exactly what a live one would have prepared in time; live, nothing waits.
    */
-  every(tick: () => unknown): void;
+  every(tick: () => unknown): () => void;
   /** Stop ticking. Idempotent. */
   dispose(): void;
 }
@@ -55,11 +55,12 @@ const MAX_SLOT_RETRIES = 8;
 export function createControlClock(context: BaseAudioContext): ControlClock {
   let disposed = false;
   let started = false;
-  const ticks: (() => unknown)[] = [];
+  /** Current subscribers, in registration order; each may leave on its own. */
+  const ticks = new Set<() => unknown>();
   /** Every tick, and what they are still waiting for (offline only waits). */
   const runTicks = (): Promise<unknown> | null => {
     if (disposed) return null;
-    const pending = ticks.map((tick) => tick()).filter((each) => each instanceof Promise);
+    const pending = [...ticks].map((tick) => tick()).filter((each) => each instanceof Promise);
     return pending.length ? Promise.allSettled(pending) : null;
   };
 
@@ -109,17 +110,20 @@ export function createControlClock(context: BaseAudioContext): ControlClock {
 
   return {
     every(tick) {
-      if (disposed) return;
-      ticks.push(tick);
+      if (disposed) return () => {};
+      ticks.add(tick);
       tick();
-      if (started) return;
-      started = true;
-      const suspendable = offline(context);
-      if (suspendable) startOffline(suspendable);
-      else startLive();
+      if (!started) {
+        started = true;
+        const suspendable = offline(context);
+        if (suspendable) startOffline(suspendable);
+        else startLive();
+      }
+      return () => ticks.delete(tick);
     },
     dispose() {
       disposed = true;
+      ticks.clear();
     },
   };
 }

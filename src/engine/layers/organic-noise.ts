@@ -304,6 +304,9 @@ function buildBedBloom(
     onRevive() {
       player.start(context.currentTime);
     },
+    onSilent() {
+      player.dispose();
+    },
   };
 }
 
