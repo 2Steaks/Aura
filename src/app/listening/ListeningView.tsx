@@ -35,7 +35,7 @@ import { ModeSelector } from './ModeSelector.tsx';
 import { SoundscapeRow } from './SoundscapeRow.tsx';
 import { PlayButton } from './PlayButton.tsx';
 import { useShortcuts } from './shortcuts.ts';
-import { restoreRemembered } from './remembered-controls.ts';
+import { restoreRemembered } from '../control-state.ts';
 import { SoundControls } from './SoundControls.tsx';
 import styles from './ListeningView.module.css';
 

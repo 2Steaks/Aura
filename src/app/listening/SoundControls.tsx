@@ -31,7 +31,7 @@ import {
   setPieceLayerLevel,
   shownBeat,
   type ListeningMacro,
-} from './remembered-controls.ts';
+} from '../control-state.ts';
 
 const CONTROL_COPY: Readonly<Record<ListeningMacro, { label: string; ends: [string, string] }>> = {
   intensity: { label: 'Intensity', ends: ['Recessive', 'Present'] },

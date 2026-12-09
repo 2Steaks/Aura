@@ -25,7 +25,7 @@ import {
   type QualityTier,
 } from '../engine/index.ts';
 import { NO_SIGNALS, type PlatformSignals } from './platform-signals.ts';
-import { applyEngineSnapshot } from './engine-state.ts';
+import { applyEngineSnapshot } from './control-state.ts';
 
 /**
  * What can stand between the listener and sound, each mapped to a calm message by the UI:

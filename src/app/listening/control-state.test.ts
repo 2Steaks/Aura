@@ -3,10 +3,10 @@
  * control back after a Mode change or a start, and a favourite's own override wins.
  */
 import { describe, expect, it } from 'vitest';
-import { PRESETS, type EngineSnapshot } from '../../engine/index.ts';
+import { PRESETS, type Engine, type EngineSnapshot } from '../../engine/index.ts';
 import type { EngineHost } from '../engine-host.ts';
 import { createMemorySettings } from '../settings.ts';
-import { restoreRemembered } from './remembered-controls.ts';
+import { applyEngineSnapshot, restoreRemembered } from '../control-state.ts';
 
 const SOFT_NOISE = PRESETS.find((each) => each.id === 'deep-focus.soft-noise');
 const MUSIC = PRESETS.find((each) => each.id === 'deep-focus.flagship');
@@ -31,6 +31,33 @@ function recordingHost(engine: Partial<EngineSnapshot> | null = null) {
   } as unknown as EngineHost;
   return {
     audio,
+    callsTo: (method: string) =>
+      calls.filter((each) => each.method === method).map((each) => each.args),
+  };
+}
+
+/** An engine that records the calls a recovery makes. */
+function recordingEngine() {
+  const calls: { method: string; args: readonly unknown[] }[] = [];
+  const record =
+    (method: string) =>
+    (...args: unknown[]) => {
+      calls.push({ method, args });
+    };
+  const engine = {
+    setMode: record('setMode'),
+    setMacro: record('setMacro'),
+    setLayerLevel: record('setLayerLevel'),
+    setParameter: record('setParameter'),
+    setNature: record('setNature'),
+    setPieceLayer: record('setPieceLayer'),
+    setVolume: record('setVolume'),
+    setQualityTier: record('setQualityTier'),
+    setPreferenceBias: record('setPreferenceBias'),
+  } as unknown as Engine;
+  return {
+    engine,
+    calls,
     callsTo: (method: string) =>
       calls.filter((each) => each.method === method).map((each) => each.args),
   };
@@ -117,5 +144,35 @@ describe('the remembered controls', () => {
     expect(callsTo('setParameter')).not.toContainEqual(['organic-noise.brightness', 0.75]);
     // The depth had no override, so the remembered one still applies.
     expect(callsTo('setParameter')).toContainEqual(['organic-noise.low', 0]);
+  });
+
+  it('rebuilds a lost engine from the snapshot through the same table, Mode first', () => {
+    const { engine, calls, callsTo } = recordingEngine();
+    const snapshot = {
+      mode: 'relax',
+      preset: 'relax.nature',
+      macros: { intensity: 0.7, texture: 0.4, movement: 0.6 },
+      overrides: {
+        layerLevels: { 'harmonic-pad': 0.8 },
+        parameters: { 'organic-noise.brightness': 0.3 },
+      },
+      volume: 0.4,
+      nature: { blend: { x: 0.2, y: 0.3, level: 0.6 } },
+      piece: { ...PIECE, layers: [{ ...PIECE.layers[0], level: 0.5, muted: true }] },
+      qualityTier: 'reduced',
+      preferenceBias: { intensity: 0.1 },
+    } as unknown as EngineSnapshot;
+
+    applyEngineSnapshot(engine, snapshot);
+
+    expect(calls[0]).toEqual({ method: 'setMode', args: ['relax', 'relax.nature'] });
+    expect(callsTo('setMacro')).toContainEqual(['intensity', 0.7]);
+    expect(callsTo('setLayerLevel')).toContainEqual(['harmonic-pad', 0.8]);
+    expect(callsTo('setParameter')).toContainEqual(['organic-noise.brightness', 0.3]);
+    expect(callsTo('setVolume')).toEqual([[0.4]]);
+    expect(callsTo('setNature')).toEqual([[{ x: 0.2, y: 0.3, level: 0.6 }]]);
+    expect(callsTo('setPieceLayer')).toEqual([['bed-forest-air', { level: 0.5, muted: true }]]);
+    expect(callsTo('setQualityTier')).toEqual([['reduced']]);
+    expect(callsTo('setPreferenceBias')).toEqual([[{ intensity: 0.1 }]]);
   });
 });

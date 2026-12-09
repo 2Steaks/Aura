@@ -8,7 +8,7 @@ import { page, userEvent } from 'vitest/browser';
 import type { EngineHost } from '../engine-host.ts';
 import { createMemorySettings } from '../settings.ts';
 import { renderApp, until } from '../testing/render-app.tsx';
-import { applyRememberedPieceLayers } from './remembered-controls.ts';
+import { applyRememberedPieceLayers } from '../control-state.ts';
 
 const layer = (id: string, label: string, level = 1, unsupported: string | null = null) => ({
   id,

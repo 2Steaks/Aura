@@ -16,7 +16,7 @@ import { clamp01, usePadDrag } from '../components/pad-drag.ts';
 import { useServices, useUiSettings } from '../services.ts';
 import type { NatureSetting } from '../settings.ts';
 import { describeBlend, NATURE_NAMES, natureBlend } from './nature.ts';
-import { rememberNature } from './remembered-controls.ts';
+import { rememberNature } from '../control-state.ts';
 import styles from './NatureBlender.module.css';
 
 const STEP = 0.05;

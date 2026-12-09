@@ -8,6 +8,10 @@ Last updated: 2026-12-08 (Nature's birds and bonfire built from recordings and i
 
 **M8: Final refinement (handoff 8)**: every ticket an agent can do is done; what remains needs a person (the listening pass and the device runs, ticket 15). See [Milestone M8](#milestone-m8-final-refinement-handoff-8) below and the [future roadmap](./roadmap.md#after-m8-future-roadmap).
 
+## One table for the listener’s controls (2026-12-09)
+
+The settings restore (`remembered-controls.ts`) and the lost-context recovery (`engine-state.ts`) each knew the engine effect of macros, Nature and piece layers, with the precedence rules split between the two. `src/app/control-state.ts` now holds one row per control: its remembered settings source, its snapshot source, the engine calls it produces and when a settings value applies. `restoreRemembered` and `applyEngineSnapshot` both walk the same table; the host asks the snapshot adapter only. The two old modules are deleted. Evidence: `npx vitest run src/app` (29 files, 211 tests), including a recovery test that checks Mode first, the overlapping macros/Nature/piece layers, and the volume, tier and bias; typecheck, lint and the full `npm run verify`.
+
 ## A released bed Bloom leaves the clock (2026-12-09)
 
 The bed player registered a control-clock tick when its Bloom was built and never removed it, so every Mode, tier or bed change left a no-op tick in the clock for the rest of the session. `ControlClock.every` now returns a detach function (and `dispose` clears the set); `BloomGraph` has an `onSilent` hook called once a Bloom’s sources end, never while its fade-out can still be reversed; and the bed player detaches there and clears its decoded chunks. Evidence: `npx vitest run src/engine/noise-bed.test.ts` (a counting clock: one Bloom, then a crossfade to a second; both detach when silent), typecheck and the full `npm run verify`.
