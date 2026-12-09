@@ -74,7 +74,7 @@ describe('a recipe as a Preset', () => {
     expect(parameters?.['pulse.tempo']).toBeCloseTo(0.25, 9);
     expect(parameters?.['pulse.kit']).toBe(BEAT_KITS.indexOf('acoustic'));
     expect(preset.scenes).toBeUndefined();
-    expect(preset.acceptance).toBeUndefined();
+    expect(preset.kind).toBe('music');
     expect(preset.controls).toEqual(['intensity', 'texture', 'movement', 'beat']);
   });
 
@@ -88,7 +88,7 @@ describe('a recipe as a Preset', () => {
     expect(preset.soundscape.layers?.levels?.['harmonic-pad']).toBe(0);
     expect(preset.soundscape.layers?.levels?.pulse).toBe(0.5);
     expect(preset.scenes).toEqual([]);
-    expect(preset.acceptance).toBe('nature');
+    expect(preset.kind).toBe('recordings');
     expect(preset.controls).toEqual(['beat']);
   });
 
@@ -143,7 +143,7 @@ describe('a recipe as a Preset', () => {
     );
     expect(preset?.piece?.id).toBe('warm-chords-birdsong-endless');
     expect(preset?.scenes).toEqual([]);
-    expect(preset?.acceptance).toBe('nature');
+    expect(preset?.kind).toBe('piece');
     expect(Object.values(preset?.soundscape.layers?.levels ?? {}).every((v) => v === 0)).toBe(true);
   });
 

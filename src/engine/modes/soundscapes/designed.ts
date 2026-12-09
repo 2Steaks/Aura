@@ -17,6 +17,7 @@ import {
   SOUNDSCAPE_CONTROLS,
   type ModePreset,
   type SoundscapeControl,
+  type SoundscapeKind,
 } from '../mode-definition.ts';
 import { SOUNDSCAPE_CATEGORIES, type DesignedSoundscape } from './designed-file.ts';
 import { compileRecipe } from './compile.ts';
@@ -120,19 +121,27 @@ export function designedPreset(file: DesignedSoundscape, flagship: ModePreset): 
         ...(file.piece?.labels ? { labels: file.piece.labels } : {}),
       }
     : undefined;
+  const kind: SoundscapeKind = file.nature
+    ? 'nature'
+    : music
+      ? 'music'
+      : piece
+        ? 'piece'
+        : 'recordings';
   return {
     id,
     mode,
     name: file.title,
     description: file.description,
     icon: file.icon,
+    kind,
     controls: file.controls ? file.controls.filter(isControl) : derivedControls(file),
     ...(file.nature ? { nature: file.nature } : {}),
     ...(recorded.length > 0 ? { recorded } : {}),
     ...(piece ? { piece } : {}),
-    // Without the flagship's music, no Scenes (the Mode's would bring the Layers back), and
-    // nature's acceptance profile: what plays is recordings and nature, not the Mode's music.
-    ...(music ? {} : { scenes: [], acceptance: 'nature' as const }),
+    // Without the flagship's music, no Scenes (the Mode's would bring the Layers back); the
+    // kind settles its nature acceptance profile.
+    ...(music ? {} : { scenes: [] }),
     soundscape: {
       ...base,
       id,

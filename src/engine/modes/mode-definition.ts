@@ -124,12 +124,25 @@ export interface ColourAxis {
   readonly max: number;
 }
 
+/**
+ * What a Soundscape is made of, decided when its Preset is built: the Mode's music (with any
+ * recorded lanes, a piece or Nature beside it), recordings alone, a Nature scene, a aura-studio
+ * piece playing its own music, or a rendered noise bed (ADR 0024, ADR 0028, ADR 0031).
+ */
+export type SoundscapeKind = 'music' | 'recordings' | 'nature' | 'piece' | 'noise-bed';
+
 /** One tuned starting point inside a Mode. */
 export interface ModePreset {
   /** Globally unique id, e.g. `deep-focus.flagship`. */
   readonly id: string;
   readonly mode: ModeId;
   readonly name: string;
+  /**
+   * What it is made of. The compiler decides it once and later modules read the settled
+   * consequences (`soundscape-kind.ts`): Scenes, controls, acceptance profile and whether the
+   * listener's Nature blend moves the scene. Absent on an ad-hoc test Preset: inferred there.
+   */
+  readonly kind?: SoundscapeKind;
   /**
    * A designed Soundscape's own words and icon (ADR 0024); the catalogue's Presets have their
    * copy in the app instead. The icon names one of the app's Soundscape icons.
@@ -171,11 +184,6 @@ export interface ModePreset {
    * Only the reduced tier plays it; the full tier and every failure path stay live.
    */
   readonly noiseBed?: { readonly asset: string };
-  /**
-   * Held to nature's acceptance profile rather than its Mode's (`acceptanceFor`): set for a
-   * designed Soundscape without the Mode's music, whose recordings are broadband by nature.
-   */
-  readonly acceptance?: 'nature';
   /**
    * A Colour control the listener sees for this Preset: the Sound controls' slider, 0–1, maps
    * onto `parameter`, its centre onto `centre` (the design's own value) and its ends onto `min`

@@ -13,6 +13,7 @@ import { natureRecordings, type NatureRecordings } from '../nature/recordings.ts
 import { loudnessRange } from './loudness.ts';
 import type { ModePreset } from './mode-definition.ts';
 import type { ModeId } from './mode.ts';
+import { kindOf } from './soundscape-kind.ts';
 
 export interface AcceptanceProfile {
   /** Integrated loudness at the Mode's defaults, LUFS. */
@@ -120,12 +121,21 @@ export function playsRecordedNature(
  * high and presence ceilings: its recordings are as broadband as nature's.
  */
 export function acceptanceFor(
-  preset: Pick<ModePreset, 'mode' | 'nature' | 'acceptance' | 'piece' | 'controls'>,
+  preset: Pick<
+    ModePreset,
+    'mode' | 'kind' | 'scenes' | 'nature' | 'recorded' | 'noiseBed' | 'piece' | 'controls'
+  >,
   recorded: NatureRecordings = natureRecordings(),
 ): AcceptanceProfile {
-  if (preset.nature || preset.acceptance === 'nature') {
+  const kind = kindOf(preset);
+  if (kind === 'nature') {
     const profile = playsRecordedNature(preset, recorded) ? RECORDED_NATURE : NATURE;
     return { ...profile, loudnessLufs: loudnessRange(preset.mode) };
+  }
+  // Recordings alone and a piece's own music are broadband by nature; the Mode's music profile
+  // would reject the sound itself.
+  if (kind === 'piece' || kind === 'recordings') {
+    return { ...NATURE, loudnessLufs: loudnessRange(preset.mode) };
   }
   const own = ACCEPTANCE[preset.mode];
   if (!preset.piece) return own;

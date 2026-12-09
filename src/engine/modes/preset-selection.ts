@@ -17,13 +17,16 @@ import type { ModeId } from './mode.ts';
 import type { NatureScene } from '../nature/grid.ts';
 import type { RecordedLane } from '../recorded/recorded-bus.ts';
 import type { Piece } from '../manifest/player.ts';
-import type { ModePreset, SceneDefinition } from './mode-definition.ts';
+import type { ModePreset, SceneDefinition, SoundscapeKind } from './mode-definition.ts';
+import { settlePreset } from './soundscape-kind.ts';
 
 /** A resolved Soundscape and the Preset it came from, if any. */
 export interface SelectedPreset {
   readonly soundscape: Soundscape;
   /** The Preset id, or null when the Soundscape came from the plain `soundscapes` option. */
   readonly presetId: string | null;
+  /** What it is made of, settled once from its Preset (or music for a plain Soundscape). */
+  readonly kind: SoundscapeKind;
   /** The Preset's own Scenes, in place of the Mode's (ADR 0018); absent for most. */
   readonly scenes?: readonly SceneDefinition[];
   /** The Preset's designed nature scene (ADR 0024); absent for most. */
@@ -62,15 +65,17 @@ export function createPresetSelection(
   const byMode = new Map<ModeId, Map<string, SelectedPreset>>();
   for (const preset of presets) {
     const existing = byMode.get(preset.mode) ?? new Map<string, SelectedPreset>();
+    const settled = settlePreset(preset);
     existing.set(preset.id, {
       soundscape: validateSoundscape(preset.soundscape),
       presetId: preset.id,
-      ...(preset.scenes ? { scenes: preset.scenes } : {}),
+      kind: settled.kind,
+      ...(settled.scenes ? { scenes: settled.scenes } : {}),
       ...(preset.nature ? { nature: preset.nature } : {}),
       ...(preset.recorded ? { recorded: preset.recorded } : {}),
       ...(preset.piece ? { piece: preset.piece } : {}),
       ...(preset.noiseBed ? { noiseBed: preset.noiseBed } : {}),
-      ...(preset.nature && preset.controls?.includes('nature') ? { blendMovesScene: true } : {}),
+      ...(settled.blendMovesScene ? { blendMovesScene: true } : {}),
     });
     byMode.set(preset.mode, existing);
   }
@@ -85,10 +90,11 @@ export function createPresetSelection(
   return {
     defaultFor(mode) {
       const explicitSoundscape = explicit.get(mode);
-      if (explicitSoundscape) return { soundscape: explicitSoundscape, presetId: null };
+      if (explicitSoundscape)
+        return { soundscape: explicitSoundscape, presetId: null, kind: 'music' };
       const first = byMode.get(mode)?.values().next();
       if (first && !first.done) return first.value;
-      return { soundscape: neutral, presetId: null };
+      return { soundscape: neutral, presetId: null, kind: 'music' };
     },
     byId(mode, presetId) {
       return byMode.get(mode)?.get(presetId) ?? null;
