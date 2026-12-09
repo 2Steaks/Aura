@@ -44,7 +44,6 @@ import {
   type NatureSourceId,
   type NatureWeights,
 } from './grid.ts';
-import { buildBirds } from './birds.ts';
 import { buildBonfire } from './bonfire.ts';
 import { buildCrickets } from './crickets.ts';
 import { natureRecordings, type NatureRecordings } from './recordings.ts';
@@ -53,9 +52,11 @@ import { buildThunder } from './thunder.ts';
 import { buildWaves } from './waves.ts';
 import { buildWind } from './wind.ts';
 
-/** The synthesised sources; rain, the brook and the windy forest play recordings only (ADR 0029). */
+/**
+ * The synthesised sources; rain, the brook, the windy forest and the birds play recordings only
+ * (ADR 0029).
+ */
 const BUILDERS: Partial<Record<NatureSourceId, NatureSourceBuilder>> = {
-  birds: buildBirds,
   wind: buildWind,
   thunder: buildThunder,
   bonfire: buildBonfire,

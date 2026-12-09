@@ -404,8 +404,8 @@ describe('a designed nature Soundscape (ADR 0024)', () => {
       category: 'relax',
       title: 'Test fireside',
       icon: 'bonfire',
-      description: 'A fire with birds about it.',
-      nature: { mix: { bonfire: 1, birds: 0.5 }, level: 1 },
+      description: 'A fire with crickets about it.',
+      nature: { mix: { bonfire: 1, crickets: 0.5 }, level: 1 },
       gainDb: 0,
     },
     flagshipPreset('relax'),
@@ -426,8 +426,8 @@ describe('a designed nature Soundscape (ADR 0024)', () => {
     const { nature, preset } = engine.getState();
     expect(preset).toBe(designed.id);
     expect(nature.scene).toEqual(designed.nature);
-    expect(nature.weights).toEqual(sceneWeights({ bonfire: 1, birds: 0.5 }));
-    expect([...nature.sounding].sort()).toEqual(['birds', 'bonfire']);
+    expect(nature.weights).toEqual(sceneWeights({ bonfire: 1, crickets: 0.5 }));
+    expect([...nature.sounding].sort()).toEqual(['bonfire', 'crickets']);
     // The listener's blend is kept, for when they leave.
     expect(nature.blend).toEqual(solo('waves'));
   });
