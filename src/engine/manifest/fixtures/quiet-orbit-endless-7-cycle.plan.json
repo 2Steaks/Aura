@@ -2,7 +2,7 @@
   "format": "soundscape-plan/1",
   "engine_decisions_version": 2,
   "manifest_id": "quiet-orbit-endless",
-  "revision": 6,
+  "revision": 7,
   "seed": 7,
   "sample_rate": 48000,
   "duration": {
@@ -19,7 +19,7 @@
     "ref_rms": 0.1
   },
   "assets": {
-    "quiet-orbit-voice-real-v3": {
+    "quiet-orbit-voice-official-v1": {
       "frames": 11520000,
       "source_sample_rate": 48000,
       "segments": []
@@ -48,13 +48,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "quiet-orbit-voice-real-v3",
+              "asset": "quiet-orbit-voice-official-v1",
               "region": null,
               "order": "sequential",
               "offset_frames": 0,
               "contiguous_in": false,
               "contiguous_out": true,
-              "rms_gain": 1.0000000034693672
+              "rms_gain": 1.0000000279867358
             }
           ]
         },
@@ -65,13 +65,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "quiet-orbit-voice-real-v3",
+              "asset": "quiet-orbit-voice-official-v1",
               "region": null,
               "order": "sequential",
               "offset_frames": 2880000,
               "contiguous_in": true,
               "contiguous_out": true,
-              "rms_gain": 1.0000000034693672
+              "rms_gain": 1.0000000279867358
             }
           ]
         }

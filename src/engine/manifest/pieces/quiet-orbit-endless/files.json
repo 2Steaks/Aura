@@ -1,135 +1,135 @@
 {
   "$comment": "Written by tools/manifest-player/import-piece.py. The MP3s are gitignored and uploaded on deploy.",
   "piece": "quiet-orbit-endless",
-  "draft": true,
+  "draft": false,
   "bytes": 4945312,
-  "calibration_db": -6.601,
+  "calibration_db": -6.573,
   "recordings": [
     {
-      "asset": "quiet-orbit-voice-real-v3",
+      "asset": "quiet-orbit-voice-official-v1",
       "start_frame": 0,
       "end_frame": 11520000,
       "encoder_delay_frames": 1105,
       "chunks": [
         {
-          "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-real-v3-000-770d9e88.mp3",
+          "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-official-v1-000-31440acc.mp3",
           "start_frame": 0,
           "end_frame": 1464000,
           "core_start_frame": 0,
           "core_end_frame": 1440000,
           "bytes": 610604,
-          "sha256": "770d9e88d84ff25c21cd0b4bd2fd68cc220c3e30a5da1ee473ed39914a4e14ae"
+          "sha256": "31440accf5944750b9c33962fea60701b8292969c9a60f235d6f7b797b16676f"
         },
         {
-          "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-real-v3-001-ead66e11.mp3",
+          "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-official-v1-001-6b3c1137.mp3",
           "start_frame": 1416000,
           "end_frame": 2904000,
           "core_start_frame": 1440000,
           "core_end_frame": 2880000,
           "bytes": 620684,
-          "sha256": "ead66e11af8d7571df2a57c145522039050d3bd920ae2d79c4acf73bc90614ae"
+          "sha256": "6b3c1137da0709b2f5c35981c4bc0c711099a004961c29f50d2aa72f2bc530d8"
         },
         {
-          "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-real-v3-002-7b220e90.mp3",
+          "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-official-v1-002-c28fa2a9.mp3",
           "start_frame": 2856000,
           "end_frame": 4344000,
           "core_start_frame": 2880000,
           "core_end_frame": 4320000,
           "bytes": 620684,
-          "sha256": "7b220e9034a2766caccf3d4d05dab9852d305691d8032565c45aba8fb3301f1a"
+          "sha256": "c28fa2a9bb068d17e10c466e8604a1f6b6f1bcbd60b959dbf4b92018b124751b"
         },
         {
-          "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-real-v3-003-a2742be8.mp3",
+          "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-official-v1-003-026d480b.mp3",
           "start_frame": 4296000,
           "end_frame": 5784000,
           "core_start_frame": 4320000,
           "core_end_frame": 5760000,
           "bytes": 620684,
-          "sha256": "a2742be86720fa3c672d363b7cd25a492820c2098865f14808ba67917343b240"
+          "sha256": "026d480b2e144aca2f2d09b7cabbd155168469069861c2e69b1468af7070a359"
         },
         {
-          "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-real-v3-004-e96c7882.mp3",
+          "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-official-v1-004-0e921e30.mp3",
           "start_frame": 5736000,
           "end_frame": 7224000,
           "core_start_frame": 5760000,
           "core_end_frame": 7200000,
           "bytes": 620684,
-          "sha256": "e96c7882ff0c818b592c5d7ae3aa8a830fe3e74012d652a59be903d1019b3466"
+          "sha256": "0e921e30c84becc09e3e4ad661e6eb5f19b8a89489831c2dfce43ae2d24e476a"
         },
         {
-          "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-real-v3-005-1ba20610.mp3",
+          "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-official-v1-005-af9271a1.mp3",
           "start_frame": 7176000,
           "end_frame": 8664000,
           "core_start_frame": 7200000,
           "core_end_frame": 8640000,
           "bytes": 620684,
-          "sha256": "1ba2061010c29c6bdc233408b2cfbe3340d217326b7fb39d88140f2dc5fffe84"
+          "sha256": "af9271a1c376ce2c1112d7fde92325a2d41bbb94da81f64591f1142794c9680c"
         },
         {
-          "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-real-v3-006-5d088321.mp3",
+          "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-official-v1-006-74ac3c2e.mp3",
           "start_frame": 8616000,
           "end_frame": 10104000,
           "core_start_frame": 8640000,
           "core_end_frame": 10080000,
           "bytes": 620684,
-          "sha256": "5d088321db1139c33a441085f6e998d22757c73d045d2f6e806f88ca39a13d0a"
+          "sha256": "74ac3c2ee79a610eeb19773946b19ad99b81e868db5cbd3b3faf27c11d3c839b"
         },
         {
-          "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-real-v3-007-1643949b.mp3",
+          "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-official-v1-007-4f19dc91.mp3",
           "start_frame": 10056000,
           "end_frame": 11520000,
           "core_start_frame": 10080000,
           "core_end_frame": 11520000,
           "bytes": 610604,
-          "sha256": "1643949b314e056b1d31e83a86c0ec991205eb5bd60f6436ee5b28d9cc139578"
+          "sha256": "4f19dc91dcf838718677eb5c29cbe53f2fad18ad4ace72788267402213cdc585"
         }
       ],
-      "take_rms": 0.09502369995886621
+      "take_rms": 0.09502000586250894
     }
   ],
   "files": [
     {
-      "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-real-v3-000-770d9e88.mp3",
+      "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-official-v1-000-31440acc.mp3",
       "bytes": 610604,
-      "sha256": "770d9e88d84ff25c21cd0b4bd2fd68cc220c3e30a5da1ee473ed39914a4e14ae"
+      "sha256": "31440accf5944750b9c33962fea60701b8292969c9a60f235d6f7b797b16676f"
     },
     {
-      "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-real-v3-001-ead66e11.mp3",
+      "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-official-v1-001-6b3c1137.mp3",
       "bytes": 620684,
-      "sha256": "ead66e11af8d7571df2a57c145522039050d3bd920ae2d79c4acf73bc90614ae"
+      "sha256": "6b3c1137da0709b2f5c35981c4bc0c711099a004961c29f50d2aa72f2bc530d8"
     },
     {
-      "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-real-v3-002-7b220e90.mp3",
+      "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-official-v1-002-c28fa2a9.mp3",
       "bytes": 620684,
-      "sha256": "7b220e9034a2766caccf3d4d05dab9852d305691d8032565c45aba8fb3301f1a"
+      "sha256": "c28fa2a9bb068d17e10c466e8604a1f6b6f1bcbd60b959dbf4b92018b124751b"
     },
     {
-      "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-real-v3-003-a2742be8.mp3",
+      "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-official-v1-003-026d480b.mp3",
       "bytes": 620684,
-      "sha256": "a2742be86720fa3c672d363b7cd25a492820c2098865f14808ba67917343b240"
+      "sha256": "026d480b2e144aca2f2d09b7cabbd155168469069861c2e69b1468af7070a359"
     },
     {
-      "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-real-v3-004-e96c7882.mp3",
+      "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-official-v1-004-0e921e30.mp3",
       "bytes": 620684,
-      "sha256": "e96c7882ff0c818b592c5d7ae3aa8a830fe3e74012d652a59be903d1019b3466"
+      "sha256": "0e921e30c84becc09e3e4ad661e6eb5f19b8a89489831c2dfce43ae2d24e476a"
     },
     {
-      "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-real-v3-005-1ba20610.mp3",
+      "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-official-v1-005-af9271a1.mp3",
       "bytes": 620684,
-      "sha256": "1ba2061010c29c6bdc233408b2cfbe3340d217326b7fb39d88140f2dc5fffe84"
+      "sha256": "af9271a1c376ce2c1112d7fde92325a2d41bbb94da81f64591f1142794c9680c"
     },
     {
-      "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-real-v3-006-5d088321.mp3",
+      "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-official-v1-006-74ac3c2e.mp3",
       "bytes": 620684,
-      "sha256": "5d088321db1139c33a441085f6e998d22757c73d045d2f6e806f88ca39a13d0a"
+      "sha256": "74ac3c2ee79a610eeb19773946b19ad99b81e868db5cbd3b3faf27c11d3c839b"
     },
     {
-      "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-real-v3-007-1643949b.mp3",
+      "url": "pieces/quiet-orbit-endless/quiet-orbit-voice-official-v1-007-4f19dc91.mp3",
       "bytes": 610604,
-      "sha256": "1643949b314e056b1d31e83a86c0ec991205eb5bd60f6436ee5b28d9cc139578"
+      "sha256": "4f19dc91dcf838718677eb5c29cbe53f2fad18ad4ace72788267402213cdc585"
     }
   ],
   "credits": [
-    "Recording quiet-orbit-voice-real-v3 by chant.mp3 by christislord (https://freesound.org/s/482679/) and 01 Ohm 3 voices.wav by ellenmentor (https://freesound.org/s/395402/), CC BY 4.0, https://freesound.org/s/482679/ (CC BY)."
+    "Recording quiet-orbit-voice-official-v1 by Serbian Orthodox choir ambience by SignatureSoundsOrg (https://freesound.org/s/869824/, CC0) and 01 Ohm 3 voices.wav by ellenmentor (https://freesound.org/s/395402/, CC BY 4.0); mixed and processed., https://freesound.org/s/395402/ (CC BY)."
   ]
 }

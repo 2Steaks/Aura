@@ -3,7 +3,7 @@
   "category": "adhd",
   "title": "Quiet Orbit",
   "icon": "noise",
-  "description": "A real chant and three-voice ohm, swinging from side to side.",
+  "description": "A real Serbian Orthodox choir and a three-voice ohm, swinging from side to side.",
   "gainDb": 0,
   "bed": {
     "from": "silent"
@@ -12,7 +12,7 @@
     "id": "quiet-orbit-endless",
     "gainDb": 0,
     "labels": {
-      "texture-voice": "Chant and ohm"
+      "texture-voice": "Choir and ohm"
     }
   },
   "iconBrief": "a soft ring turning slowly, with a voice crossing it"
