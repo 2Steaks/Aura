@@ -8,16 +8,9 @@
  * A bed is a render cache of the existing design, not a new sound: it is regenerated when the
  * Soundscape design changes, and only the reduced (phone) tier plays it.
  */
-export interface BedChunk {
-  /** Relative to the app's base / pieces base URL. */
-  readonly url: string;
-  readonly start_frame: number;
-  readonly end_frame: number;
-  readonly core_start_frame: number;
-  readonly core_end_frame: number;
-  readonly bytes: number;
-  readonly sha256: string;
-}
+import { chunkProblems, type RecordedChunk } from '../recorded/chunk.ts';
+/** A bed's chunk is the same encoded-chunk layout a piece uses (`recorded/chunk.ts`). */
+export type BedChunk = RecordedChunk;
 
 /** `bed.json`, as `npm run encode-bed` writes it. */
 export interface NoiseBed {
@@ -43,6 +36,33 @@ export interface BedFiles {
 
 const DATA = import.meta.glob<unknown>('./*/bed.json', { eager: true, import: 'default' });
 
+/** Every problem with one bed's metadata, in words for whoever ran `encode-bed`. */
+export function bedProblems(folder: string, data: unknown): string[] {
+  if (typeof data !== 'object' || data === null)
+    return [`beds/${folder}/bed.json is not an object`];
+  const bed = data as Record<string, unknown>;
+  const problems: string[] = [];
+  if (bed.preset !== folder) problems.push(`beds/${folder}: bed.json names ${String(bed.preset)}`);
+  if (typeof bed.sample_rate !== 'number' || !(bed.sample_rate > 0)) {
+    problems.push(`beds/${folder}: sample_rate is not positive`);
+  }
+  if (
+    typeof bed.encoder_delay_frames !== 'number' ||
+    !Number.isInteger(bed.encoder_delay_frames) ||
+    bed.encoder_delay_frames < 0
+  ) {
+    problems.push(`beds/${folder}: encoder_delay_frames is not a frame count`);
+  }
+  if (!Array.isArray(bed.chunks) || bed.chunks.length === 0) {
+    problems.push(`beds/${folder}: chunks is empty`);
+  } else {
+    bed.chunks.forEach((chunk, index) => {
+      problems.push(...chunkProblems(chunk, `beds/${folder}/bed.json: chunks[${index}]`));
+    });
+  }
+  return problems;
+}
+
 /** The beds in `data`, by Preset id. */
 export function noiseBeds(
   data: Readonly<Record<string, unknown>> = DATA,
@@ -52,11 +72,9 @@ export function noiseBeds(
     const match = /([^/]+)\/bed\.json$/.exec(path);
     if (!match) continue;
     const [, folder] = match as unknown as [string, string];
-    const bed = value as NoiseBed;
-    if (bed.preset !== folder) {
-      throw new Error(`beds/${folder}: the folder and bed.json name different presets`);
-    }
-    out.set(folder, bed);
+    const problems = bedProblems(folder, value);
+    if (problems.length > 0) throw new Error(problems.join('; '));
+    out.set(folder, value as NoiseBed);
   }
   return out;
 }

@@ -32,6 +32,7 @@ import { CONTROL_TICK_SECONDS, type ControlClock } from '../clock/control-clock.
 import { levelToGain, smoothGainTo } from '../params/parameter.ts';
 import type { RandomSource } from '../random/random-source.ts';
 import { butterworth, type IirCoefficients, lowpassFor, shelf, tilt } from './filters.ts';
+import { CHUNK_JOIN_SECONDS, chunkShiftFrames } from '../recorded/chunk.ts';
 import { segmentEnvelope } from './curves.ts';
 import type { PieceFile, PieceRecording } from './piece-package.ts';
 import type { EventLayer, PieceEvent } from './timeline.ts';
@@ -156,8 +157,6 @@ const HORIZON_SECONDS = 2 * CONTROL_TICK_SECONDS + 1;
  * a slow decode on a phone still lands in time; until then only the playing slices are held.
  */
 const PREPARE_AHEAD_SECONDS = 20;
-/** Chunks join with a crossfade this long, inside their overlap. */
-const CHUNK_JOIN_SECONDS = 0.005;
 /** A run starts this long after it is made. */
 const START_DELAY_SECONDS = 0.1;
 /** A segment that has to start partway (its recording arrived late) fades in over this. */
@@ -346,12 +345,9 @@ export function createManifestPlayer(
     let previous: { buffer: AudioBuffer; shift: number; end: number } | null = null;
     for (const ch of needed) {
       const buffer = await context.decodeAudioData(await fetch(ch.url));
-      const delay = rec.encoder_delay_frames ?? 0;
-      const expected = ((ch.end_frame - ch.start_frame) / mr) * cr;
-      const delayed = delay > 0 && buffer.length >= expected + (delay / mr) * cr - 1;
       const part = {
         buffer,
-        shift: Math.round(((from - ch.start_frame + (delayed ? delay : 0)) / mr) * cr),
+        shift: chunkShiftFrames(from, ch, buffer, mr, rec.encoder_delay_frames ?? 0),
         begin: at(ch.core_start_frame),
         end: at(ch.core_end_frame),
       };

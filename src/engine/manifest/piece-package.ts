@@ -3,6 +3,7 @@
  * validated in one place. The app's loader, the uploader and the tests all come through here;
  * a package that disagrees with the contract is reported, never cast into a `Piece`.
  */
+import { chunkProblems, type RecordedChunk } from '../recorded/chunk.ts';
 import type { CatalogueAsset, Manifest } from './plan.ts';
 
 /** One recording of a piece as the import encodes it (ticket 05, ticket 12). */
@@ -22,20 +23,10 @@ export interface PieceRecording {
 }
 
 /**
- * One encoded chunk: frames `start_frame` to `end_frame` of its asset, of which the core,
- * `core_start_frame` to `core_end_frame`, is what it contributes; the rest is overlap with its
- * neighbours, where joins are made away from the edges an encoder blurs.
+ * One encoded chunk, in the recording chunk layout the piece player and the bed player share
+ * (`recorded/chunk.ts`). A piece's URLs are under `pieces/<id>/`.
  */
-export interface PieceChunk {
-  /** Relative to the app's base URL, e.g. `pieces/<id>/<asset>-<n>-<hash8>.mp3`. */
-  readonly url: string;
-  readonly start_frame: number;
-  readonly end_frame: number;
-  readonly core_start_frame: number;
-  readonly core_end_frame: number;
-  readonly bytes: number;
-  readonly sha256: string;
-}
+export type PieceChunk = RecordedChunk;
 
 /** An encoded file, for the precache and the upload. */
 export interface PieceFile {
@@ -197,31 +188,12 @@ export function piecePackageProblems(folder: string, parts: PiecePackageParts): 
       }
       recording.chunks.forEach((chunk: unknown, chunkIndex) => {
         const at = `${where}.chunks[${chunkIndex}]`;
-        if (!isRecord(chunk) || !isString(chunk.url)) {
-          problems.push(`${at}.url is missing`);
-          return;
-        }
+        problems.push(...chunkProblems(chunk, at));
+        if (!isRecord(chunk) || !isString(chunk.url)) return;
         if (!chunk.url.startsWith(`pieces/${folder}/`)) {
           problems.push(`${at}.url ${chunk.url} is outside pieces/${folder}/`);
         }
         if (!fileUrls.has(chunk.url)) problems.push(`${at}.url ${chunk.url} is not in files.files`);
-        if (!isByteCount(chunk.bytes)) problems.push(`${at}.bytes is not a byte count`);
-        if (!isSha256(chunk.sha256)) problems.push(`${at}.sha256 is not a hex digest`);
-        const outer = framesProblem(at, chunk.start_frame, chunk.end_frame);
-        if (outer) problems.push(outer);
-        const inner = framesProblem(at, chunk.core_start_frame, chunk.core_end_frame);
-        if (inner) problems.push(inner);
-        if (
-          !outer &&
-          !inner &&
-          isInteger(chunk.start_frame) &&
-          isInteger(chunk.core_start_frame) &&
-          isInteger(chunk.core_end_frame) &&
-          isInteger(chunk.end_frame) &&
-          (chunk.core_start_frame < chunk.start_frame || chunk.core_end_frame > chunk.end_frame)
-        ) {
-          problems.push(`${at}: the core is outside the chunk`);
-        }
       });
     });
   }

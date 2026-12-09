@@ -9,7 +9,8 @@
  * crossfades back to live synthesis.
  */
 import type { ControlClock } from '../clock/control-clock.ts';
-import type { BedChunk, NoiseBed } from './beds.ts';
+import { CHUNK_JOIN_SECONDS, coreOffsetSeconds } from '../recorded/chunk.ts';
+import type { NoiseBed } from './beds.ts';
 
 export type BedFetch = (url: string) => Promise<ArrayBuffer>;
 
@@ -41,21 +42,13 @@ export interface NoiseBedPlayer {
 /** How far ahead the next chunk is prepared and scheduled. */
 const AHEAD_SECONDS = 60;
 /** A chunk join: a fade this long at each core's edges. */
-const JOIN_FADE_SECONDS = 0.005;
+const JOIN_FADE_SECONDS = CHUNK_JOIN_SECONDS;
 /** The loop seam: the first chunk starts this early and crossfades with the last. */
 const LOOP_CROSSFADE_SECONDS = 0.5;
 
 interface Voice {
   readonly source: AudioBufferSourceNode;
   readonly gain: GainNode;
-}
-
-/** The delay a decoder may leave in an MP3 chunk; skipped when the decoded length shows it. */
-function delayFrames(chunk: BedChunk, decoded: AudioBuffer, rate: number, delay: number): number {
-  const expected = ((chunk.end_frame - chunk.start_frame) / rate) * decoded.sampleRate;
-  return delay > 0 && decoded.length >= expected + (delay / rate) * decoded.sampleRate - 1
-    ? delay
-    : 0;
 }
 
 export function createNoiseBedPlayer(
@@ -100,14 +93,6 @@ export function createNoiseBedPlayer(
     return load;
   }
 
-  /** Seconds into the decoded chunk at which its core starts. */
-  function coreOffset(chunk: BedChunk, buffer: AudioBuffer): number {
-    return (
-      (chunk.core_start_frame - chunk.start_frame) / rate +
-      delayFrames(chunk, buffer, rate, bed.encoder_delay_frames) / rate
-    );
-  }
-
   function play(
     index: number,
     buffer: AudioBuffer,
@@ -131,7 +116,11 @@ export function createNoiseBedPlayer(
       voiceGain.gain.linearRampToValueAtTime(0, end);
     }
     source.connect(voiceGain).connect(gain);
-    source.start(at, coreOffset(chunk, buffer) + skipSeconds, seconds);
+    source.start(
+      at,
+      coreOffsetSeconds(chunk, buffer, rate, bed.encoder_delay_frames) + skipSeconds,
+      seconds,
+    );
     const voice: Voice = { source, gain: voiceGain };
     voices.add(voice);
     source.onended = () => {
