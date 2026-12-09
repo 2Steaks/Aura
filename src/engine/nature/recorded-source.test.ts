@@ -12,8 +12,9 @@ import { at } from '../../testing/render-harness.ts';
 import { PIECE, RATE, testBank } from '../manifest/test-piece.ts';
 import { importedPieces } from '../manifest/pieces.ts';
 import { AVAILABLE_NATURE_SOURCES } from './grid.ts';
-import { createNatureBus, SYNTHESISED_NATURE_SOURCES } from './nature-bus.ts';
+import { createNatureBus } from './nature-bus.ts';
 import { naturePieceId, natureRecordings } from './recordings.ts';
+import { SYNTHESISED_NATURE_SOURCES } from './sources.ts';
 
 const RAIN = { x: 0.5, y: 1, level: 1 };
 const WAVES = { x: 1, y: 1, level: 1 };

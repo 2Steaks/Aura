@@ -8,6 +8,22 @@ Last updated: 2026-12-09 (Nature's birds shipped from recordings after the owner
 
 **M8: Final refinement (handoff 8)**: every ticket an agent can do is done; what remains needs a person (the listening pass and the device runs, ticket 15). See [Milestone M8](#milestone-m8-final-refinement-handoff-8) below and the [future roadmap](./roadmap.md#after-m8-future-roadmap).
 
+## One owner for the extra sources (2026-12-09)
+
+`extra-sources.ts` had a lifecycle-shaped interface (start, stop, dispose, wind-down) and nothing else, so the engine still named Nature's scene and blend, the recorded lanes, the piece, and the two places a piece fetch had to be forwarded; `setPieceBank` reached one source and not the other. The collection now builds the three sources, applies a Preset's Nature scene (following the listener's blend where the Preset says so), recorded lanes and piece, owns the shared fetch, bank, layer and wind-down fan-out, and reports one state. `engine.ts` holds one value instead of three. Evidence: `npx vitest run src/engine/extra-sources.test.ts` (five interface-level tests over a real offline context) and `src/engine/engine.test.ts`, `nature.test.ts`, `recorded.test.ts`, `noise-bed.test.ts`, `sleep-timer.test.ts`, `transition.test.ts` (91 tests).
+
+## One Nature source catalogue (2026-12-09)
+
+"Is this source synthesised or recorded?" was answered by `grid.ts`'s offered set, the bus's builders table and `recordings.ts`'s piece map, and the test protecting it reached across all three. `nature/sources.ts` now owns the classification (a recording wins over its synthesis, a source with neither is left out) and the bus consumes definitions; `grid.ts` keeps geometry and weights, `recordings.ts` keeps discovery. Evidence: `npx vitest run src/engine/nature/sources.test.ts src/engine/nature/recorded-source.test.ts src/engine/nature/grid.test.ts` (20 tests) and the engine suite above.
+
+## One install protocol for the app's recorded audio (2026-12-09)
+
+Beat samples, recorded sets, piece chunks and the reduced tier's bed were installed by four loaders, three delivery shapes and three per-context caches; the host owned the bed alone, and no app test ever exercised `updateNoiseBed`. `src/app/engine-assets.ts` owns one apps base, one pieces base, one decode cache per context, one partial-failure policy and one demand rule; the host installs on every engine it makes (start, recovery, reseed) and asks for the bed the snapshot needs, dropping a stale answer. The old `beat-samples.ts`, `recorded.ts` and `noise-bed.ts` are deleted. Evidence: `npx vitest run src/app/engine-assets.test.ts src/app/engine-assets-host.test.ts` (six tests: banks once per context, partial failures, the pieces base, bed install/clear/stale, and install across start/reseed/recovery) and the app suite (213 tests).
+
+## One fold for the profile (2026-12-09)
+
+The facade folded the same log six times, and the texture weights it showed came from raw events while the bias it applied used the filtered log plus favourites: an excluded session changed what the listener heard but not what the Privacy sheet said, and a favourite did the opposite. `personalisation/learning.ts` filters the stored records once and projects votes, preference, textures, anchors and the profile from that one log; the facade's reads all go through it. Evidence: `npx vitest run src/personalisation` (81 tests), including new cases for an excluded session and a learning-off favourite counting in neither read.
+
 ## One recorded-chunk reader (2026-12-09)
 
 The piece player and the bed player each had a chunk type with the same fields, their own encoder-delay predicate, core offset and 5 ms join, and only the piece side validated its metadata; the bed's `bed.json` was cast. `src/engine/recorded/chunk.ts` now owns `RecordedChunk`, the join constant, `delayedFrames`, `coreOffsetSeconds`, `chunkShiftFrames` and `chunkProblems`; the piece package and the bed metadata both validate through it, and the bed's delay branch has a synthetic test. The players keep their own scheduling and envelopes (ADR 0031's bed host is unchanged). No audio retuning. Evidence: `npx vitest run src/engine/recorded/chunk.test.ts src/engine/beds/beds.test.ts src/engine/manifest/piece-package.test.ts src/engine/manifest/player.test.ts` (19 tests) and the full `npm run verify`.

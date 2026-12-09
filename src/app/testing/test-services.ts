@@ -10,6 +10,7 @@ import {
 import { FLAGSHIP_PRESETS, PRESETS, type ModePreset } from '../../engine/index.ts';
 import { createStorageService } from '../storage.ts';
 import { createEngineHost, type HostContext } from '../engine-host.ts';
+import type { EngineAssets } from '../engine-assets.ts';
 import type { PlatformSignals } from '../platform-signals.ts';
 import { createPersonalisationHost } from '../personalisation-host.ts';
 import type { AppServices } from '../services.ts';
@@ -41,6 +42,8 @@ export interface TestServicesOptions {
    * ships; `SOUNDSCAPES` with no `settings.soundscapes` is the app as it ships.
    */
   readonly soundscapes?: readonly ModePreset[];
+  /** The recorded assets to install on every engine (default none: the tests' engines need none). */
+  readonly assets?: EngineAssets<HostContext>;
 }
 
 export interface TestServices {
@@ -109,6 +112,7 @@ export function createTestServices(options: TestServicesOptions = {}): TestServi
       return engine;
     },
     pollMs: TEST_POLL_MS,
+    ...(options.assets ? { assets: options.assets } : {}),
     ...(options.signals ? { signals: options.signals } : {}),
     describe: (snapshot) => ({ title: snapshot.mode, artist: 'AURA' }),
     now: () => clock(),

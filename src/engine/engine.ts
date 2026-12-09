@@ -50,22 +50,12 @@ import type { Soundscape, SoundscapeInput } from './soundscape/soundscape.ts';
 import { createSpaceStage, reverbWorkletAvailable } from './space/space-stage.ts';
 import type { BeatSampleBank } from './pulse/beat-bank.ts';
 import { noiseWorkletAvailable } from './noise/noise-source.ts';
-import { natureWeights, type NatureBlend, type NatureScene } from './nature/grid.ts';
+import type { NatureBlend } from './nature/grid.ts';
 import type { NoiseBedBank } from './beds/player.ts';
-import { createNatureBus, type NatureState } from './nature/nature-bus.ts';
+import type { NatureState } from './nature/nature-bus.ts';
 import { natureRecordings, type NatureRecordings } from './nature/recordings.ts';
-import {
-  createRecordedBus,
-  type RecordedBank,
-  type RecordedState,
-} from './recorded/recorded-bus.ts';
-import {
-  createManifestPlayer,
-  type PieceBank,
-  type PieceFetch,
-  type PieceLayerSetting,
-  type PieceState,
-} from './manifest/player.ts';
+import type { RecordedBank, RecordedState } from './recorded/recorded-bus.ts';
+import type { PieceBank, PieceFetch, PieceLayerSetting, PieceState } from './manifest/player.ts';
 import { createExtraSources } from './extra-sources.ts';
 
 /**
@@ -233,9 +223,6 @@ export interface EngineSnapshot {
    */
   readonly piece: PieceState;
 }
-
-/** How fast a Nature Soundscape's scene follows the blender's marker (as the blend does). */
-const BLEND_GLIDE_SECONDS = 0.25;
 
 /** A transition's length without Mode definitions: several seconds, never a cut. */
 export const DEFAULT_TRANSITION_SECONDS = 10;
@@ -451,19 +438,6 @@ export function createEngineWithDrive(
     soundscape.space,
     !disableWorklets && reverbWorkletAvailable(context),
   );
-  const nature = createNatureBus(context, random.fork('nature'), clock, worklets, recordedNature);
-  nature.setTrims(modes[mode]?.natureTrimDb ?? {}, 0);
-  /**
-   * The scene the selected Preset plays: its own, or, for a Nature Soundscape (ticket 05), the
-   * listener's blend at the scene's level once there is one.
-   */
-  const sceneFor = (preset: SelectedPreset): NatureScene | null => {
-    if (!preset.nature) return null;
-    const blend = nature.state().blend;
-    if (!preset.blendMovesScene || !blend) return preset.nature;
-    return { mix: natureWeights(blend.x, blend.y), level: preset.nature.level };
-  };
-  nature.setScene(sceneFor(selected), 0);
   const dry = new GainNode(context);
   // Dry mix and wet return meet in a fixed order (see mix.ts).
   // The sleep timer's wind-down gain, after the dry/wet sum (exactly 1 unless winding down).
@@ -471,15 +445,17 @@ export function createEngineWithDrive(
   windDownGain.connect(bus.input);
   // The bed render's pre-master tap (ADR 0031); the master volume can mute the main output.
   if (tap) windDownGain.connect(tap);
-  // Nature sums in after the room: it has no sends, it is outdoors (ADR 0021).
-  // Recorded lanes (ADR 0025, ADR 0026) sum in beside nature: they carry their own room.
-  const recorded = createRecordedBus(context, random.fork('stems'), clock);
-  recorded.setLanes(selected.recorded ?? [], 0);
-  // A aura-studio piece (ADR 0027) sums in beside them: it carries its recordings' room.
-  const piece = createManifestPlayer(context, random.fork('piece'), clock);
-  piece.setPiece(selected.piece ?? null, 0);
-  // The three sources beside the dry mix share one lifecycle (architecture, candidate 5).
-  const extras = createExtraSources([nature, recorded, piece]);
+  // Nature sums in after the room: it has no sends, it is outdoors (ADR 0021). Recorded lanes
+  // (ADR 0025, ADR 0026) sum in beside it, and a aura-studio piece (ADR 0027) beside them;
+  // each carries its own room. One collection owns all three (architecture review).
+  const extras = createExtraSources({
+    context,
+    random,
+    clock,
+    worklets,
+    recordings: recordedNature,
+  });
+  extras.select(selected, modes[mode]?.natureTrimDb ?? {}, 0);
   const returnNodes = connectSummed(context, [dry, space.output, ...extras.outputs], windDownGain);
   // Declared before the LayerBank: a Layer's dry() asks for the tier and the bed while the
   // bank is built.
@@ -701,6 +677,7 @@ export function createEngineWithDrive(
       // Nothing playing: start the generative state afresh, as an engine created in this Mode
       // would (same Seed, same sound). Playing: carry on from where it is.
       const fresh = !playing;
+      const seconds = transitionSeconds(modes[previous], modes[next]);
       if (fresh) {
         harmony.load(soundscape, true);
         modulation.load(audible(soundscape), true);
@@ -711,7 +688,6 @@ export function createEngineWithDrive(
         // A transition (ticket 09): the root stays if it can, the pads voice-lead into the
         // new vocabulary, every other Layer cross-fades into a new Bloom, and levels,
         // Parameters, macro reach and the master spectrum glide, all over the same time.
-        const seconds = transitionSeconds(modes[previous], modes[next]);
         harmony.transition(soundscape);
         modulation.load(audible(soundscape), false);
         const chordAt = director.transition(audible(soundscape), seconds);
@@ -724,24 +700,10 @@ export function createEngineWithDrive(
       // The preference lean is scaled by this Soundscape's own caps.
       layers.setMacros(effectiveMacros(soundscape));
       space.load(soundscape.space);
-      bus.follow(audible(soundscape), fresh, transitionSeconds(modes[previous], modes[next]));
-      nature.setTrims(
-        modes[next]?.natureTrimDb ?? {},
-        fresh ? 0 : transitionSeconds(modes[previous], modes[next]),
-      );
-      // A nature Soundscape's own scene, or the listener's blend again (ADR 0024).
-      nature.setScene(
-        sceneFor(selected),
-        fresh ? 0 : transitionSeconds(modes[previous], modes[next]),
-      );
-      recorded.setLanes(
-        selected.recorded ?? [],
-        fresh ? 0 : transitionSeconds(modes[previous], modes[next]),
-      );
-      piece.setPiece(
-        selected.piece ?? null,
-        fresh ? 0 : transitionSeconds(modes[previous], modes[next]),
-      );
+      bus.follow(audible(soundscape), fresh, seconds);
+      // The Preset's own extras: its Nature scene (the listener's blend where it moves it),
+      // its recorded lanes and its piece (ADR 0024–0027).
+      extras.select(selected, modes[next]?.natureTrimDb ?? {}, fresh ? 0 : seconds);
       // A transition's conductor waits for it to end: its first Scene must not cut short the
       // transition's glides of levels, Parameters and the master spectrum.
       conduct(fresh, transition?.endsAt);
@@ -789,20 +751,19 @@ export function createEngineWithDrive(
     setRecordedBank(bank) {
       if (disposed) return;
       hasRecordedBank = bank.size > 0;
-      recorded.setBank(bank);
+      extras.setRecordedBank(bank);
     },
     setPieceBank(bank) {
       if (disposed) return;
-      piece.setBank(bank);
+      extras.setPieceBank(bank);
     },
     setPieceFetch(fetch) {
       if (disposed) return;
-      piece.setFetch(fetch);
-      nature.setFetch(fetch);
+      extras.setPieceFetch(fetch);
     },
     setPieceLayer(layerId, setting) {
       if (disposed) return;
-      piece.setLayer(layerId, setting);
+      extras.setPieceLayer(layerId, setting);
     },
     setQualityTier(next) {
       if (disposed || !isQualityTier(next) || next === tier) return;
@@ -846,9 +807,7 @@ export function createEngineWithDrive(
     },
     setNature(blend) {
       if (disposed) return;
-      nature.set(blend, silentNow());
-      // In a Nature Soundscape the blender moves the Soundscape itself.
-      if (selected.blendMovesScene) nature.setScene(sceneFor(selected), BLEND_GLIDE_SECONDS);
+      extras.setNature(blend, silentNow(), selected);
     },
     getState() {
       const transitionState = () => {
@@ -857,6 +816,7 @@ export function createEngineWithDrive(
         const { startsAt, endsAt } = transition;
         return { startsAt, endsAt, progress: (now - startsAt) / (endsAt - startsAt) };
       };
+      const extraState = extras.state();
       return {
         playing,
         worklets: worklets ? 'active' : 'fallback',
@@ -892,9 +852,9 @@ export function createEngineWithDrive(
         preferenceBias: preference,
         appliedMacros: effectiveMacros(soundscape),
         transition: transitionState(),
-        nature: nature.state(),
-        recorded: { ...recorded.state(), hasBank: hasRecordedBank },
-        piece: piece.state(),
+        nature: extraState.nature,
+        recorded: { ...extraState.recorded, hasBank: hasRecordedBank },
+        piece: extraState.piece,
       };
     },
     getOutputLevel() {

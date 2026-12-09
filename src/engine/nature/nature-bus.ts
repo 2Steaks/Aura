@@ -44,30 +44,9 @@ import {
   type NatureSourceId,
   type NatureWeights,
 } from './grid.ts';
-import { buildBonfire } from './bonfire.ts';
-import { buildCrickets } from './crickets.ts';
 import { natureRecordings, type NatureRecordings } from './recordings.ts';
 import type { NatureControls, NatureSourceBuilder } from './source.ts';
-import { buildThunder } from './thunder.ts';
-import { buildWaves } from './waves.ts';
-import { buildWind } from './wind.ts';
-
-/**
- * The synthesised sources; rain, the brook, the windy forest and the birds play recordings only
- * (ADR 0029).
- */
-const BUILDERS: Partial<Record<NatureSourceId, NatureSourceBuilder>> = {
-  wind: buildWind,
-  thunder: buildThunder,
-  bonfire: buildBonfire,
-  crickets: buildCrickets,
-  waves: buildWaves,
-};
-
-/** The sources the engine synthesises; every other one on the grid needs a recording. */
-export const SYNTHESISED_NATURE_SOURCES: ReadonlySet<NatureSourceId> = new Set(
-  Object.keys(BUILDERS) as NatureSourceId[],
-);
+import { natureSources } from './sources.ts';
 
 /** Weights glide over this long: the blend follows a drag closely but never steps. */
 const WEIGHT_SMOOTHING_SECONDS = 0.25;
@@ -75,12 +54,12 @@ const WEIGHT_SMOOTHING_SECONDS = 0.25;
 const LEVEL_SMOOTHING_SECONDS = 0.3;
 /** A source left without weight is released after this long. */
 const RELEASE_HOLD_SECONDS = 8;
+/** Below this, nothing a speaker plays: Butterworth, so the audible low end is untouched. */
+export const INFRASONIC_CUT_HZ = 30;
 /**
  * Automation is scheduled this far ahead of now: two control ticks and a margin, so a late
  * tick never leaves a gap.
  */
-/** Below this, nothing a speaker plays: Butterworth, so the audible low end is untouched. */
-export const INFRASONIC_CUT_HZ = 30;
 const LOOKAHEAD_SECONDS = 2 * CONTROL_TICK_SECONDS + 1;
 
 export interface NatureState {
@@ -218,18 +197,29 @@ export function createNatureBus(
     };
   }
 
+  const catalogue = natureSources(recordings);
   const sources: Source[] = NATURE_SOURCES.flatMap((id) => {
     if (!AVAILABLE_NATURE_SOURCES.has(id)) return [];
-    const piece = recordings[id] ?? null;
-    const build = BUILDERS[id];
-    if (!piece && !build) return [];
+    const definition = catalogue.get(id);
+    if (!definition) return [];
     const weight = new GainNode(context, { gain: 0 });
     const trim = new GainNode(context);
     weight.connect(trim);
-    const voice = piece
-      ? pieceVoice(id, piece, weight)
-      : bloomVoice(id, build as NatureSourceBuilder, weight);
-    return [{ id, weight, trim, voice, piece, started: false, idleSince: null }];
+    const recorded = definition.kind === 'recorded';
+    const voice = recorded
+      ? pieceVoice(id, definition.piece, weight)
+      : bloomVoice(id, definition.build, weight);
+    return [
+      {
+        id,
+        weight,
+        trim,
+        voice,
+        piece: recorded ? definition.piece : null,
+        started: false,
+        idleSince: null,
+      },
+    ];
   });
   const summing = connectSummed(
     context,

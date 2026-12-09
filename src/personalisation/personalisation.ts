@@ -18,7 +18,6 @@ import {
   type TextureSource,
 } from '../engine/index.ts';
 import {
-  anchorsFor,
   cleanName,
   visit,
   visitFor,
@@ -35,7 +34,7 @@ import {
   type SessionRecord,
   type StoredEvent,
 } from './events.ts';
-import { profileView, type ProfileView } from './profile.ts';
+import type { ProfileView } from './profile.ts';
 import {
   EXPORT_FORMAT,
   readImport,
@@ -43,15 +42,8 @@ import {
   type ExportDocument,
   type ImportCheck,
 } from './transfer.ts';
-import {
-  biasFrom,
-  modePreference,
-  overridesFor,
-  texturePreference,
-  votesFrom,
-  type ModePreference,
-  type ModeTexturePreference,
-} from './model.ts';
+import type { ModePreference, ModeTexturePreference } from './model.ts';
+import { biasFromLearning, learnableLog, modeLearning, modeProfile } from './learning.ts';
 import type { PersonalisationStore } from './store.ts';
 
 export interface PersonalisationOptions {
@@ -207,53 +199,31 @@ export function createPersonalisation({
   appVersion = 'unknown',
 }: PersonalisationOptions): Personalisation {
   /**
-   * What learning reads (ticket 09): every record except those from sessions not learned
-   * from, and favourites saved with learning off. Undo, lock and bans are controls, not
-   * signals, so they always count.
+   * One snapshot of what learning may read (ticket 09): every record except those from
+   * sessions not learned from, and favourites saved with learning off. Undo, lock and bans are
+   * controls, not signals, so they always count (architecture review, candidate 1).
    */
-  async function learnable() {
-    const [events, sessions, favourites] = [
-      await store.events(),
-      await store.sessions(),
-      await store.favourites(),
-    ];
-    const unlearned = new Set(sessions.filter(({ learn }) => learn === false).map(({ id }) => id));
-    return {
-      all: events,
-      events: events.filter(
-        ({ sessionId }) => sessionId === undefined || !unlearned.has(sessionId),
-      ),
-      sessions: sessions.filter(({ learn }) => learn !== false),
-      favourites: favourites.filter(({ signal }) => signal !== false),
-    };
-  }
-  const votes = async () => {
-    const log = await learnable();
-    return votesFrom(log.events, log.sessions, log.favourites);
+  const learningLog = async () => {
+    const [events, sessions, favourites] = await Promise.all([
+      store.events(),
+      store.sessions(),
+      store.favourites(),
+    ]);
+    return learnableLog(events, sessions, favourites);
   };
   const preference = async (mode: ModeId) =>
-    modePreference(await votes(), mode, clock(), overridesFor(await store.events(), mode, clock()));
-
-  /** The bias learning gives, whether or not personalisation is applied. */
-  const learnedBias = async (mode: ModeId) => {
-    const log = await learnable();
-    return biasFrom(
-      await preference(mode),
-      texturePreference(log.events, mode, clock(), log.favourites),
-    );
-  };
+    modeLearning(await learningLog(), mode, clock()).preference;
   /**
    * The bias to play: the learned one at the listener's strength, or the designed sound when
    * personalisation is off.
    */
   const biasFor = async (mode: ModeId) => {
     const { applied, strength } = await store.settings();
-    return applied ? scaleBias(await learnedBias(mode), strength ?? 1) : NEUTRAL_PREFERENCE;
+    if (!applied) return NEUTRAL_PREFERENCE;
+    const learned = biasFromLearning(modeLearning(await learningLog(), mode, clock()));
+    return scaleBias(learned, strength ?? 1);
   };
-  const anchors = async (mode: ModeId) => {
-    const log = await learnable();
-    return anchorsFor(log.events, log.favourites, mode);
-  };
+  const anchors = async (mode: ModeId) => modeLearning(await learningLog(), mode, clock()).anchors;
   /** Append a signal, unless learning is off. */
   const signal = async (event: PersonalisationEvent) => {
     if ((await store.settings()).learning) await store.append(event);
@@ -313,7 +283,8 @@ export function createPersonalisation({
       await store.append({ type: 'texture-ban', mode, texture, banned, at: clock() });
     },
     async textures(mode) {
-      return texturePreference(await store.events(), mode, clock());
+      // The same filtered fold the bias uses: what the listener is shown is what is applied.
+      return modeLearning(await learningLog(), mode, clock()).textures;
     },
     async recordModeSelected(mode) {
       await store.append({ type: 'mode-selected', mode, at: clock() });
@@ -323,10 +294,15 @@ export function createPersonalisation({
       const startedAt = clock();
       // Unique on this device: the start time, and how many sessions there have been.
       const id = `session-${startedAt}-${(await store.sessions()).length}`;
-      // Occasionally a session begins by visiting an anchor (a state rated highly).
-      const { learning, applied } = await store.settings();
-      const learned = await biasFor(mode);
-      const anchor = applied ? visitFor(id, await anchors(mode)) : null;
+      // Occasionally a session begins by visiting an anchor (a state rated highly). The learned
+      // bias and the anchors come from one fold of the same log.
+      const { learning, applied, strength } = await store.settings();
+      const log = await learningLog();
+      const atStart = modeLearning(log, mode, startedAt);
+      const learned = applied
+        ? scaleBias(biasFromLearning(atStart), strength ?? 1)
+        : NEUTRAL_PREFERENCE;
+      const anchor = applied ? visitFor(id, atStart.anchors) : null;
       const bias = anchor ? visit(learned, anchor) : learned;
       await store.putSession({ id, mode, startedAt, lean: bias.lean, learn: learning, preset });
       return { id, bias };
@@ -413,37 +389,32 @@ export function createPersonalisation({
     },
     anchors,
     async profile(mode) {
-      const now = clock();
-      const events = await store.events();
-      return profileView(
-        await votes(),
-        overridesFor(events, mode, now),
-        await preference(mode),
-        mode,
-        now,
-      );
+      return modeProfile(await learningLog(), mode, clock());
     },
     async exportData() {
+      const now = clock();
+      const [events, sessions, favourites, settings] = await Promise.all([
+        store.events(),
+        store.sessions(),
+        store.favourites(),
+        store.settings(),
+      ]);
+      const log = learnableLog(events, sessions, favourites);
       const profile: Record<string, string[]> = {};
       for (const mode of MODE_IDS) {
-        const view = profileView(
-          await votes(),
-          overridesFor(await store.events(), mode, clock()),
-          await preference(mode),
-          mode,
-          clock(),
+        profile[mode] = Object.values(modeProfile(log, mode, now)).map(
+          ({ explanation }) => explanation,
         );
-        profile[mode] = Object.values(view).map(({ explanation }) => explanation);
       }
       return {
         format: EXPORT_FORMAT,
         schemaVersion: SCHEMA_VERSION,
-        exportedAt: clock(),
+        exportedAt: now,
         appVersion,
-        settings: await store.settings(),
-        events: await store.events(),
-        sessions: await store.sessions(),
-        favourites: await store.favourites(),
+        settings,
+        events,
+        sessions,
+        favourites,
         profile,
       };
     },
