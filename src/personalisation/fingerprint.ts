@@ -6,10 +6,12 @@
  */
 import {
   PREFERENCE_DIMENSIONS,
+  TEXTURE_SOURCES,
   type EngineSnapshot,
   type ModeId,
   type PerDimension,
   type PreferenceDimension,
+  type TextureSource,
 } from '../engine/index.ts';
 
 export interface SoundscapeFingerprint {
@@ -21,7 +23,7 @@ export interface SoundscapeFingerprint {
    */
   readonly position: PerDimension;
   /** Texture sources sounding and how much: each noise colour and event kind × its Layer. */
-  readonly textures: Readonly<Record<string, number>>;
+  readonly textures: Partial<Readonly<Record<TextureSource, number>>>;
 }
 
 export function fingerprintOf(snapshot: EngineSnapshot): SoundscapeFingerprint {
@@ -32,12 +34,19 @@ export function fingerprintOf(snapshot: EngineSnapshot): SoundscapeFingerprint {
   const { noiseColours, events } = snapshot.soundscape.texture;
   const noise = snapshot.activity['organic-noise'];
   const texture = snapshot.activity['environmental-texture'];
-  const textures: Record<string, number> = {};
-  for (const [colour, weight] of Object.entries(noiseColours)) {
-    if (weight * noise > 0) textures[colour] = weight * noise;
-  }
-  for (const [kind, weight] of Object.entries(events)) {
-    if (weight * texture > 0) textures[kind] = weight * texture;
+  // The snapshot's two texture tables are this vocabulary; a level is kept only where heard.
+  const levels: Record<TextureSource, number> = {
+    pink: noiseColours.pink * noise,
+    brown: noiseColours.brown * noise,
+    air: noiseColours.air * noise,
+    glint: events.glint * texture,
+    grain: events.grain * texture,
+    resonance: events.resonance * texture,
+  };
+  const textures: Partial<Record<TextureSource, number>> = {};
+  for (const source of TEXTURE_SOURCES) {
+    const level = levels[source];
+    if (level > 0) textures[source] = level;
   }
   return { mode: snapshot.mode, seed: snapshot.seed, position, textures };
 }

@@ -80,7 +80,8 @@ function fingerprint(value: unknown, what: string): void {
   need(finite(value.seed), `${what} has no Seed`);
   perDimension(value.position, -1, 1, `${what}.position`);
   need(isObject(value.textures), `${what}.textures is missing`);
-  for (const level of Object.values(value.textures)) {
+  for (const [source, level] of Object.entries(value.textures)) {
+    need(oneOf(source, TEXTURE_SOURCES), `${what} has an unknown texture`);
     need(finite(level), `${what} has an invalid texture level`);
   }
 }

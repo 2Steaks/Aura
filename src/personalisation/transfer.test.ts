@@ -155,6 +155,12 @@ describe('export and import', () => {
     const good = await personalisation.exportData();
     const file = JSON.stringify(good);
     const before = await observable(personalisation);
+    const rating = good.events.find((event) => event.type === 'rating');
+    if (!rating || rating.type !== 'rating') throw new Error('The rich profile lost its rating.');
+    const unknownTexture = {
+      ...rating,
+      fingerprint: { ...rating.fingerprint, textures: { 'unknown-texture': 0.5 } },
+    };
     const bad: [string, string, RegExp][] = [
       ['not JSON', 'hello', /not valid JSON/],
       ['truncated', file.slice(0, Math.floor(file.length / 2)), /not valid JSON/],
@@ -174,6 +180,14 @@ describe('export and import', () => {
           favourites: [{ ...good.favourites[0], macros: { intensity: 7 } }],
         }),
         /favourite 1 macro/,
+      ],
+      [
+        'an unknown texture',
+        JSON.stringify({
+          ...good,
+          events: good.events.map((event) => (event.id === rating.id ? unknownTexture : event)),
+        }),
+        /unknown texture/,
       ],
     ];
     for (const [name, text, reason] of bad) {

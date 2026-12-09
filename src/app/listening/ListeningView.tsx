@@ -4,9 +4,7 @@
  */
 import { useCallback, useEffect, useMemo, useState, type FocusEvent } from 'react';
 import type { EngineSnapshot, ModeId } from '../../engine/index.ts';
-import type { UiSettings } from '../settings.ts';
 import { DEVICE_CHANGED_COPY, MODE_COPY, PROBLEM_COPY } from '../copy.ts';
-import { nowPlaying } from '../now-playing.ts';
 import {
   useHostState,
   useCatalogue,
@@ -14,7 +12,6 @@ import {
   useServices,
   useUiSettings,
 } from '../services.ts';
-import type { SoundscapeCatalogue } from '../soundscape-catalogue.ts';
 import { HeartIcon, MenuIcon, SlidersIcon } from '../components/icons.tsx';
 import { suggestedName } from '../favourites/names.ts';
 import { MenuSheet } from '../menu/MenuSheet.tsx';
@@ -48,39 +45,6 @@ function overridesOf(engine: EngineSnapshot | null) {
     : undefined;
 }
 
-/** The Soundscape chosen in a category, if it is still offered there. */
-function chosenIn(
-  settings: UiSettings,
-  mode: ModeId,
-  catalogue: SoundscapeCatalogue,
-): string | null {
-  const id = settings.soundscapes[mode];
-  const preset = catalogue.byId(id);
-  return preset && preset.mode === mode && catalogue.isOffered(preset.id) ? preset.id : null;
-}
-
-/**
- * What the view names: always the category on screen, and the Soundscape chosen there (its
- * Scene while it plays, as `nowPlaying` names it), or nothing where none is chosen.
- */
-function shownFor(
-  engine: EngineSnapshot | null,
-  category: ModeId,
-  choice: string | null,
-  catalogue: SoundscapeCatalogue,
-) {
-  const named = nowPlaying(engine?.mode === category ? engine : null, category, catalogue);
-  const preset = catalogue.byId(choice);
-  return {
-    ...named,
-    soundscape: !preset
-      ? ''
-      : engine?.preset === choice
-        ? named.soundscape
-        : catalogue.nameOf(preset),
-  };
-}
-
 export function ListeningView() {
   const { audio, personalisation, settings, storage, now } = useServices();
   const catalogue = useCatalogue();
@@ -95,7 +59,7 @@ export function ListeningView() {
    * offering none shows nothing to play (2026-12-07).
    */
   const offered = useOfferedSoundscapes();
-  const choice = chosenIn(live, chosen, catalogue);
+  const choice = catalogue.chosen(chosen, live.soundscapes[chosen])?.id ?? null;
   const overlays = useOverlayStack();
   /** Keyboard focus is on one of the controls: they must not hide under it. */
   const [keyboardInside, setKeyboardInside] = useState(false);
@@ -106,7 +70,7 @@ export function ListeningView() {
   // kept by the host until the engine exists.
   useEffect(() => {
     if (audio.getState().engine) return;
-    const opening = chosenIn(initial, initial.mode, catalogue);
+    const opening = catalogue.chosen(initial.mode, initial.soundscapes[initial.mode])?.id ?? null;
     if (opening) audio.setMode(initial.mode, opening);
     else audio.setMode(initial.mode);
     restoreRemembered(
@@ -170,7 +134,7 @@ export function ListeningView() {
       // (2026-12-08).
       setControlsOpen(false);
       const saved = settings.load();
-      const pick = chosenIn(saved, next, catalogue);
+      const pick = catalogue.chosen(next, saved.soundscapes[next])?.id ?? null;
       if (pick) {
         selectSoundscape(next, pick);
         return;
@@ -241,7 +205,7 @@ export function ListeningView() {
     },
     [selectSoundscape, audio],
   );
-  const shown = shownFor(engine, chosen, choice, catalogue);
+  const shown = catalogue.presented(engine, chosen, choice);
   const reducedMotion = useReducedMotion(live.reducedMotion);
   useWakeLock(live.keepAwake && sounding);
   useEffect(() => audio.setDevicePolicy(live.devicePolicy), [audio, live.devicePolicy]);

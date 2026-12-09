@@ -8,6 +8,22 @@ Last updated: 2026-12-09 (Nature's birds shipped from recordings after the owner
 
 **M8: Final refinement (handoff 8)**: every ticket an agent can do is done; what remains needs a person (the listening pass and the device runs, ticket 15). See [Milestone M8](#milestone-m8-final-refinement-handoff-8) below and the [future roadmap](./roadmap.md#after-m8-future-roadmap).
 
+## The catalogue presents a category (2026-12-09)
+
+The view re-derived what to show from settings, the catalogue and the engine in two local helpers, and the lock screen had its own copy of the naming rule in `now-playing.ts`; both resolved the chosen Soundscape, its Scene name, its controls and its Colour control by hand. `SoundscapeCatalogue.presented()` now returns one presented record (Mode, chosen Preset or none, the title, controls and Colour), `chosen()` answers whether a stored id is still offered in its category, and `nowPlaying()` serves the lock screen. `now-playing.ts` and the view's helpers are deleted. Evidence: `npx vitest run src/app/soundscape-presentation.test.ts src/app/soundscape-catalogue.test.tsx` (6 tests) and the app suite.
+
+## A reseed is a new engine, not a reset (2026-12-09)
+
+`EngineHost.reseed` applied only the caller's configuration after making a new engine, while recovery used the control-state projection; a new Seed therefore lost volume, the Nature blend, the quality tier, the preference bias and piece-layer levels. Reseed now keeps the last snapshot, stops and replaces the engine, restores through `applyEngineSnapshot`, then lets the caller's configuration win. Evidence: `npx vitest run src/app/lifecycle.test.ts` (9 tests), including a new case asserting every control survives a reseed.
+
+## A settled drag stays in its session (2026-12-09)
+
+`PersonalisationHost.noteMacro` scheduled an adjustment from the live `session` closure, so a drag that settled after its session ended could be recorded in the next session (or dropped). The drag now carries the session id it started in, and the settle timer records against that. Evidence: `npx vitest run src/app/personalisation-host.test.ts` (one fake-timer case: end the session, start the next, advance the settle; the adjustment lands in the first).
+
+## The texture vocabulary is checked on import (2026-12-09)
+
+`SoundscapeFingerprint.textures` was `Record<string, number>`, and the export/import check accepted any key with a number, so an unknown texture name was silently carried into the preference model. The fingerprint now builds the six `TEXTURE_SOURCES` explicitly from the snapshot’s two texture tables, and the import refuses an unknown name. Evidence: `npx vitest run src/personalisation/transfer.test.ts` (8 tests), including a tampered rating fingerprint.
+
 ## One owner for the extra sources (2026-12-09)
 
 `extra-sources.ts` had a lifecycle-shaped interface (start, stop, dispose, wind-down) and nothing else, so the engine still named Nature's scene and blend, the recorded lanes, the piece, and the two places a piece fetch had to be forwarded; `setPieceBank` reached one source and not the other. The collection now builds the three sources, applies a Preset's Nature scene (following the listener's blend where the Preset says so), recorded lanes and piece, owns the shared fetch, bank, layer and wind-down fan-out, and reports one state. `engine.ts` holds one value instead of three. Evidence: `npx vitest run src/engine/extra-sources.test.ts` (five interface-level tests over a real offline context) and `src/engine/engine.test.ts`, `nature.test.ts`, `recorded.test.ts`, `noise-bed.test.ts`, `sleep-timer.test.ts`, `transition.test.ts` (91 tests).

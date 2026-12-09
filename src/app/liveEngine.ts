@@ -12,7 +12,6 @@ const PIECES_BASE_URL: string = ((base: string) => (base.endsWith('/') ? base : 
   (import.meta.env.VITE_PIECES_BASE_URL as string | undefined) || import.meta.env.BASE_URL,
 );
 import { createEngineHost, type EngineHost } from './engine-host.ts';
-import { nowPlaying } from './now-playing.ts';
 import { browserSignals } from './platform-signals.ts';
 
 /**
@@ -40,7 +39,7 @@ export function createLiveEngineHost(
     resumable: (preset) => catalogue.isOffered(preset),
     // The lock screen: the Soundscape, with the Mode and AURA beneath.
     describe(snapshot) {
-      const shown = nowPlaying(snapshot, snapshot.mode, catalogue);
+      const shown = catalogue.nowPlaying(snapshot, snapshot.mode);
       return { title: shown.soundscape, artist: `${shown.modeName} · AURA` };
     },
     openContext() {

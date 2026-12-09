@@ -136,6 +136,39 @@ describe('recovery', () => {
     expect(layer?.level).toBeCloseTo(0.3, 5);
   });
 
+  it('a reseed is a new engine, not a reset: every control comes back', async () => {
+    const test = services();
+    const { audio } = test.services;
+    audio.start();
+    await until(() => playback(test) === 'playing');
+    audio.setMode('relax', 'relax.warm-chords-birdsong');
+    audio.setVolume(0.4);
+    audio.setMacro('movement', 0.2);
+    audio.setQualityTier('reduced');
+    audio.setNature({ x: 0.2, y: 0.8, level: 0.6 });
+    audio.setPreferenceBias({
+      ...NEUTRAL_PREFERENCE,
+      lean: { ...NEUTRAL_PREFERENCE.lean, intensity: 0.1 },
+    });
+    audio.setPieceLayer('bed-warm-chords', { level: 0.3 });
+    const before = test.engines.length;
+    audio.reseed(4242);
+    await until(() => test.engines.length === before + 1);
+    const rebuilt = test.engine()?.getState();
+    expect(rebuilt?.seed).toBe(4242);
+    expect(rebuilt?.mode).toBe('relax');
+    expect(rebuilt?.preset).toBe('relax.warm-chords-birdsong');
+    expect(rebuilt?.volume).toBe(0.4);
+    expect(rebuilt?.macros.movement).toBe(0.2);
+    expect(rebuilt?.qualityTier).toBe('reduced');
+    expect(rebuilt?.nature.blend).toEqual({ x: 0.2, y: 0.8, level: 0.6 });
+    expect(rebuilt?.preferenceBias.lean.intensity).toBeCloseTo(0.1, 5);
+    expect(rebuilt?.piece.layers.find((each) => each.id === 'bed-warm-chords')?.level).toBeCloseTo(
+      0.3,
+      5,
+    );
+  });
+
   it('dispose is safe twice', () => {
     const test = services();
     test.services.audio.dispose();

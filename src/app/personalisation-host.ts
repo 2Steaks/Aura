@@ -147,7 +147,13 @@ export function createPersonalisationHost(
   let pending: ReturnType<typeof setTimeout> | null = null;
   const drags = new Map<
     MacroId,
-    { from: number; to: number; timer: ReturnType<typeof setTimeout> }
+    {
+      from: number;
+      to: number;
+      /** The session the drag started in: a late settle must not land in the next one. */
+      sessionId: string;
+      timer: ReturnType<typeof setTimeout>;
+    }
   >();
 
   const facade = (): Promise<Personalisation> => (ready ??= open());
@@ -226,14 +232,17 @@ export function createPersonalisationHost(
       const drag = drags.get(id);
       if (drag) clearTimeout(drag.timer);
       const start = drag?.from ?? from;
+      // The drag belongs to the session it started in, even if it settles after the next one
+      // begins (architecture review): capture it now, never read the live session in the timer.
+      const sessionId = drag?.sessionId ?? session.id;
       const timer = setTimeout(() => {
         drags.delete(id);
-        if (to === start || !session) return;
+        if (to === start) return;
         void facade().then((personalisation) =>
-          personalisation.recordAdjustment(mode, dimension, to > start ? 1 : -1, session?.id),
+          personalisation.recordAdjustment(mode, dimension, to > start ? 1 : -1, sessionId),
         );
       }, ADJUSTMENT_SETTLE_MS);
-      drags.set(id, { from: start, to, timer });
+      drags.set(id, { from: start, to, sessionId, timer });
     },
     addFavourite: async (snapshot, details) => (await facade()).addFavourite(snapshot, details),
     renameFavourite: async (id, name) => (await facade()).renameFavourite(id, name),

@@ -441,11 +441,15 @@ export function createEngineHost<C extends HostContext>(options: EngineHostOptio
         return;
       }
       const old = engine;
-      const wasPlaying = old.getState().playing;
+      const last = old.getState();
+      const wasPlaying = last.playing;
       // The short fade, whatever the Mode's own stop fade: a cross-fade, not an ending.
       old.stop(FADE_OUT_SECONDS);
       setTimeout(() => old.dispose(), (FADE_OUT_SECONDS + 0.2) * 1000);
       engine = makeEngine(context);
+      // A new Seed is a new engine, not a reset: every control the listener set comes back
+      // through the same projection a recovered context uses. A caller's configure wins.
+      applyEngineSnapshot(engine, last);
       configure?.(engine);
       if (wasPlaying) engine.start();
       refresh();
