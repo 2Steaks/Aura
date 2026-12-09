@@ -32,7 +32,7 @@ import { CONTROL_TICK_SECONDS, type ControlClock } from '../clock/control-clock.
 import { levelToGain, smoothGainTo } from '../params/parameter.ts';
 import type { RandomSource } from '../random/random-source.ts';
 import { butterworth, type IirCoefficients, lowpassFor, shelf, tilt } from './filters.ts';
-import { CHUNK_JOIN_SECONDS, chunkShiftFrames } from '../recorded/chunk.ts';
+import { CHUNK_JOIN_SECONDS, chunkShiftFrames, type RecordingFetch } from '../recorded/chunk.ts';
 import { segmentEnvelope } from './curves.ts';
 import type { PieceFile, PieceRecording } from './piece-package.ts';
 import type { EventLayer, PieceEvent } from './timeline.ts';
@@ -81,7 +81,7 @@ export interface Piece {
  * Fetches one encoded file's bytes (the app's job: the engine never fetches by itself,
  * architecture §2); the player decodes them.
  */
-export type PieceFetch = (url: string) => Promise<ArrayBuffer>;
+export type PieceFetch = RecordingFetch;
 
 /** Decoded recordings, by catalogue asset id. */
 export type PieceBank = ReadonlyMap<string, AudioBuffer>;
@@ -124,7 +124,7 @@ export interface ManifestPlayer {
   /** Whole decoded recordings by asset id, for a piece without chunks (tests). */
   setBank(bank: PieceBank): void;
   /** How to fetch a chunk's bytes; until there is one, a chunked piece is silent. */
-  setFetch(fetch: PieceFetch | null): void;
+  setFetch(fetch: RecordingFetch | null): void;
   /** A layer's level and mute, gliding over `seconds` (default a short glide). */
   setLayer(layerId: string, setting: Partial<PieceLayerSetting>, seconds?: number): void;
   /** The sleep timer's wind-down, 0–1: events and textures recede before the bed. */
@@ -259,7 +259,7 @@ export function createManifestPlayer(
   let piece: Piece | null = null;
   let decisions: ManifestDecisions | null = null;
   let bank: PieceBank = new Map();
-  let fetchBytes: PieceFetch | null = null;
+  let fetchBytes: RecordingFetch | null = null;
   let decodedBytes = 0;
   let peakDecodedBytes = 0;
   const failed = new Set<string>();
@@ -329,7 +329,7 @@ export function createManifestPlayer(
    * core; neighbours meet in a 5 ms crossfade inside their overlap. A chunk the decoder left the
    * encoder's delay in (it is longer than its frames by that much) is read past it.
    */
-  async function assemble(rec: PieceRecording, from: number, n: number, fetch: PieceFetch) {
+  async function assemble(rec: PieceRecording, from: number, n: number, fetch: RecordingFetch) {
     const mr = decisions?.sampleRate ?? context.sampleRate;
     const cr = context.sampleRate;
     const length = Math.round((n / mr) * cr);

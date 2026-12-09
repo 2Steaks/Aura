@@ -6,8 +6,8 @@
 import {
   RECORDED_SETS,
   type ModePreset,
-  type PieceFetch,
   type RecordedBank,
+  type RecordingFetch,
 } from '../engine/index.ts';
 
 const files = new Map<string, Promise<ArrayBuffer>>();
@@ -47,19 +47,22 @@ export function testRecorded(context: BaseAudioContext): Promise<RecordedBank> {
  * A piece's chunks (ADR 0027), fetched from the dev server's `public/pieces/` (the import writes
  * them there; they are never committed, so a fresh clone imports first).
  */
-export const testPieceFetch: PieceFetch = async (url) => (await fetched(url)).slice(0);
+export const testPieceFetch: RecordingFetch = async (url) => (await fetched(url)).slice(0);
 
 /**
  * Hand a Soundscape's engine its recordings; nothing for one without recorded lanes, a piece or a
  * Nature scene (whose recorded sources fetch their pieces' chunks, ADR 0029).
  */
 export async function withRecorded(
-  engine: { setRecordedBank(bank: RecordedBank): void; setPieceFetch?(fetch: PieceFetch): void },
+  engine: {
+    setRecordedBank(bank: RecordedBank): void;
+    setRecordingFetch?(fetch: RecordingFetch): void;
+  },
   context: BaseAudioContext,
   preset: Pick<ModePreset, 'recorded' | 'piece' | 'nature'>,
 ): Promise<void> {
   if (preset.recorded?.length) engine.setRecordedBank(await testRecorded(context));
-  if ((preset.piece?.recordings || preset.nature) && engine.setPieceFetch) {
-    engine.setPieceFetch(testPieceFetch);
+  if ((preset.piece?.recordings || preset.nature) && engine.setRecordingFetch) {
+    engine.setRecordingFetch(testPieceFetch);
   }
 }

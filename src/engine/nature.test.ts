@@ -129,7 +129,7 @@ async function render(
     ...(recorded ? {} : { natureRecordings: {} }),
   });
   // A recorded source (ADR 0029) plays its piece's recordings from the dev server.
-  engine.setPieceFetch(testPieceFetch);
+  engine.setRecordingFetch(testPieceFetch);
   setup(engine, context);
   engine.start();
   return { rendered: await context.startRendering(), engine };

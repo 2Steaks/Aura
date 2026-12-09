@@ -63,6 +63,7 @@ export {
   type PieceState,
 } from './manifest/player.ts';
 export type { PieceChunk, PieceFile, PieceRecording } from './manifest/piece-package.ts';
+export type { RecordedChunk, RecordingFetch } from './recorded/chunk.ts';
 export { PIECES, type ImportedPiece } from './manifest/pieces.ts';
 export {
   NOISE_BEDS,

@@ -46,7 +46,7 @@ describe.skipIf(!SOURCE)('a Nature source, recorded and synthesised', () => {
           modes: MODE_DEFINITIONS,
           ...(recorded ? {} : { natureRecordings: {} }),
         });
-        engine.setPieceFetch(testPieceFetch);
+        engine.setRecordingFetch(testPieceFetch);
         engine.setMode('relax');
         for (const layer of LAYER_IDS) engine.setLayerLevel(layer, 0);
         engine.setNature({ ...centre(id), level: 1 });

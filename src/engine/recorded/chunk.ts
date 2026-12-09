@@ -5,6 +5,9 @@
  * 5 ms join, the encoder-delay predicate and core offset, and the frame checks. The piece and
  * bed players keep their own scheduling and envelopes.
  */
+/** Fetch one encoded recording chunk's bytes: pieces, Nature recordings and beds use this. */
+export type RecordingFetch = (url: string) => Promise<ArrayBuffer>;
+
 export interface RecordedChunk {
   /** Relative to the app's base URL or the pieces base. */
   readonly url: string;

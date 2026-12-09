@@ -197,7 +197,7 @@ export function createEngineAssets<C extends BaseAudioContext = BaseAudioContext
   return {
     install(context, engine) {
       const lib = library(context);
-      engine.setPieceFetch(lib.bytes);
+      engine.setRecordingFetch(lib.bytes);
       if (lib.banksStarted) return installBanks(lib, engine);
       lib.banksStarted = true;
       return new Promise((resolve) => {

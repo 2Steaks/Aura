@@ -22,12 +22,8 @@ import { CONTROL_TICK_SECONDS, type ControlClock } from '../clock/control-clock.
 import { afterAudioTime } from '../audio-clock.ts';
 import { FADE_OUT_SECONDS } from '../fade-envelope.ts';
 import { createBloomLifecycle } from '../layers/bloom.ts';
-import {
-  createManifestPlayer,
-  type Piece,
-  type PieceBank,
-  type PieceFetch,
-} from '../manifest/player.ts';
+import { createManifestPlayer, type Piece, type PieceBank } from '../manifest/player.ts';
+import type { RecordingFetch } from '../recorded/chunk.ts';
 import { connectSummed } from '../mix.ts';
 import { MAX_SHELVING_Q_DB } from '../params/filter-limits.ts';
 import { levelToGain, smoothGainTo } from '../params/parameter.ts';
@@ -94,7 +90,7 @@ export interface NatureBus {
    */
   setScene(scene: NatureScene | null, seconds: number): void;
   /** How recorded sources fetch their chunks (the app's piece fetch); silent until there is one. */
-  setFetch(fetch: PieceFetch | null): void;
+  setFetch(fetch: RecordingFetch | null): void;
   /** Whole decoded recordings by asset id, for recorded sources without chunks (tests). */
   setBank(bank: PieceBank): void;
   /** The sleep timer's wind-down, 0–1: recorded events and textures recede before their beds. */

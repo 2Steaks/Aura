@@ -8,13 +8,9 @@
  * The sources keep their own interfaces internally; only what they share crosses this seam.
  */
 import type { ControlClock } from './clock/control-clock.ts';
-import type {
-  PieceBank,
-  PieceFetch,
-  PieceLayerSetting,
-  ManifestPlayer,
-} from './manifest/player.ts';
+import type { PieceBank, PieceLayerSetting, ManifestPlayer } from './manifest/player.ts';
 import { createManifestPlayer } from './manifest/player.ts';
+import type { RecordingFetch } from './recorded/chunk.ts';
 import type { NatureBlend, NatureScene } from './nature/grid.ts';
 import { natureWeights } from './nature/grid.ts';
 import {
@@ -66,7 +62,7 @@ export interface ExtraSources {
    */
   setNature(blend: NatureBlend | null, atOnce: boolean, selected: SelectedPreset): void;
   /** How the Preset's piece and Nature's recorded sources fetch their chunks. */
-  setPieceFetch(fetch: PieceFetch | null): void;
+  setRecordingFetch(fetch: RecordingFetch | null): void;
   /** Whole decoded recordings for a piece without chunks (tests). */
   setPieceBank(bank: PieceBank): void;
   /** The decoded sets the recorded lanes play (ADR 0025, ADR 0026). */
@@ -128,7 +124,7 @@ export function createExtraSources({
         nature.setScene(sceneFor(selected), atOnce ? 0 : BLEND_GLIDE_SECONDS);
       }
     },
-    setPieceFetch(fetch) {
+    setRecordingFetch(fetch) {
       piece.setFetch(fetch);
       nature.setFetch(fetch);
     },

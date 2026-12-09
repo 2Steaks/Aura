@@ -30,7 +30,7 @@ function fakeEngine(initial: { qualityTier?: QualityTier; preset?: string | null
   const engine = {
     setBeatSamples: record('setBeatSamples'),
     setRecordedBank: record('setRecordedBank'),
-    setPieceFetch: record('setPieceFetch'),
+    setRecordingFetch: record('setRecordingFetch'),
     setNoiseBed: record('setNoiseBed'),
     getState: () => snapshot,
   } as unknown as Engine;
@@ -145,7 +145,7 @@ describe('installing the recorded banks', () => {
       });
       const engine = fakeEngine();
       await assets.install(context, engine.engine);
-      const fetchChunk = engine.last('setPieceFetch') as (url: string) => Promise<ArrayBuffer>;
+      const fetchChunk = engine.last('setRecordingFetch') as (url: string) => Promise<ArrayBuffer>;
       await fetchChunk('piece/chunk.mp3');
       expect(urls).toContain('/pieces/piece/chunk.mp3');
     } finally {

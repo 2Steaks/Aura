@@ -213,6 +213,25 @@ describe('releasing a bed Bloom', () => {
   });
 });
 
+describe('a bed for another Preset', () => {
+  it('is ignored rather than played under the wrong Soundscape', () => {
+    const context = offlineContext(1);
+    const { bank } = tinyBed();
+    const wrong = { ...bank, bed: { ...bank.bed, preset: 'relax.nature' } };
+    const engine = createEngine({
+      context,
+      random: createRandomSource(1),
+      presets: PRESETS,
+      modes: MODE_DEFINITIONS,
+      qualityTier: 'reduced',
+    });
+    engine.setMode('deep-focus', 'deep-focus.soft-noise');
+    engine.setNoiseBed(wrong);
+    expect(engine.getState().noiseSource).toBe('live');
+    engine.dispose();
+  });
+});
+
 describe('leaving the bed', () => {
   it('reports live again when the preset changes away from it', () => {
     const context = offlineContext(1);

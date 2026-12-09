@@ -55,7 +55,8 @@ import type { NoiseBedBank } from './beds/player.ts';
 import type { NatureState } from './nature/nature-bus.ts';
 import { natureRecordings, type NatureRecordings } from './nature/recordings.ts';
 import type { RecordedBank, RecordedState } from './recorded/recorded-bus.ts';
-import type { PieceBank, PieceFetch, PieceLayerSetting, PieceState } from './manifest/player.ts';
+import type { PieceBank, PieceLayerSetting, PieceState } from './manifest/player.ts';
+import type { RecordingFetch } from './recorded/chunk.ts';
 import { createExtraSources } from './extra-sources.ts';
 
 /**
@@ -329,15 +330,16 @@ export interface Engine {
   setRecordedBank(bank: RecordedBank): void;
   /**
    * Give a piece without chunks (ADR 0027) its whole decoded recordings, by catalogue asset id:
-   * tests. Imported pieces come in chunks, through `setPieceFetch`.
+   * tests. Imported pieces come in chunks, through `setRecordingFetch`.
    */
   setPieceBank(bank: PieceBank): void;
   /**
-   * How the engine gets a piece's recordings (ADR 0027): a function the app supplies that fetches
-   * one encoded chunk's bytes (`files.json` URLs). The engine decodes only what the next segments
-   * need and lets each go once played, so a piece is never held decoded whole.
+   * How the engine gets recorded chunks (ADR 0027, ADR 0029): a function the app supplies that
+   * fetches one encoded chunk's bytes (`files.json` URLs). It serves a piece's recordings and
+   * Nature's recorded sources; the engine decodes only what the next segments need and lets
+   * each go once played, so a source is never held decoded whole.
    */
-  setPieceFetch(fetch: PieceFetch): void;
+  setRecordingFetch(fetch: RecordingFetch): void;
   /**
    * A piece layer's level (0–1 through the level taper; 1 as designed) and mute, by manifest
    * layer id. Unknown ids are ignored; the setting lasts until the piece changes.
@@ -744,6 +746,8 @@ export function createEngineWithDrive(
     },
     setNoiseBed(bank) {
       if (disposed) return;
+      // The bed names the Preset it was rendered for: a late answer for another one is stale.
+      if (bank && bank.bed.preset !== soundscape.id) return;
       noiseBed = bank;
       // A bed arriving while playing takes over now; the Layer cross-fades.
       if (playing) layers.qualityChanged(1);
@@ -757,9 +761,9 @@ export function createEngineWithDrive(
       if (disposed) return;
       extras.setPieceBank(bank);
     },
-    setPieceFetch(fetch) {
+    setRecordingFetch(fetch) {
       if (disposed) return;
-      extras.setPieceFetch(fetch);
+      extras.setRecordingFetch(fetch);
     },
     setPieceLayer(layerId, setting) {
       if (disposed) return;

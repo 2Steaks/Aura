@@ -81,7 +81,7 @@ export function createFakeEngine(seed = 1, presets: readonly ModePreset[] = PRES
     setRecordedBank: record('setRecordedBank'),
     setPieceBank: record('setPieceBank'),
     setPieceLayer: record('setPieceLayer'),
-    setPieceFetch: record('setPieceFetch'),
+    setRecordingFetch: record('setRecordingFetch'),
     resetOverrides: record('resetOverrides'),
     dispose: record('dispose'),
     getState: () => ({ ...real.getState(), ...overrides }),
