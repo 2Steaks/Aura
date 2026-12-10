@@ -163,10 +163,11 @@ export interface Personalisation {
   checkImport(text: string): ImportCheck;
   /**
    * Replace all personal data with a file's, atomically, after the caller has confirmed. The
-   * profile is recomputed from the imported events. On any failure nothing changes, and the
-   * result says why.
+   * profile is recomputed from the imported events. `preferences` (the interface's settings)
+   * is written in the same transaction when the file carries it; on any failure nothing
+   * changes, and the result says why.
    */
-  importData(text: string): Promise<ImportCheck>;
+  importData(text: string, preferences?: unknown): Promise<ImportCheck>;
   /** The learning controls. */
   settings(): Promise<PersonalisationSettings>;
   /** Learning off: new signals aren't recorded (sessions are, unlearned); the bias still plays. */
@@ -419,11 +420,11 @@ export function createPersonalisation({
       };
     },
     checkImport: readImport,
-    async importData(text) {
+    async importData(text, preferences) {
       const check = readImport(text);
       if (!check.ok) return check;
       try {
-        await store.replaceAll(check.data);
+        await store.replaceAll(check.data, preferences);
       } catch (error) {
         const reason = error instanceof Error ? error.message : String(error);
         return { ok: false, error: `The import failed and nothing was changed (${reason}).` };

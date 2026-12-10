@@ -95,13 +95,17 @@ export async function createStoreSettings(
     storage.report(error);
   }
   const listeners = new Set<() => void>();
+  const adopt = (next: UiSettings) => {
+    settings = readSettings(next, catalogue);
+    for (const listener of listeners) listener();
+  };
   return {
     load: () => settings,
     save(next) {
-      settings = readSettings(next, catalogue);
-      for (const listener of listeners) listener();
+      adopt(next);
       store.putPreferences(settings).catch((error: unknown) => storage.report(error));
     },
+    adopt,
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);

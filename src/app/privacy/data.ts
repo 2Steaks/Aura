@@ -42,9 +42,11 @@ export async function checkAll(
 export async function importAll(services: AppServices, text: string): Promise<FullCheck> {
   const check = await checkAll(services, text);
   if (!check.ok) return check;
-  const result = await services.personalisation.importData(text);
+  // Personal data and the interface's settings land in one Local Store transaction; only after
+  // it succeeds does the settings repository adopt them (no second write).
+  const result = await services.personalisation.importData(text, check.interfaceSettings);
   if (!result.ok) return result;
-  if (check.interfaceSettings) services.settings.save(check.interfaceSettings);
+  if (check.interfaceSettings) services.settings.adopt(check.interfaceSettings);
   return check;
 }
 

@@ -135,6 +135,11 @@ export interface SettingsRepository {
   /** The current settings: the same object until the next save, so React can subscribe. */
   load(): UiSettings;
   save(settings: UiSettings): void;
+  /**
+   * Use settings that were already written elsewhere (a whole-file import writes personal data
+   * and preferences in one transaction): update memory and listeners, write nothing.
+   */
+  adopt(settings: UiSettings): void;
   /** Called after every save. */
   subscribe(listener: () => void): () => void;
 }
@@ -273,13 +278,17 @@ function createSettings(
 ): SettingsRepository {
   let settings = initial;
   const listeners = new Set<() => void>();
+  const adopt = (next: UiSettings) => {
+    settings = readSettings(next, catalogue);
+    for (const listener of listeners) listener();
+  };
   return {
     load: () => settings,
     save(next) {
-      settings = readSettings(next, catalogue);
+      adopt(next);
       persist(settings);
-      for (const listener of listeners) listener();
     },
+    adopt,
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);

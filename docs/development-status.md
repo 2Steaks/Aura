@@ -8,6 +8,10 @@ Last updated: 2026-12-09 (Nature's birds shipped from recordings after the owner
 
 **M8: Final refinement (handoff 8)**: every ticket an agent can do is done; what remains needs a person (the listening pass and the device runs, ticket 15). See [Milestone M8](#milestone-m8-final-refinement-handoff-8) below and the [future roadmap](./roadmap.md#after-m8-future-roadmap).
 
+## One atomic import for the whole file (2026-12-10)
+
+`src/app/privacy/data.ts` owned the export document, but its import wrote the personal data through `replaceAll` and then saved the interface settings separately; a failure between the two writes could leave the halves disagreeing. `PersonalisationStore.replaceAll` now accepts the file’s `interfaceSettings` and writes both in one transaction, `Personalisation.importData` passes them through, and `SettingsRepository.adopt` updates the in-memory settings after the commit without a second write. An import that cannot write the personal data changes no preference either. Evidence: `npx vitest run src/app/privacy/data.test.ts` (a successful whole-file import and a failed one that leaves both the settings cache and the store’s preferences untouched) and `src/app/privacy/privacy.test.tsx`.
+
 ## One repository for the Local Store (2026-12-10)
 
 The IndexedDB store and the in-memory fallback each implemented the whole `PersonalisationStore` contract: sorting, the settings default, deleting a session or a Mode with its events, `deleteAll` and the import's atomic `replaceAll` were written twice, so a rule could drift between what the app saved and what the tests saw. `store.ts` now has one `createStore` repository over a small `StoreBacking` transaction interface; IndexedDB and memory provide only `all`/`get`/`add`/`put`/`delete`/`clear`, and every caller-facing rule lives in the repository. The same contract suite runs against both backings, including a real IndexedDB reopen, migrations, the closed-connection error and a failed atomic import. Evidence: `npx vitest run src/personalisation` (81 tests), typecheck and lint.

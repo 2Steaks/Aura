@@ -49,9 +49,11 @@ export interface PersonalisationStore {
   deleteAll(): Promise<void>;
   /**
    * Replace everything with `data`, atomically: if anything fails, nothing changes (import,
-   * ticket 10). Events keep their ids, so their order in the log is preserved.
+   * ticket 10). Events keep their ids, so their order in the log is preserved. When
+   * `preferences` is given, it is written in the same transaction (a whole-file import); when
+   * it is omitted, the interface's preferences stay.
    */
-  replaceAll(data: StoredData): Promise<void>;
+  replaceAll(data: StoredData, preferences?: unknown): Promise<void>;
   /** The interface's preferences as last saved (handoff 6), or undefined if never. */
   preferences(): Promise<unknown>;
   putPreferences(preferences: unknown): Promise<void>;
@@ -264,16 +266,20 @@ function createStore(backing: StoreBacking): PersonalisationStore {
         for (const area of ALL_STORES) await transaction.clear(area);
       });
     },
-    async replaceAll(data) {
-      // One transaction over every personal store: a failed write (a duplicate id, a quota
-      // error) aborts it, and the data from before is untouched. Preferences are the
-      // interface's, and stay.
-      await write(PERSONAL, async (transaction) => {
+    async replaceAll(data, preferences) {
+      // One transaction over every personal store, plus the interface's preferences when the
+      // import carries them: a failed write (a duplicate id, a quota error) aborts it, and
+      // nothing from before changes. Without preferences, what the interface saved stays.
+      const areas = preferences === undefined ? PERSONAL : [...PERSONAL, PREFERENCES];
+      await write(areas, async (transaction) => {
         for (const area of PERSONAL) await transaction.clear(area);
         for (const event of data.events) await transaction.add(EVENTS, event);
         for (const session of data.sessions) await transaction.add(SESSIONS, session);
         for (const favourite of data.favourites) await transaction.add(FAVOURITES, favourite);
         await transaction.put(SETTINGS, data.settings, SETTINGS_KEY);
+        if (preferences !== undefined) {
+          await transaction.put(PREFERENCES, preferences, PREFERENCES_KEY);
+        }
       });
     },
     preferences() {

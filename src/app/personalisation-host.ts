@@ -130,8 +130,9 @@ export interface PersonalisationHost {
   exportData(): Promise<{ name: string; text: string }>;
   /** Check an import file without changing anything. */
   checkImport(text: string): Promise<ImportCheck>;
-  /** Replace all personal data with the file's (after the listener confirmed). */
-  importData(text: string): Promise<ImportCheck>;
+  /** Replace all personal data with the file's (after the listener confirmed); the interface's
+   * settings ride in the same transaction when the file carries them. */
+  importData(text: string, preferences?: unknown): Promise<ImportCheck>;
 }
 
 const isPreferenceDimension = (id: string): id is PreferenceDimension =>
@@ -289,8 +290,8 @@ export function createPersonalisationHost(
       return { name: `aura-personal-data-${day}.json`, text: JSON.stringify(document, null, 2) };
     },
     checkImport: async (text) => (await facade()).checkImport(text),
-    async importData(text) {
-      const result = await (await facade()).importData(text);
+    async importData(text, preferences) {
+      const result = await (await facade()).importData(text, preferences);
       if (result.ok) session = null;
       return result;
     },
