@@ -64,7 +64,8 @@ export default tseslint.config(
     },
   })),
   {
-    // Outside the engine, only its public surface may be imported (architecture §2).
+    // Outside the engine, only its public surface may be imported (architecture §2), plus the
+    // one named seam for recorded-asset manifests (architecture review, barrel narrowing).
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['src/engine/**'],
     rules: {
@@ -73,8 +74,9 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ['**/engine/*', '!**/engine/index.ts'],
-              message: 'Import the engine only through src/engine/index.ts.',
+              group: ['**/engine/*', '!**/engine/index.ts', '!**/engine/asset-manifests.ts'],
+              message:
+                'Import the engine through src/engine/index.ts (or asset-manifests.ts for recorded assets).',
             },
           ],
         },

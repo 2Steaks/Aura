@@ -10,6 +10,7 @@ import { assertNumericallyClean } from '../testing/audio-assertions.ts';
 import { testPieceFetch } from '../testing/recorded.ts';
 import { offlineContext } from '../testing/render-harness.ts';
 import { saveRender } from '../testing/wav.ts';
+import { natureRecordings } from '../engine/asset-manifests.ts';
 import {
   createEngine,
   createRandomSource,
@@ -17,7 +18,6 @@ import {
   loadEngineWorklets,
   MODE_DEFINITIONS,
   NATURE_GRID,
-  natureRecordings,
   PRESETS,
   type NatureSourceId,
 } from '../engine/index.ts';

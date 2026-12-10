@@ -4,7 +4,8 @@
  * and a rendered bed that follows the snapshot without a stale load ever landing.
  */
 import { describe, expect, it, vi } from 'vitest';
-import type { Engine, EngineSnapshot, NoiseBed, QualityTier } from '../engine/index.ts';
+import type { NoiseBed } from '../engine/asset-manifests.ts';
+import type { Engine, EngineSnapshot, QualityTier } from '../engine/index.ts';
 import { encodeWav } from '../testing/wav.ts';
 import { createEngineAssets } from './engine-assets.ts';
 

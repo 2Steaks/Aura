@@ -6,11 +6,10 @@
  */
 import {
   natureRecordings,
-  PRESETS,
   RECORDED_SETS,
-  type ModePreset,
   type NatureRecordings,
-} from '../../engine/index.ts';
+} from '../../engine/asset-manifests.ts';
+import { PRESETS, type ModePreset } from '../../engine/index.ts';
 
 export const COURTESY_CREDITS: readonly string[] = [
   'Piano, marimba and world percussion: VCSL by Versilian Studios (CC0 1.0), through the music-production skill.',

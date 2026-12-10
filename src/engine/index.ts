@@ -45,41 +45,37 @@ export {
 export type { NatureScene } from './nature/grid.ts';
 export {
   NO_REPEAT_WINDOW,
-  RECORDED_SETS,
   SEQUENCE_CROSSFADE_SECONDS,
   type EventsLane,
-  type RecordedBank,
   type RecordedLane,
-  type RecordedSet,
   type SequenceLane,
 } from './recorded/recorded-bus.ts';
 export {
-  PIECE_START_RANGE_S,
-  type Piece,
-  type PieceBank,
-  type PieceFetch,
   type PieceLayerSetting,
   type PieceLayerState,
   type PieceState,
 } from './manifest/player.ts';
-export type { PieceChunk, PieceFile, PieceRecording } from './manifest/piece-package.ts';
-export type { RecordedChunk, RecordingFetch } from './recorded/chunk.ts';
-export { PIECES, type ImportedPiece } from './manifest/pieces.ts';
 export {
+  BEAT_SAMPLE_SETS,
+  createBeatBank,
   NOISE_BEDS,
   noiseBedFor,
-  type BedChunk,
-  type BedFiles,
+  PIECES,
+  RECORDED_SETS,
+  natureRecordings,
+  type BeatSampleBank,
+  type BeatSampleSet,
+  type ImportedPiece,
+  type NatureRecordings,
   type NoiseBed,
-} from './beds/beds.ts';
-export {
-  createNoiseBedPlayer,
-  type BedFetch,
   type NoiseBedBank,
-  type NoiseBedPlayer,
-  type NoiseBedState,
-} from './beds/player.ts';
-export { ENGINE_DECISIONS_VERSION, type CatalogueAsset, type Manifest } from './manifest/plan.ts';
+  type Piece,
+  type PieceBank,
+  type PieceFetch,
+  type RecordedBank,
+  type RecordedSet,
+  type RecordingFetch,
+} from './asset-manifests.ts';
 export type {
   MacroDefaults,
   ModeDefinition,
@@ -112,12 +108,6 @@ export { SOUNDSCAPE_BOUNDS } from './soundscape/validate.ts';
 export { loadEngineWorklets } from './noise/worklets.ts';
 export { PULSE_STYLES, pulseTempoRange, type PulseStyle } from './layers/pulse.ts';
 export {
-  BEAT_SAMPLE_SETS,
-  createBeatBank,
-  type BeatSampleBank,
-  type BeatSampleSet,
-} from './pulse/beat-bank.ts';
-export {
   AVAILABLE_NATURE_SOURCES,
   DEFAULT_NATURE_LEVEL,
   NATURE_GRID,
@@ -128,5 +118,4 @@ export {
   type NatureWeights,
 } from './nature/grid.ts';
 export type { NatureState } from './nature/nature-bus.ts';
-export { natureRecordings, type NatureRecordings } from './nature/recordings.ts';
 export type { Range } from './range.ts';

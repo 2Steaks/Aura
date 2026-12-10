@@ -16,12 +16,12 @@ import {
   RECORDED_SETS,
   type BeatSampleBank,
   type BeatSampleSet,
-  type Engine,
   type NoiseBed,
   type NoiseBedBank,
   type RecordedBank,
   type RecordedSet,
-} from '../engine/index.ts';
+} from '../engine/asset-manifests.ts';
+import type { Engine } from '../engine/index.ts';
 
 /** The two calls the lifecycle makes on an engine. Both are safe to ignore. */
 export interface EngineAssets<C> {

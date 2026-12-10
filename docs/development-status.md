@@ -8,6 +8,10 @@ Last updated: 2026-12-09 (Nature's birds shipped from recordings after the owner
 
 **M8: Final refinement (handoff 8)**: every ticket an agent can do is done; what remains needs a person (the listening pass and the device runs, ticket 15). See [Milestone M8](#milestone-m8-final-refinement-handoff-8) below and the [future roadmap](./roadmap.md#after-m8-future-roadmap).
 
+## A narrower engine barrel (2026-12-10)
+
+`src/engine/index.ts` re-exported the stable engine API beside every recorded-asset manifest, package type and plan internal, so “the engine’s public surface” was really “everything the engine can name”. The loaders now read their manifests through one named `src/engine/asset-manifests.ts` seam (`engine-assets`, credits, the test banks and the Nature A/B); the plan, package and bed-player internals are gone from the root; and `public-surface.test.ts` pins the stable runtime exports, the asset seam and the type names, with a check that the internals stay absent. Evidence: `npx vitest run src/engine/public-surface.test.ts` and the loader/credit/manifest suites, then the full `npm run verify`.
+
 ## One worklet-availability contract (2026-12-10)
 
 `loadEngineWorklets` asked for all three AudioWorklet modules and returned one boolean, and the engine probed only the noise module before handing the same answer to noise, Nature and the reverb. If the Nature or reverb module failed while noise loaded—or the reverse—every consumer took the same path. `worklet-availability.ts` now records which of the three loaded, `loadEngineWorklets` loads each independently, and the engine asks per module (noise for the noise Layer, Nature for the nature sources, reverb for the room). A module that fails falls back alone. Evidence: `npx vitest run src/engine/worklet-availability.test.ts` (all loaded; one module failed and the other two stayed available), the organic-noise and Nature suites, and the full `npm run verify`.

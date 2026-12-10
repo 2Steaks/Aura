@@ -1,6 +1,6 @@
 /** Credits (ADR 0026): every CC BY set is credited, by its own line; a set without one fails here. */
 import { describe, expect, it } from 'vitest';
-import { RECORDED_SETS } from '../../engine/index.ts';
+import { RECORDED_SETS } from '../../engine/asset-manifests.ts';
 import { COURTESY_CREDITS, creditLines } from './credits.ts';
 
 describe('credits', () => {

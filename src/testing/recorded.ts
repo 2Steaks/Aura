@@ -5,10 +5,10 @@
  */
 import {
   RECORDED_SETS,
-  type ModePreset,
   type RecordedBank,
   type RecordingFetch,
-} from '../engine/index.ts';
+} from '../engine/asset-manifests.ts';
+import type { ModePreset } from '../engine/index.ts';
 
 const files = new Map<string, Promise<ArrayBuffer>>();
 const banks = new Map<number, Promise<RecordedBank>>();
