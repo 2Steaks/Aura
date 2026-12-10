@@ -189,7 +189,7 @@ export function createListeningController(
     const listenedMs = session.ms;
     const at = endedAt ?? session.startedAt + listenedMs;
     const snapshotOfEngine = audio.getState().engine ?? undefined;
-    void personalisation.endSession(reason, snapshotOfEngine, at).then(
+    void personalisation.session.end(reason, snapshotOfEngine, at).then(
       (id) => {
         if (disposed) return;
         // A few seconds' listening has nothing to rate; never ask about those.
@@ -207,7 +207,7 @@ export function createListeningController(
   function startCheckpoints(): void {
     if (checkpointing) return;
     const checkpoint = () => {
-      void personalisation.touchSession().catch((error: unknown) => storage.report(error));
+      void personalisation.session.touch().catch((error: unknown) => storage.report(error));
     };
     const interval = environment.setInterval(checkpoint, CHECKPOINT_MS);
     const stopVisibility = environment.onVisibilityChange(() => {
@@ -236,7 +236,7 @@ export function createListeningController(
         publish();
         return;
       }
-      if (open || personalisation.sessionId() !== null) {
+      if (open || personalisation.session.id() !== null) {
         // Already open (a remount while playing): keep its checkpoints going.
         startCheckpoints();
         return;
@@ -246,8 +246,8 @@ export function createListeningController(
       open = { startedAt: at, ms: 0, since: at };
       requested = false;
       publish();
-      void personalisation
-        .startSession(engine?.mode ?? 'deep-focus', engine?.preset ?? null)
+      void personalisation.session
+        .start(engine?.mode ?? 'deep-focus', engine?.preset ?? null)
         .then((bias) => audio.setPreferenceBias(bias));
       startCheckpoints();
       return;
@@ -313,14 +313,14 @@ export function createListeningController(
   }
 
   function onPageHide(): void {
-    if (personalisation.sessionId() === null) return;
+    if (personalisation.session.id() === null) return;
     // A pause waiting out its grace ends as the listener's stop; otherwise it's unexpected.
     if (grace !== null) {
       finish('user-stop');
       return;
     }
-    void personalisation
-      .endSession('unexpected', audio.getState().engine ?? undefined)
+    void personalisation.session
+      .end('unexpected', audio.getState().engine ?? undefined)
       .catch((error: unknown) => storage.report(error));
   }
 
@@ -349,7 +349,7 @@ export function createListeningController(
       restoreRemembered(audio, settings, mode, catalogue.byId(preset), 'mode');
       void personalisation.open().then((facade) => facade.recordModeSelected(mode));
       // The new Mode's own learned preference, gliding in with the transition.
-      if (personalisation.sessionId() !== null) {
+      if (personalisation.session.id() !== null) {
         void personalisation.bias(mode).then((bias) => audio.setPreferenceBias(bias));
       }
     }
@@ -429,7 +429,7 @@ export function createListeningController(
       const { id } = ended;
       ended = null;
       publish();
-      void personalisation.rateSession(id, liked);
+      void personalisation.session.rateSession(id, liked);
     },
     dismissEnded() {
       if (!ended) return;

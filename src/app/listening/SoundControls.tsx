@@ -69,7 +69,9 @@ export function SoundControls({ mode, id, preset }: SoundControlsProps) {
     audio.setMacro(macro, value);
     rememberMacro(settings, mode, macro, value);
     // A drag during playback is an adjustment personalisation may learn from, once it settles.
-    if (audio.getState().engine?.playing) personalisation.noteMacro(mode, macro, from, value);
+    if (audio.getState().engine?.playing) {
+      personalisation.session.noteMacro(mode, macro, from, value);
+    }
   }
 
   // The beat as stored for this Soundscape; the engine has it as overrides, set from these.

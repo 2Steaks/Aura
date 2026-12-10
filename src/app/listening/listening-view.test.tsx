@@ -46,9 +46,9 @@ describe('Listening view', () => {
     const test = await renderApp();
     await page.getByRole('button', { name: 'Play' }).click();
     const { personalisation } = test.services;
-    await until(() => personalisation.sessionId() !== null);
+    await until(() => personalisation.session.id() !== null);
     await page.getByRole('button', { name: 'Pause' }).click();
-    await until(() => personalisation.sessionId() === null);
+    await until(() => personalisation.session.id() === null);
     const [session] = await personalisation.history();
     expect(session?.mode).toBe('deep-focus');
     expect(session?.endReason).toBe('user-stop');

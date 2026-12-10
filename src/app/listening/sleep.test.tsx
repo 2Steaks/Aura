@@ -54,11 +54,11 @@ describe('Sleep Mode', () => {
   it('the timer ending the sound closes the session as sleep-timer', async () => {
     const test = await renderApp({ settings: { mode: 'sleep' } });
     await page.getByRole('button', { name: /^Sleep timer/ }).click();
-    await until(() => test.services.personalisation.sessionId() !== null);
+    await until(() => test.services.personalisation.session.id() !== null);
     test.advance(45 * 60_000);
     // The engine stops itself at the timer's end.
     test.engine()?.push({ playing: false, sleepTimer: null });
-    await until(() => test.services.personalisation.sessionId() === null);
+    await until(() => test.services.personalisation.session.id() === null);
     const [session] = await test.services.personalisation.history();
     expect(session?.endReason).toBe('sleep-timer');
   });

@@ -12,17 +12,17 @@ const MINUTE = 60_000;
 
 async function listen(test: TestServices, ms: number) {
   await page.getByRole('button', { name: 'Play' }).click();
-  await until(() => test.services.personalisation.sessionId() !== null);
+  await until(() => test.services.personalisation.session.id() !== null);
   test.advance(ms);
   await page.getByRole('button', { name: 'Pause' }).click();
-  await until(() => test.services.personalisation.sessionId() === null);
+  await until(() => test.services.personalisation.session.id() === null);
 }
 
 describe('session timer', () => {
   it('shows listening time while playing, from when sound started', async () => {
     const test = await renderApp();
     await page.getByRole('button', { name: 'Play' }).click();
-    await until(() => test.services.personalisation.sessionId() !== null);
+    await until(() => test.services.personalisation.session.id() !== null);
     test.advance(12 * MINUTE + 5_000);
     await expect
       .element(page.getByLabelText('Listening for 12 minutes'))
@@ -32,7 +32,7 @@ describe('session timer', () => {
   it('is hidden when the setting is off', async () => {
     const test = await renderApp({ settings: { sessionTimerVisible: false } });
     await page.getByRole('button', { name: 'Play' }).click();
-    await until(() => test.services.personalisation.sessionId() !== null);
+    await until(() => test.services.personalisation.session.id() !== null);
     test.advance(5 * MINUTE);
     await new Promise((resolve) => setTimeout(resolve, 1100));
     expect(document.body.textContent).not.toContain('5:00');
@@ -55,10 +55,10 @@ describe('session recording', () => {
   it('the page going away ends the session as unexpected', async () => {
     const test = await renderApp();
     await page.getByRole('button', { name: 'Play' }).click();
-    await until(() => test.services.personalisation.sessionId() !== null);
+    await until(() => test.services.personalisation.session.id() !== null);
     test.advance(3 * MINUTE);
     window.dispatchEvent(new PageTransitionEvent('pagehide'));
-    await until(() => test.services.personalisation.sessionId() === null);
+    await until(() => test.services.personalisation.session.id() === null);
     const [session] = await test.services.personalisation.history();
     expect(session?.endReason).toBe('unexpected');
   });
@@ -97,7 +97,7 @@ describe('session checkpoints (local-first ticket 03)', () => {
   it('a hidden page checkpoints the session; a killed page is recovered at that checkpoint', async () => {
     const test = await renderApp();
     await page.getByRole('button', { name: 'Play' }).click();
-    await until(() => test.services.personalisation.sessionId() !== null);
+    await until(() => test.services.personalisation.session.id() !== null);
     test.advance(7 * MINUTE);
     // The page is hidden (the screen locks, another app comes forward)…
     const visibility = Object.getOwnPropertyDescriptor(Document.prototype, 'visibilityState');
@@ -123,10 +123,10 @@ describe('interruptions and sessions (local-first ticket 07)', () => {
   it('the system cutting the sound ends the session as an interruption', async () => {
     const test = await renderApp();
     await page.getByRole('button', { name: 'Play' }).click();
-    await until(() => test.services.personalisation.sessionId() !== null);
+    await until(() => test.services.personalisation.session.id() !== null);
     test.advance(4 * MINUTE);
     test.context.state = 'interrupted';
-    await until(() => test.services.personalisation.sessionId() === null);
+    await until(() => test.services.personalisation.session.id() === null);
     const [session] = await test.services.personalisation.history();
     expect(session?.endReason).toBe('interruption');
   });
@@ -136,21 +136,21 @@ describe('a pause within the grace (refinement ticket 10)', () => {
   it('continues the same session: the timer resumes, and the session records listening time', async () => {
     const test = await renderApp({ sessionGraceMs: 1500 });
     await page.getByRole('button', { name: 'Play' }).click();
-    await until(() => test.services.personalisation.sessionId() !== null);
-    const id = test.services.personalisation.sessionId();
+    await until(() => test.services.personalisation.session.id() !== null);
+    const id = test.services.personalisation.session.id();
     test.advance(5 * MINUTE);
     await page.getByRole('button', { name: 'Pause' }).click();
     // A minute's pause on the clock, a moment in real time: still within the grace.
     test.advance(MINUTE);
     await page.getByRole('button', { name: 'Play' }).click();
     await until(() => test.engine()?.getState().playing === true);
-    expect(test.services.personalisation.sessionId()).toBe(id);
+    expect(test.services.personalisation.session.id()).toBe(id);
     // The timer carries on from five minutes, not from zero, and skips the pause.
     await expect.element(page.getByLabelText(/^Listening for/)).toMatchTextContent(/^5:0\d$/);
     test.advance(3 * MINUTE);
     await page.getByRole('button', { name: 'Pause' }).click();
     // Now the grace runs out: the session ends, at eight minutes of listening.
-    await until(() => test.services.personalisation.sessionId() === null, 4000);
+    await until(() => test.services.personalisation.session.id() === null, 4000);
     const sessions = await test.services.personalisation.history();
     expect(sessions).toHaveLength(1);
     expect(sessions[0]?.durationMs).toBeGreaterThanOrEqual(8 * MINUTE);
@@ -161,26 +161,26 @@ describe('a pause within the grace (refinement ticket 10)', () => {
   it('a pause longer than the grace makes two sessions', async () => {
     const test = await renderApp({ sessionGraceMs: 300 });
     await page.getByRole('button', { name: 'Play' }).click();
-    await until(() => test.services.personalisation.sessionId() !== null);
+    await until(() => test.services.personalisation.session.id() !== null);
     test.advance(3 * MINUTE);
     await page.getByRole('button', { name: 'Pause' }).click();
-    await until(() => test.services.personalisation.sessionId() === null);
+    await until(() => test.services.personalisation.session.id() === null);
     await page.getByRole('button', { name: 'Play' }).click();
-    await until(() => test.services.personalisation.sessionId() !== null);
+    await until(() => test.services.personalisation.session.id() !== null);
     test.advance(2 * MINUTE);
     await page.getByRole('button', { name: 'Pause' }).click();
-    await until(() => test.services.personalisation.sessionId() === null);
+    await until(() => test.services.personalisation.session.id() === null);
     expect(await test.services.personalisation.history()).toHaveLength(2);
   });
 
   it('a stop nobody asked for, with no timer run out, is an interruption, not the sleep timer', async () => {
     const test = await renderApp();
     await page.getByRole('button', { name: 'Play' }).click();
-    await until(() => test.services.personalisation.sessionId() !== null);
+    await until(() => test.services.personalisation.session.id() !== null);
     test.advance(3 * MINUTE);
     // Another tab started, or the headphones changed: the controller stopped the engine.
     test.services.audio.stop(2.5);
-    await until(() => test.services.personalisation.sessionId() === null);
+    await until(() => test.services.personalisation.session.id() === null);
     const [session] = await test.services.personalisation.history();
     expect(session?.endReason).toBe('interruption');
   });

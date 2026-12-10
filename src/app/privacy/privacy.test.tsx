@@ -193,7 +193,7 @@ describe('status and reset with a scope (local-first ticket 05)', () => {
   it('reset what was learned keeps history and favourites, offering an export first', async () => {
     const test = await withData();
     await page.getByRole('button', { name: 'Pause' }).click();
-    await until(() => test.services.personalisation.sessionId() === null);
+    await until(() => test.services.personalisation.session.id() === null);
     const dialog = await openPrivacy();
     await dialog.getByRole('button', { name: 'Reset what AURA learned' }).click();
     const confirm = dialog.getByRole('alertdialog', { name: 'Reset what AURA learned?' });
@@ -221,7 +221,7 @@ describe('status and reset with a scope (local-first ticket 05)', () => {
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(asked).toBe(0);
     await page.getByRole('button', { name: 'Play' }).click();
-    await until(() => test.services.personalisation.sessionId() !== null);
+    await until(() => test.services.personalisation.session.id() !== null);
     await page.getByRole('button', { name: 'Pause' }).click();
     await until(() => asked > 0);
   });

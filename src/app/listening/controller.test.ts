@@ -168,17 +168,17 @@ describe('the session', () => {
     });
     controller.toggle();
     await until(() => playing(test));
-    const first = test.services.personalisation.sessionId();
+    const first = test.services.personalisation.session.id();
     expect(first).not.toBeNull();
 
     controller.toggle();
     await until(() => env.pendingTimeouts() === 1);
-    expect(test.services.personalisation.sessionId()).toBe(first);
+    expect(test.services.personalisation.session.id()).toBe(first);
 
     // Back within the grace: the same session carries on.
     controller.toggle();
     await until(() => playing(test));
-    expect(test.services.personalisation.sessionId()).toBe(first);
+    expect(test.services.personalisation.session.id()).toBe(first);
     expect(controller.getState().ended).toBeNull();
 
     // A real pause: the grace runs out and the session ends as the listener's stop.
@@ -186,7 +186,7 @@ describe('the session', () => {
     controller.toggle();
     await until(() => env.pendingTimeouts() === 1);
     env.runTimeouts();
-    await until(() => test.services.personalisation.sessionId() === null);
+    await until(() => test.services.personalisation.session.id() === null);
     await until(() => controller.getState().ended !== null);
     const history = await test.services.personalisation.history();
     expect(history[0]?.endReason).toBe('user-stop');
@@ -197,7 +197,7 @@ describe('the session', () => {
     controller.toggle();
     await until(() => playing(test));
     env.pageHideNow();
-    await until(() => test.services.personalisation.sessionId() === null);
+    await until(() => test.services.personalisation.session.id() === null);
     const history = await test.services.personalisation.history();
     expect(history[0]?.endReason).toBe('unexpected');
   });
@@ -221,7 +221,7 @@ describe('the session', () => {
 
   it('checkpoints while playing and when the page is hidden', async () => {
     const { test, controller, env } = setup();
-    const touch = vi.spyOn(test.services.personalisation, 'touchSession');
+    const touch = vi.spyOn(test.services.personalisation.session, 'touch');
     controller.toggle();
     await until(() => playing(test));
     expect(env.pendingIntervals()).toBe(1);

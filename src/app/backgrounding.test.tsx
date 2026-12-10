@@ -32,13 +32,13 @@ describe('a sleep timer while frozen', () => {
   it('ends playback on waking and records the session as ending at the deadline', async () => {
     const test = await renderApp({ settings: { mode: 'sleep', sleepTimerMinutes: 30 } });
     await page.getByRole('button', { name: /^Sleep timer/ }).click();
-    await until(() => test.services.personalisation.sessionId() !== null);
+    await until(() => test.services.personalisation.session.id() !== null);
     const deadline = test.services.audio.getState().sleepDeadline;
     expect(deadline).not.toBeNull();
     // The page was frozen for two hours: the audio clock stood still, so the engine's own
     // timer never ran out. On waking, the wall-clock deadline has long passed.
     test.advance(120 * MINUTE);
-    await until(() => test.services.personalisation.sessionId() === null);
+    await until(() => test.services.personalisation.session.id() === null);
     expect(test.engine()?.getState().playing).toBe(false);
     const [session] = await test.services.personalisation.history();
     expect(session?.endReason).toBe('sleep-timer');
