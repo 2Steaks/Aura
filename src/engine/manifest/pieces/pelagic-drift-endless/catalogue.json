@@ -1,0 +1,119 @@
+{
+  "$comment": "Written by tools/manifest-player/import-piece.py from a aura-studio package. Do not edit.",
+  "sample_rate": 48000,
+  "assets": [
+    {
+      "id": "pelagic-pad",
+      "path": "composed/pelagic-pad.wav",
+      "sha256": "4f0b6a04a77f00aa0c3522fe7209cd75cc84081d11e7ffd7e0ace9894cbf502a",
+      "origin": "composed",
+      "description": "Pelagic Drift Pad: a warm drumless chord bed, D major, one chord every 30 s at 72 BPM, 180 s seamless loop plus its first 10 s (pad layer for pelagic-drift-endless)",
+      "tags": ["music", "composed", "pad", "72-bpm", "54-bars", "d-major"],
+      "licence": {
+        "type": "owned"
+      },
+      "technical": {
+        "duration_s": 190.0,
+        "sample_rate": 48000,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -6.21,
+        "noise_floor_dbfs": -27.2,
+        "integrated_lufs": -18.0
+      },
+      "quality": {
+        "issues": []
+      },
+      "composition": {
+        "project": "assets/composed/pelagic-pad",
+        "loop_seconds": 180.0,
+        "tool": "music-production 0.11.0",
+        "bars": 54,
+        "bpm": 72.0
+      },
+      "frames": 9120000
+    },
+    {
+      "id": "pelagic-ocean-v1",
+      "path": "library/pelagic-ocean-v1.wav",
+      "sha256": "a6ff4ea9f5439763b267efbc3e106877e9afec2f879c462e22644a651ae50e94",
+      "origin": "library",
+      "description": "Pelagic Drift ocean bed: North Sea at night, low-passed to an underwater swell with a slow 8-10 s breathing envelope; 180 s loop plus 10 s head",
+      "tags": ["ocean", "swell", "underwater", "night", "library"],
+      "licence": {
+        "type": "CC-BY",
+        "attribution": "pulswelle (Freesound)",
+        "source_url": "https://freesound.org/s/352058/"
+      },
+      "technical": {
+        "duration_s": 190.0,
+        "sample_rate": 48000,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -5.99,
+        "noise_floor_dbfs": -32.5,
+        "integrated_lufs": -27.6
+      },
+      "quality": {
+        "issues": []
+      },
+      "frames": 9120000
+    },
+    {
+      "id": "pelagic-shore-v1",
+      "path": "library/pelagic-shore-v1.wav",
+      "sha256": "6d80c685ba481a63397e90fc7612586ec9d9a0af511c44d783e79346d2e60b2a",
+      "origin": "library",
+      "description": "Pelagic Drift shore bed: Gulf of Mexico waves coming in and out on the shore, high-passed and looped; 180 s loop plus 10 s head",
+      "tags": ["shore", "waves", "sea", "swash", "water", "library"],
+      "licence": {
+        "type": "CC0",
+        "source_url": "https://freesound.org/s/511009/"
+      },
+      "technical": {
+        "duration_s": 190.0,
+        "sample_rate": 48000,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -5.99,
+        "noise_floor_dbfs": -28.1,
+        "integrated_lufs": -20.5
+      },
+      "quality": {
+        "issues": []
+      },
+      "frames": 9120000
+    },
+    {
+      "id": "pelagic-whales-v1",
+      "path": "library/pelagic-whales-v1.wav",
+      "sha256": "7e2a4ce16aebfeb582446edd04b46dbac33ab11c9eb348387ae2fc627a098bf9",
+      "origin": "library",
+      "description": "Pelagic Drift whale take: two clean humpback phrases from the official original, with a 2.2 s reverb tail, across a 180 s loop plus 10 s head",
+      "tags": ["humpback", "whale", "song", "underwater", "library"],
+      "licence": {
+        "type": "CC-BY",
+        "attribution": "raiden04 (Freesound)",
+        "source_url": "https://freesound.org/s/797762/"
+      },
+      "technical": {
+        "duration_s": 190.0,
+        "sample_rate": 48000,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -5.99,
+        "noise_floor_dbfs": -200.0,
+        "integrated_lufs": -26.4
+      },
+      "quality": {
+        "issues": ["looped-upload"],
+        "notes": "Revision 2 rebuilt from the official Freesound original (32-bit 48 kHz WAV), not the preview. looped-upload is by design: the take is a 180 s loop plus its 10 s head for an endless continuous layer."
+      },
+      "frames": 9120000
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "pelagic-drift",
+  "category": "relax",
+  "title": "Pelagic Drift",
+  "icon": "waves",
+  "description": "Slow ocean swells, a distant humpback, gentle shore water and a warm pad.",
+  "gainDb": 0,
+  "bed": {
+    "from": "silent"
+  },
+  "piece": {
+    "id": "pelagic-drift-endless",
+    "gainDb": 0,
+    "labels": {
+      "bed-swells": "Ocean swells",
+      "texture-humpback": "Humpback song",
+      "texture-pad": "Warm pad",
+      "texture-shore": "Shore wash"
+    }
+  },
+  "iconBrief": "a slow ring of water with a whale tail turning below it"
+}
