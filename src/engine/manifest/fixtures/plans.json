@@ -22,10 +22,6 @@
     "nature-birds-2033.plan.json",
     "nature-birds-7-cycle.plan.json",
     "nature-birds-7.plan.json",
-    "nature-bonfire-2034-cycle.plan.json",
-    "nature-bonfire-2034.plan.json",
-    "nature-bonfire-7-cycle.plan.json",
-    "nature-bonfire-7.plan.json",
     "nature-brook-2030-cycle.plan.json",
     "nature-brook-2030.plan.json",
     "nature-brook-7-cycle.plan.json",
@@ -93,10 +89,6 @@
       "aura_studio_commit": "9108c52"
     },
     "nature-birds": {
-      "revision": 1,
-      "aura_studio_commit": "52c49ae10f52370816c1b159b93ee28f21c35fad-dirty"
-    },
-    "nature-bonfire": {
       "revision": 1,
       "aura_studio_commit": "52c49ae10f52370816c1b159b93ee28f21c35fad-dirty"
     },

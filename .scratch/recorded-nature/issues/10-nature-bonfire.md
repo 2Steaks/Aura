@@ -1,6 +1,6 @@
 # 10: Nature: bonfire from recordings
 
-**Status:** ready-for-agent
+**Status:** wontfix
 
 **Blocked by:** 01, 03
 
@@ -19,3 +19,7 @@ See the spec's table for this source's bed and events.
 **2026-12-08, final stream evidence.** The last hour stream of the shipped draft (bed low-passed at 7 kHz, no settling layer): −26.48 LUFS, true peak −2.3, cycle seam 0.0, no near repeats (0 within 120 s). The A/B is built as ab-016.
 
 **2026-12-08, A/B built.** `../aura-studio/evaluations/listening-tests/ab-016/index.html` (four trials, recorded vs synthesised, through AURA in Relax, level-matched, FLAC).
+
+**2026-12-10, A/B result: changes requested; the human sound is in the bed.** `ab-016`: the recorded fire was chosen in 2 of 4 trials. It read as realer throughout (fidelity 5 against 3), but comfort fell to 2 in both seed-2 trials — "sounds like it has a voice in it, it's real but I don't want to hear someone working it" — and the owner noted wind-like background in the synthesised clip it was compared with. Rev 1 stays a draft. Isolation: the owner's disliked clip (piece time 110–140 s) is the **bed alone** — AURA's own plan has no crackle events between 110 and 140 s, and the bed stem there is fs-213804 played sequentially from 90 to 150 s (the studio's `events_between(100, 140)` returns 0). So the crackle layer is not the source; the CRAFTCREST rear take carries the recordist. The owner liked the same bed solo 10 dB quieter, which is a level effect, not a different signal. The studio's timeline CLI also schedules crackles at 111.6–119.1 s while the exported plan has none there — the windowed render, the plan export and the timeline CLI do not share one schedule; recorded separately as a studio-engine determinism finding, not played by AURA. Next: choose a clean stretch of fs-213804 (or replace the bed take), avoiding ~90–150 s and the pitch-periodicity hot spot at ~350–370 s; rebuild rev 2; re-run the A/B. The import's ~1 dB solo-bed band miss also remains.
+
+**2026-12-10, closed: the fire stays synthesised (owner's call).** Asked what a rev 2 would take (confirm the voice by ear, a clean bed stretch or a new take, rebuild, a new A/B, the ~1 dB band miss), the owner chose to go back to the synthesis. The draft's piece data, plan fixtures and `plans.json` entries are removed from AURA, and its local audio deleted; `nature-bonfire` rev 1 stays in `../aura-studio/examples/nature-bonfire/` if it is ever revisited (start from a clean bed: avoid fs-213804 around 90–150 s and check ~350–370 s). The fixes it led to stay: the player's whole-take fallback (`player.ts`, two tests) and the import's encoder-delay measurement (`import-piece.py`). Still worth a studio ticket: its windowed render, plan export and timeline CLI disagree on the crackle schedule.
