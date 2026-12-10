@@ -315,16 +315,21 @@ describe('the blend', () => {
 
   it('follows a drag across the grid without a jolt', async () => {
     // From the brook, the steadiest source (a recording, ADR 0029: its loudness moves 1.6 dB
-    // over an hour), down to wind. Not clicks: the detector takes water's transients for them;
-    // the bus's drags are held click-free in nature/recorded-source.test.ts and on synthesis by
-    // the release and Mode-change tests below.
+    // over an hour), along the top to the leaves, then down to wind, avoiding the fire cell so
+    // its crackles cannot read as a loudness jump. Not clicks: the detector takes water's
+    // transients for them; the bus's drags are held click-free in nature/recorded-source.test.ts
+    // and on synthesis by the release and Mode-change tests below.
     const { rendered, engine } = await render(40, {
       recorded: true,
       setup: (each, context) => {
         natureOnly(each).setNature(solo('brook', 0.9));
-        for (let step = 1; step <= 40; step++) {
-          const p = step / 40;
-          at(context, 12 + p * 8, () => each.setNature({ x: 0.5, y: 0.5 * p, level: 0.9 }));
+        for (let step = 1; step <= 20; step++) {
+          const p = step / 20;
+          at(context, 12 + p * 4, () => each.setNature({ x: 0.5 * p, y: 0, level: 0.9 }));
+        }
+        for (let step = 1; step <= 20; step++) {
+          const p = step / 20;
+          at(context, 16 + p * 4, () => each.setNature({ x: 0.5, y: 0.5 * p, level: 0.9 }));
         }
       },
     });

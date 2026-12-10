@@ -2,7 +2,7 @@
 
 The honest state of the project. An area moves to **Verified** only with recorded evidence: named tests, a measurement, or a listening-log entry. "Implemented" means the code exists but hasn't been fully verified yet. The UI existing is never evidence.
 
-Last updated: 2026-12-09 (Nature's birds shipped from recordings after the owner's blind A/B; the bonfire remains a draft for its A/B; recorded rain, brook and windy forest shipped; the phone Coloured-noise bed in development until its phone check. Device and listening checks still pending, see `docs/known-limitations.md`).
+Last updated: 2026-12-10 (the Nature grid now matches the owner's nine-cell design, labels and glyphs only; the bonfire's blind A/B asked for changes because its bed carries the recordist; recorded rain, brook, windy forest and birds have shipped; the phone Coloured-noise bed is in development until its phone check. Device and listening checks still pending, see `docs/known-limitations.md`).
 
 ## Current milestone
 
@@ -27,6 +27,15 @@ Last updated: 2026-12-09 (Nature's birds shipped from recordings after the owner
 ## The personalisation host has a session kernel (2026-12-10)
 
 `PersonalisationHost` declared 30+ methods, and the live session — its id, start/end, heartbeat, rating and on-the-fly feedback — was mixed in with data reads and proxies. `host.session` is now a `PersonalisationSession` kernel with those stateful operations, and the host keeps only `open()`, `bias` and the data/query calls; the controller, Sound controls and developer bindings call the kernel, and the session id has one owner again. Evidence: `npx vitest run src/app/personalisation-host.test.ts` (id lifecycle and the drag-inside-its-session case) and the app suite.
+## The Nature grid matches the owner's design (2026-12-10)
+
+The grid now reads Lake, Leaves, Morning; Fire, Wind, Rain; Night, Thunder, Ocean, in place of the
+earlier arrangement. The source ids and their audio are unchanged: `brook` is shown as Lake, `birds`
+as Morning, `crickets` as Night and `waves` as Ocean, and the cells draw the lake, sun, moon and wave
+glyphs. The first-run marker still opens on Rain, now middle right; a saved marker keeps its raw x/y
+and re-points to whatever the new layout has there (no migration). Evidence: `npx vitest run
+src/engine/nature/grid.test.ts src/engine/nature/recorded-source.test.ts src/engine/nature.test.ts
+src/app/listening/nature-blender.test.tsx src/app/tokens.test.ts` and `npm run verify`.
 
 ## The listening controller owns what plays (2026-12-10)
 
@@ -154,17 +163,17 @@ Asked for on 2026-12-07: every Nature source a real, high-quality recording that
 | Step | State | Evidence / notes |
 | --- | --- | --- |
 | 01. Recorded sources in the bus | Done (2026-12-07), verified by `npm run verify` (988 tests, 62 e2e) | `src/engine/nature/recorded-source.test.ts` (plays its recording where weighted, silent until its recordings arrive, released and silent after the hold, click-free drag on and off), `nature.test.ts`, `grid.test.ts`. A source plays the imported piece `nature-<source>` (`recordings.ts`). |
-| Rain and crickets swapped | Done (2026-12-07) | `grid.ts`; default marker on rain (`settings.ts`); `grid.test.ts`, `nature-blender.test.tsx`, `nature.test.ts` drag updated. |
+| Rain and crickets swapped | Superseded by the 2026-12-10 relayout | The 2026-12-07 swap was replaced by the owner's nine-cell design; the marker still opens on rain, now at `x 1, y 0.5`. |
 | 02. On-demand cache | Done (2026-12-07), verified by `npm run verify` | `vite.config.ts` runtime route `aura-nature-recordings`; `e2e/offline.test.ts`: nature never precached, a chunk fetched once is served offline. |
 | 03. Freesound access | Done (2026-12-07) | Key, client id and a 24 h token in `../aura-studio/.env`. |
-| 04. Rain | **Shipped** (2026-12-07); owner's blind A/B ab-011: recording 4/4 | `nature-rain` rev 8 approved: three felix.blume Amazon takes and a heavier shower layer; 11.1 MB; synthesis deleted. **Phone listen PENDING.** |
-| 06. Brook | **Shipped** (2026-12-07); owner's blind A/B ab-012: recording 4/4 | `nature-brook` rev 1 approved: five small streams; 29.5 MB; three CC BY credits in Settings; synthesis deleted. **Phone listen PENDING.** |
-| 07. Wind | **Stays synthesised** (owner, 2026-12-07) | Recorded draft lost the blind A/B ab-013 (synthesis 3 of 4; recording's comfort lower in all four, "a swarm of bees", likely the fast gust drift added to pass the movement test). See ticket 07. |
-| 08. Leaves → Windy forest | **Shipped** (2026-12-08); owner's blind A/B ab-014: recording 4/4 (5 against 1) | `nature-leaves` rev 3 approved: strong wind in a deciduous wood, played straight through, its own gusts only; 8.4 MB; synthesis deleted; shows as "Windy forest". **Follow-up:** a second long take to even out minute-to-minute loudness (5.4 dB). |
+| 04. Rain | **Shipped** (2026-12-07); owner's blind A/B ab-011: recording 4/4; **lighter mix pending** | `nature-rain` rev 8 approved: three felix.blume Amazon takes and a heavier shower layer; 11.1 MB; synthesis deleted. The owner hears it as too heavy (2026-12-10); a lighter studio mix follows, not a gain cut. **Phone listen PENDING.** |
+| 06. Brook → Lake | **Shipped** (2026-12-07); owner's blind A/B ab-012: recording 4/4 | `nature-brook` rev 1 approved: five small streams; 29.5 MB; three CC BY credits in Settings; synthesis deleted. Shown as Lake; the recording is a brook, not still water. **Phone listen PENDING.** |
+| 07. Wind | **Stays synthesised** (owner, 2026-12-07); **retune pending** | Recorded draft lost the blind A/B ab-013 (synthesis 3 of 4; recording's comfort lower in all four, "a swarm of bees", likely the fast gust drift added to pass the movement test). The owner hears the synthesis as too strong and constant (2026-12-10); retune the base and holds, re-trim to −22 LUFS. See ticket 07. |
+| 08. Leaves (windy forest) | **Shipped** (2026-12-08); owner's blind A/B ab-014: recording 4/4 (5 against 1) | `nature-leaves` rev 3 approved: strong wind in a deciduous wood, played straight through, its own gusts only; 8.4 MB; synthesis deleted; shown as Leaves. **Follow-up:** a second long take to even out minute-to-minute loudness (5.4 dB); it reads as windy forest rather than leaf rustle. |
 | 11. Crickets → Night | Designed (2026-12-08); recordings downloaded and catalogued (2026-12-08) | Owls over quiet night air with very faint crickets (owner's choice). Both beds whole-file and all seven owl takes segmented, in `../aura-studio/assets/originals/` and its catalogue. Next: screen the owl phrases, then build the Night piece in aura-studio. See ticket 11. |
-| 05. Birds | **Shipped** (2026-12-09); owner's blind A/B ab-015: recording 4/4 | `nature-birds` rev 1 approved: a country-morning chorus (fs-341635) with blackbird, song thrush, robin and a 215 s wren trim, low-passed at 4 kHz for the Nature bus; 20.6 MB; synthesis deleted; import conformance clean. A thrush nightingale was deferred to rev 2 (MP3 crest drift). **Phone listen PENDING.** |
-| 10. Bonfire | **Built; draft imported** (2026-12-08); owner's blind A/B ab-016 PENDING; **approved import blocked** | `nature-bonfire` rev 1 (review): the CRAFTCREST campfire rear as the bed, crackles from Yle's campfire and fs-809834, 20.8 MB. The whole mix is within import tolerance, but the solo bed's presence/high bands sit ~1.0 dB over the 1.0 dB bar (MP3 encoding plus the continuous-layer render path); a separate settling layer was dropped for the same crest reason. See ticket 10. |
-| 09, 12. Waves and thunder | Chosen originals downloaded and catalogued (2026-12-08) | `.scratch/recorded-nature/screens/download-queue.tsv` (owner's order: thunder, waves, night) completed by `fetch-next.sh`: 19 of 19 in the studio catalogue. Next: screen in full, then build `nature-waves` and `nature-thunder` in aura-studio. See tickets 09 and 12. |
+| 05. Birds → Morning | **Shipped** (2026-12-09); owner's blind A/B ab-015: recording 4/4 | `nature-birds` rev 1 approved: a country-morning chorus (fs-341635) with blackbird, song thrush, robin and a 215 s wren trim, low-passed at 4 kHz for the Nature bus; 20.6 MB; synthesis deleted; import conformance clean. Shown as Morning. A thrush nightingale was deferred to rev 2 (MP3 crest drift). **Phone listen PENDING.** |
+| 10. Bonfire → Fire | **Built; draft imported** (2026-12-08); owner's blind A/B ab-016: **changes requested** (2026-12-10); **approved import blocked** | `nature-bonfire` rev 1 (review): the CRAFTCREST campfire rear as the bed, crackles from Yle's campfire and fs-809834, 20.8 MB. The owner chose the recording 2 of 4 and rated comfort 2 in the seed-2 trials: the disliked 110–140 s clip is the bed alone, playing fs-213804 from 90 to 150 s, so the recordist is in the bed take, not the crackle layer. The solo bed still sits ~1.0 dB over the import's band bar. Production keeps the fire's synthesis until a clean rev 2 ships. See ticket 10. |
+| 09, 12. Waves (Ocean) and thunder (Thunder) | Chosen originals downloaded and catalogued (2026-12-08) | `.scratch/recorded-nature/screens/download-queue.tsv` (owner's order: thunder, waves, night) completed by `fetch-next.sh`: 19 of 19 in the studio catalogue. Next: screen in full, then build `nature-waves` and `nature-thunder` in aura-studio. Ocean is still synthesised. See tickets 09 and 12. |
 
 ## aura-studio pieces: planned (2026-12-04)
 

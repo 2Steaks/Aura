@@ -43,17 +43,17 @@ describe('the Nature grid', () => {
   });
 
   it('blends a whole cell evenly at its middle', () => {
-    // Top right: brook, crickets, wind, thunder, a summer night by the stream.
+    // Top right: leaves, birds, wind, rain — a woodland morning in the rain.
     const weights = natureWeights(0.75, 0.25);
-    expect(heard(weights).sort()).toEqual(['brook', 'crickets', 'thunder', 'wind']);
+    expect(heard(weights).sort()).toEqual(['birds', 'leaves', 'rain', 'wind']);
     for (const id of heard(weights)) expect(weights[id]).toBeCloseTo(0.5, 12);
   });
 
   it('blends two neighbours along an edge on an equal-power curve', () => {
     const weights = natureWeights(1, 0.25);
-    expect(heard(weights).sort()).toEqual(['crickets', 'thunder']);
-    expect(weights.crickets).toBeCloseTo(Math.SQRT1_2, 12);
-    expect(weights.thunder).toBeCloseTo(Math.SQRT1_2, 12);
+    expect(heard(weights).sort()).toEqual(['birds', 'rain']);
+    expect(weights.birds).toBeCloseTo(Math.SQRT1_2, 12);
+    expect(weights.rain).toBeCloseTo(Math.SQRT1_2, 12);
   });
 
   it('clamps positions off the grid onto its edge', () => {

@@ -1,0 +1,243 @@
+{
+  "format": "soundscape-plan/1",
+  "engine_decisions_version": 2,
+  "manifest_id": "pelagic-drift-endless",
+  "revision": 2,
+  "seed": 7,
+  "sample_rate": 48000,
+  "duration": {
+    "mode": "endless",
+    "cycle_s": 180
+  },
+  "window": {
+    "from_s": 150,
+    "to_s": 210
+  },
+  "constants": {
+    "segment_s": 60.0,
+    "segment_xfade_s": 10.0,
+    "ref_rms": 0.1
+  },
+  "assets": {
+    "pelagic-ocean-v1": {
+      "frames": 9120000,
+      "source_sample_rate": 48000,
+      "segments": []
+    },
+    "pelagic-pad": {
+      "frames": 9120000,
+      "source_sample_rate": 48000,
+      "segments": []
+    },
+    "pelagic-shore-v1": {
+      "frames": 9120000,
+      "source_sample_rate": 48000,
+      "segments": []
+    },
+    "pelagic-whales-v1": {
+      "frames": 9120000,
+      "source_sample_rate": 48000,
+      "segments": []
+    }
+  },
+  "layers": {
+    "bed-swells": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": 0.0,
+        "segments": []
+      },
+      "drift": null,
+      "segments": [
+        {
+          "index": 2,
+          "start_s": 120.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "pelagic-ocean-v1",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 3.0654969990495666
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "start_s": 180.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "pelagic-ocean-v1",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 3.0654969990495666
+            }
+          ]
+        }
+      ]
+    },
+    "texture-humpback": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": -11.7,
+        "segments": [
+          [60, 100, -11.7, -11.2, "s-curve"],
+          [120, 160, -11.2, -11.7, "s-curve"]
+        ]
+      },
+      "drift": null,
+      "segments": [
+        {
+          "index": 2,
+          "start_s": 120.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "pelagic-whales-v1",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 5.760353260315394
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "start_s": 180.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "pelagic-whales-v1",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 5.760353260315394
+            }
+          ]
+        }
+      ]
+    },
+    "texture-shore": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": -10.5,
+        "segments": []
+      },
+      "drift": null,
+      "segments": [
+        {
+          "index": 2,
+          "start_s": 120.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "pelagic-shore-v1",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": false,
+              "rms_gain": 1.5817926441832364
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "start_s": 180.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "pelagic-shore-v1",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": false,
+              "contiguous_out": true,
+              "rms_gain": 1.5817926441832364
+            }
+          ]
+        }
+      ]
+    },
+    "texture-pad": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": -14.0,
+        "segments": [
+          [60, 100, -14.0, -13.5, "s-curve"],
+          [120, 160, -13.5, -14.0, "s-curve"]
+        ]
+      },
+      "drift": null,
+      "segments": [
+        {
+          "index": 2,
+          "start_s": 120.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "pelagic-pad",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 0.9893947116887989
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "start_s": 180.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "pelagic-pad",
+              "region": null,
+              "order": "sequential",
+              "offset_frames": 0,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 0.9893947116887989
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -42,6 +42,10 @@
     "ocean-13.plan.json",
     "ocean-7-window.plan.json",
     "ocean-7.plan.json",
+    "pelagic-drift-endless-20261210-cycle.plan.json",
+    "pelagic-drift-endless-20261210.plan.json",
+    "pelagic-drift-endless-7-cycle.plan.json",
+    "pelagic-drift-endless-7.plan.json",
     "quiet-orbit-endless-20261208-cycle.plan.json",
     "quiet-orbit-endless-20261208.plan.json",
     "quiet-orbit-endless-7-cycle.plan.json",
@@ -95,6 +99,10 @@
     "nature-bonfire": {
       "revision": 1,
       "aura_studio_commit": "52c49ae10f52370816c1b159b93ee28f21c35fad-dirty"
+    },
+    "pelagic-drift-endless": {
+      "revision": 2,
+      "aura_studio_commit": "0457584eee4eca9cce2963d73d341aedc7d76ed2"
     }
   }
 }

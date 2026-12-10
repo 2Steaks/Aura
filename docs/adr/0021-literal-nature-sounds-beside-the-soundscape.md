@@ -1,5 +1,5 @@
 ---
-Status: accepted, amended by ADR 0023 (Nature is a Soundscape, not an overlay; done in soundscape-library ticket 05) and ADR 0029 (sources from recordings; rain and crickets swapped on the grid, 2026-12-07)
+Status: accepted, amended by ADR 0023 (Nature is a Soundscape, not an overlay; done in soundscape-library ticket 05) and ADR 0029 (sources from recordings), and by the owner's nine-cell grid design on 2026-12-10
 ---
 
 # Literal nature sounds, synthesised, beside the Soundscape
@@ -70,3 +70,21 @@ straightforward. Birds and creaking branches are hard to synthesise without soun
 - **If a source fails synthesis** (birds are the likely case), the fallback is a small set of
   CC0 recordings of single calls, scheduled one at a time at random times, pitches and pan
   positions, never looped. That needs its own ADR covering size, caching and provenance.
+
+## Amendment: the owner's grid design (2026-12-10)
+
+The owner fixed the nine cells in this order:
+
+```
+Lake     Leaves   Morning
+Fire     Wind     Rain
+Night    Thunder  Ocean
+```
+
+The source ids, sounds, recordings and gains are unchanged; the ids keep the sounds they were
+built for (`brook` is shown as Lake, `birds` as Morning, `crickets` as Night, `waves` as Ocean).
+The four 2×2 places are now a lakeside camp in a breeze, a woodland morning in the rain, a fire on
+a windy night with thunder far off, and a coast in a storm. The first-run marker still opens on
+rain, now at `x 1, y 0.5`; a saved marker keeps its raw x/y and re-points to the new cell under it,
+as it did after the 2026-12-07 swap. The labels and glyphs live in the app (`NATURE_NAMES`,
+`NATURE_ICONS`); the geometry stays in `grid.ts`.

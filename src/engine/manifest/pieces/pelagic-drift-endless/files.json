@@ -1,0 +1,443 @@
+{
+  "$comment": "Written by tools/manifest-player/import-piece.py. The MP3s are gitignored and uploaded on deploy.",
+  "piece": "pelagic-drift-endless",
+  "draft": false,
+  "bytes": 15699152,
+  "calibration_db": -7.079,
+  "recordings": [
+    {
+      "asset": "pelagic-ocean-v1",
+      "start_frame": 0,
+      "end_frame": 9120000,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-ocean-v1-000-0b685b0a.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "0b685b0ac16c554c404583787ef05761d43fe10fe0b72ae693f62ed50877cffa"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-ocean-v1-001-1c98cc5d.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "1c98cc5d62a400f7db80ef50bcb44a3ba659f072e55f33502822115b03bef50e"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-ocean-v1-002-ca7ae8dc.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "ca7ae8dc9d32496ad65058362639f80e0acf7b91534156e7d7fdd7f1a3960768"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-ocean-v1-003-0156e949.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "0156e94946fc921fe13cd36586a639ba2d9babd3869c73dc9847929e8efe2cca"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-ocean-v1-004-0f66f1a9.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "0f66f1a9efb3fff5509781887b90d36ef5bf8a51fb064aabc32ac6eb63fe98d5"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-ocean-v1-005-e6d1ed78.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "e6d1ed78f86ce5880b20614a55018209ecbf390c175cd8415e3da6140bd080a2"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-ocean-v1-006-1772920d.mp3",
+          "start_frame": 8616000,
+          "end_frame": 9120000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 9120000,
+          "bytes": 210764,
+          "sha256": "1772920d659c6daa4e946271b410c771b294d5aa0049289b8fffe6db08826272"
+        }
+      ],
+      "take_rms": 0.030990349831171653
+    },
+    {
+      "asset": "pelagic-pad",
+      "start_frame": 0,
+      "end_frame": 9120000,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-pad-000-b63c139c.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "b63c139c42a0ed60bae83855a5578dae3b7a65c0de7af8d49888fb0b72d68faf"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-pad-001-a2c4374b.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "a2c4374bdaaaaf85cb9773bc215ef3d18f202e40034364a52ad6b1cc523bc8c4"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-pad-002-eda223ab.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "eda223abefc7be26012e6f3d7f31f536040fa0af77da9d83ea2260739a57e8ea"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-pad-003-40b20142.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "40b20142f684cc2f492caa098163915c785a082dacc18b53dc37930fd24fc7ef"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-pad-004-8ae094ff.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "8ae094ff667d5aacf92442c2026c34d1a86ff91ea1c8a3e5b672df24c301238b"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-pad-005-e8845bbb.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "e8845bbb1c04e59fa3e79091711ba4a8e4b7f0824179a05162b14fa5b530cc76"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-pad-006-c1c061bc.mp3",
+          "start_frame": 8616000,
+          "end_frame": 9120000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 9120000,
+          "bytes": 210764,
+          "sha256": "c1c061bcb5894ba0397b0522ac12d21c2433bfbc6cf3d144d461e48e1aa1b846"
+        }
+      ],
+      "take_rms": 0.0960196085951676
+    },
+    {
+      "asset": "pelagic-shore-v1",
+      "start_frame": 0,
+      "end_frame": 9120000,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-shore-v1-000-b704ccc4.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "b704ccc499bc9c776b1549916e5572de742c460bbfb9a21873e2d2e82d30fac0"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-shore-v1-001-3d09857e.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "3d09857e6104b0334b9383d21262e74843016533c444a29bfaa39eb3828ef4f1"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-shore-v1-002-201e1b17.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "201e1b1776008ea608566c510d8d282410a36435dfa491c7f975673bf72a484d"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-shore-v1-003-0a40e588.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "0a40e588a55fb8ac313485c1a60d220bd941987ae8afcbd87abe2e266e81e052"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-shore-v1-004-d3e8f016.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "d3e8f01697a8c720de1621b2e6b0786e1a0da1361cce780dd19fae521410610e"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-shore-v1-005-dcbecc1d.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "dcbecc1d222f631653aab43c6dafa7ce514afb8643b11a90ef4ab04d0acf70b7"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-shore-v1-006-87198d35.mp3",
+          "start_frame": 8616000,
+          "end_frame": 9120000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 9120000,
+          "bytes": 210764,
+          "sha256": "87198d35eae2e63db9d2db9c650b2c43998383a637d1f947c6d038e2e871d2b5"
+        }
+      ],
+      "take_rms": 0.060254245896342255
+    },
+    {
+      "asset": "pelagic-whales-v1",
+      "start_frame": 0,
+      "end_frame": 9120000,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-whales-v1-000-935157f5.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "935157f5341c660334fa7d60624091d86538092b9534a21fafcf788a9363faee"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-whales-v1-001-c62338b4.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "c62338b4f2201cf5fa8780f4b296bd2e3bf6de6dd937dc3eb8df2a2e336f3a9c"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-whales-v1-002-ba8e1671.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "ba8e1671f4ec1501e7e5a90c89f45ea3757eb1da1c4dbfcc86807eb974bf02db"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-whales-v1-003-6fdd0621.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "6fdd0621d7c45b6b351ec1652abbb567e19969f1f40bf4f16bca03b7f0c89b5f"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-whales-v1-004-9d28716d.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "9d28716dc16a10de8cb31381c34a8dc8bdca02519c74141deab2a540af2bec6a"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-whales-v1-005-ba8e1671.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "ba8e1671f4ec1501e7e5a90c89f45ea3757eb1da1c4dbfcc86807eb974bf02db"
+        },
+        {
+          "url": "pieces/pelagic-drift-endless/pelagic-whales-v1-006-756b4ce0.mp3",
+          "start_frame": 8616000,
+          "end_frame": 9120000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 9120000,
+          "bytes": 210764,
+          "sha256": "756b4ce03d4ce0cc1e104ce82e34396e6798b573839f50b3f1015a7d622c58f9"
+        }
+      ],
+      "take_rms": 0.016488051031464147
+    }
+  ],
+  "files": [
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-ocean-v1-000-0b685b0a.mp3",
+      "bytes": 610604,
+      "sha256": "0b685b0ac16c554c404583787ef05761d43fe10fe0b72ae693f62ed50877cffa"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-ocean-v1-001-1c98cc5d.mp3",
+      "bytes": 620684,
+      "sha256": "1c98cc5d62a400f7db80ef50bcb44a3ba659f072e55f33502822115b03bef50e"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-ocean-v1-002-ca7ae8dc.mp3",
+      "bytes": 620684,
+      "sha256": "ca7ae8dc9d32496ad65058362639f80e0acf7b91534156e7d7fdd7f1a3960768"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-ocean-v1-003-0156e949.mp3",
+      "bytes": 620684,
+      "sha256": "0156e94946fc921fe13cd36586a639ba2d9babd3869c73dc9847929e8efe2cca"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-ocean-v1-004-0f66f1a9.mp3",
+      "bytes": 620684,
+      "sha256": "0f66f1a9efb3fff5509781887b90d36ef5bf8a51fb064aabc32ac6eb63fe98d5"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-ocean-v1-005-e6d1ed78.mp3",
+      "bytes": 620684,
+      "sha256": "e6d1ed78f86ce5880b20614a55018209ecbf390c175cd8415e3da6140bd080a2"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-ocean-v1-006-1772920d.mp3",
+      "bytes": 210764,
+      "sha256": "1772920d659c6daa4e946271b410c771b294d5aa0049289b8fffe6db08826272"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-pad-000-b63c139c.mp3",
+      "bytes": 610604,
+      "sha256": "b63c139c42a0ed60bae83855a5578dae3b7a65c0de7af8d49888fb0b72d68faf"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-pad-001-a2c4374b.mp3",
+      "bytes": 620684,
+      "sha256": "a2c4374bdaaaaf85cb9773bc215ef3d18f202e40034364a52ad6b1cc523bc8c4"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-pad-002-eda223ab.mp3",
+      "bytes": 620684,
+      "sha256": "eda223abefc7be26012e6f3d7f31f536040fa0af77da9d83ea2260739a57e8ea"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-pad-003-40b20142.mp3",
+      "bytes": 620684,
+      "sha256": "40b20142f684cc2f492caa098163915c785a082dacc18b53dc37930fd24fc7ef"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-pad-004-8ae094ff.mp3",
+      "bytes": 620684,
+      "sha256": "8ae094ff667d5aacf92442c2026c34d1a86ff91ea1c8a3e5b672df24c301238b"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-pad-005-e8845bbb.mp3",
+      "bytes": 620684,
+      "sha256": "e8845bbb1c04e59fa3e79091711ba4a8e4b7f0824179a05162b14fa5b530cc76"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-pad-006-c1c061bc.mp3",
+      "bytes": 210764,
+      "sha256": "c1c061bcb5894ba0397b0522ac12d21c2433bfbc6cf3d144d461e48e1aa1b846"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-shore-v1-000-b704ccc4.mp3",
+      "bytes": 610604,
+      "sha256": "b704ccc499bc9c776b1549916e5572de742c460bbfb9a21873e2d2e82d30fac0"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-shore-v1-001-3d09857e.mp3",
+      "bytes": 620684,
+      "sha256": "3d09857e6104b0334b9383d21262e74843016533c444a29bfaa39eb3828ef4f1"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-shore-v1-002-201e1b17.mp3",
+      "bytes": 620684,
+      "sha256": "201e1b1776008ea608566c510d8d282410a36435dfa491c7f975673bf72a484d"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-shore-v1-003-0a40e588.mp3",
+      "bytes": 620684,
+      "sha256": "0a40e588a55fb8ac313485c1a60d220bd941987ae8afcbd87abe2e266e81e052"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-shore-v1-004-d3e8f016.mp3",
+      "bytes": 620684,
+      "sha256": "d3e8f01697a8c720de1621b2e6b0786e1a0da1361cce780dd19fae521410610e"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-shore-v1-005-dcbecc1d.mp3",
+      "bytes": 620684,
+      "sha256": "dcbecc1d222f631653aab43c6dafa7ce514afb8643b11a90ef4ab04d0acf70b7"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-shore-v1-006-87198d35.mp3",
+      "bytes": 210764,
+      "sha256": "87198d35eae2e63db9d2db9c650b2c43998383a637d1f947c6d038e2e871d2b5"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-whales-v1-000-935157f5.mp3",
+      "bytes": 610604,
+      "sha256": "935157f5341c660334fa7d60624091d86538092b9534a21fafcf788a9363faee"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-whales-v1-001-c62338b4.mp3",
+      "bytes": 620684,
+      "sha256": "c62338b4f2201cf5fa8780f4b296bd2e3bf6de6dd937dc3eb8df2a2e336f3a9c"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-whales-v1-002-ba8e1671.mp3",
+      "bytes": 620684,
+      "sha256": "ba8e1671f4ec1501e7e5a90c89f45ea3757eb1da1c4dbfcc86807eb974bf02db"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-whales-v1-003-6fdd0621.mp3",
+      "bytes": 620684,
+      "sha256": "6fdd0621d7c45b6b351ec1652abbb567e19969f1f40bf4f16bca03b7f0c89b5f"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-whales-v1-004-9d28716d.mp3",
+      "bytes": 620684,
+      "sha256": "9d28716dc16a10de8cb31381c34a8dc8bdca02519c74141deab2a540af2bec6a"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-whales-v1-005-ba8e1671.mp3",
+      "bytes": 620684,
+      "sha256": "ba8e1671f4ec1501e7e5a90c89f45ea3757eb1da1c4dbfcc86807eb974bf02db"
+    },
+    {
+      "url": "pieces/pelagic-drift-endless/pelagic-whales-v1-006-756b4ce0.mp3",
+      "bytes": 210764,
+      "sha256": "756b4ce03d4ce0cc1e104ce82e34396e6798b573839f50b3f1015a7d622c58f9"
+    }
+  ],
+  "credits": [
+    "Recording pelagic-ocean-v1 by pulswelle (Freesound), https://freesound.org/s/352058/ (CC BY).",
+    "Recording pelagic-whales-v1 by raiden04 (Freesound), https://freesound.org/s/797762/ (CC BY)."
+  ]
+}
