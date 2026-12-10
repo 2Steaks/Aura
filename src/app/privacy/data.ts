@@ -8,7 +8,7 @@
 import type { ImportCheck } from '../../personalisation/index.ts';
 import { detectPlatform, type Platform } from '../settings-screen/background.ts';
 import type { AppServices } from '../services.ts';
-import { DEFAULT_UI_SETTINGS, readSettings, type UiSettings } from '../settings.ts';
+import type { UiSettings } from '../settings.ts';
 
 export interface ExportFile {
   readonly name: string;
@@ -29,13 +29,13 @@ export type FullCheck = ImportCheck & { readonly interfaceSettings?: UiSettings 
 
 /** Check a file without changing anything; the interface settings, if any, made safe. */
 export async function checkAll(
-  { personalisation, catalogue }: AppServices,
+  { personalisation, settings }: AppServices,
   text: string,
 ): Promise<FullCheck> {
   const check = await personalisation.checkImport(text);
   if (!check.ok) return check;
   const raw = (JSON.parse(text) as { interfaceSettings?: unknown }).interfaceSettings;
-  return raw === undefined ? check : { ...check, interfaceSettings: readSettings(raw, catalogue) };
+  return raw === undefined ? check : { ...check, interfaceSettings: settings.decode(raw) };
 }
 
 /** Replace everything with the file's, after the listener confirmed. */
@@ -55,7 +55,7 @@ export async function deleteAll({ audio, personalisation, settings }: AppService
   const mode = audio.getState().engine?.mode ?? settings.load().mode;
   // Settings back to the defaults first, so their write lands before the store is emptied:
   // afterwards nothing at all is kept, the defaults included.
-  settings.save(DEFAULT_UI_SETTINGS);
+  settings.save(settings.defaults);
   const bias = await personalisation.resetAll(mode);
   if (audio.getState().engine) audio.setPreferenceBias(bias);
 }

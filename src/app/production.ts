@@ -7,6 +7,8 @@ import { APP_VERSION } from './app-version.ts';
 import { createLiveEngineHost } from './liveEngine.ts';
 import { createPersonalisationHost } from './personalisation-host.ts';
 import type { AppServices } from './services.ts';
+import { createSettingsCodec } from './settings.ts';
+import { detectPlatform } from './settings-screen/background.ts';
 import { SOUNDSCAPE_CATALOGUE } from './soundscape-catalogue.ts';
 import { createStorageService, createStoreSettings } from './storage.ts';
 
@@ -21,7 +23,12 @@ export async function createProductionServices(): Promise<AppServices> {
   return {
     audio: createLiveEngineHost(SOUNDSCAPE_CATALOGUE),
     personalisation: createPersonalisationHost(() => Promise.resolve(personalisation)),
-    settings: await createStoreSettings(store, storage, undefined, SOUNDSCAPE_CATALOGUE),
+    settings: await createStoreSettings(
+      store,
+      storage,
+      undefined,
+      createSettingsCodec({ platform: detectPlatform(), catalogue: SOUNDSCAPE_CATALOGUE }),
+    ),
     now: () => Date.now(),
     storage,
     catalogue: SOUNDSCAPE_CATALOGUE,

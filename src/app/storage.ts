@@ -10,13 +10,12 @@ import {
   type StoreStatus,
 } from '../personalisation/index.ts';
 import {
-  DEFAULT_UI_SETTINGS,
-  readSettings,
+  createSettingsCodec,
   SETTINGS_KEY,
+  type SettingsCodec,
   type SettingsRepository,
   type UiSettings,
 } from './settings.ts';
-import { SOUNDSCAPE_CATALOGUE, type SoundscapeCatalogue } from './soundscape-catalogue.ts';
 
 export interface StorageService {
   status(): Promise<StoreStatus>;
@@ -76,18 +75,18 @@ export async function createStoreSettings(
   store: PersonalisationStore,
   storage: StorageService,
   legacy: Storage | null = legacyStorage(),
-  catalogue: SoundscapeCatalogue = SOUNDSCAPE_CATALOGUE,
+  codec: SettingsCodec = createSettingsCodec({ platform: 'desktop' }),
 ): Promise<SettingsRepository> {
-  let settings: UiSettings = DEFAULT_UI_SETTINGS;
+  let settings: UiSettings = codec.defaults;
   try {
     const stored = await store.preferences();
     if (stored !== undefined) {
-      settings = readSettings(stored, catalogue);
+      settings = codec.decode(stored);
     } else {
       const old = legacy?.getItem(SETTINGS_KEY) ?? null;
       if (old !== null) {
-        settings = readSettings(JSON.parse(old), catalogue);
-        await store.putPreferences(settings);
+        settings = codec.decode(JSON.parse(old));
+        await store.putPreferences(codec.encode(settings));
         legacy?.removeItem(SETTINGS_KEY);
       }
     }
@@ -96,14 +95,16 @@ export async function createStoreSettings(
   }
   const listeners = new Set<() => void>();
   const adopt = (next: UiSettings) => {
-    settings = readSettings(next, catalogue);
+    settings = codec.decode(next);
     for (const listener of listeners) listener();
   };
   return {
+    defaults: codec.defaults,
+    decode: codec.decode,
     load: () => settings,
     save(next) {
       adopt(next);
-      store.putPreferences(settings).catch((error: unknown) => storage.report(error));
+      store.putPreferences(codec.encode(settings)).catch((error: unknown) => storage.report(error));
     },
     adopt,
     subscribe(listener) {

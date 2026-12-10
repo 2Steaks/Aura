@@ -13,7 +13,7 @@ import {
   type MacroId,
   type ModeId,
 } from '../engine/index.ts';
-import { detectPlatform, type Platform } from './settings-screen/background.ts';
+import type { Platform } from './settings-screen/background.ts';
 import { SOUNDSCAPE_CATALOGUE, type SoundscapeCatalogue } from './soundscape-catalogue.ts';
 
 export type VisualisationSetting = 'full' | 'dim' | 'off';
@@ -96,8 +96,6 @@ export function defaultBatterySaver(platform: Platform): boolean {
   return platform !== 'desktop';
 }
 
-const platform: Platform = typeof navigator === 'undefined' ? 'desktop' : detectPlatform();
-
 export interface NatureSetting {
   readonly on: boolean;
   readonly x: number;
@@ -105,33 +103,73 @@ export interface NatureSetting {
   readonly level: number;
 }
 
-export const DEFAULT_UI_SETTINGS: UiSettings = {
-  mode: 'deep-focus',
-  soundscapes: {},
-  macros: {},
-  beat: {},
-  volume: 0.8,
-  colours: {},
-  depths: {},
-  pieceLayers: {},
-  // Off until the listener turns it on; then it opens on rain.
-  nature: { on: false, x: 0.5, y: 1, level: DEFAULT_NATURE_LEVEL },
-  sessionTimerVisible: true,
-  autoHideSeconds: 6,
-  visualisation: 'full',
-  reducedMotion: 'system',
-  sleepTimerMinutes: 45,
-  sleepFadeMinutes: 3,
-  keepAwake: false,
-  devicePolicy: 'pause',
-  batterySaver: defaultBatterySaver(platform),
-};
+/** The designed defaults for one platform: a phone starts with the battery saver on. */
+export function defaultUiSettings(platform: Platform): UiSettings {
+  return {
+    mode: 'deep-focus',
+    soundscapes: {},
+    macros: {},
+    beat: {},
+    volume: 0.8,
+    colours: {},
+    depths: {},
+    pieceLayers: {},
+    // Off until the listener turns it on; then it opens on rain.
+    nature: { on: false, x: 0.5, y: 1, level: DEFAULT_NATURE_LEVEL },
+    sessionTimerVisible: true,
+    autoHideSeconds: 6,
+    visualisation: 'full',
+    reducedMotion: 'system',
+    sleepTimerMinutes: 45,
+    sleepFadeMinutes: 3,
+    keepAwake: false,
+    devicePolicy: 'pause',
+    batterySaver: defaultBatterySaver(platform),
+  };
+}
+
+/**
+ * The deterministic defaults (desktop) for tests and any caller without a codec. Production
+ * builds a codec from `detectPlatform()` instead, so a phone starts with the battery saver on.
+ */
+export const DEFAULT_UI_SETTINGS: UiSettings = defaultUiSettings('desktop');
 
 export const AUTO_HIDE_SECONDS = { min: 3, max: 30 } as const;
 export const SLEEP_TIMER_MINUTES = { min: 5, max: 240 } as const;
 export const SLEEP_FADE_MINUTES = { min: 2, max: 5 } as const;
 
+/**
+ * The one description of the settings' stored form (architecture review): the defaults for a
+ * platform, and how anything stored becomes safe, typed settings. The platform is an input,
+ * never read from `navigator` at import time, so a phone and a test can be told apart.
+ */
+export interface SettingsCodec {
+  readonly defaults: UiSettings;
+  decode(stored: unknown): UiSettings;
+  encode(settings: UiSettings): UiSettings;
+}
+
+export function createSettingsCodec({
+  platform,
+  catalogue = SOUNDSCAPE_CATALOGUE,
+}: {
+  readonly platform: Platform;
+  readonly catalogue?: SoundscapeCatalogue;
+}): SettingsCodec {
+  const defaults = defaultUiSettings(platform);
+  return {
+    defaults,
+    decode: (stored) => decodeSettings(stored, defaults, catalogue),
+    // The stored form is the typed value today; the codec owns it if that ever changes.
+    encode: (settings) => settings,
+  };
+}
+
 export interface SettingsRepository {
+  /** The designed defaults for this device (used by "delete everything"). */
+  readonly defaults: UiSettings;
+  /** Anything stored, made safe, exactly as the codec says. */
+  decode(stored: unknown): UiSettings;
   /** The current settings: the same object until the next save, so React can subscribe. */
   load(): UiSettings;
   save(settings: UiSettings): void;
@@ -169,15 +207,23 @@ function chosenSoundscapes(
   return chosen;
 }
 
+/** Deprecated-free convenience for tests and legacy reads: desktop defaults, one decode. */
 export function readSettings(
   stored: unknown,
   catalogue: SoundscapeCatalogue = SOUNDSCAPE_CATALOGUE,
+): UiSettings {
+  return decodeSettings(stored, DEFAULT_UI_SETTINGS, catalogue);
+}
+
+function decodeSettings(
+  stored: unknown,
+  d: UiSettings,
+  catalogue: SoundscapeCatalogue,
 ): UiSettings {
   const raw = (typeof stored === 'object' && stored !== null ? stored : {}) as Record<
     string,
     unknown
   >;
-  const d = DEFAULT_UI_SETTINGS;
   const macros: Partial<Record<ModeId, Partial<Record<MacroId, number>>>> = {};
   const rawMacros = (typeof raw.macros === 'object' && raw.macros !== null ? raw.macros : {}) as
     Record<string, unknown> | undefined;
@@ -272,21 +318,23 @@ export function readSettings(
  * from memory, so `load` is cheap and stable between saves.
  */
 function createSettings(
+  codec: SettingsCodec,
   initial: UiSettings,
-  catalogue: SoundscapeCatalogue,
   persist: (settings: UiSettings) => void = () => {},
 ): SettingsRepository {
-  let settings = initial;
+  let settings = codec.decode(initial);
   const listeners = new Set<() => void>();
   const adopt = (next: UiSettings) => {
-    settings = readSettings(next, catalogue);
+    settings = codec.decode(next);
     for (const listener of listeners) listener();
   };
   return {
+    defaults: codec.defaults,
+    decode: codec.decode,
     load: () => settings,
     save(next) {
       adopt(next);
-      persist(settings);
+      persist(codec.encode(settings));
     },
     adopt,
     subscribe(listener) {
@@ -300,7 +348,9 @@ export function createMemorySettings(
   initial: Partial<UiSettings> = {},
   catalogue: SoundscapeCatalogue = SOUNDSCAPE_CATALOGUE,
 ): SettingsRepository {
-  return createSettings(readSettings({ ...DEFAULT_UI_SETTINGS, ...initial }, catalogue), catalogue);
+  // Tests are deterministic: desktop defaults unless a test passes an explicit repository.
+  const codec = createSettingsCodec({ platform: 'desktop', catalogue });
+  return createSettings(codec, { ...codec.defaults, ...initial });
 }
 
 /** Where versions before the Local Store kept these settings (carried over, then removed). */
