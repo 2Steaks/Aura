@@ -2,7 +2,9 @@
  * Wind (ADR 0021): moving air with gusts. Wind is never a steady noise: it is a slow, uneven
  * breath that rises into gusts and falls back, getting brighter and slightly hollower as it
  * rises (air moving faster past edges). One gust value drives everything, so body, howl and
- * air move as one wind rather than three noises.
+ * air move as one wind rather than three noises. Between gusts it really rests: the body's
+ * floor is low, the bases hold for longer, and the gusts stand clear of them (the owner heard
+ * the first design as too strong and constant, 2026-12-10).
  *
  *   brown noise → band-pass (body: 220 → 670 Hz as it gusts)          ─┐
  *   pink noise  → band-pass, Q 2.5 (howl: 380 → 940 Hz, only in gusts) ─┼─ summed → panner
@@ -19,25 +21,34 @@ import { createNoiseSource } from '../noise/noise-source.ts';
 import type { RandomSource } from '../random/random-source.ts';
 import { glideTo, seedFrom, type NatureSourceBuilder } from './source.ts';
 
-/** Calibrated so wind at full weight sits at the same loudness as the other sources. */
-const TRIM = 1.1;
+/**
+ * Wind sits deliberately below the shared nature level: the owner's listening on 2026-12-10
+ * asked for the constant bed to fall well back, and the gust peaks to soften with it. The bed
+ * is carried by long, slow swells instead of a constant floor.
+ */
+const TRIM = 1.8;
 
-const BREAKPOINT_SECONDS: readonly [number, number] = [1.5, 4.5];
-const BASE: readonly [number, number] = [0.2, 0.55];
-const BASE_HOLD_SECONDS: readonly [number, number] = [8, 20];
+const BREAKPOINT_SECONDS: readonly [number, number] = [2.5, 6];
+/** A gust holds longer than a resting point: a slow swell, then a long rest. */
+const GUST_HOLD_SECONDS: readonly [number, number] = [4, 9];
+/** The wind's resting level between gusts: low enough that the air can almost still. */
+const BASE: readonly [number, number] = [0.03, 0.28];
+const BASE_HOLD_SECONDS: readonly [number, number] = [15, 35];
 /** Chance that a breakpoint is a gust, and how far above the base it reaches. */
-const GUST_CHANCE = 0.3;
-const GUST_RISE: readonly [number, number] = [0.25, 0.45];
+const GUST_CHANCE = 0.22;
+const GUST_RISE: readonly [number, number] = [0.26, 0.44];
 /** How far the wind moves across the stereo field, at most. */
 const PAN_REACH = 0.35;
 
 /** What each part does at gust value `g`, 0–1. */
 const shape = {
-  bodyGain: (g: number) => 0.3 + 0.7 * g,
+  // The body is the constant part heard in the lulls, so it nearly leaves there; the steep
+  // curve keeps the gusts from getting harder as the bed drops.
+  bodyGain: (g: number) => 0.04 + 0.96 * g ** 1.4,
   bodyHz: (g: number) => 220 * 2 ** (1.6 * g),
-  howlGain: (g: number) => 0.14 * g * g,
+  howlGain: (g: number) => 0.08 * g * g,
   howlHz: (g: number) => 380 * 2 ** (1.3 * g),
-  airGain: (g: number) => 0.3 * g ** 1.5,
+  airGain: (g: number) => 0.26 * g ** 1.5,
 };
 
 interface Breakpoint {
@@ -52,8 +63,12 @@ function gustWalk(random: RandomSource, startAt: number): () => Breakpoint {
   let base = random.range(BASE[0], BASE[1]);
   let baseUntil = startAt + random.range(BASE_HOLD_SECONDS[0], BASE_HOLD_SECONDS[1]);
   let pan = random.range(-PAN_REACH, PAN_REACH) / 2;
+  let previousWasGust = false;
   return () => {
-    at += random.range(BREAKPOINT_SECONDS[0], BREAKPOINT_SECONDS[1]);
+    // A gust holds longer than a resting point, so the swells carry the wind's energy and the
+    // rests can be quiet without the whole source losing its level.
+    const gap = previousWasGust ? GUST_HOLD_SECONDS : BREAKPOINT_SECONDS;
+    at += random.range(gap[0], gap[1]);
     if (at >= baseUntil) {
       base = random.range(BASE[0], BASE[1]);
       baseUntil = at + random.range(BASE_HOLD_SECONDS[0], BASE_HOLD_SECONDS[1]);
@@ -63,6 +78,7 @@ function gustWalk(random: RandomSource, startAt: number): () => Breakpoint {
       1,
       gusting ? base + random.range(GUST_RISE[0], GUST_RISE[1]) : base + random.range(-0.08, 0.08),
     );
+    previousWasGust = gusting;
     // Gusts arrive from somewhere: the image leans further in a gust.
     pan = Math.max(
       -PAN_REACH,

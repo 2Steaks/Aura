@@ -2,7 +2,7 @@
 
 The honest state of the project. An area moves to **Verified** only with recorded evidence: named tests, a measurement, or a listening-log entry. "Implemented" means the code exists but hasn't been fully verified yet. The UI existing is never evidence.
 
-Last updated: 2026-12-10 (the architecture pass landed the listening controller, the personalisation session kernel, the settings codec and the manifest player's pure schedule; the Nature grid matches the owner's nine-cell design, labels and glyphs only; the bonfire's blind A/B asked for changes because its bed carries the recordist; recorded rain, brook, windy forest and birds have shipped; the phone Coloured-noise bed is in development until its phone check. Device and listening checks still pending, see `docs/known-limitations.md`).
+Last updated: 2026-12-10 (the architecture pass landed the listening controller, the personalisation session kernel, the settings codec and the manifest player's pure schedule; the Nature grid matches the owner's nine-cell design, labels and glyphs only; the wind is retuned to the owner's ear; the bonfire's blind A/B asked for changes because its bed carries the recordist; recorded rain, brook, windy forest and birds have shipped; the phone Coloured-noise bed is in development until its phone check. Device and listening checks still pending, see `docs/known-limitations.md`).
 
 ## Current milestone
 
@@ -36,6 +36,17 @@ glyphs. The first-run marker still opens on Rain, now middle right; a saved mark
 and re-points to whatever the new layout has there (no migration). Evidence: `npx vitest run
 src/engine/nature/grid.test.ts src/engine/nature/recorded-source.test.ts src/engine/nature.test.ts
 src/app/listening/nature-blender.test.tsx src/app/tokens.test.ts` and `npm run verify`.
+
+## Wind's constant bed sits back (2026-12-10)
+
+The owner heard the first retune as still too constant: `wind.ts` now rests well below its old
+floor (base 0.03–0.28, body 0.04 + 0.96·g^1.4), holds each gust 4–9 s against 2.5–6 s rests, and
+softens the peaks (air 0.26, howl 0.08). Wind is deliberately about 3 dB under the shared Nature
+level by the owner's ear (`WIND_LOUDNESS` in `nature.test.ts`); the drag test checks the blend
+transition while the source's own swells are held to the 3–14 dB movement bound. Measured solo,
+60 s: −25.3 LUFS, 11.6 dB movement, peak −9.9 dBFS (was −22.1 LUFS, 5.7 dB, −8.5 dBFS). The owner
+approved the render (`renders/nature-wind-seed-1.wav`). Evidence: `npx vitest run
+src/engine/nature.test.ts` (47 tests) and `npm run verify`.
 
 ## The listening controller owns what plays (2026-12-10)
 
@@ -168,7 +179,7 @@ Asked for on 2026-12-07: every Nature source a real, high-quality recording that
 | 03. Freesound access | Done (2026-12-07) | Key, client id and a 24 h token in `../aura-studio/.env`. |
 | 04. Rain | **Shipped** (2026-12-07); owner's blind A/B ab-011: recording 4/4; **lighter mix pending** | `nature-rain` rev 8 approved: three felix.blume Amazon takes and a heavier shower layer; 11.1 MB; synthesis deleted. The owner hears it as too heavy (2026-12-10); a lighter studio mix follows, not a gain cut. **Phone listen PENDING.** |
 | 06. Brook → Lake | **Shipped** (2026-12-07); owner's blind A/B ab-012: recording 4/4 | `nature-brook` rev 1 approved: five small streams; 29.5 MB; three CC BY credits in Settings; synthesis deleted. Shown as Lake; the recording is a brook, not still water. **Phone listen PENDING.** |
-| 07. Wind | **Stays synthesised** (owner, 2026-12-07); **retune pending** | Recorded draft lost the blind A/B ab-013 (synthesis 3 of 4; recording's comfort lower in all four, "a swarm of bees", likely the fast gust drift added to pass the movement test). The owner hears the synthesis as too strong and constant (2026-12-10); retune the base and holds, re-trim to −22 LUFS. See ticket 07. |
+| 07. Wind | **Stays synthesised** (owner, 2026-12-07); **retuned and approved** (2026-12-10) | Recorded draft lost the blind A/B ab-013 (synthesis 3 of 4; recording's comfort lower in all four, "a swarm of bees", likely the fast gust drift added to pass the movement test). The retune lowers the resting bed and carries the wind on long swells; it sits ~3 dB under the shared level by the owner's ear. See the section above and ticket 07. |
 | 08. Leaves (windy forest) | **Shipped** (2026-12-08); owner's blind A/B ab-014: recording 4/4 (5 against 1) | `nature-leaves` rev 3 approved: strong wind in a deciduous wood, played straight through, its own gusts only; 8.4 MB; synthesis deleted; shown as Leaves. **Follow-up:** a second long take to even out minute-to-minute loudness (5.4 dB); it reads as windy forest rather than leaf rustle. |
 | 11. Crickets → Night | Designed (2026-12-08); recordings downloaded and catalogued (2026-12-08) | Owls over quiet night air with very faint crickets (owner's choice). Both beds whole-file and all seven owl takes segmented, in `../aura-studio/assets/originals/` and its catalogue. Next: screen the owl phrases, then build the Night piece in aura-studio. See ticket 11. |
 | 05. Birds → Morning | **Shipped** (2026-12-09); owner's blind A/B ab-015: recording 4/4 | `nature-birds` rev 1 approved: a country-morning chorus (fs-341635) with blackbird, song thrush, robin and a 215 s wren trim, low-passed at 4 kHz for the Nature bus; 20.6 MB; synthesis deleted; import conformance clean. Shown as Morning. A thrush nightingale was deferred to rev 2 (MP3 crest drift). **Phone listen PENDING.** |

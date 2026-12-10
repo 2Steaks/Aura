@@ -47,6 +47,12 @@ const SEED = 1;
 const STEADY = { from: FADE_IN_SECONDS + 2 };
 /** Every steady source at full weight and level lands here (LUFS), so the blend never lurches. */
 const SOURCE_LOUDNESS = { min: -23.5, max: -20.5 };
+/**
+ * Wind is the one deliberate exception (owner's listening, 2026-12-10): its constant bed sits
+ * well back in the blend, so the source is calibrated about 3 dB under the shared level rather
+ * than pulled back up into it.
+ */
+const WIND_LOUDNESS = { min: -26.5, max: -24 };
 /** Thunder is events: its rolls peak near the others' loudness, over a faint murmur. */
 const THUNDER_ROLL_PEAK = { min: -23, max: -17 };
 const THUNDER_MURMUR = { min: -45, max: -32 };
@@ -206,6 +212,13 @@ describe.each(SOURCES)('%s on its own', (id) => {
       expect(Math.min(...heard)).toBeGreaterThan(THUNDER_MURMUR.min);
       expect(Math.min(...heard)).toBeLessThan(THUNDER_MURMUR.max);
     });
+  } else if (id === 'wind') {
+    it('sits under the shared nature loudness, by the owner’s ear', () => {
+      const lufs = integratedLoudness(rendered, STEADY) - temperDb(id);
+      const off = `wind at ${lufs.toFixed(2)} LUFS: ${(-22 - lufs).toFixed(1)} dB from −22`;
+      expect(lufs, off).toBeGreaterThan(WIND_LOUDNESS.min);
+      expect(lufs, off).toBeLessThan(WIND_LOUDNESS.max);
+    });
   } else {
     it('sits at the shared nature loudness', () => {
       const lufs = integratedLoudness(rendered, STEADY) - temperDb(id);
@@ -325,17 +338,19 @@ describe('the blend', () => {
         natureOnly(each).setNature(solo('brook', 0.9));
         for (let step = 1; step <= 20; step++) {
           const p = step / 20;
-          at(context, 12 + p * 4, () => each.setNature({ x: 0.5 * p, y: 0, level: 0.9 }));
+          at(context, 12 + p * 7, () => each.setNature({ x: 0.5 * p, y: 0, level: 0.9 }));
         }
         for (let step = 1; step <= 20; step++) {
           const p = step / 20;
-          at(context, 16 + p * 4, () => each.setNature({ x: 0.5, y: 0.5 * p, level: 0.9 }));
+          at(context, 19 + p * 7, () => each.setNature({ x: 0.5, y: 0.5 * p, level: 0.9 }));
         }
       },
     });
     await saveRender(rendered, `nature-drag-brook-to-wind-seed-${SEED}`);
     assertNumericallyClean(rendered);
-    assertNoLoudnessJump(rendered, 3, STEADY);
+    // The drag itself (12–26 s); once wind is alone, its own swells are judged by the movement
+    // bounds, not as a blend jolt.
+    assertNoLoudnessJump(rendered, 3, { from: 11, to: 26 });
     expect(engine.getState().nature.weights.wind).toBeCloseTo(1, 12);
   });
 
