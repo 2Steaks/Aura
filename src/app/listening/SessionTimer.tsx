@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { clockTime, duration } from '../format.ts';
 import { useServices } from '../services.ts';
-import type { Listened } from './session.ts';
+import type { Listened } from './controller.ts';
 import styles from './ListeningView.module.css';
 
 export function SessionTimer({ listened }: { readonly listened: Listened }) {

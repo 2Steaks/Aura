@@ -5,7 +5,7 @@
 import { useEffect } from 'react';
 import { CloseIcon } from '../components/icons.tsx';
 import { duration } from '../format.ts';
-import type { EndedSession } from './session.ts';
+import type { EndedSession } from './controller.ts';
 import styles from './RatingPrompt.module.css';
 
 /** The prompt leaves on its own after this long. */
