@@ -38,7 +38,7 @@ describe.skipIf(!SOURCE)('a Nature source, recorded and synthesised', () => {
       expect(natureRecordings()[id], `${id} has no imported nature-${id} piece`).toBeDefined();
       for (const recorded of [true, false]) {
         const context = offlineContext(SECONDS);
-        expect(await loadEngineWorklets(context)).toBe(true);
+        expect((await loadEngineWorklets(context)).all).toBe(true);
         const engine = createEngine({
           context,
           random: createRandomSource(seed),

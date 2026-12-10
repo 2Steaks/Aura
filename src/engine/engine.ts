@@ -47,9 +47,9 @@ import {
 } from './quality.ts';
 import { createRandomSource, randomSeed, type RandomSource } from './random/random-source.ts';
 import type { Soundscape, SoundscapeInput } from './soundscape/soundscape.ts';
-import { createSpaceStage, reverbWorkletAvailable } from './space/space-stage.ts';
+import { createSpaceStage } from './space/space-stage.ts';
+import { workletAvailable } from './worklet-availability.ts';
 import type { BeatSampleBank } from './pulse/beat-bank.ts';
-import { noiseWorkletAvailable } from './noise/noise-source.ts';
 import type { NatureBlend } from './nature/grid.ts';
 import type { NoiseBedBank } from './beds/player.ts';
 import type { NatureState } from './nature/nature-bus.ts';
@@ -429,7 +429,11 @@ export function createEngineWithDrive(
   let soundscape = selected.soundscape;
   const bus = createMasterBus(context, drive, soundscape);
   probe?.connect(bus.input);
-  const worklets = !disableWorklets && noiseWorkletAvailable(context);
+  // Each module's availability is its own (ADR 0008): a failed reverb module does not send the
+  // noise and Nature sources to their buffer fallbacks.
+  const noiseWorklets = !disableWorklets && workletAvailable(context, 'noise');
+  const natureWorklets = !disableWorklets && workletAvailable(context, 'nature');
+  const reverbWorklets = !disableWorklets && workletAvailable(context, 'reverb');
   const clock = createControlClock(context);
   const harmony = createHarmonicCentre(random.fork('harmony'), soundscape);
   const modulation = createModulationBank(context, random.fork('modulation'), clock, soundscape);
@@ -438,7 +442,7 @@ export function createEngineWithDrive(
     context,
     random.fork('space-stage'),
     soundscape.space,
-    !disableWorklets && reverbWorkletAvailable(context),
+    reverbWorklets,
   );
   const dry = new GainNode(context);
   // Dry mix and wet return meet in a fixed order (see mix.ts).
@@ -454,7 +458,7 @@ export function createEngineWithDrive(
     context,
     random,
     clock,
-    worklets,
+    worklets: natureWorklets,
     recordings: recordedNature,
   });
   extras.select(selected, modes[mode]?.natureTrimDb ?? {}, 0);
@@ -473,7 +477,7 @@ export function createEngineWithDrive(
       harmony,
       modulation,
       director,
-      worklets,
+      worklets: noiseWorklets,
       quality: () => QUALITY_LIMITS[tier],
       beatSamples: () => beatSamples,
       // Only the Preset that declares this bed may play it (ADR 0031).
@@ -823,7 +827,7 @@ export function createEngineWithDrive(
       const extraState = extras.state();
       return {
         playing,
-        worklets: worklets ? 'active' : 'fallback',
+        worklets: noiseWorklets ? 'active' : 'fallback',
         qualityTier: tier,
         reverb: space.reverbKind(),
         beatSamples: beatSamples ? 'recorded' : 'synthesised',

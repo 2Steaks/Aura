@@ -119,7 +119,7 @@ async function render(
   }: RenderOptions = {},
 ): Promise<{ rendered: AudioBuffer; engine: Engine }> {
   const context = offlineContext(seconds);
-  if (worklets) expect(await loadEngineWorklets(context)).toBe(true);
+  if (worklets) expect((await loadEngineWorklets(context)).all).toBe(true);
   const engine = createEngine({
     context,
     random: createRandomSource(seed),

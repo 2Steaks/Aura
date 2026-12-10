@@ -45,7 +45,9 @@ async function render(
   worklets = false,
 ): Promise<AudioBuffer> {
   const context = offlineContext(seconds);
-  if (worklets && !(await loadEngineWorklets(context))) throw new Error('worklets did not load');
+  if (worklets && !(await loadEngineWorklets(context)).all) {
+    throw new Error('worklets did not load');
+  }
   const engine = createEngine({ random: createRandomSource(SEED), ...options, context });
   setup(engine, context);
   engine.start();

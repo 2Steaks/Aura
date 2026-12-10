@@ -50,7 +50,7 @@ async function render(
   { loadWorklets = true, setup = noiseOnly, ...options }: RenderOptions = {},
 ): Promise<{ rendered: AudioBuffer; worklets: 'active' | 'fallback' }> {
   const context = offlineContext(seconds);
-  if (loadWorklets) expect(await loadEngineWorklets(context)).toBe(true);
+  if (loadWorklets) expect((await loadEngineWorklets(context)).all).toBe(true);
   const engine = createEngine({ context, random: createRandomSource(SEED), ...options });
   setup(engine);
   engine.start();

@@ -55,6 +55,25 @@ export function createGeneratedSource(
   return { output: source, lifetime: source, nodes: [] };
 }
 
+/**
+ * Whether the nature processor can be created on `context` (its module is loaded). Creates one
+ * processor and releases it at once, as the noise module's probe does.
+ */
+export function natureWorkletAvailable(context: BaseAudioContext): boolean {
+  try {
+    const probe = new AudioWorkletNode(context, NATURE_PROCESSOR_NAME, {
+      numberOfInputs: 0,
+      numberOfOutputs: 1,
+      outputChannelCount: [2],
+      processorOptions: { kind: 'crickets', seed: 1 } satisfies NatureProcessorOptions,
+    });
+    probe.port.postMessage('end');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** A seamlessly looping stereo buffer from the generator. */
 function recorded(context: BaseAudioContext, kind: GeneratorKind, seed: number): AudioBuffer {
   const rate = context.sampleRate;

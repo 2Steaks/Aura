@@ -52,7 +52,7 @@ function trim(rendered: AudioBuffer, from: number, seconds: number): AudioBuffer
 describe.runIf(inject('writeRenders'))('the Coloured noise bed', () => {
   it('renders 15 minutes of the reduced-tier Soundscape before the master', async () => {
     const context = offlineContext(RENDER_SECONDS);
-    expect(await loadEngineWorklets(context)).toBe(true);
+    expect((await loadEngineWorklets(context)).all).toBe(true);
     // The pre-master tap (test-only); volume 0 mutes the master's own output, so the tap is
     // the only sound that reaches the render.
     const engine = createEngineWithDrive(
