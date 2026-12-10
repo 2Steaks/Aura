@@ -8,6 +8,10 @@ Last updated: 2026-12-09 (Nature's birds shipped from recordings after the owner
 
 **M8: Final refinement (handoff 8)**: every ticket an agent can do is done; what remains needs a person (the listening pass and the device runs, ticket 15). See [Milestone M8](#milestone-m8-final-refinement-handoff-8) below and the [future roadmap](./roadmap.md#after-m8-future-roadmap).
 
+## One repository for the Local Store (2026-12-10)
+
+The IndexedDB store and the in-memory fallback each implemented the whole `PersonalisationStore` contract: sorting, the settings default, deleting a session or a Mode with its events, `deleteAll` and the import's atomic `replaceAll` were written twice, so a rule could drift between what the app saved and what the tests saw. `store.ts` now has one `createStore` repository over a small `StoreBacking` transaction interface; IndexedDB and memory provide only `all`/`get`/`add`/`put`/`delete`/`clear`, and every caller-facing rule lives in the repository. The same contract suite runs against both backings, including a real IndexedDB reopen, migrations, the closed-connection error and a failed atomic import. Evidence: `npx vitest run src/personalisation` (81 tests), typecheck and lint.
+
 ## The catalogue presents a category (2026-12-09)
 
 The view re-derived what to show from settings, the catalogue and the engine in two local helpers, and the lock screen had its own copy of the naming rule in `now-playing.ts`; both resolved the chosen Soundscape, its Scene name, its controls and its Colour control by hand. `SoundscapeCatalogue.presented()` now returns one presented record (Mode, chosen Preset or none, the title, controls and Colour), `chosen()` answers whether a stored id is still offered in its category, and `nowPlaying()` serves the lock screen. `now-playing.ts` and the view's helpers are deleted. Evidence: `npx vitest run src/app/soundscape-presentation.test.ts src/app/soundscape-catalogue.test.tsx` (6 tests) and the app suite.

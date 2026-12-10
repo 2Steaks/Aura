@@ -1,9 +1,10 @@
 /**
- * The Local Store (handoffs 4 and 6): the only code that touches IndexedDB. The port is small on
- * purpose: the profile is derived from the event log, so the store appends, reads and deletes;
- * it also keeps the interface's preferences, a schema and migration log, and reports its own
- * status. `openLocalStore` falls back to the in-memory implementation, with the same contract,
- * where IndexedDB is unavailable (some private windows), and says so in its status.
+ * The Local Store (handoffs 4 and 6): the only code that touches IndexedDB. The contract is
+ * implemented once (`createStore`); the two backings below only provide a transaction over
+ * named areas. That keeps the rules that matter — ordering, the settings default, deleting a
+ * session or a Mode with its events, and the all-or-nothing import — in one place, and leaves
+ * IndexedDB and memory to differ only in how they store bytes. `openLocalStore` falls back to
+ * memory where IndexedDB is unavailable (some private windows) and says so in its status.
  */
 import { isRetiredMode, withMovedPreset, type ModeId } from '../engine/index.ts';
 import {
@@ -143,16 +144,151 @@ export const DATABASE_NAME = 'aura-personalisation';
  * 6: the Creative Mode removed (ADR 0023), and its events, sessions and favourites with it.
  */
 export const DATABASE_VERSION = 7;
-const EVENTS = 'events';
-const SESSIONS = 'sessions';
-const FAVOURITES = 'favourites';
-const SETTINGS = 'settings';
+
+/** The areas the repository names; both backings provide the same six. */
+type Area = 'events' | 'sessions' | 'favourites' | 'settings' | 'preferences' | 'meta';
+const EVENTS: Area = 'events';
+const SESSIONS: Area = 'sessions';
+const FAVOURITES: Area = 'favourites';
+const SETTINGS: Area = 'settings';
 const SETTINGS_KEY = 'personalisation';
-const PREFERENCES = 'preferences';
+const PREFERENCES: Area = 'preferences';
 const PREFERENCES_KEY = 'interface';
-const META = 'meta';
+const META: Area = 'meta';
 const MIGRATIONS_KEY = 'migrations';
-const ALL_STORES = [EVENTS, SESSIONS, FAVOURITES, SETTINGS, PREFERENCES];
+const PERSONAL: readonly Area[] = [EVENTS, SESSIONS, FAVOURITES, SETTINGS];
+const ALL_STORES: readonly Area[] = [EVENTS, SESSIONS, FAVOURITES, SETTINGS, PREFERENCES];
+
+/**
+ * One transaction over named areas. A backing provides these primitives only; ordering, the
+ * settings default, cascading deletes and the import's all-or-nothing rule live in the
+ * repository below.
+ */
+interface StoreTransaction {
+  all<T>(area: Area): Promise<T[]>;
+  get<T>(area: Area, key: IDBValidKey): Promise<T | undefined>;
+  /**
+   * Insert, failing on a duplicate key; a new event without an id gets the next one. A write
+   * may complete synchronously (memory) or asynchronously (IndexedDB); the repository awaits
+   * either, and pagehide's fire-and-forget write still lands before it returns.
+   */
+  add(area: Area, value: unknown, key?: IDBValidKey): void | Promise<void>;
+  put(area: Area, value: unknown, key?: IDBValidKey): void | Promise<void>;
+  delete(area: Area, key: IDBValidKey): void | Promise<void>;
+  clear(area: Area): void | Promise<void>;
+}
+
+interface StoreBacking {
+  readonly implementation: 'indexeddb' | 'memory';
+  /** All of `work` commits together, or none of it does. */
+  transact<T>(
+    areas: readonly Area[],
+    mode: 'readonly' | 'readwrite',
+    work: (transaction: StoreTransaction) => Promise<T> | T,
+  ): Promise<T>;
+  status(): Promise<StoreStatus>;
+  requestPersistence(): Promise<boolean>;
+  close(): void;
+}
+
+/**
+ * The Local Store contract, implemented once. A backing only moves values in and out; every
+ * rule a caller relies on is here.
+ */
+function createStore(backing: StoreBacking): PersonalisationStore {
+  const read = <T>(area: Area, work: (transaction: StoreTransaction) => Promise<T> | T) =>
+    backing.transact([area], 'readonly', work);
+  const all = <T>(area: Area) => read(area, (transaction) => transaction.all<T>(area));
+  const write = <T>(
+    areas: readonly Area[],
+    work: (transaction: StoreTransaction) => Promise<T> | T,
+  ) => backing.transact(areas, 'readwrite', work);
+
+  return {
+    async append(event) {
+      await write([EVENTS], (transaction) => transaction.add(EVENTS, event));
+    },
+    async events() {
+      const events = await all<StoredEvent>(EVENTS);
+      return events.sort((a, b) => a.id - b.id);
+    },
+    async putSession(session) {
+      await write([SESSIONS], (transaction) => transaction.put(SESSIONS, session));
+    },
+    async sessions() {
+      const sessions = await all<SessionRecord>(SESSIONS);
+      return sessions.sort((a, b) => a.startedAt - b.startedAt);
+    },
+    async deleteSession(id) {
+      // One transaction over both stores: the session and its events go together or not at all.
+      await write([EVENTS, SESSIONS], async (transaction) => {
+        const events = await transaction.all<StoredEvent>(EVENTS);
+        for (const event of events) {
+          if (event.sessionId === id) await transaction.delete(EVENTS, event.id);
+        }
+        await transaction.delete(SESSIONS, id);
+      });
+    },
+    async putFavourite(favourite) {
+      await write([FAVOURITES], (transaction) => transaction.put(FAVOURITES, favourite));
+    },
+    async favourites() {
+      const favourites = await all<Favourite>(FAVOURITES);
+      return favourites.sort((a, b) => a.savedAt - b.savedAt);
+    },
+    async deleteFavourite(id) {
+      await write([FAVOURITES], (transaction) => transaction.delete(FAVOURITES, id));
+    },
+    async settings() {
+      const stored = await read(SETTINGS, (transaction) =>
+        transaction.get<PersonalisationSettings>(SETTINGS, SETTINGS_KEY),
+      );
+      return { ...DEFAULT_SETTINGS, ...stored };
+    },
+    async putSettings(settings) {
+      await write([SETTINGS], (transaction) => transaction.put(SETTINGS, settings, SETTINGS_KEY));
+    },
+    async deleteMode(mode) {
+      // One transaction: the Mode's events, sessions and favourites go together or not at all.
+      await write([EVENTS, SESSIONS, FAVOURITES], async (transaction) => {
+        for (const area of [EVENTS, SESSIONS, FAVOURITES] as const) {
+          const records = await transaction.all<{ mode: ModeId; id: IDBValidKey }>(area);
+          for (const record of records) {
+            if (record.mode === mode) await transaction.delete(area, record.id);
+          }
+        }
+      });
+    },
+    async deleteAll() {
+      await write(ALL_STORES, async (transaction) => {
+        for (const area of ALL_STORES) await transaction.clear(area);
+      });
+    },
+    async replaceAll(data) {
+      // One transaction over every personal store: a failed write (a duplicate id, a quota
+      // error) aborts it, and the data from before is untouched. Preferences are the
+      // interface's, and stay.
+      await write(PERSONAL, async (transaction) => {
+        for (const area of PERSONAL) await transaction.clear(area);
+        for (const event of data.events) await transaction.add(EVENTS, event);
+        for (const session of data.sessions) await transaction.add(SESSIONS, session);
+        for (const favourite of data.favourites) await transaction.add(FAVOURITES, favourite);
+        await transaction.put(SETTINGS, data.settings, SETTINGS_KEY);
+      });
+    },
+    preferences() {
+      return read(PREFERENCES, (transaction) => transaction.get(PREFERENCES, PREFERENCES_KEY));
+    },
+    async putPreferences(preferences) {
+      await write([PREFERENCES], (transaction) =>
+        transaction.put(PREFERENCES, preferences, PREFERENCES_KEY),
+      );
+    },
+    status: () => backing.status(),
+    requestPersistence: () => backing.requestPersistence(),
+    close: () => backing.close(),
+  };
+}
 
 /**
  * The schema's history, in order: each step takes the database from the version before to its
@@ -221,7 +357,96 @@ const transactionDone = (transaction: IDBTransaction) =>
       reject(transaction.error ?? new Error('IndexedDB transaction failed.'));
   });
 
-/** Open (creating if needed) the personalisation database. */
+/** The IndexedDB backing: requests inside one transaction, its failures typed. */
+function indexedDbBacking(db: IDBDatabase): StoreBacking {
+  let closed = false;
+  // Another tab upgrading the database: step aside at once, so it never waits on this one.
+  db.onversionchange = () => {
+    closed = true;
+    db.close();
+  };
+  const transaction = (names: readonly Area[], mode: IDBTransactionMode) => {
+    if (closed)
+      throw new StorageError('closed', 'AURA was updated in another tab; reload to save again.');
+    try {
+      return db.transaction([...names], mode);
+    } catch (error) {
+      throw storageError(error);
+    }
+  };
+  const transactionFor = (each: IDBTransaction): StoreTransaction => ({
+    all: <T>(area: Area) => request(each.objectStore(area).getAll() as IDBRequest<T[]>),
+    get: <T>(area: Area, key: IDBValidKey) =>
+      request(each.objectStore(area).get(key) as IDBRequest<T | undefined>),
+    add: (area, value, key) =>
+      request(
+        key === undefined
+          ? each.objectStore(area).add(value)
+          : each.objectStore(area).add(value, key),
+      ).then(() => undefined),
+    put: (area, value, key) =>
+      request(
+        key === undefined
+          ? each.objectStore(area).put(value)
+          : each.objectStore(area).put(value, key),
+      ).then(() => undefined),
+    delete: (area, key) => request(each.objectStore(area).delete(key)).then(() => undefined),
+    clear: (area) => request(each.objectStore(area).clear()).then(() => undefined),
+  });
+
+  return {
+    implementation: 'indexeddb',
+    async transact(areas, mode, work) {
+      const each = transaction(areas, mode);
+      const done = transactionDone(each);
+      try {
+        const result = await work(transactionFor(each));
+        await done;
+        return result;
+      } catch (error) {
+        try {
+          each.abort();
+        } catch {
+          // Already aborted or completed; the failure is the one to report.
+        }
+        await done.catch(() => undefined);
+        throw storageError(error);
+      }
+    },
+    async status() {
+      const migrations = (await readMeta()) ?? [];
+      return {
+        implementation: 'indexeddb',
+        schemaVersion: db.version,
+        migrations,
+        ...(await browserStatus()),
+      };
+    },
+    requestPersistence: askToPersist,
+    close() {
+      closed = true;
+      db.close();
+    },
+  };
+
+  async function readMeta(): Promise<MigrationRecord[] | undefined> {
+    const each = transaction([META], 'readonly');
+    try {
+      const result = request(
+        each.objectStore(META).get(MIGRATIONS_KEY) as IDBRequest<MigrationRecord[] | undefined>,
+      );
+      await transactionDone(each);
+      return await result;
+    } catch (error) {
+      throw storageError(error);
+    }
+  }
+}
+
+/**
+ * Open (creating if needed) the personalisation database. The repository above owns the
+ * contract; this function only opens the connection and applies the schema's migrations.
+ */
 export async function createIndexedDbStore(
   name: string = DATABASE_NAME,
   factory: IDBFactory = indexedDB,
@@ -251,240 +476,85 @@ export async function createIndexedDbStore(
   } catch (error) {
     throw storageError(error);
   }
-  let closed = false;
-  // Another tab upgrading the database: step aside at once, so it never waits on this one.
-  db.onversionchange = () => {
-    closed = true;
-    db.close();
-  };
-  const transaction = (names: string | string[], mode: IDBTransactionMode) => {
-    if (closed)
-      throw new StorageError('closed', 'AURA was updated in another tab; reload to save again.');
-    try {
-      return db.transaction(names, mode);
-    } catch (error) {
-      throw storageError(error);
-    }
-  };
-  const run = async <T>(
-    mode: IDBTransactionMode,
-    work: (store: IDBObjectStore) => IDBRequest<T>,
-    storeName: string = EVENTS,
-  ): Promise<T> => {
-    const each = transaction(storeName, mode);
-    try {
-      const result = request(work(each.objectStore(storeName)));
-      await transactionDone(each);
-      return await result;
-    } catch (error) {
-      throw storageError(error);
-    }
-  };
-  /** Several stores in one transaction, its failures typed. */
-  const atomically = async (
-    names: string[],
-    work: (each: IDBTransaction) => Promise<void> | void,
-  ) => {
-    const each = transaction(names, 'readwrite');
-    const done = transactionDone(each);
-    try {
-      await work(each);
-      await done;
-    } catch (error) {
-      throw storageError(error);
-    }
-  };
-  return {
-    async append(event) {
-      await run('readwrite', (store) => store.add(event));
-    },
-    async events() {
-      const all = await run('readonly', (store) => store.getAll() as IDBRequest<StoredEvent[]>);
-      return all.sort((a, b) => a.id - b.id);
-    },
-    async putSession(session) {
-      await run('readwrite', (store) => store.put(session), SESSIONS);
-    },
-    async sessions() {
-      const all = await run(
-        'readonly',
-        (store) => store.getAll() as IDBRequest<SessionRecord[]>,
-        SESSIONS,
-      );
-      return all.sort((a, b) => a.startedAt - b.startedAt);
-    },
-    async deleteSession(id) {
-      // One transaction over both stores: the session and its events go together or not at all.
-      await atomically([EVENTS, SESSIONS], async (each) => {
-        const events = each.objectStore(EVENTS);
-        const all = (await request(events.getAll())) as StoredEvent[];
-        for (const event of all) if (event.sessionId === id) events.delete(event.id);
-        each.objectStore(SESSIONS).delete(id);
-      });
-    },
-    async putFavourite(favourite) {
-      await run('readwrite', (store) => store.put(favourite), FAVOURITES);
-    },
-    async favourites() {
-      const all = await run(
-        'readonly',
-        (store) => store.getAll() as IDBRequest<Favourite[]>,
-        FAVOURITES,
-      );
-      return all.sort((a, b) => a.savedAt - b.savedAt);
-    },
-    async deleteFavourite(id) {
-      await run('readwrite', (store) => store.delete(id), FAVOURITES);
-    },
-    async settings() {
-      const stored = await run(
-        'readonly',
-        (store) => store.get(SETTINGS_KEY) as IDBRequest<PersonalisationSettings | undefined>,
-        SETTINGS,
-      );
-      return { ...DEFAULT_SETTINGS, ...stored };
-    },
-    async putSettings(settings) {
-      await run('readwrite', (store) => store.put(settings, SETTINGS_KEY), SETTINGS);
-    },
-    async deleteMode(mode) {
-      // One transaction: the Mode's events, sessions and favourites go together or not at all.
-      await atomically([EVENTS, SESSIONS, FAVOURITES], async (each) => {
-        for (const name of [EVENTS, SESSIONS, FAVOURITES]) {
-          const store = each.objectStore(name);
-          const all = (await request(store.getAll())) as { mode: ModeId; id: IDBValidKey }[];
-          for (const record of all) if (record.mode === mode) store.delete(record.id);
-        }
-      });
-    },
-    async deleteAll() {
-      await atomically(ALL_STORES, (each) => {
-        for (const name of ALL_STORES) each.objectStore(name).clear();
-      });
-    },
-    async replaceAll(data) {
-      // One transaction over every personal store: a failed write (a duplicate id, a quota
-      // error) aborts it, and the data from before is untouched. Preferences are the
-      // interface's, and stay.
-      const personal = [EVENTS, SESSIONS, FAVOURITES, SETTINGS];
-      await atomically(personal, (each) => {
-        for (const name of personal) each.objectStore(name).clear();
-        const events = each.objectStore(EVENTS);
-        for (const event of data.events) events.add(event);
-        const sessions = each.objectStore(SESSIONS);
-        for (const session of data.sessions) sessions.add(session);
-        const favourites = each.objectStore(FAVOURITES);
-        for (const favourite of data.favourites) favourites.add(favourite);
-        each.objectStore(SETTINGS).put(data.settings, SETTINGS_KEY);
-      });
-    },
-    async preferences() {
-      return run('readonly', (store) => store.get(PREFERENCES_KEY), PREFERENCES);
-    },
-    async putPreferences(preferences) {
-      await run('readwrite', (store) => store.put(preferences, PREFERENCES_KEY), PREFERENCES);
-    },
-    async status() {
-      const migrations =
-        (await run(
-          'readonly',
-          (store) => store.get(MIGRATIONS_KEY) as IDBRequest<MigrationRecord[] | undefined>,
-          META,
-        )) ?? [];
-      return {
-        implementation: 'indexeddb',
-        schemaVersion: db.version,
-        migrations,
-        ...(await browserStatus()),
-      };
-    },
-    requestPersistence: askToPersist,
-    close() {
-      closed = true;
-      db.close();
-    },
-  };
+  return createStore(indexedDbBacking(db));
+}
+
+/** One event's key: its own id, or the next number after the ones stored. */
+function nextEventId(events: ReadonlyMap<IDBValidKey, unknown>): number {
+  return Math.max(0, ...([...events.keys()] as number[])) + 1;
 }
 
 /**
- * An in-memory store with the same contract: for tests that need many events quickly, and the
- * app's fallback where IndexedDB is unavailable. Nothing outlives the page.
+ * The memory backing: for tests that need many events quickly, and the app's fallback where
+ * IndexedDB is unavailable. A write transaction works on a copy and commits it only on success,
+ * so the repository's all-or-nothing rules hold here too. Nothing outlives the page.
  */
-export function createMemoryStore(): PersonalisationStore {
-  let events: StoredEvent[] = [];
-  let sessions = new Map<string, SessionRecord>();
-  let favourites = new Map<string, Favourite>();
-  let settings: PersonalisationSettings | null = null;
-  let preferences: unknown = undefined;
-  let next = 1;
+function memoryBacking(): StoreBacking {
+  const areas = new Map<Area, Map<IDBValidKey, unknown>>(
+    [EVENTS, SESSIONS, FAVOURITES, SETTINGS, PREFERENCES, META].map((area) => [area, new Map()]),
+  );
+  const area = (name: Area) => {
+    const found = areas.get(name);
+    if (!found) throw new Error(`No memory area ${name}.`);
+    return found;
+  };
   return {
-    append(event) {
-      events.push({ ...event, id: next++ });
-      return Promise.resolve();
-    },
-    events() {
-      return Promise.resolve([...events]);
-    },
-    putSession(session) {
-      sessions.set(session.id, session);
-      return Promise.resolve();
-    },
-    sessions() {
-      return Promise.resolve([...sessions.values()].sort((a, b) => a.startedAt - b.startedAt));
-    },
-    deleteSession(id) {
-      events = events.filter((event) => event.sessionId !== id);
-      sessions.delete(id);
-      return Promise.resolve();
-    },
-    putFavourite(favourite) {
-      favourites.set(favourite.id, favourite);
-      return Promise.resolve();
-    },
-    favourites() {
-      return Promise.resolve([...favourites.values()].sort((a, b) => a.savedAt - b.savedAt));
-    },
-    deleteFavourite(id) {
-      favourites.delete(id);
-      return Promise.resolve();
-    },
-    settings() {
-      return Promise.resolve({ ...DEFAULT_SETTINGS, ...settings });
-    },
-    putSettings(next) {
-      settings = next;
-      return Promise.resolve();
-    },
-    deleteMode(mode) {
-      events = events.filter((event) => event.mode !== mode);
-      sessions = new Map([...sessions].filter(([, session]) => session.mode !== mode));
-      favourites = new Map([...favourites].filter(([, favourite]) => favourite.mode !== mode));
-      return Promise.resolve();
-    },
-    deleteAll() {
-      events = [];
-      sessions = new Map();
-      favourites = new Map();
-      settings = null;
-      preferences = undefined;
-      return Promise.resolve();
-    },
-    replaceAll(data) {
-      const ids = new Set(data.events.map(({ id }) => id));
-      if (ids.size !== data.events.length) {
-        return Promise.reject(new Error('Duplicate event ids: nothing was changed.'));
+    implementation: 'memory',
+    transact(names, mode, work) {
+      const working = new Map<Area, Map<IDBValidKey, unknown>>();
+      for (const name of names) working.set(name, new Map(area(name)));
+      const copy = (name: Area) => {
+        const found = working.get(name);
+        if (!found) throw new Error(`Area ${name} is not in this transaction.`);
+        return found;
+      };
+      const keyOf = (name: Area, value: unknown): IDBValidKey => {
+        if (name === EVENTS) {
+          const id = (value as { id?: unknown }).id;
+          return typeof id === 'number' ? id : nextEventId(copy(EVENTS));
+        }
+        const id = (value as { id?: unknown }).id;
+        if (typeof id !== 'string') throw new Error(`${name} record has no id.`);
+        return id;
+      };
+      const transaction: StoreTransaction = {
+        all: <T>(name: Area) => Promise.resolve([...copy(name).values()] as T[]),
+        get: <T>(name: Area, key: IDBValidKey) =>
+          Promise.resolve(copy(name).get(key) as T | undefined),
+        add: (name, value, key) => {
+          const id = key ?? keyOf(name, value);
+          if (copy(name).has(id)) throw new Error(`Duplicate key ${String(id)} in ${name}.`);
+          const stored =
+            name === EVENTS && (value as { id?: unknown }).id === undefined
+              ? { ...(value as object), id }
+              : value;
+          copy(name).set(id, stored);
+        },
+        put: (name, value, key) => {
+          copy(name).set(key ?? keyOf(name, value), value);
+        },
+        delete: (name, key) => {
+          copy(name).delete(key);
+        },
+        clear: (name) => {
+          copy(name).clear();
+        },
+      };
+      // A write-only job (a session, a preference) commits before this call returns, so a
+      // pagehide handler's un-awaited save is never lost to a microtask; a job that reads and
+      // writes commits when its promise settles.
+      const result = work(transaction);
+      const commit = () => {
+        if (mode === 'readwrite') for (const name of names) areas.set(name, copy(name));
+      };
+      if (result instanceof Promise) {
+        return result.then((value) => {
+          commit();
+          return value;
+        });
       }
-      events = [...data.events].sort((a, b) => a.id - b.id);
-      sessions = new Map(data.sessions.map((session) => [session.id, session]));
-      favourites = new Map(data.favourites.map((favourite) => [favourite.id, favourite]));
-      settings = data.settings;
-      next = Math.max(0, ...data.events.map(({ id }) => id)) + 1;
-      return Promise.resolve();
-    },
-    preferences: () => Promise.resolve(preferences),
-    putPreferences(next) {
-      preferences = next;
-      return Promise.resolve();
+      commit();
+      return Promise.resolve(result);
     },
     status: () =>
       Promise.resolve({
@@ -497,6 +567,11 @@ export function createMemoryStore(): PersonalisationStore {
     requestPersistence: () => Promise.resolve(false),
     close() {},
   };
+}
+
+/** An in-memory store with the same contract as IndexedDB, through the same repository. */
+export function createMemoryStore(): PersonalisationStore {
+  return createStore(memoryBacking());
 }
 
 /**

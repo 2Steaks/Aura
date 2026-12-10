@@ -197,8 +197,10 @@ export function createPersonalisationHost(
       pending = null;
       if (!session) return null;
       const { id } = session;
-      session = null;
+      // Clear the live session only once its record is durable: a pagehide save must be in the
+      // store before `sessionId()` says there is nothing playing, or history can miss the end.
       await (await facade()).endSession(id, reason, snapshot, at);
+      if (session?.id === id) session = null;
       return id;
     },
     async touchSession() {
