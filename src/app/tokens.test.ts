@@ -8,6 +8,7 @@ import './styles/global.css';
 import { PRESETS } from '../engine/index.ts';
 import { SOUNDSCAPE_ICON_NAMES } from './components/soundscape-icons.ts';
 import { CLAIM_WORDS, DEVICE_CHANGED_COPY, MODE_COPY, PROBLEM_COPY } from './copy.ts';
+import { NATURE_ICONS } from './listening/nature.ts';
 
 const AA_BODY = 4.5;
 
@@ -89,6 +90,12 @@ describe('Soundscape icons', () => {
   it('names only icons the app draws', () => {
     for (const preset of PRESETS) {
       if (preset.icon) expect(SOUNDSCAPE_ICON_NAMES, preset.id).toContain(preset.icon);
+    }
+  });
+
+  it('gives every Nature cell a glyph the app draws', () => {
+    for (const glyph of Object.values(NATURE_ICONS)) {
+      expect(SOUNDSCAPE_ICON_NAMES).toContain(glyph);
     }
   });
 });

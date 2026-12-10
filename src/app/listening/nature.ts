@@ -1,6 +1,6 @@
 /**
  * The Nature blender's app side (ADR 0021): the saved setting as the engine's blend, the words
- * for each source, and how a blend is described to a screen reader.
+ * and glyphs for each source, and how a blend is described to a screen reader.
  */
 import {
   NATURE_SOURCES,
@@ -11,16 +11,31 @@ import {
 import type { NatureSetting } from '../settings.ts';
 
 export const NATURE_NAMES: Readonly<Record<NatureSourceId, string>> = {
-  birds: 'Birds',
-  brook: 'Brook',
-  rain: 'Rain',
-  // The id stays `leaves`; since 2026-12-08 the cell is a windy forest, recorded (ADR 0029).
-  leaves: 'Windy forest',
+  brook: 'Lake',
+  leaves: 'Leaves',
+  birds: 'Morning',
+  bonfire: 'Fire',
   wind: 'Wind',
+  rain: 'Rain',
+  crickets: 'Night',
   thunder: 'Thunder',
-  bonfire: 'Bonfire',
-  crickets: 'Crickets',
-  waves: 'Waves',
+  waves: 'Ocean',
+};
+
+/**
+ * The glyph each cell draws. The ids stay tied to their recordings and synthesis, so the owner's
+ * product words do not always name the sound the id was built for (Lake is the brook recording).
+ */
+export const NATURE_ICONS: Readonly<Record<NatureSourceId, string>> = {
+  brook: 'lake',
+  leaves: 'leaves',
+  birds: 'sun',
+  bonfire: 'bonfire',
+  wind: 'wind',
+  rain: 'rain',
+  crickets: 'moon',
+  thunder: 'thunder',
+  waves: 'waves',
 };
 
 /** The saved setting as the engine takes it: null while off. */

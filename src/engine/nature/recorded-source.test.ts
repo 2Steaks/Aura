@@ -16,7 +16,7 @@ import { createNatureBus } from './nature-bus.ts';
 import { naturePieceId, natureRecordings } from './recordings.ts';
 import { SYNTHESISED_NATURE_SOURCES } from './sources.ts';
 
-const RAIN = { x: 0.5, y: 1, level: 1 };
+const RAIN = { x: 1, y: 0.5, level: 1 };
 const WAVES = { x: 1, y: 1, level: 1 };
 
 function setup(seconds: number) {
@@ -81,8 +81,8 @@ describe('a recorded Nature source', () => {
     bus.start();
     for (let step = 1; step <= 40; step += 1) {
       const p = step / 40;
-      // Wind (smooth noise; the fire's pops would read as clicks) down to rain and back.
-      at(c, 8 + p * 16, () => bus.set({ x: 0.5, y: p < 0.5 ? 0.5 + p : 1.5 - p, level: 1 }, false));
+      // Wind (smooth noise; the fire's pops would read as clicks) across to rain and back.
+      at(c, 8 + p * 16, () => bus.set({ x: p < 0.5 ? 0.5 + p : 1.5 - p, y: 0.5, level: 1 }, false));
     }
     const rendered = await c.startRendering();
     assertNoClicks(rendered, undefined, { from: 4 });

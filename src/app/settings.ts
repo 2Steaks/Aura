@@ -114,8 +114,8 @@ export const DEFAULT_UI_SETTINGS: UiSettings = {
   colours: {},
   depths: {},
   pieceLayers: {},
-  // Off until the listener turns it on; then it opens on rain.
-  nature: { on: false, x: 0.5, y: 1, level: DEFAULT_NATURE_LEVEL },
+  // Off until the listener turns it on; then it opens on rain (middle right).
+  nature: { on: false, x: 1, y: 0.5, level: DEFAULT_NATURE_LEVEL },
   sessionTimerVisible: true,
   autoHideSeconds: 6,
   visualisation: 'full',

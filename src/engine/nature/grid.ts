@@ -4,27 +4,28 @@
  * those four blend on equal-power curves (bilinear weights, square-rooted), so the blend keeps
  * a constant power as the marker moves.
  *
- * The layout is designed so that each 2×2 cell is a believable place:
+ * The layout is the owner's design (2026-12-10); each 2×2 cell is a believable place:
  *
- *   Birds     Brook     Crickets    top left:     daytime woodland
- *   Leaves    Wind      Thunder     top right:    a summer night by the stream, a storm far off
- *   Bonfire   Rain      Waves       bottom left:  a camp in the rain
+ *   Lake      Leaves    Morning     top left:     a lakeside camp in a breeze
+ *   Fire      Wind      Rain        top right:    a woodland morning in the rain
+ *   Night     Thunder   Ocean       bottom left:  a fire on a windy night, thunder far off
  *                                   bottom right: a coast in a storm
  *
  * Wind sits in the centre because it blends with everything and belongs to all four cells.
- * Rain and crickets swapped places on 2026-12-07 (the owner's call).
+ * The ids keep the sounds they were built for; the listener sees the product labels in
+ * `NATURE_NAMES` (brook is Lake, birds is Morning, crickets is Night, waves is Ocean).
  */
 import type { Range } from '../range.ts';
 
 export const NATURE_SOURCES = [
-  'birds',
   'brook',
-  'crickets',
   'leaves',
-  'wind',
-  'thunder',
+  'birds',
   'bonfire',
+  'wind',
   'rain',
+  'crickets',
+  'thunder',
   'waves',
 ] as const;
 
@@ -32,9 +33,9 @@ export type NatureSourceId = (typeof NATURE_SOURCES)[number];
 
 /** The grid in rows, top to bottom; `NATURE_SOURCES` is the same order read row by row. */
 export const NATURE_GRID: readonly (readonly NatureSourceId[])[] = [
-  ['birds', 'brook', 'crickets'],
-  ['leaves', 'wind', 'thunder'],
-  ['bonfire', 'rain', 'waves'],
+  ['brook', 'leaves', 'birds'],
+  ['bonfire', 'wind', 'rain'],
+  ['crickets', 'thunder', 'waves'],
 ];
 
 /**

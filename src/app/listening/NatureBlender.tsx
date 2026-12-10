@@ -15,7 +15,7 @@ import { NatureIcon } from '../components/icons.tsx';
 import { clamp01, usePadDrag } from '../components/pad-drag.ts';
 import { useServices, useUiSettings } from '../services.ts';
 import type { NatureSetting } from '../settings.ts';
-import { describeBlend, NATURE_NAMES, natureBlend } from './nature.ts';
+import { describeBlend, NATURE_ICONS, NATURE_NAMES, natureBlend } from './nature.ts';
 import { rememberNature } from '../control-state.ts';
 import styles from './NatureBlender.module.css';
 
@@ -95,7 +95,7 @@ export function NatureBlender() {
                   if (event.detail === 0) apply({ ...saved, x: c / 2, y: r / 2 });
                 }}
               >
-                <NatureIcon source={source} className={styles.icon} />
+                <NatureIcon source={NATURE_ICONS[source]} className={styles.icon} />
                 <span className={styles.name}>{NATURE_NAMES[source]}</span>
               </button>
             );

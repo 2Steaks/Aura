@@ -862,7 +862,7 @@ function naturePreset(gainDb: number): ModePreset {
         title: 'Nature',
         icon: 'forest',
         description:
-          'Outdoor sounds alone, no music: drag the marker across birds, a brook, rain, wind, fire, crickets and the sea to blend them.',
+          'Outdoor sounds alone, no music: drag the marker across a lake, leaves, morning birds, fire, wind, rain, night, thunder and the ocean to blend them.',
         nature: { mix: { rain: 1 }, level: 1 },
         gainDb,
       },

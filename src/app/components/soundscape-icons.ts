@@ -1,7 +1,7 @@
 /**
  * The icons a Soundscape may name (ADR 0024), as path data on the app's 24-unit grid, stroked in
  * currentColor. Plain data, no JSX, so the soundscape tool (`tools/soundscapes/`) can check a
- * name exists. The nine Nature sources draw the blender's grid too.
+ * name exists. The Nature blender maps each source to one of these glyphs (`NATURE_ICONS`).
  */
 export const SOUNDSCAPE_ICONS: Readonly<Record<string, readonly string[]>> = {
   birds: [
@@ -14,6 +14,7 @@ export const SOUNDSCAPE_ICONS: Readonly<Record<string, readonly string[]>> = {
     'M17 7.5h.01',
     'M6 18.5h.01',
   ],
+  lake: ['M3 8.5h18', 'M6.5 12.5h2', 'M10 16h2.8', 'M14 19.5h3.6'],
   rain: [
     'M7.5 13.5a3.75 3.75 0 0 1 .3-7.5 5 5 0 0 1 9.4 1.4 3 3 0 0 1-.4 6.1Z',
     'M8.5 16.5 7.5 19',
