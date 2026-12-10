@@ -35,7 +35,15 @@ import { butterworth, type IirCoefficients, lowpassFor, shelf, tilt } from './fi
 import { CHUNK_JOIN_SECONDS, chunkShiftFrames, type RecordingFetch } from '../recorded/chunk.ts';
 import { segmentEnvelope } from './curves.ts';
 import type { PieceFile, PieceRecording } from './piece-package.ts';
-import type { EventLayer, PieceEvent } from './timeline.ts';
+import type { PieceEvent } from './timeline.ts';
+import {
+  eventDelaySeconds,
+  eventPan,
+  eventPlan,
+  gainRampPoints,
+  movingAzimuth,
+  segmentFades,
+} from './schedule.ts';
 import {
   type CatalogueAsset,
   type Manifest,
@@ -161,8 +169,6 @@ const PREPARE_AHEAD_SECONDS = 20;
 const START_DELAY_SECONDS = 0.1;
 /** A segment that has to start partway (its recording arrived late) fades in over this. */
 const LATE_ENTRY_SECONDS = 1;
-/** The gain curve and drift are scheduled as ramps between points this far apart. */
-export const AUTOMATION_STEP_SECONDS = 0.25;
 /** Points per fade curve (10 s): far finer than the ear can follow. */
 const FADE_POINTS = 512;
 
@@ -236,24 +242,10 @@ interface Run {
   ending: boolean;
 }
 
-/** What each scheduled gain was, for tests: the layer, its piece time and its dB. */
-export interface ScheduledGain {
-  readonly layerId: string;
-  readonly pieceTime: number;
-  readonly db: number;
-}
-
-/** Internal seams for tests; the engine passes none. */
-export interface ManifestPlayerOptions {
-  /** Hear each gain the player schedules, with the piece time it belongs to. */
-  readonly onScheduledGain?: (event: ScheduledGain) => void;
-}
-
 export function createManifestPlayer(
   context: BaseAudioContext,
   random: RandomSource,
   clock: ControlClock,
-  options: ManifestPlayerOptions = {},
 ): ManifestPlayer {
   const output = new GainNode(context);
   let piece: Piece | null = null;
@@ -438,9 +430,8 @@ export function createManifestPlayer(
       return;
     }
     const late = startAt > r.originContext + 1e-6 && into > 0;
-    const fadeIn =
-      i === 0 ? 'none' : decisions.sequentialContiguous(lid, i) ? 'squared' : 'equal-power';
-    const fadeOut = decisions.sequentialContiguous(lid, i + 1) ? 'squared' : 'equal-power';
+    const fades = segmentFades(decisions, lid, i);
+    const { in: fadeIn, out: fadeOut } = fades;
     for (const { buffer, offsetSeconds, gain, bytes } of slices) {
       const source = new AudioBufferSourceNode(context, { buffer });
       const env = new GainNode(context, { gain: 0 });
@@ -590,14 +581,13 @@ export function createManifestPlayer(
     parts: readonly { buffer: AudioBuffer; level: number }[],
   ): void {
     if (!decisions) return;
-    const at = r.originContext + (e.onset_s - r.originPiece);
+    const layer = rl.layer as { id: string; timing?: { fade_in_s?: number } };
+    const plan = eventPlan(decisions, layer, e);
+    const at = r.originContext + (plan.onset - r.originPiece);
     if (at < context.currentTime + 0.01) return; // too late to start whole: skipped
-    const layer = rl.layer as EventLayer & { timing?: { fade_in_s?: number } };
-    const automation = decisions.automation.get(layer.id)?.gain_db;
-    const curve = decisions.gainDb(layer.id, e.onset_s) - (automation?.base ?? 0);
-    const level = 10 ** ((e.gain_db + curve) / 20);
-    const rate = e.pitch_ratio * (Math.abs(e.stretch - 1) > 1e-3 ? 1 / e.stretch : 1);
-    const fade = layer.timing?.fade_in_s ?? 0;
+    const level = 10 ** (plan.gainDb / 20);
+    const rate = plan.rate;
+    const fade = plan.fadeInSeconds;
     const cr = context.sampleRate;
     for (const part of parts) {
       const duration = part.buffer.duration / rate;
@@ -607,7 +597,7 @@ export function createManifestPlayer(
       });
       const nodes: AudioNode[] = [source];
       let tail: AudioNode = source;
-      const lowpass = e.lowpass_hz !== null ? lowpassFor(e.lowpass_hz, cr) : null;
+      const lowpass = plan.lowpassHz !== null ? lowpassFor(plan.lowpassHz, cr) : null;
       if (lowpass) {
         const filter = iir(context, lowpass);
         tail = tail.connect(filter);
@@ -627,34 +617,31 @@ export function createManifestPlayer(
       const right = new GainNode(context, { gain: 0 });
       const merger = new ChannelMergerNode(context, { numberOfInputs: 2 });
       nodes.push(left, right, merger);
-      const pan = (az: number) => {
-        const p = Math.sin((az * Math.PI) / 180);
-        const th = ((p + 1) * Math.PI) / 4;
-        return { l: Math.cos(th), r: Math.sin(th), p };
-      };
       let out: AudioNode = merger;
-      if (e.speed_deg_per_s) {
+      if (plan.speedDegPerS) {
         const points = Math.max(2, Math.ceil(duration * 100));
-        const az = (t: number) =>
-          ((((e.azimuth_deg + e.speed_deg_per_s * t + 180) % 360) + 360) % 360) - 180;
         const ls = new Float32Array(points);
         const rs = new Float32Array(points);
         for (let k = 0; k < points; k += 1) {
-          const g = pan(az((duration * k) / (points - 1)));
-          ls[k] = g.l;
-          rs[k] = g.r;
+          const g = eventPan(
+            movingAzimuth(plan.azimuthDeg, plan.speedDegPerS, (duration * k) / (points - 1)),
+          );
+          ls[k] = g.left;
+          rs[k] = g.right;
         }
         left.gain.setValueCurveAtTime(ls, at, duration);
         right.gain.setValueCurveAtTime(rs, at, duration);
         gain.connect(left).connect(merger, 0, 0);
         gain.connect(right).connect(merger, 0, 1);
       } else {
-        const g = pan(e.azimuth_deg);
-        left.gain.value = g.l;
-        right.gain.value = g.r;
-        const d = Math.round(Math.abs(g.p) * 0.00063 * cr);
+        const g = eventPan(plan.azimuthDeg);
+        left.gain.value = g.left;
+        right.gain.value = g.right;
+        const delaySeconds = eventDelaySeconds(g.p, cr);
         const delay =
-          d > 0 ? new DelayNode(context, { delayTime: d / cr, maxDelayTime: 0.01 }) : null;
+          delaySeconds > 0
+            ? new DelayNode(context, { delayTime: delaySeconds, maxDelayTime: 0.01 })
+            : null;
         const far = g.p > 0 ? left : right;
         gain.connect(left);
         gain.connect(right);
@@ -666,12 +653,8 @@ export function createManifestPlayer(
           left.connect(merger, 0, 0);
           right.connect(merger, 0, 1);
         }
-        const rear = Math.max(
-          0,
-          (Math.abs(((((e.azimuth_deg + 180) % 360) + 360) % 360) - 180) - 90) / 90,
-        );
-        if (rear > 0) {
-          const shelfNode = iir(context, shelf('highshelf', 3500, -4 * rear, 0.6, cr));
+        if (g.rear > 0) {
+          const shelfNode = iir(context, shelf('highshelf', 3500, -4 * g.rear, 0.6, cr));
           out = merger.connect(shelfNode);
           nodes.push(shelfNode);
         }
@@ -687,14 +670,6 @@ export function createManifestPlayer(
       };
     }
     rl.segments += 1;
-  }
-
-  /** The layer's gain in dB at piece time `t`: its automation plus drift (one ported curve). */
-  function layerGainDb(rl: RunLayer, t: number): number {
-    if (!decisions) return 0;
-    const db = decisions.layerGainDb(rl.layer.id, t, rl.driftPoints);
-    options.onScheduledGain?.({ layerId: rl.layer.id, pieceTime: t, db });
-    return db;
   }
 
   /** Keep a run's gain curves scheduled to the horizon and its slices prepared ahead. */
@@ -736,16 +711,28 @@ export function createManifestPlayer(
         continue;
       }
       // the gain curve, as ramps on a fixed grid of the run's clock
+      if (!decisions) continue;
       const param = rl.automation.gain;
       if (rl.automatedUntil < 0) {
         const t0 = Math.max(now, r.originContext);
-        param.setValueAtTime(10 ** (layerGainDb(rl, pieceTime(r, t0)) / 20), t0);
+        const t0Piece = pieceTime(r, t0);
+        param.setValueAtTime(
+          10 ** (decisions.layerGainDb(rl.layer.id, t0Piece, rl.driftPoints) / 20),
+          t0,
+        );
         rl.automatedUntil = t0;
       }
-      while (rl.automatedUntil < until) {
-        rl.automatedUntil += AUTOMATION_STEP_SECONDS;
-        const t = rl.automatedUntil;
-        param.linearRampToValueAtTime(10 ** (layerGainDb(rl, pieceTime(r, t)) / 20), t);
+      const origin = { context: r.originContext, piece: r.originPiece };
+      for (const point of gainRampPoints(
+        decisions,
+        rl.layer.id,
+        origin,
+        rl.automatedUntil,
+        until,
+        rl.driftPoints,
+      )) {
+        rl.automatedUntil = point.contextTime;
+        param.linearRampToValueAtTime(10 ** (point.db / 20), point.contextTime);
       }
       const from = pieceTime(r, Math.max(now, r.originContext));
       for (const i of segmentRange(from, pieceTime(r, now + PREPARE_AHEAD_SECONDS))) {
