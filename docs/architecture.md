@@ -444,7 +444,7 @@ Deferred on purpose, to the phase that has the information:
 
 As shipped (handoffs 5–8).
 
-**Composition root.** `src/main.tsx` builds the production services (`src/app/production.ts`) and renders `<App services>`. `AppServices` is the app's only route to the outside world: `audio` (the Audio Lifecycle controller), `personalisation` (a host over the model and its store), `settings` (the interface settings repository), `storage` (Local Store status, problems and persistence requests) and `now` (the clock). Tests pass stand-ins for each (`src/app/testing/test-services.ts`), so the whole app runs in a component test with a controlled clock and a recording engine over a real, unrendered `OfflineAudioContext`.
+**Composition root.** `src/main.tsx` builds the production services (`src/app/production.ts`) and renders `<App services>`. `AppServices` is the app's only route to the outside world: `audio` (the Audio Lifecycle controller), `personalisation` (a host over the model and its store), `settings` (the interface settings repository, decoding through its codec), `storage` (Local Store status, problems and persistence requests), `catalogue` (the Preset list and the Soundscapes offered) and `now` (the clock). Tests pass stand-ins for each (`src/app/testing/test-services.ts`), so the whole app runs in a component test with a controlled clock and a recording engine over a real, unrendered `OfflineAudioContext`.
 
 **The Audio Lifecycle controller** (`src/app/engine-host.ts`, [GLOSSARY](../GLOSSARY.md)). It owns the live `AudioContext` and engine and presents one **Playback state** to the interface (`idle`, `starting`, `playing`, `pausing`, `paused`, `interrupted`, `device-changed`, `unavailable`) with a typed problem. It:
 
@@ -456,7 +456,7 @@ As shipped (handoffs 5–8).
 - keeps the sleep timer's deadline on the wall clock as well, so a timer that ran out while the page was frozen still ends the session on time;
 - takes platform signals (`src/app/platform-signals.ts`): output-device changes (pause by default, ADR 0016), Media Session actions from the lock screen, and a BroadcastChannel so only one tab plays.
 
-**Sessions** (`src/app/listening/session.ts`). A session opens when sound starts and records listening time, banked per stretch of playing. A pause followed by play within a minute continues it. It checkpoints every 30 s and when the page is hidden, and it ends as the listener's stop, the sleep timer, an interruption (which never counts against the sound) or unexpectedly.
+**The listening controller** (`src/app/listening/controller.ts`). One plain TypeScript module owns what plays and how a session is recorded: the initial open on the stored Mode and choice, choosing a Soundscape (settings, engine, remembered controls and personalisation signals), switching category, following a stored change, restoring the controls on every engine start, and the session's lifetime — pause grace, checkpoints, the hidden-page checkpoint, the page-hide ending and sleep-deadline classification. The Listening view subscribes and renders, keeping only presentation state; product rules no longer live in effects and callbacks. The personalisation host's stateful half is its `session` kernel (`src/app/personalisation-host.ts`), and the interface settings are decoded by one codec (`src/app/settings.ts`).
 
 **Offline and updates.** A generated service worker precaches every built file; updates wait until playback is paused and the listener accepts (ADR 0017).
 

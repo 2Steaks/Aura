@@ -2,7 +2,7 @@
 
 The honest state of the project. An area moves to **Verified** only with recorded evidence: named tests, a measurement, or a listening-log entry. "Implemented" means the code exists but hasn't been fully verified yet. The UI existing is never evidence.
 
-Last updated: 2026-12-10 (the Nature grid now matches the owner's nine-cell design, labels and glyphs only; the bonfire's blind A/B asked for changes because its bed carries the recordist; recorded rain, brook, windy forest and birds have shipped; the phone Coloured-noise bed is in development until its phone check. Device and listening checks still pending, see `docs/known-limitations.md`).
+Last updated: 2026-12-10 (the architecture pass landed the listening controller, the personalisation session kernel, the settings codec and the manifest player's pure schedule; the Nature grid matches the owner's nine-cell design, labels and glyphs only; the bonfire's blind A/B asked for changes because its bed carries the recordist; recorded rain, brook, windy forest and birds have shipped; the phone Coloured-noise bed is in development until its phone check. Device and listening checks still pending, see `docs/known-limitations.md`).
 
 ## Current milestone
 
