@@ -1,0 +1,403 @@
+{
+  "format": "soundscape-plan/1",
+  "engine_decisions_version": 2,
+  "manifest_id": "nature-crickets",
+  "revision": 3,
+  "seed": 2035,
+  "sample_rate": 48000,
+  "duration": {
+    "mode": "endless",
+    "cycle_s": 1800
+  },
+  "window": {
+    "from_s": 1770,
+    "to_s": 1830
+  },
+  "constants": {
+    "segment_s": 60.0,
+    "segment_xfade_s": 10.0,
+    "ref_rms": 0.1
+  },
+  "assets": {
+    "fs-64544": {
+      "frames": 12852549,
+      "source_sample_rate": 44100,
+      "segments": [
+        {
+          "start_s": 1.1,
+          "end_s": 3.4
+        },
+        {
+          "start_s": 5.8,
+          "end_s": 9.05
+        },
+        {
+          "start_s": 10.5,
+          "end_s": 12.7
+        },
+        {
+          "start_s": 15.55,
+          "end_s": 18.6
+        },
+        {
+          "start_s": 31.9,
+          "end_s": 34.05
+        },
+        {
+          "start_s": 37.4,
+          "end_s": 39.8
+        },
+        {
+          "start_s": 41.8,
+          "end_s": 45.35
+        },
+        {
+          "start_s": 54.8,
+          "end_s": 56.75
+        },
+        {
+          "start_s": 65.75,
+          "end_s": 70.05
+        },
+        {
+          "start_s": 70.55,
+          "end_s": 76.85
+        },
+        {
+          "start_s": 91.0,
+          "end_s": 93.1
+        },
+        {
+          "start_s": 101.95,
+          "end_s": 104.05
+        },
+        {
+          "start_s": 106.0,
+          "end_s": 108.35
+        },
+        {
+          "start_s": 110.8,
+          "end_s": 113.95
+        },
+        {
+          "start_s": 116.1,
+          "end_s": 118.3
+        },
+        {
+          "start_s": 121.2,
+          "end_s": 124.3
+        },
+        {
+          "start_s": 139.55,
+          "end_s": 141.65
+        },
+        {
+          "start_s": 141.8,
+          "end_s": 144.15
+        },
+        {
+          "start_s": 146.6,
+          "end_s": 149.7
+        },
+        {
+          "start_s": 150.3,
+          "end_s": 157.85
+        },
+        {
+          "start_s": 160.4,
+          "end_s": 171.25
+        },
+        {
+          "start_s": 172.8,
+          "end_s": 175.65
+        },
+        {
+          "start_s": 189.55,
+          "end_s": 191.8
+        },
+        {
+          "start_s": 194.25,
+          "end_s": 196.5
+        },
+        {
+          "start_s": 197.45,
+          "end_s": 199.75
+        },
+        {
+          "start_s": 201.8,
+          "end_s": 205.0
+        },
+        {
+          "start_s": 209.6,
+          "end_s": 211.75
+        },
+        {
+          "start_s": 214.65,
+          "end_s": 217.5
+        },
+        {
+          "start_s": 227.85,
+          "end_s": 230.25
+        },
+        {
+          "start_s": 232.8,
+          "end_s": 236.05
+        },
+        {
+          "start_s": 238.85,
+          "end_s": 241.85
+        },
+        {
+          "start_s": 253.25,
+          "end_s": 266.05
+        }
+      ]
+    },
+    "fs-72060": {
+      "frames": 14985031,
+      "source_sample_rate": 44100,
+      "segments": [
+        {
+          "start_s": 2.6,
+          "end_s": 4.5
+        },
+        {
+          "start_s": 6.3,
+          "end_s": 9.0
+        },
+        {
+          "start_s": 12.1,
+          "end_s": 15.75
+        },
+        {
+          "start_s": 16.3,
+          "end_s": 18.9
+        },
+        {
+          "start_s": 28.5,
+          "end_s": 30.15
+        },
+        {
+          "start_s": 31.0,
+          "end_s": 32.8
+        },
+        {
+          "start_s": 33.15,
+          "end_s": 38.05
+        },
+        {
+          "start_s": 53.45,
+          "end_s": 55.25
+        },
+        {
+          "start_s": 57.1,
+          "end_s": 59.15
+        },
+        {
+          "start_s": 60.75,
+          "end_s": 64.55
+        },
+        {
+          "start_s": 65.05,
+          "end_s": 67.6
+        },
+        {
+          "start_s": 77.5,
+          "end_s": 79.1
+        },
+        {
+          "start_s": 81.4,
+          "end_s": 84.35
+        },
+        {
+          "start_s": 99.25,
+          "end_s": 102.55
+        },
+        {
+          "start_s": 104.3,
+          "end_s": 107.65
+        },
+        {
+          "start_s": 115.0,
+          "end_s": 116.85
+        },
+        {
+          "start_s": 127.75,
+          "end_s": 129.6
+        },
+        {
+          "start_s": 132.4,
+          "end_s": 135.1
+        },
+        {
+          "start_s": 137.15,
+          "end_s": 138.9
+        },
+        {
+          "start_s": 141.85,
+          "end_s": 144.35
+        },
+        {
+          "start_s": 152.75,
+          "end_s": 156.2
+        },
+        {
+          "start_s": 157.4,
+          "end_s": 161.85
+        },
+        {
+          "start_s": 172.0,
+          "end_s": 173.9
+        },
+        {
+          "start_s": 184.35,
+          "end_s": 186.0
+        },
+        {
+          "start_s": 186.8,
+          "end_s": 188.65
+        },
+        {
+          "start_s": 188.8,
+          "end_s": 193.9
+        },
+        {
+          "start_s": 216.7,
+          "end_s": 218.55
+        },
+        {
+          "start_s": 221.4,
+          "end_s": 225.8
+        },
+        {
+          "start_s": 228.35,
+          "end_s": 230.9
+        },
+        {
+          "start_s": 242.5,
+          "end_s": 244.3
+        },
+        {
+          "start_s": 245.5,
+          "end_s": 247.35
+        },
+        {
+          "start_s": 257.65,
+          "end_s": 259.45
+        },
+        {
+          "start_s": 260.0,
+          "end_s": 261.9
+        },
+        {
+          "start_s": 262.45,
+          "end_s": 266.95
+        },
+        {
+          "start_s": 281.25,
+          "end_s": 283.05
+        },
+        {
+          "start_s": 286.25,
+          "end_s": 288.9
+        },
+        {
+          "start_s": 298.1,
+          "end_s": 300.5
+        },
+        {
+          "start_s": 303.3,
+          "end_s": 306.0
+        }
+      ]
+    },
+    "night-fr-272": {
+      "frames": 13056000,
+      "source_sample_rate": 48000,
+      "segments": []
+    }
+  },
+  "layers": {
+    "bed-insects": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": -22.0,
+        "segments": []
+      },
+      "drift": {
+        "depth_db": 1,
+        "period_s": 256.2608518530538,
+        "points": [
+          {
+            "k": 6,
+            "value": -0.3903702786534984
+          },
+          {
+            "k": 7,
+            "value": 0.7935793625614842
+          },
+          {
+            "k": 8,
+            "value": -0.008331026981197365
+          }
+        ]
+      },
+      "segments": [
+        {
+          "index": 29,
+          "start_s": 1740.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "night-fr-272",
+              "region": null,
+              "order": "random",
+              "offset_frames": 1614514,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 69.9996566772461
+            }
+          ]
+        },
+        {
+          "index": 30,
+          "start_s": 1800.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "night-fr-272",
+              "region": null,
+              "order": "random",
+              "offset_frames": 5248846,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 62.92427444458008
+            }
+          ]
+        }
+      ]
+    },
+    "event-owl": {
+      "behaviour": "intermittent",
+      "gain_automation": {
+        "base": -21.0,
+        "segments": []
+      },
+      "events": []
+    },
+    "event-owl-answer": {
+      "behaviour": "intermittent",
+      "gain_automation": {
+        "base": -25.0,
+        "segments": []
+      },
+      "events": []
+    }
+  }
+}

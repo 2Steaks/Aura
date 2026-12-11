@@ -26,6 +26,10 @@
     "nature-brook-2030.plan.json",
     "nature-brook-7-cycle.plan.json",
     "nature-brook-7.plan.json",
+    "nature-crickets-2035-cycle.plan.json",
+    "nature-crickets-2035.plan.json",
+    "nature-crickets-7-cycle.plan.json",
+    "nature-crickets-7.plan.json",
     "nature-leaves-2032-cycle.plan.json",
     "nature-leaves-2032.plan.json",
     "nature-leaves-7-cycle.plan.json",
@@ -95,6 +99,10 @@
     "pelagic-drift-endless": {
       "revision": 2,
       "aura_studio_commit": "0457584eee4eca9cce2963d73d341aedc7d76ed2"
+    },
+    "nature-crickets": {
+      "revision": 3,
+      "aura_studio_commit": "1393de26dfe3f96a918838690354a50782008f9e"
     }
   }
 }

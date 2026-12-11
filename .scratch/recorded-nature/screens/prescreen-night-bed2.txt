@@ -1,0 +1,61 @@
+16 candidates
+      178505 CC0   868s 16b r5.0(32) PLR 12.7/13.1 low 48% corr 0.79 bursts  0 patobottos   night.aiff
+PASS  614513 CC0   272s 24b r4.5(2) PLR 10.7/10.9 low  1% corr 0.21 bursts  0 nicotep      AMB-nuit_été,Cortambert,insectesDeNuit.wav
+      757854 BY   1532s 24b r4.9(14) PLR 13.0/15.8 low 20% corr 0.48 bursts  0 tim.kahn     AMBSubn_humid night in North Carolina suburb
+      445095 CC0   261s 24b r4.9(16) PLR 21.2/21.2 low  2% corr 0.57 bursts 15 StoneyWaters Nature at the Lake.wav
+      809851 CC0   492s 32b r4.9(14) PLR 21.8/27.3 low 78% corr 0.26 bursts  0 rozhkovkiril Night forest #2
+      424151 CC0   303s 16b r4.2(16) PLR 12.6/12.6 low 50% corr 1.00 bursts  0 yfjesse      Maine Crickets
+      444854 BY    314s 24b r3.8(11) PLR 21.7/21.7 low  0% corr 0.67 bursts 22 chabbb       Owl and Insects.wav
+      454673 BY   1266s 24b r4.4(7) PLR 25.6/25.6 low  0% corr-0.18 bursts  4 Diegolar     Nocturnal Rural Crickets
+      582267 BY   1704s 24b r4.5(6) PLR 27.1/28.0 low 10% corr 0.16 bursts  9 tim.kahn     late night at the swimming pool.flac
+      516330 BY    302s 24b r5.0(5) PLR 16.2/16.6 low 32% corr 0.32 bursts  0 Rimych       Night Forest 1
+PASS  655388 CC0  1386s 16b r4.9(20) PLR 11.4/11.4 low  0% corr 0.39 bursts  0 black_trilli Aussie Sunset in the Bush 6-8pm.wav
+      688443 BY    669s 24b r4.8(19) PLR 15.9/16.2 low  0% corr-0.03 bursts  8 straget      11 minutes of spring birdsong.wav
+      523435 BY    310s 24b r4.8(30) PLR 21.9/21.9 low  0% corr 0.27 bursts 29 Clearwavsoun Insects at Night High Frequency
+      517404 BY   1927s 16b r4.3(10) PLR 21.9/25.1 low  2% corr 0.23 bursts  0 kangaroovind Quiet Time 5th May 2020 Fryers Forest
+      388016 CC0   916s 32b r4.0(4) PLR 10.7/10.7 low  0% corr-0.27 bursts  0 GnomeKid     Indian Springs State Park Night Insects Soun
+      388015 CC0   760s 32b r3.0(3) PLR 20.8/25.8 low  1% corr-0.76 bursts 11 GnomeKid     Indian Springs State Park Sunset Insects Sou
+39 candidates
+PASS  220954 CC0   432s 24b r5.0(5) PLR 12.3/12.5 low  3% corr 0.05 bursts  2 Islabonita   Night.wav
+      178505 CC0   868s 16b r5.0(32) PLR 12.7/13.1 low 48% corr 0.79 bursts  0 patobottos   night.aiff
+PASS  614513 CC0   272s 24b r4.5(2) PLR 10.7/10.9 low  1% corr 0.21 bursts  0 nicotep      AMB-nuit_été,Cortambert,insectesDeNuit.wav
+      757854 BY   1532s 24b r4.9(14) PLR 13.0/15.8 low 20% corr 0.48 bursts  0 tim.kahn     AMBSubn_humid night in North Carolina suburb
+      658121 BY    736s 24b r0.0(0) PLR 12.9/13.3 low 52% corr 0.82 bursts  0 chvad_sb     Brooklyn NY Quiet Evening Ambient Sound Part
+      440574 CC0   258s 24b r5.0(13) PLR 17.1/18.6 low 47% corr 0.34 bursts  0 ES335-001    crickets.wav
+PASS  548490 CC0   258s 16b r5.0(6) PLR 11.2/11.4 low  0% corr 0.70 bursts  0 joakgust     European Nightjar Nattskärra (Caprimulgus eu
+PASS  751471 CC0   247s 24b r5.0(5) PLR 12.2/12.3 low  0% corr 1.00 bursts  0 Borgory      20240816_Crickets_in_the_Night_001
+PASS  582264 BY   1997s 24b r5.0(4) PLR  9.8/ 9.9 low  0% corr 0.23 bursts  0 Lasdimot     NC Night Forest 2 by Lasdimot.wav
+      209804 CC0   929s 24b r5.0(30) PLR 20.7/20.8 low 79% corr 0.54 bursts 12 rgbrobot     Night Ambience - December 05.wav
+      445095 CC0   261s 24b r4.9(16) PLR 21.2/21.2 low  2% corr 0.57 bursts 15 StoneyWaters Nature at the Lake.wav
+      809851 CC0   492s 32b r4.9(14) PLR 21.8/27.3 low 78% corr 0.26 bursts  0 rozhkovkiril Night forest #2
+      162224 BY    439s 16b r4.6(20) PLR 11.4/11.6 low  8% corr-0.56 bursts  6 csengeri     night1.wav
+      162223 BY    397s 16b r4.5(15) PLR 20.7/24.5 low 54% corr 0.19 bursts 12 csengeri     night2.wav
+      348068 BY    429s 24b r4.6(18) PLR 26.9/28.2 low 37% corr-0.57 bursts  7 dobroide     20160616_night.15.wav
+      376054 BY    276s 24b r4.8(11) PLR 15.7/17.0 low 11% corr 0.33 bursts  0 VMan533      Grillen und Geräusche am Abend.WAV
+      424151 CC0   303s 16b r4.2(16) PLR 12.6/12.6 low 50% corr 1.00 bursts  0 yfjesse      Maine Crickets
+      444854 BY    314s 24b r3.8(11) PLR 21.7/21.7 low  0% corr 0.67 bursts 22 chabbb       Owl and Insects.wav
+      532085 CC0   505s 16b r5.0(2) PLR 26.1/26.2 low 50% corr 0.43 bursts  4 opiumtitte   Summer Evening Berlin Crowd Bridge Admiralsb
+      732907 CC0   243s 16b r4.7(3) PLR 29.7/35.2 low 90% corr 0.86 bursts  6 DragonOfDoom Maharashtra Lake side night ambience
+      454673 BY   1266s 24b r4.4(7) PLR 25.6/25.6 low  0% corr-0.18 bursts  4 Diegolar     Nocturnal Rural Crickets
+      582267 BY   1704s 24b r4.5(6) PLR 27.1/28.0 low 10% corr 0.16 bursts  9 tim.kahn     late night at the swimming pool.flac
+      328300 CC0   301s 24b r5.0(12) PLR 32.4/32.6 low  0% corr-0.06 bursts  4 felix.blume  Aquatic sound of a cenote (small pound) in t
+      516330 BY    302s 24b r5.0(5) PLR 16.2/16.6 low 32% corr 0.32 bursts  0 Rimych       Night Forest 1
+PASS  655388 CC0  1386s 16b r4.9(20) PLR 11.4/11.4 low  0% corr 0.39 bursts  0 black_trilli Aussie Sunset in the Bush 6-8pm.wav
+PASS  405515 BY    600s 24b r4.9(69) PLR  8.8/ 8.8 low  0% corr 0.55 bursts  0 Lasdimot     NC Night Forest .wav
+      688443 BY    669s 24b r4.8(19) PLR 15.9/16.2 low  0% corr-0.03 bursts  8 straget      11 minutes of spring birdsong.wav
+      523435 BY    310s 24b r4.8(30) PLR 21.9/21.9 low  0% corr 0.27 bursts 29 Clearwavsoun Insects at Night High Frequency
+      504914 BY    389s 24b r3.6(10) PLR 28.8/33.3 low 28% corr 0.05 bursts 33 Atilio_Sanch BOSQUE_VIENTO_PINOS_ED_CORDOBA.WAV
+      517404 BY   1927s 16b r4.3(10) PLR 21.9/25.1 low  2% corr 0.23 bursts  0 kangaroovind Quiet Time 5th May 2020 Fryers Forest
+      388015 CC0   760s 32b r3.0(3) PLR 20.8/25.8 low  1% corr-0.76 bursts 11 GnomeKid     Indian Springs State Park Sunset Insects Sou
+PASS  521323 BY   1272s 24b r4.6(5) PLR  7.6/ 7.6 low  3% corr 0.42 bursts  0 adda_records Lakeside night ambience crickets
+      388016 CC0   916s 32b r4.0(4) PLR 10.7/10.7 low  0% corr-0.27 bursts  0 GnomeKid     Indian Springs State Park Night Insects Soun
+      776080 CC0   260s 24b r3.0(1) PLR 25.5/29.0 low 21% corr 0.76 bursts 19 soundandmelo AMB-Night,QuietForest,Tree,Creeks,Wind-Otepa
+      832221 CC0   245s 24b r5.0(4) PLR 28.7/35.1 low 97% corr-0.10 bursts 11 Chmuche      AMBIANCE nocturne chouette hulotte + insecte
+      692908 CC0  1019s 24b r4.9(7) PLR 13.8/13.8 low  4% corr-0.14 bursts  0 keng-wai-cha NATURE_COUNTRY_NIGHT_CRICKETS_03.wav
+       51021 BY    245s 16b r4.6(17) PLR 15.6/17.2 low  0% corr 0.92 bursts 45 dobroide     20080320.owls.flac
+       72512 BY    758s 24b r4.4(21) PLR 27.2/27.9 low 47% corr 0.16 bursts 20 inchadney    Owls.WAV
+      834114 BY   1658s 16b r0.0(0) PLR 24.4/27.0 low 22% corr-0.55 bursts 25 chelan       Two Owls - Stereo
+3 candidates
+      440574 CC0   258s 24b r5.0(13) PLR 17.1/18.6 low 47% corr 0.34 bursts  0 ES335-001    crickets.wav
+      197328 CC0   965s 16b r4.6(45) PLR 18.0/24.5 low 16% corr 0.32 bursts  0 jymdavis     Summer night in Georgia
+PASS  655388 CC0  1386s 16b r4.9(20) PLR 11.4/11.4 low  0% corr 0.39 bursts  0 black_trilli Aussie Sunset in the Bush 6-8pm.wav

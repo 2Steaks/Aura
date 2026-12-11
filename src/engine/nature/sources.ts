@@ -7,7 +7,6 @@
  */
 import type { Piece } from '../manifest/player.ts';
 import { buildBonfire } from './bonfire.ts';
-import { buildCrickets } from './crickets.ts';
 import { NATURE_SOURCES, type NatureSourceId } from './grid.ts';
 import { natureRecordings, type NatureRecordings } from './recordings.ts';
 import type { NatureSourceBuilder } from './source.ts';
@@ -20,7 +19,6 @@ const BUILDERS: Readonly<Partial<Record<NatureSourceId, NatureSourceBuilder>>> =
   wind: buildWind,
   thunder: buildThunder,
   bonfire: buildBonfire,
-  crickets: buildCrickets,
   waves: buildWaves,
 };
 

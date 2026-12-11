@@ -1,0 +1,459 @@
+{
+  "$comment": "Written by tools/manifest-player/import-piece.py. The MP3s are gitignored and uploaded on deploy.",
+  "piece": "nature-crickets",
+  "draft": false,
+  "bytes": 17599560,
+  "calibration_db": 13.782,
+  "recordings": [
+    {
+      "asset": "fs-64544",
+      "start_frame": 0,
+      "end_frame": 12852549,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/nature-crickets/fs-64544-000-d6ea3ae8.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "d6ea3ae85878f75e815ee53209310a826ea1ff56b7ad42b99b385526c4e06aa5"
+        },
+        {
+          "url": "pieces/nature-crickets/fs-64544-001-fb1b84fa.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "fb1b84fac67113882a13970e3a1eb8418f9d092abdeb4ae5eb1567c51fb8624f"
+        },
+        {
+          "url": "pieces/nature-crickets/fs-64544-002-7d0313ca.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "7d0313ca664c407d05afcd5cac4aed98a80f1c24301f1a898aad281093d54b12"
+        },
+        {
+          "url": "pieces/nature-crickets/fs-64544-003-d4bd8e55.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "d4bd8e55e1efeafe008232ed98f43aaa5f9a58fe2484246056a6bc57bc062c44"
+        },
+        {
+          "url": "pieces/nature-crickets/fs-64544-004-ba1909ad.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "ba1909ad878a3cd3b6aa5a91c6ba01cc83a67f334e9d66c1a2e707635131e422"
+        },
+        {
+          "url": "pieces/nature-crickets/fs-64544-005-8ec7c614.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "8ec7c614b5b7a809aabc7eddaa42e70f97c92583414678104e5b165e83513f0d"
+        },
+        {
+          "url": "pieces/nature-crickets/fs-64544-006-5dfee203.mp3",
+          "start_frame": 8616000,
+          "end_frame": 10104000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 10080000,
+          "bytes": 620684,
+          "sha256": "5dfee20319a68a1ee4fcda107c636d85aed45f3c3ec9f6812d796d03c7d38001"
+        },
+        {
+          "url": "pieces/nature-crickets/fs-64544-007-62651c81.mp3",
+          "start_frame": 10056000,
+          "end_frame": 11544000,
+          "core_start_frame": 10080000,
+          "core_end_frame": 11520000,
+          "bytes": 620684,
+          "sha256": "62651c8137ac4b7789946b6ce6ac26981d5968c44379cf0ca230ee8b882bd1ba"
+        },
+        {
+          "url": "pieces/nature-crickets/fs-64544-008-0b0fbe8f.mp3",
+          "start_frame": 11496000,
+          "end_frame": 12852549,
+          "core_start_frame": 11520000,
+          "core_end_frame": 12852549,
+          "bytes": 565964,
+          "sha256": "0b0fbe8fae773e2a261953101bf67ce0e76b4ac55916b7b5fbae6d5d9a56d348"
+        }
+      ]
+    },
+    {
+      "asset": "fs-72060",
+      "start_frame": 0,
+      "end_frame": 14985031,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/nature-crickets/fs-72060-000-d40b7b55.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "d40b7b55d8d350063f2d80046338b91fc8bbc6097704922b0fbb5458f32b9def"
+        },
+        {
+          "url": "pieces/nature-crickets/fs-72060-001-29728b42.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "29728b426b23f8bbcb6a89f7052b62042e5231e1d26f3263108788af26187728"
+        },
+        {
+          "url": "pieces/nature-crickets/fs-72060-002-7852d966.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "7852d966d8b04d7386b13300825d806ec2d639695e5b79092d335b992adcd25c"
+        },
+        {
+          "url": "pieces/nature-crickets/fs-72060-003-69041eb3.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "69041eb3158fcb0a8d266468e7ea2bf16e2fe9967341b08c91942dc4b91b03a3"
+        },
+        {
+          "url": "pieces/nature-crickets/fs-72060-004-083d49ea.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "083d49ea17a5b50ed8b64678a9475853ec77054640d25132783ffe334b1f88f9"
+        },
+        {
+          "url": "pieces/nature-crickets/fs-72060-005-8375f7f2.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "8375f7f226ba5797d343605412c368b071c3a490b8792a722e523e926d97ef02"
+        },
+        {
+          "url": "pieces/nature-crickets/fs-72060-006-2339cbcc.mp3",
+          "start_frame": 8616000,
+          "end_frame": 10104000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 10080000,
+          "bytes": 620684,
+          "sha256": "2339cbcc665ecdbea39ae68453c930d0f46eb080455bcf9a41139aee6bcecf80"
+        },
+        {
+          "url": "pieces/nature-crickets/fs-72060-007-a816d185.mp3",
+          "start_frame": 10056000,
+          "end_frame": 11544000,
+          "core_start_frame": 10080000,
+          "core_end_frame": 11520000,
+          "bytes": 620684,
+          "sha256": "a816d185198726f2a325aeed315228469021eda695b68c49d9b2e253e3cff5cb"
+        },
+        {
+          "url": "pieces/nature-crickets/fs-72060-008-36db35b2.mp3",
+          "start_frame": 11496000,
+          "end_frame": 12984000,
+          "core_start_frame": 11520000,
+          "core_end_frame": 12960000,
+          "bytes": 620684,
+          "sha256": "36db35b2ae560859011fbde11bf35847810100205e04387b6fb062dfacabcd29"
+        },
+        {
+          "url": "pieces/nature-crickets/fs-72060-009-5f83f136.mp3",
+          "start_frame": 12936000,
+          "end_frame": 14424000,
+          "core_start_frame": 12960000,
+          "core_end_frame": 14400000,
+          "bytes": 620684,
+          "sha256": "5f83f136c1e7a3f3498fe39943169a530c3113a7816e3623c271a85e76dce80a"
+        },
+        {
+          "url": "pieces/nature-crickets/fs-72060-010-7c9d9504.mp3",
+          "start_frame": 14376000,
+          "end_frame": 14985031,
+          "core_start_frame": 14400000,
+          "core_end_frame": 14985031,
+          "bytes": 254444,
+          "sha256": "7c9d9504a0bc8a0b2e51d199feca9d153687134fa2009e1002a4fba18d8bc9d4"
+        }
+      ]
+    },
+    {
+      "asset": "night-fr-272",
+      "start_frame": 0,
+      "end_frame": 13056000,
+      "encoder_delay_frames": 1105,
+      "chunks": [
+        {
+          "url": "pieces/nature-crickets/night-fr-272-000-ec8aa8c1.mp3",
+          "start_frame": 0,
+          "end_frame": 1464000,
+          "core_start_frame": 0,
+          "core_end_frame": 1440000,
+          "bytes": 610604,
+          "sha256": "ec8aa8c1a941d5e23dd3ccfec6ba0af8e88ba6fc7bf9885e5a0521770b7be5b8"
+        },
+        {
+          "url": "pieces/nature-crickets/night-fr-272-001-64156998.mp3",
+          "start_frame": 1416000,
+          "end_frame": 2904000,
+          "core_start_frame": 1440000,
+          "core_end_frame": 2880000,
+          "bytes": 620684,
+          "sha256": "6415699841deefadb8f1b35200c45ef74ef5a3273ea3dd4d8bfdafbbc0b5ca3b"
+        },
+        {
+          "url": "pieces/nature-crickets/night-fr-272-002-a4e287b3.mp3",
+          "start_frame": 2856000,
+          "end_frame": 4344000,
+          "core_start_frame": 2880000,
+          "core_end_frame": 4320000,
+          "bytes": 620684,
+          "sha256": "a4e287b3d3176d82a4801ee19671cb61c6d1b7e320d1e491e9472d0bf390c9c6"
+        },
+        {
+          "url": "pieces/nature-crickets/night-fr-272-003-a3587fa8.mp3",
+          "start_frame": 4296000,
+          "end_frame": 5784000,
+          "core_start_frame": 4320000,
+          "core_end_frame": 5760000,
+          "bytes": 620684,
+          "sha256": "a3587fa8d1ebd17bb3a7c6f3f7ebcf6a2af86dc2f4d9629d531dcfd21d9844fe"
+        },
+        {
+          "url": "pieces/nature-crickets/night-fr-272-004-7f1a9bb8.mp3",
+          "start_frame": 5736000,
+          "end_frame": 7224000,
+          "core_start_frame": 5760000,
+          "core_end_frame": 7200000,
+          "bytes": 620684,
+          "sha256": "7f1a9bb8bbb824682a41ccca56855fc6f53d8362be111115d464c4bc6b6c2898"
+        },
+        {
+          "url": "pieces/nature-crickets/night-fr-272-005-34373039.mp3",
+          "start_frame": 7176000,
+          "end_frame": 8664000,
+          "core_start_frame": 7200000,
+          "core_end_frame": 8640000,
+          "bytes": 620684,
+          "sha256": "3437303980b750f5b14598defa0c69d21d59371da515f5ad6c1d6812b145b7ee"
+        },
+        {
+          "url": "pieces/nature-crickets/night-fr-272-006-96c71509.mp3",
+          "start_frame": 8616000,
+          "end_frame": 10104000,
+          "core_start_frame": 8640000,
+          "core_end_frame": 10080000,
+          "bytes": 620684,
+          "sha256": "96c7150933e0150beecbec3439367544dc40fc9afd606a61e55284bdb0b4f699"
+        },
+        {
+          "url": "pieces/nature-crickets/night-fr-272-007-4c1b1d25.mp3",
+          "start_frame": 10056000,
+          "end_frame": 11544000,
+          "core_start_frame": 10080000,
+          "core_end_frame": 11520000,
+          "bytes": 620684,
+          "sha256": "4c1b1d25a411d1b9ee93e053304c9f7ee88d52b6eb1ccb0fdc1f92c686c71643"
+        },
+        {
+          "url": "pieces/nature-crickets/night-fr-272-008-5f871509.mp3",
+          "start_frame": 11496000,
+          "end_frame": 12984000,
+          "core_start_frame": 11520000,
+          "core_end_frame": 12960000,
+          "bytes": 620684,
+          "sha256": "5f871509eda8a0615e5048dc5b2c84c865a1ba976e15a7b75bb0fde984c3bbc5"
+        },
+        {
+          "url": "pieces/nature-crickets/night-fr-272-009-adb11b35.mp3",
+          "start_frame": 12936000,
+          "end_frame": 13056000,
+          "core_start_frame": 12960000,
+          "core_end_frame": 13056000,
+          "bytes": 50924,
+          "sha256": "adb11b35c330f910f8b03310b038abe21a4eda2adc9468e08d4ea8a2c57994e2"
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "url": "pieces/nature-crickets/fs-64544-000-d6ea3ae8.mp3",
+      "bytes": 610604,
+      "sha256": "d6ea3ae85878f75e815ee53209310a826ea1ff56b7ad42b99b385526c4e06aa5"
+    },
+    {
+      "url": "pieces/nature-crickets/fs-64544-001-fb1b84fa.mp3",
+      "bytes": 620684,
+      "sha256": "fb1b84fac67113882a13970e3a1eb8418f9d092abdeb4ae5eb1567c51fb8624f"
+    },
+    {
+      "url": "pieces/nature-crickets/fs-64544-002-7d0313ca.mp3",
+      "bytes": 620684,
+      "sha256": "7d0313ca664c407d05afcd5cac4aed98a80f1c24301f1a898aad281093d54b12"
+    },
+    {
+      "url": "pieces/nature-crickets/fs-64544-003-d4bd8e55.mp3",
+      "bytes": 620684,
+      "sha256": "d4bd8e55e1efeafe008232ed98f43aaa5f9a58fe2484246056a6bc57bc062c44"
+    },
+    {
+      "url": "pieces/nature-crickets/fs-64544-004-ba1909ad.mp3",
+      "bytes": 620684,
+      "sha256": "ba1909ad878a3cd3b6aa5a91c6ba01cc83a67f334e9d66c1a2e707635131e422"
+    },
+    {
+      "url": "pieces/nature-crickets/fs-64544-005-8ec7c614.mp3",
+      "bytes": 620684,
+      "sha256": "8ec7c614b5b7a809aabc7eddaa42e70f97c92583414678104e5b165e83513f0d"
+    },
+    {
+      "url": "pieces/nature-crickets/fs-64544-006-5dfee203.mp3",
+      "bytes": 620684,
+      "sha256": "5dfee20319a68a1ee4fcda107c636d85aed45f3c3ec9f6812d796d03c7d38001"
+    },
+    {
+      "url": "pieces/nature-crickets/fs-64544-007-62651c81.mp3",
+      "bytes": 620684,
+      "sha256": "62651c8137ac4b7789946b6ce6ac26981d5968c44379cf0ca230ee8b882bd1ba"
+    },
+    {
+      "url": "pieces/nature-crickets/fs-64544-008-0b0fbe8f.mp3",
+      "bytes": 565964,
+      "sha256": "0b0fbe8fae773e2a261953101bf67ce0e76b4ac55916b7b5fbae6d5d9a56d348"
+    },
+    {
+      "url": "pieces/nature-crickets/fs-72060-000-d40b7b55.mp3",
+      "bytes": 610604,
+      "sha256": "d40b7b55d8d350063f2d80046338b91fc8bbc6097704922b0fbb5458f32b9def"
+    },
+    {
+      "url": "pieces/nature-crickets/fs-72060-001-29728b42.mp3",
+      "bytes": 620684,
+      "sha256": "29728b426b23f8bbcb6a89f7052b62042e5231e1d26f3263108788af26187728"
+    },
+    {
+      "url": "pieces/nature-crickets/fs-72060-002-7852d966.mp3",
+      "bytes": 620684,
+      "sha256": "7852d966d8b04d7386b13300825d806ec2d639695e5b79092d335b992adcd25c"
+    },
+    {
+      "url": "pieces/nature-crickets/fs-72060-003-69041eb3.mp3",
+      "bytes": 620684,
+      "sha256": "69041eb3158fcb0a8d266468e7ea2bf16e2fe9967341b08c91942dc4b91b03a3"
+    },
+    {
+      "url": "pieces/nature-crickets/fs-72060-004-083d49ea.mp3",
+      "bytes": 620684,
+      "sha256": "083d49ea17a5b50ed8b64678a9475853ec77054640d25132783ffe334b1f88f9"
+    },
+    {
+      "url": "pieces/nature-crickets/fs-72060-005-8375f7f2.mp3",
+      "bytes": 620684,
+      "sha256": "8375f7f226ba5797d343605412c368b071c3a490b8792a722e523e926d97ef02"
+    },
+    {
+      "url": "pieces/nature-crickets/fs-72060-006-2339cbcc.mp3",
+      "bytes": 620684,
+      "sha256": "2339cbcc665ecdbea39ae68453c930d0f46eb080455bcf9a41139aee6bcecf80"
+    },
+    {
+      "url": "pieces/nature-crickets/fs-72060-007-a816d185.mp3",
+      "bytes": 620684,
+      "sha256": "a816d185198726f2a325aeed315228469021eda695b68c49d9b2e253e3cff5cb"
+    },
+    {
+      "url": "pieces/nature-crickets/fs-72060-008-36db35b2.mp3",
+      "bytes": 620684,
+      "sha256": "36db35b2ae560859011fbde11bf35847810100205e04387b6fb062dfacabcd29"
+    },
+    {
+      "url": "pieces/nature-crickets/fs-72060-009-5f83f136.mp3",
+      "bytes": 620684,
+      "sha256": "5f83f136c1e7a3f3498fe39943169a530c3113a7816e3623c271a85e76dce80a"
+    },
+    {
+      "url": "pieces/nature-crickets/fs-72060-010-7c9d9504.mp3",
+      "bytes": 254444,
+      "sha256": "7c9d9504a0bc8a0b2e51d199feca9d153687134fa2009e1002a4fba18d8bc9d4"
+    },
+    {
+      "url": "pieces/nature-crickets/night-fr-272-000-ec8aa8c1.mp3",
+      "bytes": 610604,
+      "sha256": "ec8aa8c1a941d5e23dd3ccfec6ba0af8e88ba6fc7bf9885e5a0521770b7be5b8"
+    },
+    {
+      "url": "pieces/nature-crickets/night-fr-272-001-64156998.mp3",
+      "bytes": 620684,
+      "sha256": "6415699841deefadb8f1b35200c45ef74ef5a3273ea3dd4d8bfdafbbc0b5ca3b"
+    },
+    {
+      "url": "pieces/nature-crickets/night-fr-272-002-a4e287b3.mp3",
+      "bytes": 620684,
+      "sha256": "a4e287b3d3176d82a4801ee19671cb61c6d1b7e320d1e491e9472d0bf390c9c6"
+    },
+    {
+      "url": "pieces/nature-crickets/night-fr-272-003-a3587fa8.mp3",
+      "bytes": 620684,
+      "sha256": "a3587fa8d1ebd17bb3a7c6f3f7ebcf6a2af86dc2f4d9629d531dcfd21d9844fe"
+    },
+    {
+      "url": "pieces/nature-crickets/night-fr-272-004-7f1a9bb8.mp3",
+      "bytes": 620684,
+      "sha256": "7f1a9bb8bbb824682a41ccca56855fc6f53d8362be111115d464c4bc6b6c2898"
+    },
+    {
+      "url": "pieces/nature-crickets/night-fr-272-005-34373039.mp3",
+      "bytes": 620684,
+      "sha256": "3437303980b750f5b14598defa0c69d21d59371da515f5ad6c1d6812b145b7ee"
+    },
+    {
+      "url": "pieces/nature-crickets/night-fr-272-006-96c71509.mp3",
+      "bytes": 620684,
+      "sha256": "96c7150933e0150beecbec3439367544dc40fc9afd606a61e55284bdb0b4f699"
+    },
+    {
+      "url": "pieces/nature-crickets/night-fr-272-007-4c1b1d25.mp3",
+      "bytes": 620684,
+      "sha256": "4c1b1d25a411d1b9ee93e053304c9f7ee88d52b6eb1ccb0fdc1f92c686c71643"
+    },
+    {
+      "url": "pieces/nature-crickets/night-fr-272-008-5f871509.mp3",
+      "bytes": 620684,
+      "sha256": "5f871509eda8a0615e5048dc5b2c84c865a1ba976e15a7b75bb0fde984c3bbc5"
+    },
+    {
+      "url": "pieces/nature-crickets/night-fr-272-009-adb11b35.mp3",
+      "bytes": 50924,
+      "sha256": "adb11b35c330f910f8b03310b038abe21a4eda2adc9468e08d4ea8a2c57994e2"
+    }
+  ],
+  "credits": [
+    "Recording fs-64544 by Benboncan (Freesound), https://freesound.org/s/64544/ (CC BY).",
+    "Recording fs-72060 by Benboncan (Freesound), https://freesound.org/s/72060/ (CC BY)."
+  ]
+}

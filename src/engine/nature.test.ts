@@ -254,7 +254,7 @@ describe('how each source moves', () => {
     expect(movement.leaves).toBeLessThan(20);
   });
 
-  it('the fire flickers and the crickets come and go, within bounds', () => {
+  it('the fire flickers and the night comes and goes, within bounds', () => {
     for (const id of ['bonfire', 'crickets'] as const) {
       expect(movement[id]).toBeGreaterThan(2);
       expect(movement[id]).toBeLessThan(10);
@@ -292,25 +292,22 @@ describe('how the Mode tempers nature', () => {
   });
 });
 
-// The synthesised sources that run in the nature worklet; rain and the brook are recordings (ADR 0029).
-describe.each(['bonfire', 'crickets'] as const)(
-  '%s on the fallback path, without worklets',
-  (id) => {
-    it('sounds as healthy, at the same loudness', async () => {
-      const { rendered, engine } = await render(30, {
-        worklets: false,
-        setup: (each) => natureOnly(each).setNature(solo(id)),
-      });
-      expect(engine.getState().worklets).toBe('fallback');
-      assertHealthyNature(rendered);
-      // A synthetic render in Deep Focus, whatever recording the source has: the Deep Focus trim
-      // is the one that applies, not the Relax trim a recorded source gets.
-      const lufs = integratedLoudness(rendered, STEADY) - (DEEP_FOCUS_TRIMS[id] ?? 0);
-      expect(lufs).toBeGreaterThan(SOURCE_LOUDNESS.min);
-      expect(lufs).toBeLessThan(SOURCE_LOUDNESS.max);
+// The synthesised source that runs in the nature worklet; the rest are recordings or plain nodes (ADR 0029).
+describe.each(['bonfire'] as const)('%s on the fallback path, without worklets', (id) => {
+  it('sounds as healthy, at the same loudness', async () => {
+    const { rendered, engine } = await render(30, {
+      worklets: false,
+      setup: (each) => natureOnly(each).setNature(solo(id)),
     });
-  },
-);
+    expect(engine.getState().worklets).toBe('fallback');
+    assertHealthyNature(rendered);
+    // A synthetic render in Deep Focus, whatever recording the source has: the Deep Focus trim
+    // is the one that applies, not the Relax trim a recorded source gets.
+    const lufs = integratedLoudness(rendered, STEADY) - (DEEP_FOCUS_TRIMS[id] ?? 0);
+    expect(lufs).toBeGreaterThan(SOURCE_LOUDNESS.min);
+    expect(lufs).toBeLessThan(SOURCE_LOUDNESS.max);
+  });
+});
 
 describe('the blend', () => {
   it('reproduces from the same Seed: exactly on the fallback, within −100 dBFS on the worklet', async () => {
@@ -361,7 +358,7 @@ describe('the blend', () => {
   it('releases a source a few seconds after the marker leaves it, silently', async () => {
     const { rendered, engine } = await render(30, {
       setup: (each, context) => {
-        natureOnly(each).setNature(solo('crickets'));
+        natureOnly(each).setNature(solo('bonfire'));
         at(context, 10, () => each.setNature(solo('wind')));
       },
     });
@@ -406,14 +403,14 @@ describe('nature alongside the engine', () => {
   it('carries on through a Mode change, under the music', async () => {
     const { rendered, engine } = await render(40, {
       setup: (each, context) => {
-        each.setNature(solo('crickets', 0.8));
+        each.setNature(solo('bonfire', 0.8));
         at(context, 10, () => each.setMode('relax'));
       },
     });
     assertNumericallyClean(rendered);
     assertNoClicks(rendered);
-    expect(engine.getState().nature.sounding).toEqual(['crickets']);
-    expect(engine.getState().nature.blend).toEqual(solo('crickets', 0.8));
+    expect(engine.getState().nature.sounding).toEqual(['bonfire']);
+    expect(engine.getState().nature.blend).toEqual(solo('bonfire', 0.8));
   });
 });
 
@@ -424,8 +421,8 @@ describe('a designed nature Soundscape (ADR 0024)', () => {
       category: 'relax',
       title: 'Test fireside',
       icon: 'bonfire',
-      description: 'A fire with crickets about it.',
-      nature: { mix: { bonfire: 1, crickets: 0.5 }, level: 1 },
+      description: 'A fire in a breeze.',
+      nature: { mix: { bonfire: 1, wind: 0.5 }, level: 1 },
       gainDb: 0,
     },
     flagshipPreset('relax'),
@@ -446,8 +443,8 @@ describe('a designed nature Soundscape (ADR 0024)', () => {
     const { nature, preset } = engine.getState();
     expect(preset).toBe(designed.id);
     expect(nature.scene).toEqual(designed.nature);
-    expect(nature.weights).toEqual(sceneWeights({ bonfire: 1, crickets: 0.5 }));
-    expect([...nature.sounding].sort()).toEqual(['bonfire', 'crickets']);
+    expect(nature.weights).toEqual(sceneWeights({ bonfire: 1, wind: 0.5 }));
+    expect([...nature.sounding].sort()).toEqual(['bonfire', 'wind']);
     // The listener's blend is kept, for when they leave.
     expect(nature.blend).toEqual(solo('waves'));
   });

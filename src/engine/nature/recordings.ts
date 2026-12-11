@@ -20,6 +20,7 @@ export const NATURE_RECORDING_GAIN_DB: Readonly<Partial<Record<NatureSourceId, n
   brook: -2.8,
   leaves: -3.3,
   birds: -1.8,
+  crickets: -1.8,
   bonfire: -2.2,
 };
 

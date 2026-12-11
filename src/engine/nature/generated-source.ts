@@ -65,7 +65,7 @@ export function natureWorkletAvailable(context: BaseAudioContext): boolean {
       numberOfInputs: 0,
       numberOfOutputs: 1,
       outputChannelCount: [2],
-      processorOptions: { kind: 'crickets', seed: 1 } satisfies NatureProcessorOptions,
+      processorOptions: { kind: 'crackle', seed: 1 } satisfies NatureProcessorOptions,
     });
     probe.port.postMessage('end');
     return true;

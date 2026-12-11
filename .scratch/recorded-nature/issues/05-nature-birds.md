@@ -21,3 +21,5 @@ See the spec's table for this source's bed and events.
 **2026-12-08, A/B built.** `../aura-studio/evaluations/listening-tests/ab-015/index.html` (four trials, recorded vs synthesised, through AURA in Relax, level-matched, FLAC).
 
 **2026-12-09, shipped.** The owner's blind A/B ab-015: the recorded chorus chosen in 4 of 4; fidelity 5 against 2–3, listening comfort 5 against 1–3. `nature-birds` rev 1 approved; imported without `--draft`; the birds synthesis (`birds.ts`, `birds-generator.ts` and the `birds` generator kind) deleted; the synthetic-scene test now uses crickets. Recordings 20.6 MB; conformance clean. A thrush nightingale and a settling log were deferred to rev 2. **Phone listen PENDING.**
+
+**2026-12-10, a calmer rev 2 tried and rejected.** The owner heard the Morning birds as "too frantic". A rev 2 brought the song thrush down about 10 dB (its phrases peaked ~11 dB over the other singers) and thinned all four singers by about 40%; compared level-matched against rev 1 (`../aura-studio/out/morning-birds-rev{1,2}.wav`), the owner preferred rev 1. Rev 1 stays approved and shipped; rev 2 was discarded uncommitted.

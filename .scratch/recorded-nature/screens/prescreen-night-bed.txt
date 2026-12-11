@@ -1,0 +1,2 @@
+1 candidates
+      104628 BY    656s 24b r4.5(3) PLR 15.0/16.0 low 68% corr 0.35 bursts  0 inchadney    night in the countryside.WAV

@@ -54,3 +54,10 @@
 299266	campfire,fire,bed	-
 620007	woodstove,fire,bed	-
 347706	campfire,fire,bed	-
+# night bed (owner, 2026-12-10: A and C)
+405515	night,bed,crickets	-
+692908	night,bed,crickets	-
+# night bed: 405515 is a 27.8 s looped upload; its real sibling (owner liked A)
+582264	night,bed,crickets,insects	-
+# night bed rev 3: owner picked D (2026-12-11), 582264 carried an animal they disliked
+614513	night,bed,insects	-

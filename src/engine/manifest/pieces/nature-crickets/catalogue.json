@@ -1,0 +1,372 @@
+{
+  "$comment": "Written by tools/manifest-player/import-piece.py from a aura-studio package. Do not edit.",
+  "sample_rate": 48000,
+  "assets": [
+    {
+      "id": "fs-72060",
+      "path": "field-recording/fs-72060.wav",
+      "sha256": "fda74103582dbee2681ec44d4564b821f0c08f9990a09f56583e032e24ff6cb6",
+      "origin": "field-recording",
+      "description": "Tawny Owls 3.wav",
+      "tags": ["freesound", "owl", "call"],
+      "licence": {
+        "type": "CC-BY",
+        "attribution": "Benboncan (Freesound)",
+        "source_url": "https://freesound.org/s/72060/"
+      },
+      "technical": {
+        "duration_s": 312.188,
+        "sample_rate": 44100,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 16,
+        "true_peak_dbtp": -2.98,
+        "noise_floor_dbfs": -81.5,
+        "integrated_lufs": -15.6
+      },
+      "quality": {
+        "issues": ["machine-tone"],
+        "notes": "Phrases holding another animal (fs-72060 at 166 and 170 s) or low rumbles (fs-64544) were removed from the segments on 2026-12-10 after the owner heard one behind the night piece."
+      },
+      "segments": [
+        {
+          "start_s": 2.6,
+          "end_s": 4.5
+        },
+        {
+          "start_s": 6.3,
+          "end_s": 9.0
+        },
+        {
+          "start_s": 12.1,
+          "end_s": 15.75
+        },
+        {
+          "start_s": 16.3,
+          "end_s": 18.9
+        },
+        {
+          "start_s": 28.5,
+          "end_s": 30.15
+        },
+        {
+          "start_s": 31.0,
+          "end_s": 32.8
+        },
+        {
+          "start_s": 33.15,
+          "end_s": 38.05
+        },
+        {
+          "start_s": 53.45,
+          "end_s": 55.25
+        },
+        {
+          "start_s": 57.1,
+          "end_s": 59.15
+        },
+        {
+          "start_s": 60.75,
+          "end_s": 64.55
+        },
+        {
+          "start_s": 65.05,
+          "end_s": 67.6
+        },
+        {
+          "start_s": 77.5,
+          "end_s": 79.1
+        },
+        {
+          "start_s": 81.4,
+          "end_s": 84.35
+        },
+        {
+          "start_s": 99.25,
+          "end_s": 102.55
+        },
+        {
+          "start_s": 104.3,
+          "end_s": 107.65
+        },
+        {
+          "start_s": 115.0,
+          "end_s": 116.85
+        },
+        {
+          "start_s": 127.75,
+          "end_s": 129.6
+        },
+        {
+          "start_s": 132.4,
+          "end_s": 135.1
+        },
+        {
+          "start_s": 137.15,
+          "end_s": 138.9
+        },
+        {
+          "start_s": 141.85,
+          "end_s": 144.35
+        },
+        {
+          "start_s": 152.75,
+          "end_s": 156.2
+        },
+        {
+          "start_s": 157.4,
+          "end_s": 161.85
+        },
+        {
+          "start_s": 172.0,
+          "end_s": 173.9
+        },
+        {
+          "start_s": 184.35,
+          "end_s": 186.0
+        },
+        {
+          "start_s": 186.8,
+          "end_s": 188.65
+        },
+        {
+          "start_s": 188.8,
+          "end_s": 193.9
+        },
+        {
+          "start_s": 216.7,
+          "end_s": 218.55
+        },
+        {
+          "start_s": 221.4,
+          "end_s": 225.8
+        },
+        {
+          "start_s": 228.35,
+          "end_s": 230.9
+        },
+        {
+          "start_s": 242.5,
+          "end_s": 244.3
+        },
+        {
+          "start_s": 245.5,
+          "end_s": 247.35
+        },
+        {
+          "start_s": 257.65,
+          "end_s": 259.45
+        },
+        {
+          "start_s": 260.0,
+          "end_s": 261.9
+        },
+        {
+          "start_s": 262.45,
+          "end_s": 266.95
+        },
+        {
+          "start_s": 281.25,
+          "end_s": 283.05
+        },
+        {
+          "start_s": 286.25,
+          "end_s": 288.9
+        },
+        {
+          "start_s": 298.1,
+          "end_s": 300.5
+        },
+        {
+          "start_s": 303.3,
+          "end_s": 306.0
+        }
+      ],
+      "frames": 14985031
+    },
+    {
+      "id": "fs-64544",
+      "path": "field-recording/fs-64544.wav",
+      "sha256": "74480e59c6f946add4a5d1c5569db0115dbce1c4c8e43584eb7e5dc3470d393c",
+      "origin": "field-recording",
+      "description": "Tawny Owls 2.wav",
+      "tags": ["freesound", "owl", "call"],
+      "licence": {
+        "type": "CC-BY",
+        "attribution": "Benboncan (Freesound)",
+        "source_url": "https://freesound.org/s/64544/"
+      },
+      "technical": {
+        "duration_s": 267.761,
+        "sample_rate": 44100,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 16,
+        "true_peak_dbtp": -1.84,
+        "noise_floor_dbfs": -94.5,
+        "integrated_lufs": -13.6
+      },
+      "quality": {
+        "issues": ["machine-tone"],
+        "notes": "Phrases holding another animal (fs-72060 at 166 and 170 s) or low rumbles (fs-64544) were removed from the segments on 2026-12-10 after the owner heard one behind the night piece."
+      },
+      "segments": [
+        {
+          "start_s": 1.1,
+          "end_s": 3.4
+        },
+        {
+          "start_s": 5.8,
+          "end_s": 9.05
+        },
+        {
+          "start_s": 10.5,
+          "end_s": 12.7
+        },
+        {
+          "start_s": 15.55,
+          "end_s": 18.6
+        },
+        {
+          "start_s": 31.9,
+          "end_s": 34.05
+        },
+        {
+          "start_s": 37.4,
+          "end_s": 39.8
+        },
+        {
+          "start_s": 41.8,
+          "end_s": 45.35
+        },
+        {
+          "start_s": 54.8,
+          "end_s": 56.75
+        },
+        {
+          "start_s": 65.75,
+          "end_s": 70.05
+        },
+        {
+          "start_s": 70.55,
+          "end_s": 76.85
+        },
+        {
+          "start_s": 91.0,
+          "end_s": 93.1
+        },
+        {
+          "start_s": 101.95,
+          "end_s": 104.05
+        },
+        {
+          "start_s": 106.0,
+          "end_s": 108.35
+        },
+        {
+          "start_s": 110.8,
+          "end_s": 113.95
+        },
+        {
+          "start_s": 116.1,
+          "end_s": 118.3
+        },
+        {
+          "start_s": 121.2,
+          "end_s": 124.3
+        },
+        {
+          "start_s": 139.55,
+          "end_s": 141.65
+        },
+        {
+          "start_s": 141.8,
+          "end_s": 144.15
+        },
+        {
+          "start_s": 146.6,
+          "end_s": 149.7
+        },
+        {
+          "start_s": 150.3,
+          "end_s": 157.85
+        },
+        {
+          "start_s": 160.4,
+          "end_s": 171.25
+        },
+        {
+          "start_s": 172.8,
+          "end_s": 175.65
+        },
+        {
+          "start_s": 189.55,
+          "end_s": 191.8
+        },
+        {
+          "start_s": 194.25,
+          "end_s": 196.5
+        },
+        {
+          "start_s": 197.45,
+          "end_s": 199.75
+        },
+        {
+          "start_s": 201.8,
+          "end_s": 205.0
+        },
+        {
+          "start_s": 209.6,
+          "end_s": 211.75
+        },
+        {
+          "start_s": 214.65,
+          "end_s": 217.5
+        },
+        {
+          "start_s": 227.85,
+          "end_s": 230.25
+        },
+        {
+          "start_s": 232.8,
+          "end_s": 236.05
+        },
+        {
+          "start_s": 238.85,
+          "end_s": 241.85
+        },
+        {
+          "start_s": 253.25,
+          "end_s": 266.05
+        }
+      ],
+      "frames": 12852549
+    },
+    {
+      "id": "night-fr-272",
+      "path": "field-recording/night-fr-272.wav",
+      "sha256": "55f51f25e217369cc96ee21645fa968658d0031e6255a4d879b539d5b450ba2e",
+      "origin": "field-recording",
+      "description": "Summer night insects, Cortambert, France (fs-614513, nicotep), side at 60% for mono fold-down",
+      "tags": ["freesound", "night", "bed", "insects", "trimmed"],
+      "licence": {
+        "type": "CC0",
+        "source_url": "https://freesound.org/s/614513/"
+      },
+      "technical": {
+        "duration_s": 272.0,
+        "sample_rate": 48000,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bit_depth": 24,
+        "true_peak_dbtp": -39.49,
+        "noise_floor_dbfs": -62.7,
+        "integrated_lufs": -50.5
+      },
+      "quality": {
+        "issues": []
+      },
+      "frames": 13056000
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 /**
  * AudioWorklet processor for the Nature blender (ADR 0021): one endless, never-repeating
- * generator (rain, brook, crackle or crickets), one stereo output. Seeded, so offline renders
+ * generator (the fire's crackle), one stereo output. Seeded, so offline renders
  * reproduce. Allocation-free in `process`.
  *
  * Loaded by `loadEngineWorklets` (noise/worklets.ts); never imported by engine code directly.

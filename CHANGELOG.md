@@ -7,6 +7,7 @@ Entries describe what changed for the listener or the developer. Sounds are desc
 ## [Unreleased]
 
 ### Added
+- **Night is now a real recording, with owls.** The Nature grid's Night cell (source `crickets`) plays `nature-crickets` rev 3: a summer night's insects from rural France, with tawny owls hooting in the near trees about once every three minutes and, now and then, a second owl answering from further off. Chosen in the owner's blind A/B 4 of 4 over the synthesised crickets, which are deleted. Its recordings (16.8 MB) download on first play and play offline after that; the CC BY owl recordings are credited in Settings.
 - **Birds are now a real recording.** The Nature grid's Morning cell (source `birds`) plays `nature-birds` rev 1: a country-morning chorus behind blackbird, song thrush, robin and wren, low-passed at 4 kHz so a real chorus stays gentle on the Nature bus. Chosen in the owner's blind A/B 4 of 4 over the synthesis, which is deleted. Its recordings (20.6 MB) download on first play and play offline after that; the CC BY recordings are credited in Settings.
 
 ### Fixed
