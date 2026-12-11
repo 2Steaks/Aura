@@ -261,9 +261,11 @@ describe('how each source moves', () => {
     }
   });
 
-  it('waves break and wash, deeper than the wind; thunder moves most of all', () => {
-    expect(movement.waves).toBeGreaterThan(8);
-    expect(movement.waves).toBeGreaterThan(movement.wind ?? Infinity);
+  // A calm shore, recorded: the swell rises and falls by about 4 to 8 dB a minute, less than
+  // the wind's gusts and rests.
+  it('the ocean swells and washes, within bounds; thunder moves most of all', () => {
+    expect(movement.waves).toBeGreaterThan(2);
+    expect(movement.waves).toBeLessThan(10);
     expect(movement.thunder).toBeGreaterThan(12);
   });
 
@@ -390,7 +392,7 @@ describe('nature alongside the engine', () => {
   it('fades out with a stop, to exact silence, and releases its sources', async () => {
     const { rendered, engine } = await render(16, {
       setup: (each, context) => {
-        natureOnly(each).setNature(solo('waves'));
+        natureOnly(each).setNature(solo('wind'));
         at(context, 8, () => each.stop());
       },
     });
@@ -433,7 +435,7 @@ describe('a designed nature Soundscape (ADR 0024)', () => {
     const { rendered, engine } = await render(30, {
       presets,
       setup: (each) => {
-        each.setNature(solo('waves'));
+        each.setNature(solo('wind'));
         each.setMode('relax', designed.id);
       },
     });
@@ -446,14 +448,14 @@ describe('a designed nature Soundscape (ADR 0024)', () => {
     expect(nature.weights).toEqual(sceneWeights({ bonfire: 1, wind: 0.5 }));
     expect([...nature.sounding].sort()).toEqual(['bonfire', 'wind']);
     // The listener's blend is kept, for when they leave.
-    expect(nature.blend).toEqual(solo('waves'));
+    expect(nature.blend).toEqual(solo('wind'));
   });
 
   it('gives the listener’s blend back when another Soundscape plays, without a click', async () => {
     const { rendered, engine } = await render(40, {
       presets,
       setup: (each, context) => {
-        each.setNature(solo('waves'));
+        each.setNature(solo('wind'));
         each.setMode('relax', designed.id);
         at(context, 10, () => each.setMode('relax', 'relax.flagship'));
       },
@@ -462,8 +464,8 @@ describe('a designed nature Soundscape (ADR 0024)', () => {
     assertNoClicks(rendered);
     const { nature } = engine.getState();
     expect(nature.scene).toBeNull();
-    expect(nature.weights).toEqual(natureWeights(CENTRE.waves.x, CENTRE.waves.y));
-    expect(nature.sounding).toEqual(['waves']);
+    expect(nature.weights).toEqual(natureWeights(CENTRE.wind.x, CENTRE.wind.y));
+    expect(nature.sounding).toEqual(['wind']);
   });
 });
 
@@ -472,15 +474,15 @@ describe('a Nature Soundscape (ticket 05)', () => {
     const { rendered, engine } = await render(30, {
       setup: (each, context) => {
         each.setMode('relax', 'relax.nature');
-        at(context, 12, () => each.setNature(solo('waves')));
+        at(context, 12, () => each.setNature(solo('wind')));
       },
     });
     assertNumericallyClean(rendered);
     assertNoClicks(rendered);
     const { nature } = engine.getState();
     expect(nature.scene?.level).toBe(1);
-    expect(nature.weights).toEqual(natureWeights(CENTRE.waves.x, CENTRE.waves.y));
-    expect(nature.sounding).toEqual(['waves']);
+    expect(nature.weights).toEqual(natureWeights(CENTRE.wind.x, CENTRE.wind.y));
+    expect(nature.sounding).toEqual(['wind']);
   });
 
   it('before any blend, plays its own scene (rain)', async () => {

@@ -1,14 +1,14 @@
 # 09: Nature: waves from recordings
 
-**Status:** ready-for-agent
+**Status:** done (shipped 2026-12-11)
 
 **Blocked by:** 01, 03
 
 See the spec's table for this source's bed and events.
 
-- [ ] aura-studio: curate originals (CC0 / CC BY), write `nature-waves`, render an hour, report and repetition check, blind A/B against AURA's synthesised waves.
-- [ ] Import as a draft (`npm run import-piece`), level to −22 LUFS soloed, named `nature-<source>` so the bus picks it up, nature tests pass on it.
-- [ ] Owner signs off in the app; import as approved; delete the waves synthesis.
+- [x] aura-studio: curate originals (CC0 / CC BY), write `nature-waves`, render an hour, report and repetition check, blind A/B against AURA's synthesised waves.
+- [x] Import as a draft (`npm run import-piece`), level to −22 LUFS soloed, named `nature-<source>` so the bus picks it up, nature tests pass on it.
+- [x] Owner signs off in the app; import as approved; delete the waves synthesis.
 
 ## Comments
 
@@ -17,3 +17,7 @@ See the spec's table for this source's bed and events.
 **2026-12-08, queued for the next download window.** The four chosen takes are in `.scratch/recorded-nature/screens/download-queue.tsv` after thunder; `fetch-next.sh` downloads and catalogues them (no segments: a bed). Rerun it after the daily limit resets.
 
 **2026-12-08, downloaded and catalogued.** All four takes (fs-174763, fs-511009, fs-352058, fs-667010) are in `../aura-studio/assets/originals/` and in its catalogue, whole-file. Next: screen them in full, cut regions to about 25 minutes, build `nature-waves` in aura-studio, level and A/B.
+
+**2026-12-11, the owner chose the Pacific; built as rev 1.** All four takes screened whole: no gulls, voices, boats or persistent hum (some low rumble under 90 Hz in the two pulswelle takes); the North Sea take has sharp splashes 22–26 dB over its loudness and little swell. A level-matched audition of the four (`../aura-studio/out/ocean-audition.wav`): the owner chose A, the Pacific (fs-174763, tim.kahn, CC BY, 512 s). Rev 1: that take alone, side baked at 75% (`ocean-pac-512`, mono loss 1.0 dB), high-passed at 70 Hz, random 60 s regions with crossfades (the take is short). 5-min render: all checks pass, TP −10.6, transient 2.3, high band 0.3%. It moves about 6 dB a minute (2 s windows), not the synthesis's 8+: a calm shore, so the nature test's waves expectation follows the recording, as rain and the brook's did.
+
+**2026-12-11, shipped.** The owner's blind A/B ab-018: the recording chosen in 4 of 4; fidelity 5 against 1, listening comfort 5 against 1. 1 h stream: −26.31 LUFS, TP −10.6, seam 0.0. `nature-waves` rev 1 approved (studio bac300d); imported without `--draft`; levelled −2.9 dB (`NATURE_RECORDING_GAIN_DB.waves`); the waves synthesis (`waves.ts`) deleted; the bus tests that soloed waves without recordings now use the wind. Recordings 10.1 MB. Typecheck, lint and 157 nature and listening tests pass; the full verify was skipped at the owner's request. **Phone listen PENDING.**

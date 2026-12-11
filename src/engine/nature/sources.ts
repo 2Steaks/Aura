@@ -11,7 +11,6 @@ import { NATURE_SOURCES, type NatureSourceId } from './grid.ts';
 import { natureRecordings, type NatureRecordings } from './recordings.ts';
 import type { NatureSourceBuilder } from './source.ts';
 import { buildThunder } from './thunder.ts';
-import { buildWaves } from './waves.ts';
 import { buildWind } from './wind.ts';
 
 /** The synthesised sources: the builders this build has. */
@@ -19,7 +18,6 @@ const BUILDERS: Readonly<Partial<Record<NatureSourceId, NatureSourceBuilder>>> =
   wind: buildWind,
   thunder: buildThunder,
   bonfire: buildBonfire,
-  waves: buildWaves,
 };
 
 /** The sources the engine can synthesise. A recording wins where one exists (ADR 0029). */

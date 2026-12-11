@@ -1,0 +1,91 @@
+{
+  "format": "soundscape-plan/1",
+  "engine_decisions_version": 2,
+  "manifest_id": "nature-waves",
+  "revision": 1,
+  "seed": 7,
+  "sample_rate": 48000,
+  "duration": {
+    "mode": "endless",
+    "cycle_s": 1800
+  },
+  "window": {
+    "from_s": 1770,
+    "to_s": 1830
+  },
+  "constants": {
+    "segment_s": 60.0,
+    "segment_xfade_s": 10.0,
+    "ref_rms": 0.1
+  },
+  "assets": {
+    "ocean-pac-512": {
+      "frames": 24554240,
+      "source_sample_rate": 48000,
+      "segments": []
+    }
+  },
+  "layers": {
+    "bed-surf": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": -14.0,
+        "segments": []
+      },
+      "drift": {
+        "depth_db": 1,
+        "period_s": 193.53218212972834,
+        "points": [
+          {
+            "k": 9,
+            "value": 0.13278160299213404
+          },
+          {
+            "k": 10,
+            "value": -0.4718005933662577
+          }
+        ]
+      },
+      "segments": [
+        {
+          "index": 29,
+          "start_s": 1740.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 19461184,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.1931371688842773
+            }
+          ]
+        },
+        {
+          "index": 30,
+          "start_s": 1800.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 20742153,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.0085833072662354
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

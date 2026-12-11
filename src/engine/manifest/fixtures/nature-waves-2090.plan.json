@@ -1,0 +1,1133 @@
+{
+  "format": "soundscape-plan/1",
+  "engine_decisions_version": 2,
+  "manifest_id": "nature-waves",
+  "revision": 1,
+  "seed": 2090,
+  "sample_rate": 48000,
+  "duration": {
+    "mode": "endless",
+    "cycle_s": 1800
+  },
+  "window": {
+    "from_s": 0,
+    "to_s": 3600
+  },
+  "constants": {
+    "segment_s": 60.0,
+    "segment_xfade_s": 10.0,
+    "ref_rms": 0.1
+  },
+  "assets": {
+    "ocean-pac-512": {
+      "frames": 24554240,
+      "source_sample_rate": 48000,
+      "segments": []
+    }
+  },
+  "layers": {
+    "bed-surf": {
+      "behaviour": "continuous",
+      "placement": {
+        "azimuth_deg": 0.0,
+        "elevation_deg": 0.0
+      },
+      "gain_automation": {
+        "base": -14.0,
+        "segments": []
+      },
+      "drift": {
+        "depth_db": 1,
+        "period_s": 245.04899691812292,
+        "points": [
+          {
+            "k": 0,
+            "value": 0.8704608186318381
+          },
+          {
+            "k": 1,
+            "value": 0.5000581724569195
+          },
+          {
+            "k": 2,
+            "value": -0.7541679915697845
+          },
+          {
+            "k": 3,
+            "value": -0.5133206637734873
+          },
+          {
+            "k": 4,
+            "value": -0.9960582417148769
+          },
+          {
+            "k": 5,
+            "value": 0.9582229595648539
+          },
+          {
+            "k": 6,
+            "value": 0.46154142412340127
+          },
+          {
+            "k": 7,
+            "value": -0.6614362318737501
+          },
+          {
+            "k": 8,
+            "value": -0.412599990048623
+          },
+          {
+            "k": 9,
+            "value": -0.5542078969159361
+          },
+          {
+            "k": 10,
+            "value": 0.43178159922155124
+          },
+          {
+            "k": 11,
+            "value": 0.5471470215818384
+          },
+          {
+            "k": 12,
+            "value": 0.2644273837389808
+          },
+          {
+            "k": 13,
+            "value": -0.49999433239163893
+          },
+          {
+            "k": 14,
+            "value": -0.09617698643131445
+          },
+          {
+            "k": 15,
+            "value": 0.9126905556474845
+          }
+        ]
+      },
+      "segments": [
+        {
+          "index": 0,
+          "start_s": 0.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 4422218,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.035693645477295
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "start_s": 60.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 13921045,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.037916660308838
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "start_s": 120.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 9245000,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.1424903869628906
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "start_s": 180.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 19795427,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.1362643241882324
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "start_s": 240.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 727579,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.396900177001953
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "start_s": 300.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 3605052,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.1039443016052246
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "start_s": 360.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 3450786,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.1108734607696533
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "start_s": 420.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 2207366,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.1855216026306152
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "start_s": 480.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 20948641,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 2.988068103790283
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "start_s": 540.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 204628,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.535301923751831
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "start_s": 600.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 108220,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.5549163818359375
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "start_s": 660.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 19948099,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.131603240966797
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "start_s": 720.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 2694003,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.1869442462921143
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "start_s": 780.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 3207415,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.0639686584472656
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "start_s": 840.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 688842,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.391810178756714
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "start_s": 900.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 12939751,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.1603567600250244
+            }
+          ]
+        },
+        {
+          "index": 16,
+          "start_s": 960.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 12826447,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.1410489082336426
+            }
+          ]
+        },
+        {
+          "index": 17,
+          "start_s": 1020.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 12952396,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.1644866466522217
+            }
+          ]
+        },
+        {
+          "index": 18,
+          "start_s": 1080.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 20746375,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.0065054893493652
+            }
+          ]
+        },
+        {
+          "index": 19,
+          "start_s": 1140.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 18679968,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.2816526889801025
+            }
+          ]
+        },
+        {
+          "index": 20,
+          "start_s": 1200.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 19898060,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.136662483215332
+            }
+          ]
+        },
+        {
+          "index": 21,
+          "start_s": 1260.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 7766304,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 2.935769557952881
+            }
+          ]
+        },
+        {
+          "index": 22,
+          "start_s": 1320.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 6989300,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 2.832266092300415
+            }
+          ]
+        },
+        {
+          "index": 23,
+          "start_s": 1380.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 8033518,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.0384857654571533
+            }
+          ]
+        },
+        {
+          "index": 24,
+          "start_s": 1440.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 5259547,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 2.9513142108917236
+            }
+          ]
+        },
+        {
+          "index": 25,
+          "start_s": 1500.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 674088,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.3892509937286377
+            }
+          ]
+        },
+        {
+          "index": 26,
+          "start_s": 1560.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 961079,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.4310991764068604
+            }
+          ]
+        },
+        {
+          "index": 27,
+          "start_s": 1620.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 9407093,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.1408894062042236
+            }
+          ]
+        },
+        {
+          "index": 28,
+          "start_s": 1680.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 520472,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.4340672492980957
+            }
+          ]
+        },
+        {
+          "index": 29,
+          "start_s": 1740.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 11460698,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.302906036376953
+            }
+          ]
+        },
+        {
+          "index": 30,
+          "start_s": 1800.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 11417222,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.318347454071045
+            }
+          ]
+        },
+        {
+          "index": 31,
+          "start_s": 1860.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 4782184,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 2.9376697540283203
+            }
+          ]
+        },
+        {
+          "index": 32,
+          "start_s": 1920.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 9161014,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.144075393676758
+            }
+          ]
+        },
+        {
+          "index": 33,
+          "start_s": 1980.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 1051501,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.4260222911834717
+            }
+          ]
+        },
+        {
+          "index": 34,
+          "start_s": 2040.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 318982,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.520953893661499
+            }
+          ]
+        },
+        {
+          "index": 35,
+          "start_s": 2100.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 9349607,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.1345338821411133
+            }
+          ]
+        },
+        {
+          "index": 36,
+          "start_s": 2160.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 8098237,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.0668630599975586
+            }
+          ]
+        },
+        {
+          "index": 37,
+          "start_s": 2220.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 8125637,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.0793206691741943
+            }
+          ]
+        },
+        {
+          "index": 38,
+          "start_s": 2280.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 8218470,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.122514486312866
+            }
+          ]
+        },
+        {
+          "index": 39,
+          "start_s": 2340.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 2395970,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.2269184589385986
+            }
+          ]
+        },
+        {
+          "index": 40,
+          "start_s": 2400.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 1418025,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.319448709487915
+            }
+          ]
+        },
+        {
+          "index": 41,
+          "start_s": 2460.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 20321870,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.100506067276001
+            }
+          ]
+        },
+        {
+          "index": 42,
+          "start_s": 2520.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 13288939,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.116391897201538
+            }
+          ]
+        },
+        {
+          "index": 43,
+          "start_s": 2580.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 16637977,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.2198641300201416
+            }
+          ]
+        },
+        {
+          "index": 44,
+          "start_s": 2640.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 11716036,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.2401599884033203
+            }
+          ]
+        },
+        {
+          "index": 45,
+          "start_s": 2700.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 2833927,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.1353256702423096
+            }
+          ]
+        },
+        {
+          "index": 46,
+          "start_s": 2760.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 11412924,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.320514678955078
+            }
+          ]
+        },
+        {
+          "index": 47,
+          "start_s": 2820.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 6062705,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 2.9283840656280518
+            }
+          ]
+        },
+        {
+          "index": 48,
+          "start_s": 2880.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 6719770,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 2.9001078605651855
+            }
+          ]
+        },
+        {
+          "index": 49,
+          "start_s": 2940.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 20880277,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 2.991424560546875
+            }
+          ]
+        },
+        {
+          "index": 50,
+          "start_s": 3000.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 13496750,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.06390118598938
+            }
+          ]
+        },
+        {
+          "index": 51,
+          "start_s": 3060.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 10358748,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.3870339393615723
+            }
+          ]
+        },
+        {
+          "index": 52,
+          "start_s": 3120.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 11236734,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.3750486373901367
+            }
+          ]
+        },
+        {
+          "index": 53,
+          "start_s": 3180.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 20570002,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.0504958629608154
+            }
+          ]
+        },
+        {
+          "index": 54,
+          "start_s": 3240.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 12000162,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.130803108215332
+            }
+          ]
+        },
+        {
+          "index": 55,
+          "start_s": 3300.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 3024185,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.097346782684326
+            }
+          ]
+        },
+        {
+          "index": 56,
+          "start_s": 3360.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 17880945,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.2807366847991943
+            }
+          ]
+        },
+        {
+          "index": 57,
+          "start_s": 3420.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 7609034,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 2.9170491695404053
+            }
+          ]
+        },
+        {
+          "index": 58,
+          "start_s": 3480.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 19084702,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.262200355529785
+            }
+          ]
+        },
+        {
+          "index": 59,
+          "start_s": 3540.0,
+          "components": [
+            {
+              "k": 0,
+              "method": "recording",
+              "asset": "ocean-pac-512",
+              "region": null,
+              "order": "random",
+              "offset_frames": 2733417,
+              "contiguous_in": false,
+              "contiguous_out": false,
+              "rms_gain": 3.1663365364074707
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

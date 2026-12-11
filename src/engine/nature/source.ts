@@ -2,7 +2,7 @@
  * What every Nature source shares (ADR 0021). A source is built as a Bloom (layers/bloom.ts):
  * it fades in when it starts, fades out and releases itself when it stops, and a start during
  * a fade-out reverses it. While a Bloom lives, the control clock asks it to `schedule` its
- * automation (gusts, waves) up to a horizon a few seconds ahead.
+ * automation (gusts, rolls) up to a horizon a few seconds ahead.
  */
 import type { BloomGraph, BloomShell } from '../layers/bloom.ts';
 import type { RandomSource } from '../random/random-source.ts';
