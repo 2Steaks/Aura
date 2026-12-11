@@ -1,0 +1,29 @@
+35 candidates
+      648529 CC0   174s 32b r4.8(40) PLR 19.9/20.9 low  0% corr 0.34 bursts  0 nicoproson   RAIN on glass window.wav
+      362415 CC0  2064s 24b r4.8(28) PLR 20.6/20.8 low 54% corr 0.49 bursts  0 be-steele    Early Morning Rain by Casco Bay Maine
+      461387 BY    217s 24b r4.7(3) PLR 17.4/18.5 low 87% corr 0.52 bursts  0 coosemek     Light rain in house 2.wav
+      196269 CC0   433s 24b r5.0(2) PLR 25.5/26.8 low 95% corr 0.83 bursts  6 Yuval        roomtone ice-cream truck
+      475472 CC0   185s 24b r5.0(2) PLR 23.4/25.5 low 74% corr 0.96 bursts  0 o_ciz        Rain(light inside).WAV
+      461390 BY    231s 24b r3.5(2) PLR 25.1/25.2 low 79% corr 0.15 bursts 12 coosemek     Light rain in house - dripping.wav
+      541458 CC0   211s 16b r5.0(1) PLR 29.6/29.6 low 39% corr 0.16 bursts  9 esnow        Rain on window.WAV
+      531457 CC0   272s 24b r4.0(1) PLR 15.5/15.8 low 55% corr 0.65 bursts  3 FairSonicStu int_lightdrizzle_bedroom_awayfromwindow.wav
+      531525 CC0   204s 24b r0.0(0) PLR 13.6/14.3 low 48% corr 0.56 bursts  0 FairSonicStu int_lightdrizzle_bedroomclosedwindow.wav
+      724263 CC0   232s 24b r4.8(4) PLR 18.2/20.2 low 42% corr 0.47 bursts  0 richwise     Rain as heard from inside a greenhouse
+      672717 CC0   548s 24b r0.0(0) PLR 15.0/15.4 low  1% corr 0.45 bursts  0 DaniloSFX    Light Rain Stopping - Recorder Inside Pizza 
+      810464 BY    211s 16b r5.0(3) PLR 26.4/26.4 low 80% corr 0.78 bursts 23 designerscho RAIN-Samsung Galaxy Smartphone, CU_Drizzly_N
+      108509 BY    622s 24b r4.5(13) PLR 24.7/27.5 low  5% corr 0.03 bursts  0 inchadney    rain.wav
+      479054 CC0   300s 16b r4.5(6) PLR 26.2/26.4 low  0% corr 0.34 bursts  5 Astounded    Rain-on-cabin-near-river-Rhine.wav
+      768520 CC0   238s 16b r4.3(3) PLR 18.4/20.0 low 17% corr 0.05 bursts  2 nicotep      Pluie_int_voiture
+PASS   58238 BY    465s 16b r4.0(4) PLR 12.7/13.5 low 13% corr 0.05 bursts  0 inchadney    Rain.wav
+      265355 BY    489s 24b r3.2(8) PLR 34.4/34.6 low 82% corr 0.90 bursts 13 galacticpres NeighborhoodWalk_Night_Drizzle.wav
+      250272 CC0   331s 24b r4.0(2) PLR 16.6/16.7 low  9% corr 0.74 bursts  0 LookIMadeATh Five Minutes of Rain (without reverb).wav
+      707669 CC0   203s 24b r4.5(2) PLR 25.6/27.0 low 65% corr 0.59 bursts  6 lukabea      Rain Drizzle Under Tree.WAV
+      327927 BY    270s 24b r5.0(7) PLR 22.0/22.8 low  1% corr 0.11 bursts  0 YleArkisto   Sade katolle, pärekatto / Rain on a shingle 
+      437188 CC0   252s 24b r4.8(4) PLR 32.7/32.7 low  6% corr 0.48 bursts  0 Milos_Ivanic ATMO EXT - Light rain, falling drops from ro
+      767868 BY    180s 16b r5.0(1) PLR 27.1/28.0 low 96% corr 0.09 bursts 19 Yulathh      (2023-07-04 20.02) Pölzau, 18th century farm
+      158689 CC0   208s 24b r5.0(12) PLR 21.6/23.8 low 57% corr 0.31 bursts  0 RutgerMuller Rain from Half Open Window 2.aif
+      393535 CC0   687s 24b r4.9(26) PLR 24.0/24.0 low 54% corr 0.05 bursts  5 FreeToUseSou Rain and Rain Drops ( Binaural Audio) Headph
+      158690 CC0   308s 24b r4.9(17) PLR 34.9/34.9 low 79% corr-0.20 bursts  6 RutgerMuller Rain from Half Open Window 1.aif
+      508527 CC0  1276s 24b r4.8(12) PLR 29.0/30.0 low  1% corr 0.81 bursts  4 AugustSandbe Dharamshala Rain
+      244273 BY    182s 16b r4.8(5) PLR 25.1/25.4 low  1% corr 1.00 bursts  0 rivernile7   Rain Outside window or roof top.wav
+      244274 BY    182s 16b r4.8(5) PLR 24.7/25.7 low  2% corr 1.00 bursts  0 rivernile7   Rain Outside window from the indoor version.

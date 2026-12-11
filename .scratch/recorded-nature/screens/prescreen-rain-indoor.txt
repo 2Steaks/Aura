@@ -1,0 +1,59 @@
+58 candidates
+      833924 CC0   830s 32b r5.0(16) PLR 23.9/24.1 low 30% corr 0.70 bursts  0 bassimat     Rain on the House Roof Window #001
+      158689 CC0   208s 24b r5.0(12) PLR 21.6/23.8 low 57% corr 0.31 bursts  0 RutgerMuller Rain from Half Open Window 2.aif
+      561408 CC0   388s 24b r5.0(4) PLR 17.9/17.9 low  4% corr 1.00 bursts  0 Federico_Cas rain recorded from window.wav
+      513666 CC0  1229s 24b r5.0(3) PLR 20.8/22.8 low 29% corr 0.65 bursts  1 innesjul     SkylightRain.wav
+      788338 BY    196s 24b r5.0(3) PLR 16.0/16.1 low  1% corr 0.61 bursts  0 Federico_Cas rain atmosphere from inside apartment
+      137292 BY    521s 16b r4.9(12) PLR 17.8/20.1 low 41% corr 0.61 bursts  0 Benboncan    Rain On Skylight.flac
+      393535 CC0   687s 24b r4.9(26) PLR 24.0/24.0 low 54% corr 0.05 bursts  5 FreeToUseSou Rain and Rain Drops ( Binaural Audio) Headph
+      158690 CC0   308s 24b r4.9(17) PLR 34.9/34.9 low 79% corr-0.20 bursts  6 RutgerMuller Rain from Half Open Window 1.aif
+      748216 CC0   493s 24b r4.9(25) PLR 14.2/14.6 low 13% corr 0.04 bursts  3 ChristmasKru ᖇOᑌGᕼ  Couple' 2 ᖇOᑌGᕼ
+      475466 CC0   253s 24b r4.9(8) PLR 29.7/32.4 low 63% corr 0.46 bursts  0 o_ciz        Rain on a window_2.wav
+      396578 CC0   276s 32b r4.9(8) PLR 23.1/24.7 low 22% corr 0.12 bursts  2 chromakei    20170629 binaural: rainfall.wav
+      475469 CC0   190s 24b r4.9(7) PLR 26.2/27.8 low  4% corr 0.52 bursts  0 o_ciz        Rain on a window_4.wav
+      508527 CC0  1276s 24b r4.8(12) PLR 29.0/30.0 low  1% corr 0.81 bursts  4 AugustSandbe Dharamshala Rain
+      752101 CC0   689s 32b r4.8(12) PLR 31.5/31.9 low 23% corr 0.70 bursts  8 fluctuating_ raindrops tapping against window interior 03
+      156617 BY    460s 24b r3.7(3) PLR 19.6/20.9 low 42% corr 0.58 bursts  3 Kyster       Rain and wind on window 2012-01-13.wav
+      168655 BY    409s 32b r3.4(7) PLR 17.8/18.2 low 23% corr 0.57 bursts  6 Kyster       Rain and storm from behind window 2012-1-2.w
+      485438 BY   1566s 16b r4.5(2) PLR 28.0/28.0 low 62% corr 0.40 bursts 15 frederic.fon 20190727 Staturday morning rain
+      568614 CC0   303s 32b r5.0(1) PLR 17.1/19.0 low 17% corr 1.00 bursts  1 SieuAmThanh  Mưa Đêm - Trong Phòng Ngủ
+      706616 BY    196s 16b r0.0(0) PLR 15.9/16.0 low 34% corr 0.76 bursts  0 drewnasloven Inside water wheel house 01.WAV
+      432252 BY    389s 24b r0.0(0) PLR 22.7/22.8 low 38% corr 1.00 bursts  0 batuhansezer Rain.wav
+      806075 CC0   180s 16b r0.0(0) PLR 21.0/21.6 low 42% corr 0.38 bursts  0 fatboy94     Outside Rain 1
+      768338 CC0   357s 24b r5.0(5) PLR 21.9/22.3 low 16% corr 1.00 bursts  0 ChrisDisk    Rain_Sennheiser_MKE_600
+      768340 CC0   357s 24b r5.0(3) PLR 20.2/21.1 low 24% corr 0.61 bursts  0 ChrisDisk    Rain_Recording_X-Y
+      244274 BY    182s 16b r4.8(5) PLR 24.7/25.7 low  2% corr 1.00 bursts  0 rivernile7   Rain Outside window from the indoor version.
+      204843 CC0   714s 24b r4.7(18) PLR 15.4/15.6 low 88% corr 0.73 bursts  0 Yuval        roomtone living room
+      812182 CC0   191s 24b r4.7(6) PLR 21.7/23.3 low 11% corr 0.62 bursts  0 JW_Audio     RAINInt_Indoor, House, Open Window, Heavy Sh
+      461387 BY    217s 24b r4.7(3) PLR 17.4/18.5 low 87% corr 0.52 bursts  0 coosemek     Light rain in house 2.wav
+PASS  811826 CC0  1209s 32b r4.7(3) PLR 14.6/14.7 low 30% corr 0.69 bursts  2 Canakinsound Rain indoor open window
+      461389 BY    492s 24b r4.6(5) PLR 22.8/26.8 low 33% corr 0.37 bursts  9 coosemek     Rain in house - heavy.wav
+      854805 CC0   836s 24b r4.0(5) PLR 20.6/21.2 low  2% corr 0.69 bursts  0 keng-wai-cha AMB_RAIN_FROM_INDOOR_260430_kengwai_cct
+      196269 CC0   433s 24b r5.0(2) PLR 25.5/26.8 low 95% corr 0.83 bursts  6 Yuval        roomtone ice-cream truck
+      461390 BY    231s 24b r3.5(2) PLR 25.1/25.2 low 79% corr 0.15 bursts 12 coosemek     Light rain in house - dripping.wav
+      768339 CC0   357s 24b r5.0(1) PLR 17.4/17.7 low 72% corr 0.97 bursts  0 ChrisDisk    Rain_Stereo_Mix
+      585406 CC0   238s 24b r0.0(0) PLR 20.4/20.5 low 78% corr 0.79 bursts  7 nome_diva    Rain Indoor.wav
+      595072 CC0   570s 16b r5.0(5) PLR 20.1/20.7 low 97% corr 1.00 bursts 37 ViorusMaster RainInsideExtended_copy.wav
+      724263 CC0   232s 24b r4.8(4) PLR 18.2/20.2 low 42% corr 0.47 bursts  0 richwise     Rain as heard from inside a greenhouse
+      670468 CC0  1499s 24b r4.5(6) PLR 24.8/24.8 low  8% corr 0.26 bursts  0 Tom_Kaszuba  Rain in car.
+      104392 BY    750s 24b r4.3(13) PLR 16.7/16.8 low 74% corr 0.55 bursts  0 inchadney    rain from inside.WAV
+      516520 CC0   583s 24b r4.0(3) PLR 25.0/25.0 low 64% corr 0.74 bursts  5 davidmenke   Paris Helicopter from Paris Balcony.wav
+      352566 BY    182s 24b r5.0(3) PLR 17.2/18.4 low 22% corr 0.70 bursts  0 soundskeep   Rain, Inside Car, Bovec-Slovenia.wav
+      837994 CC0   412s 24b r5.0(1) PLR 26.4/26.5 low 10% corr 0.17 bursts 49 bruno.auzet  raindrops from the roof
+      813698 CC0   194s 24b r5.0(1) PLR 16.7/16.7 low  4% corr 0.14 bursts  0 NickTayloe   Tapering Rain on Sunroom Roof
+      516163 BY    232s 16b r0.0(0) PLR 24.4/24.6 low  2% corr 0.65 bursts 10 PMBROWNE     Raining Inside
+      848059 CC0  1468s 24b r5.0(5) PLR 32.8/32.9 low 99% corr 0.99 bursts 13 keng-wai-cha AMB_BAD_WEATHER_01_kengwai_cct_260109
+      848254 CC0  1468s 24b r5.0(2) PLR 24.9/25.0 low 94% corr 0.95 bursts  8 keng-wai-cha AMB_BAD_WEATHER_02_kengwai_cct_260109
+      475468 CC0   190s 24b r5.0(2) PLR 19.9/22.0 low 13% corr 0.04 bursts  0 o_ciz        Rain in the attic_1.wav
+      362415 CC0  2064s 24b r4.8(28) PLR 20.6/20.8 low 54% corr 0.49 bursts  0 be-steele    Early Morning Rain by Casco Bay Maine
+      759545 CC0   597s 16b r5.0(2) PLR 14.8/14.8 low 20% corr 1.00 bursts  3 Valerie-Vive Rainstorm 10 min
+      506080 CC0   320s 16b r5.0(1) PLR 19.5/20.2 low 75% corr 0.38 bursts  1 leesparey    Hallsands Bedroom Wind Waves.WAV
+      531457 CC0   272s 24b r4.0(1) PLR 15.5/15.8 low 55% corr 0.65 bursts  3 FairSonicStu int_lightdrizzle_bedroom_awayfromwindow.wav
+      330407 BY    190s 24b r0.0(0) PLR 29.5/33.5 low 77% corr 0.14 bursts 23 jrosin       Storm 04.12.flac
+      531525 CC0   204s 24b r0.0(0) PLR 13.6/14.3 low 48% corr 0.56 bursts  0 FairSonicStu int_lightdrizzle_bedroomclosedwindow.wav
+      721114 BY    478s 24b r5.0(9) PLR 23.8/23.8 low 45% corr 0.46 bursts  2 Levent666    Rainy and windy boat ambiance
+      244273 BY    182s 16b r4.8(5) PLR 25.1/25.4 low  1% corr 1.00 bursts  0 rivernile7   Rain Outside window or roof top.wav
+      750303 CC0   882s 32b r4.5(13) PLR 25.9/27.5 low 50% corr 1.00 bursts  7 AlexMilsom   Urban Rain
+       67834 CC0   211s 24b r4.2(7) PLR 18.4/18.6 low 33% corr 0.62 bursts  2 planet ugh   rain and storm outside the window.wav
+      408821 BY    757s 24b r3.0(1) PLR 23.9/24.2 low  6% corr 0.34 bursts  2 NinadeVroome Summer Rain
+      505479 CC0   251s 16b r5.0(1) PLR 30.4/30.9 low 40% corr 0.32 bursts 27 leesparey    Heavy Rain on Window.WAV
