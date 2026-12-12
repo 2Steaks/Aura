@@ -2,7 +2,7 @@
   "format": "soundscape-plan/1",
   "engine_decisions_version": 2,
   "manifest_id": "nature-waves",
-  "revision": 1,
+  "revision": 2,
   "seed": 2090,
   "sample_rate": 48000,
   "duration": {
@@ -19,14 +19,14 @@
     "ref_rms": 0.1
   },
   "assets": {
-    "ocean-pac-512": {
-      "frames": 24554240,
+    "ocean-lap-190": {
+      "frames": 9249734,
       "source_sample_rate": 48000,
       "segments": []
     }
   },
   "layers": {
-    "bed-surf": {
+    "bed-lap": {
       "behaviour": "continuous",
       "placement": {
         "azimuth_deg": 0.0,
@@ -38,71 +38,79 @@
       },
       "drift": {
         "depth_db": 1,
-        "period_s": 245.04899691812292,
+        "period_s": 215.01045617569343,
         "points": [
           {
             "k": 0,
-            "value": 0.8704608186318381
+            "value": 0.16443112977412988
           },
           {
             "k": 1,
-            "value": 0.5000581724569195
+            "value": -0.7633407502694269
           },
           {
             "k": 2,
-            "value": -0.7541679915697845
+            "value": 0.5064425684266487
           },
           {
             "k": 3,
-            "value": -0.5133206637734873
+            "value": 0.8492284080846051
           },
           {
             "k": 4,
-            "value": -0.9960582417148769
+            "value": 0.11807133004738324
           },
           {
             "k": 5,
-            "value": 0.9582229595648539
+            "value": -0.04874802396970579
           },
           {
             "k": 6,
-            "value": 0.46154142412340127
+            "value": 0.6881713920227583
           },
           {
             "k": 7,
-            "value": -0.6614362318737501
+            "value": -0.15132472340958425
           },
           {
             "k": 8,
-            "value": -0.412599990048623
+            "value": -0.9522049719216339
           },
           {
             "k": 9,
-            "value": -0.5542078969159361
+            "value": -0.3308331786713208
           },
           {
             "k": 10,
-            "value": 0.43178159922155124
+            "value": -0.8500815831041102
           },
           {
             "k": 11,
-            "value": 0.5471470215818384
+            "value": 0.6390875027463001
           },
           {
             "k": 12,
-            "value": 0.2644273837389808
+            "value": 0.9395902374436791
           },
           {
             "k": 13,
-            "value": -0.49999433239163893
+            "value": 0.6123514710088422
           },
           {
             "k": 14,
-            "value": -0.09617698643131445
+            "value": -0.42469713570424905
           },
           {
             "k": 15,
-            "value": 0.9126905556474845
+            "value": -0.2071017941318909
+          },
+          {
+            "k": 16,
+            "value": -0.28114149602927285
+          },
+          {
+            "k": 17,
+            "value": 0.8479285564004699
           }
         ]
       },
@@ -114,13 +122,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 4422218,
+              "order": "sequential",
+              "offset_frames": 0,
               "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.035693645477295
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -131,13 +139,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 13921045,
-              "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.037916660308838
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -148,13 +156,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 9245000,
-              "contiguous_in": false,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 3.1424903869628906
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -165,13 +173,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 19795427,
+              "order": "sequential",
+              "offset_frames": 0,
               "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.1362643241882324
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -182,13 +190,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 727579,
-              "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.396900177001953
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -199,13 +207,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 3605052,
-              "contiguous_in": false,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 3.1039443016052246
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -216,13 +224,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 3450786,
+              "order": "sequential",
+              "offset_frames": 0,
               "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.1108734607696533
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -233,13 +241,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 2207366,
-              "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.1855216026306152
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -250,13 +258,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 20948641,
-              "contiguous_in": false,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 2.988068103790283
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -267,13 +275,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 204628,
+              "order": "sequential",
+              "offset_frames": 0,
               "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.535301923751831
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -284,13 +292,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 108220,
-              "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.5549163818359375
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -301,13 +309,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 19948099,
-              "contiguous_in": false,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 3.131603240966797
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -318,13 +326,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 2694003,
+              "order": "sequential",
+              "offset_frames": 0,
               "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.1869442462921143
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -335,13 +343,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 3207415,
-              "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.0639686584472656
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -352,13 +360,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 688842,
-              "contiguous_in": false,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 3.391810178756714
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -369,13 +377,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 12939751,
+              "order": "sequential",
+              "offset_frames": 0,
               "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.1603567600250244
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -386,13 +394,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 12826447,
-              "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.1410489082336426
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -403,13 +411,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 12952396,
-              "contiguous_in": false,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 3.1644866466522217
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -420,13 +428,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 20746375,
+              "order": "sequential",
+              "offset_frames": 0,
               "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.0065054893493652
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -437,13 +445,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 18679968,
-              "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.2816526889801025
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -454,13 +462,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 19898060,
-              "contiguous_in": false,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 3.136662483215332
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -471,13 +479,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 7766304,
+              "order": "sequential",
+              "offset_frames": 0,
               "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 2.935769557952881
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -488,13 +496,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 6989300,
-              "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 2.832266092300415
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -505,13 +513,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 8033518,
-              "contiguous_in": false,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 3.0384857654571533
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -522,13 +530,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 5259547,
+              "order": "sequential",
+              "offset_frames": 0,
               "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 2.9513142108917236
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -539,13 +547,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 674088,
-              "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.3892509937286377
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -556,13 +564,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 961079,
-              "contiguous_in": false,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 3.4310991764068604
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -573,13 +581,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 9407093,
+              "order": "sequential",
+              "offset_frames": 0,
               "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.1408894062042236
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -590,13 +598,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 520472,
-              "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.4340672492980957
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -607,13 +615,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 11460698,
-              "contiguous_in": false,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 3.302906036376953
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -624,13 +632,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 11417222,
+              "order": "sequential",
+              "offset_frames": 0,
               "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.318347454071045
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -641,13 +649,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 4782184,
-              "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 2.9376697540283203
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -658,13 +666,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 9161014,
-              "contiguous_in": false,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 3.144075393676758
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -675,13 +683,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 1051501,
+              "order": "sequential",
+              "offset_frames": 0,
               "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.4260222911834717
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -692,13 +700,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 318982,
-              "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.520953893661499
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -709,13 +717,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 9349607,
-              "contiguous_in": false,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 3.1345338821411133
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -726,13 +734,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 8098237,
+              "order": "sequential",
+              "offset_frames": 0,
               "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.0668630599975586
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -743,13 +751,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 8125637,
-              "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.0793206691741943
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -760,13 +768,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 8218470,
-              "contiguous_in": false,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 3.122514486312866
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -777,13 +785,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 2395970,
+              "order": "sequential",
+              "offset_frames": 0,
               "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.2269184589385986
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -794,13 +802,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 1418025,
-              "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.319448709487915
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -811,13 +819,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 20321870,
-              "contiguous_in": false,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 3.100506067276001
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -828,13 +836,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 13288939,
+              "order": "sequential",
+              "offset_frames": 0,
               "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.116391897201538
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -845,13 +853,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 16637977,
-              "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.2198641300201416
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -862,13 +870,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 11716036,
-              "contiguous_in": false,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 3.2401599884033203
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -879,13 +887,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 2833927,
+              "order": "sequential",
+              "offset_frames": 0,
               "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.1353256702423096
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -896,13 +904,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 11412924,
-              "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.320514678955078
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -913,13 +921,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 6062705,
-              "contiguous_in": false,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 2.9283840656280518
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -930,13 +938,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 6719770,
+              "order": "sequential",
+              "offset_frames": 0,
               "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 2.9001078605651855
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -947,13 +955,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 20880277,
-              "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 2.991424560546875
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -964,13 +972,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 13496750,
-              "contiguous_in": false,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 3.06390118598938
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -981,13 +989,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 10358748,
+              "order": "sequential",
+              "offset_frames": 0,
               "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.3870339393615723
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -998,13 +1006,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 11236734,
-              "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.3750486373901367
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -1015,13 +1023,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 20570002,
-              "contiguous_in": false,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 3.0504958629608154
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -1032,13 +1040,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 12000162,
+              "order": "sequential",
+              "offset_frames": 0,
               "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.130803108215332
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -1049,13 +1057,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 3024185,
-              "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.097346782684326
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -1066,13 +1074,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 17880945,
-              "contiguous_in": false,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 3.2807366847991943
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -1083,13 +1091,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 7609034,
+              "order": "sequential",
+              "offset_frames": 0,
               "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 2.9170491695404053
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -1100,13 +1108,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 19084702,
-              "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.262200355529785
+              "order": "sequential",
+              "offset_frames": 2880000,
+              "contiguous_in": true,
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -1117,13 +1125,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 2733417,
-              "contiguous_in": false,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 3.1663365364074707
+              "rms_gain": 4.091952023076173
             }
           ]
         }

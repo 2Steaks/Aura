@@ -2,7 +2,7 @@
   "format": "soundscape-plan/1",
   "engine_decisions_version": 2,
   "manifest_id": "nature-waves",
-  "revision": 1,
+  "revision": 2,
   "seed": 7,
   "sample_rate": 48000,
   "duration": {
@@ -19,14 +19,14 @@
     "ref_rms": 0.1
   },
   "assets": {
-    "ocean-pac-512": {
-      "frames": 24554240,
+    "ocean-lap-190": {
+      "frames": 9249734,
       "source_sample_rate": 48000,
       "segments": []
     }
   },
   "layers": {
-    "bed-surf": {
+    "bed-lap": {
       "behaviour": "continuous",
       "placement": {
         "azimuth_deg": 0.0,
@@ -38,15 +38,15 @@
       },
       "drift": {
         "depth_db": 1,
-        "period_s": 193.53218212972834,
+        "period_s": 232.50362206402198,
         "points": [
           {
-            "k": 9,
-            "value": 0.13278160299213404
+            "k": 7,
+            "value": -0.4840941244467829
           },
           {
-            "k": 10,
-            "value": -0.4718005933662577
+            "k": 8,
+            "value": 0.01168788350023231
           }
         ]
       },
@@ -58,13 +58,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 19461184,
-              "contiguous_in": false,
+              "order": "sequential",
+              "offset_frames": 5760000,
+              "contiguous_in": true,
               "contiguous_out": false,
-              "rms_gain": 3.1931371688842773
+              "rms_gain": 4.091952023076173
             }
           ]
         },
@@ -75,13 +75,13 @@
             {
               "k": 0,
               "method": "recording",
-              "asset": "ocean-pac-512",
+              "asset": "ocean-lap-190",
               "region": null,
-              "order": "random",
-              "offset_frames": 20742153,
+              "order": "sequential",
+              "offset_frames": 0,
               "contiguous_in": false,
-              "contiguous_out": false,
-              "rms_gain": 3.0085833072662354
+              "contiguous_out": true,
+              "rms_gain": 4.091952023076173
             }
           ]
         }

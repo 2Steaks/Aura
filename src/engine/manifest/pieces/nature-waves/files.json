@@ -2,273 +2,120 @@
   "$comment": "Written by tools/manifest-player/import-piece.py. The MP3s are gitignored and uploaded on deploy.",
   "piece": "nature-waves",
   "draft": false,
-  "bytes": 10583352,
-  "calibration_db": 4.937,
+  "bytes": 3979028,
+  "calibration_db": 4.589,
   "recordings": [
     {
-      "asset": "ocean-pac-512",
+      "asset": "ocean-lap-190",
       "start_frame": 0,
-      "end_frame": 24554240,
+      "end_frame": 9249734,
       "encoder_delay_frames": 1105,
       "chunks": [
         {
-          "url": "pieces/nature-waves/ocean-pac-512-000-bc4e2c8f.mp3",
+          "url": "pieces/nature-waves/ocean-lap-190-000-99bfb502.mp3",
           "start_frame": 0,
           "end_frame": 1464000,
           "core_start_frame": 0,
           "core_end_frame": 1440000,
           "bytes": 610604,
-          "sha256": "bc4e2c8fa71aee0729d86d01a3ed417ccf33ebb608b8f2df2fecc1591cc085d5"
+          "sha256": "99bfb50216c9c1a66411824b21e4f34571a04b75c614fbac11c5e66af3d49a2a"
         },
         {
-          "url": "pieces/nature-waves/ocean-pac-512-001-c14f0bae.mp3",
+          "url": "pieces/nature-waves/ocean-lap-190-001-5cdc3ef5.mp3",
           "start_frame": 1416000,
           "end_frame": 2904000,
           "core_start_frame": 1440000,
           "core_end_frame": 2880000,
           "bytes": 620684,
-          "sha256": "c14f0baebea318f9ca51234b2e9bffe6e9fce2f172b04f0e17a18392808f4464"
+          "sha256": "5cdc3ef53479b7657c412b45d1da13e848a8058ba53331dbb1dfb759e16c97a6"
         },
         {
-          "url": "pieces/nature-waves/ocean-pac-512-002-c3269e5f.mp3",
+          "url": "pieces/nature-waves/ocean-lap-190-002-358a75ff.mp3",
           "start_frame": 2856000,
           "end_frame": 4344000,
           "core_start_frame": 2880000,
           "core_end_frame": 4320000,
           "bytes": 620684,
-          "sha256": "c3269e5ff102899d2e5deaf70f541b5b0306ee7af58577b8ffb40a9a1f355397"
+          "sha256": "358a75ff97b5c91ca88bf4ce2208527e35494657d8229bc786074ed1b4a36619"
         },
         {
-          "url": "pieces/nature-waves/ocean-pac-512-003-66d49d05.mp3",
+          "url": "pieces/nature-waves/ocean-lap-190-003-0af59a5f.mp3",
           "start_frame": 4296000,
           "end_frame": 5784000,
           "core_start_frame": 4320000,
           "core_end_frame": 5760000,
           "bytes": 620684,
-          "sha256": "66d49d0537cbf3c9ea9ed0f30f22298ef7bf65d2acae92a65d2a630f3d9b4815"
+          "sha256": "0af59a5f10f33fb9c47661ffb0afd42168d36488acb6e559bf16e785f6afc680"
         },
         {
-          "url": "pieces/nature-waves/ocean-pac-512-004-501a3017.mp3",
+          "url": "pieces/nature-waves/ocean-lap-190-004-d3bc35cc.mp3",
           "start_frame": 5736000,
           "end_frame": 7224000,
           "core_start_frame": 5760000,
           "core_end_frame": 7200000,
           "bytes": 620684,
-          "sha256": "501a30177329975796b8f9888befd52e6d15a02d9e762bf6e5fc26b465454600"
+          "sha256": "d3bc35cc3d4d79bc8d0c9fb7017cfd024ca55a0e1a7011f089c7e493da25c7b2"
         },
         {
-          "url": "pieces/nature-waves/ocean-pac-512-005-9917cc68.mp3",
+          "url": "pieces/nature-waves/ocean-lap-190-005-749ffdc8.mp3",
           "start_frame": 7176000,
           "end_frame": 8664000,
           "core_start_frame": 7200000,
           "core_end_frame": 8640000,
           "bytes": 620684,
-          "sha256": "9917cc686095ec851865aa216a8ca3e3c16cafaf1218bef635020962e56cc470"
+          "sha256": "749ffdc8e06162ae8c2847295ff353fe4230386cba33f6c988da01e330604454"
         },
         {
-          "url": "pieces/nature-waves/ocean-pac-512-006-46752313.mp3",
+          "url": "pieces/nature-waves/ocean-lap-190-006-673e57e6.mp3",
           "start_frame": 8616000,
-          "end_frame": 10104000,
+          "end_frame": 9249734,
           "core_start_frame": 8640000,
-          "core_end_frame": 10080000,
-          "bytes": 620684,
-          "sha256": "4675231358eae13043127307a437d575ae599ddd21723a1fa508ce084c03729b"
-        },
-        {
-          "url": "pieces/nature-waves/ocean-pac-512-007-cd440f59.mp3",
-          "start_frame": 10056000,
-          "end_frame": 11544000,
-          "core_start_frame": 10080000,
-          "core_end_frame": 11520000,
-          "bytes": 620684,
-          "sha256": "cd440f5908b62b3940361f37d255466722993c8e582fa26927c2e277aa4255fe"
-        },
-        {
-          "url": "pieces/nature-waves/ocean-pac-512-008-7a3de780.mp3",
-          "start_frame": 11496000,
-          "end_frame": 12984000,
-          "core_start_frame": 11520000,
-          "core_end_frame": 12960000,
-          "bytes": 620684,
-          "sha256": "7a3de780ddf7ccb82cba7e124239e38977c6efd7878445a58272c509fc58eb8e"
-        },
-        {
-          "url": "pieces/nature-waves/ocean-pac-512-009-b38ee00e.mp3",
-          "start_frame": 12936000,
-          "end_frame": 14424000,
-          "core_start_frame": 12960000,
-          "core_end_frame": 14400000,
-          "bytes": 620684,
-          "sha256": "b38ee00e923cf1abe4f939b633b82ec31e7cb19513f7083341781011c8a36738"
-        },
-        {
-          "url": "pieces/nature-waves/ocean-pac-512-010-63626ee8.mp3",
-          "start_frame": 14376000,
-          "end_frame": 15864000,
-          "core_start_frame": 14400000,
-          "core_end_frame": 15840000,
-          "bytes": 620684,
-          "sha256": "63626ee8c1866f746c3d6ba1a098c87c353f9a178f39513963520213fbbbb4e2"
-        },
-        {
-          "url": "pieces/nature-waves/ocean-pac-512-011-57af3802.mp3",
-          "start_frame": 15816000,
-          "end_frame": 17304000,
-          "core_start_frame": 15840000,
-          "core_end_frame": 17280000,
-          "bytes": 620684,
-          "sha256": "57af380221ae0d627196a1787c4e21407319dcf775fe0222cb33239268592e5a"
-        },
-        {
-          "url": "pieces/nature-waves/ocean-pac-512-012-133798c0.mp3",
-          "start_frame": 17256000,
-          "end_frame": 18744000,
-          "core_start_frame": 17280000,
-          "core_end_frame": 18720000,
-          "bytes": 620684,
-          "sha256": "133798c05db63d43ede20acd75479e3d8d4932bc10feb896f2ff483fa6128b26"
-        },
-        {
-          "url": "pieces/nature-waves/ocean-pac-512-013-9a65a159.mp3",
-          "start_frame": 18696000,
-          "end_frame": 20184000,
-          "core_start_frame": 18720000,
-          "core_end_frame": 20160000,
-          "bytes": 620684,
-          "sha256": "9a65a15964ce2bb888579ee520e33435c7f7affdd5535d33cf202b273691992b"
-        },
-        {
-          "url": "pieces/nature-waves/ocean-pac-512-014-d2758532.mp3",
-          "start_frame": 20136000,
-          "end_frame": 21624000,
-          "core_start_frame": 20160000,
-          "core_end_frame": 21600000,
-          "bytes": 620684,
-          "sha256": "d27585329049b219efa437875605d92cb187c02a60b36546cace6b7d3ef70b03"
-        },
-        {
-          "url": "pieces/nature-waves/ocean-pac-512-015-6e72d6f2.mp3",
-          "start_frame": 21576000,
-          "end_frame": 23064000,
-          "core_start_frame": 21600000,
-          "core_end_frame": 23040000,
-          "bytes": 620684,
-          "sha256": "6e72d6f282163fea99f1c0687bac5909072b99300e1350a79e8037f64c962244"
-        },
-        {
-          "url": "pieces/nature-waves/ocean-pac-512-016-9262dfd2.mp3",
-          "start_frame": 23016000,
-          "end_frame": 24504000,
-          "core_start_frame": 23040000,
-          "core_end_frame": 24480000,
-          "bytes": 620684,
-          "sha256": "9262dfd29f134cea976fbbd4d93354cd8cc139f827f430c6574e220f38adb190"
-        },
-        {
-          "url": "pieces/nature-waves/ocean-pac-512-017-a656f093.mp3",
-          "start_frame": 24456000,
-          "end_frame": 24554240,
-          "core_start_frame": 24480000,
-          "core_end_frame": 24554240,
-          "bytes": 41804,
-          "sha256": "a656f093458e4800a418e24e91cf91def187c03ec8e2e842dc533adeff436d65"
+          "core_end_frame": 9249734,
+          "bytes": 265004,
+          "sha256": "673e57e68cfeab0815fd89a0bbb4791a152a5a9519345bb6d6c4af3483f54a28"
         }
-      ]
+      ],
+      "take_rms": 0.023322921313657704
     }
   ],
   "files": [
     {
-      "url": "pieces/nature-waves/ocean-pac-512-000-bc4e2c8f.mp3",
+      "url": "pieces/nature-waves/ocean-lap-190-000-99bfb502.mp3",
       "bytes": 610604,
-      "sha256": "bc4e2c8fa71aee0729d86d01a3ed417ccf33ebb608b8f2df2fecc1591cc085d5"
+      "sha256": "99bfb50216c9c1a66411824b21e4f34571a04b75c614fbac11c5e66af3d49a2a"
     },
     {
-      "url": "pieces/nature-waves/ocean-pac-512-001-c14f0bae.mp3",
+      "url": "pieces/nature-waves/ocean-lap-190-001-5cdc3ef5.mp3",
       "bytes": 620684,
-      "sha256": "c14f0baebea318f9ca51234b2e9bffe6e9fce2f172b04f0e17a18392808f4464"
+      "sha256": "5cdc3ef53479b7657c412b45d1da13e848a8058ba53331dbb1dfb759e16c97a6"
     },
     {
-      "url": "pieces/nature-waves/ocean-pac-512-002-c3269e5f.mp3",
+      "url": "pieces/nature-waves/ocean-lap-190-002-358a75ff.mp3",
       "bytes": 620684,
-      "sha256": "c3269e5ff102899d2e5deaf70f541b5b0306ee7af58577b8ffb40a9a1f355397"
+      "sha256": "358a75ff97b5c91ca88bf4ce2208527e35494657d8229bc786074ed1b4a36619"
     },
     {
-      "url": "pieces/nature-waves/ocean-pac-512-003-66d49d05.mp3",
+      "url": "pieces/nature-waves/ocean-lap-190-003-0af59a5f.mp3",
       "bytes": 620684,
-      "sha256": "66d49d0537cbf3c9ea9ed0f30f22298ef7bf65d2acae92a65d2a630f3d9b4815"
+      "sha256": "0af59a5f10f33fb9c47661ffb0afd42168d36488acb6e559bf16e785f6afc680"
     },
     {
-      "url": "pieces/nature-waves/ocean-pac-512-004-501a3017.mp3",
+      "url": "pieces/nature-waves/ocean-lap-190-004-d3bc35cc.mp3",
       "bytes": 620684,
-      "sha256": "501a30177329975796b8f9888befd52e6d15a02d9e762bf6e5fc26b465454600"
+      "sha256": "d3bc35cc3d4d79bc8d0c9fb7017cfd024ca55a0e1a7011f089c7e493da25c7b2"
     },
     {
-      "url": "pieces/nature-waves/ocean-pac-512-005-9917cc68.mp3",
+      "url": "pieces/nature-waves/ocean-lap-190-005-749ffdc8.mp3",
       "bytes": 620684,
-      "sha256": "9917cc686095ec851865aa216a8ca3e3c16cafaf1218bef635020962e56cc470"
+      "sha256": "749ffdc8e06162ae8c2847295ff353fe4230386cba33f6c988da01e330604454"
     },
     {
-      "url": "pieces/nature-waves/ocean-pac-512-006-46752313.mp3",
-      "bytes": 620684,
-      "sha256": "4675231358eae13043127307a437d575ae599ddd21723a1fa508ce084c03729b"
-    },
-    {
-      "url": "pieces/nature-waves/ocean-pac-512-007-cd440f59.mp3",
-      "bytes": 620684,
-      "sha256": "cd440f5908b62b3940361f37d255466722993c8e582fa26927c2e277aa4255fe"
-    },
-    {
-      "url": "pieces/nature-waves/ocean-pac-512-008-7a3de780.mp3",
-      "bytes": 620684,
-      "sha256": "7a3de780ddf7ccb82cba7e124239e38977c6efd7878445a58272c509fc58eb8e"
-    },
-    {
-      "url": "pieces/nature-waves/ocean-pac-512-009-b38ee00e.mp3",
-      "bytes": 620684,
-      "sha256": "b38ee00e923cf1abe4f939b633b82ec31e7cb19513f7083341781011c8a36738"
-    },
-    {
-      "url": "pieces/nature-waves/ocean-pac-512-010-63626ee8.mp3",
-      "bytes": 620684,
-      "sha256": "63626ee8c1866f746c3d6ba1a098c87c353f9a178f39513963520213fbbbb4e2"
-    },
-    {
-      "url": "pieces/nature-waves/ocean-pac-512-011-57af3802.mp3",
-      "bytes": 620684,
-      "sha256": "57af380221ae0d627196a1787c4e21407319dcf775fe0222cb33239268592e5a"
-    },
-    {
-      "url": "pieces/nature-waves/ocean-pac-512-012-133798c0.mp3",
-      "bytes": 620684,
-      "sha256": "133798c05db63d43ede20acd75479e3d8d4932bc10feb896f2ff483fa6128b26"
-    },
-    {
-      "url": "pieces/nature-waves/ocean-pac-512-013-9a65a159.mp3",
-      "bytes": 620684,
-      "sha256": "9a65a15964ce2bb888579ee520e33435c7f7affdd5535d33cf202b273691992b"
-    },
-    {
-      "url": "pieces/nature-waves/ocean-pac-512-014-d2758532.mp3",
-      "bytes": 620684,
-      "sha256": "d27585329049b219efa437875605d92cb187c02a60b36546cace6b7d3ef70b03"
-    },
-    {
-      "url": "pieces/nature-waves/ocean-pac-512-015-6e72d6f2.mp3",
-      "bytes": 620684,
-      "sha256": "6e72d6f282163fea99f1c0687bac5909072b99300e1350a79e8037f64c962244"
-    },
-    {
-      "url": "pieces/nature-waves/ocean-pac-512-016-9262dfd2.mp3",
-      "bytes": 620684,
-      "sha256": "9262dfd29f134cea976fbbd4d93354cd8cc139f827f430c6574e220f38adb190"
-    },
-    {
-      "url": "pieces/nature-waves/ocean-pac-512-017-a656f093.mp3",
-      "bytes": 41804,
-      "sha256": "a656f093458e4800a418e24e91cf91def187c03ec8e2e842dc533adeff436d65"
+      "url": "pieces/nature-waves/ocean-lap-190-006-673e57e6.mp3",
+      "bytes": 265004,
+      "sha256": "673e57e68cfeab0815fd89a0bbb4791a152a5a9519345bb6d6c4af3483f54a28"
     }
   ],
   "credits": [
-    "Recording ocean-pac-512 by tim.kahn (Freesound), https://freesound.org/s/174763/ (CC BY)."
+    "Recording ocean-lap-190 by freekit (Freesound): \"Waves Lapping On Seashore\", https://freesound.org/s/863051/, and \"Waves Lapping On The Shore\", https://freesound.org/s/808575/ (CC BY)."
   ]
 }

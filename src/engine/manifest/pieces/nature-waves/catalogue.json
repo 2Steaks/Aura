@@ -3,31 +3,32 @@
   "sample_rate": 48000,
   "assets": [
     {
-      "id": "ocean-pac-512",
-      "path": "field-recording/ocean-pac-512.wav",
-      "sha256": "6d880c08e2b943b5369ecfee0a018d19c545f8d586153c4d2101cb248ace32e1",
+      "id": "ocean-lap-190",
+      "path": "field-recording/ocean-lap-190.wav",
+      "sha256": "bf4faf5e8c1c23007883376ae2b19d6510c28d3d2492e64b7e08a7fdc4c3d7e2",
       "origin": "field-recording",
-      "description": "Pacific Ocean surf (fs-174763, tim.kahn), side at 75% for mono fold-down",
-      "tags": ["freesound", "waves", "shore", "pacific", "bed", "trimmed"],
+      "description": "Gentle waves lapping, two takes from one shore by freekit, joined at a quiet moment: fs-808575 0-102.9 s, then fs-863051 from 1.5 s (side at 55%, tone-matched to the first). 48 kHz, high-passed at 70 Hz, slow 10 s level ride, peaks limited to 18 dB over loudness",
+      "tags": ["freesound", "waves", "shore", "lapping", "bed", "trimmed"],
       "licence": {
         "type": "CC-BY",
-        "attribution": "tim.kahn (Freesound)",
-        "source_url": "https://freesound.org/s/174763/"
+        "attribution": "freekit (Freesound): \"Waves Lapping On Seashore\", https://freesound.org/s/863051/, and \"Waves Lapping On The Shore\"",
+        "source_url": "https://freesound.org/s/808575/",
+        "terms_note": "Built from two CC BY 4.0 recordings by freekit: https://freesound.org/s/808575/ and https://freesound.org/s/863051/ (joined, tone-matched, level-ridden and peak-limited)."
       },
       "technical": {
-        "duration_s": 511.547,
+        "duration_s": 192.703,
         "sample_rate": 48000,
         "channels": 2,
         "channel_layout": "stereo",
         "bit_depth": 24,
-        "true_peak_dbtp": -12.58,
-        "noise_floor_dbfs": -33.7,
-        "integrated_lufs": -27.3
+        "true_peak_dbtp": -8.11,
+        "noise_floor_dbfs": -45.0,
+        "integrated_lufs": -27.0
       },
       "quality": {
         "issues": []
       },
-      "frames": 24554240
+      "frames": 9249734
     }
   ]
 }

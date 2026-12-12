@@ -261,11 +261,12 @@ describe('how each source moves', () => {
     }
   });
 
-  // A calm shore, recorded: the swell rises and falls by about 4 to 8 dB a minute, less than
-  // the wind's gusts and rests.
-  it('the ocean swells and washes, within bounds; thunder moves most of all', () => {
-    expect(movement.waves).toBeGreaterThan(2);
-    expect(movement.waves).toBeLessThan(10);
+  // Gentle waves lapping, recorded (nature-waves rev 2): each small wave arrives and draws back
+  // with quiet between, so a minute moves about 13 dB; rev 1's continuous surf moved 4 to 8 and
+  // read as wind. Bounded so it stays separate waves, never a steady wash or a crash.
+  it('the ocean laps in separate small waves, within bounds; thunder moves most of all', () => {
+    expect(movement.waves).toBeGreaterThan(8);
+    expect(movement.waves).toBeLessThan(18);
     expect(movement.thunder).toBeGreaterThan(12);
   });
 
